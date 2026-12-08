@@ -149,6 +149,8 @@ test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
  assert.ok(modelerHtml.includes("assertWorldForgeCommandGeometryStage();"));
  assert.ok(modelerHtml.includes("auditTec9ReferenceInventory(remoteReferences)"));
  assert.ok(modelerHtml.includes("if(op==='REFERENCE.SILHOUETTE.CHECK')"));
+ assert.ok(modelerHtml.includes("flipReferenceX:true,ignoreStartFraction:.18"));
+ assert.ok(modelerHtml.includes("перфорированный кожух"));
  assert.ok(modelerHtml.includes("createTec9SilhouetteEvidence"));
  assert.ok(modelerHtml.includes("captureTec9ProfileImageData"));
  assert.ok(modelerHtml.includes("scene.activeCameras=null"));
