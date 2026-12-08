@@ -82,8 +82,12 @@ try {
       canvases:[...document.querySelectorAll("canvas")].map((c,i)=>({i,id:c.id,width:c.width,height:c.height,rect:{width:c.getBoundingClientRect().width,height:c.getBoundingClientRect().height},parentTag:c.parentElement?.tagName,parentId:c.parentElement?.id}))
     };
   });
+  await writeFile(path.join(artifactDir,"dom-debug.json"),JSON.stringify(domDebug,null,2)+"\\n");
+  const canvasShotResults=[];
   for(const item of domDebug.canvases){
-    await page.locator("canvas").nth(item.i).screenshot({path:path.join(artifactDir,`dom-canvas-${item.i}.png`)});
+    if(item.rect.width<=0||item.rect.height<=0)continue;
+    try{await page.locator("canvas").nth(item.i).screenshot({path:path.join(artifactDir,`dom-canvas-${item.i}.png`)});canvasShotResults.push({index:item.i,ok:true});}
+    catch(error){canvasShotResults.push({index:item.i,ok:false,error:error.message});}
   }
   const workspace=await page.evaluate(()=>({
     activeModel:window.__WORLDFORGE_WORKSPACE__.activeModel,
@@ -169,7 +173,7 @@ try {
     sceneMeshes:window.__WORLDFORGE_WORKSPACE__.scene.meshes.length,
     autopilot:window.__WORLDFORGE_MFG_AUTOPILOT__||null
   }));
-  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({domDebug,workspace,localReferenceConfirmation,referenceRun,silhouetteUi,silhouetteFrameIds:Object.keys(silhouetteFrames),captureDebug,auditData,inventory,pageErrors},null,2)+"\n");
+  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({domDebug,canvasShotResults,workspace,localReferenceConfirmation,referenceRun,silhouetteUi,silhouetteFrameIds:Object.keys(silhouetteFrames),captureDebug,auditData,inventory,pageErrors},null,2)+"\n");
   console.log("TEC-9 reference audit completed. No model geometry or project files were changed.");
   console.log("Reference comparison:",JSON.stringify(referenceRun.silhouette||{error:referenceRun.silhouetteError}));
   console.log(JSON.stringify({activeModel:workspace.activeModel,bounds:auditData.bounds,componentCount:inventory.components?.length,triangles:inventory.components?.reduce((sum,item)=>sum+(item.triangles||0),0),pageErrors},null,2));
