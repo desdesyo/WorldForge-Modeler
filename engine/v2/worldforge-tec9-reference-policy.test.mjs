@@ -45,6 +45,8 @@ test("geometry edits and snapshots are blocked until analysis, alignment and sta
  evidence.referenceVerifications={blockout:{approved:true,modelId,geometrySignature:"old-geometry-hash"}};
  assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"new-geometry-hash"}),/REFERENCE.VERIFY/);
  evidence.referenceVerifications.blockout.geometrySignature="geometry-hash-1";
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"geometry-hash-1"}),/SILHOUETTE.CHECK/);
+ evidence.referenceSilhouetteChecks={blockout:{approved:true,modelId,geometrySignature:"geometry-hash-1",requiredViewIds:["tec9-original-left","tec9-original-right"]}};
  assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"geometry-hash-1"}));
 });
 test("non-TEC9 projects are not affected by TEC-9 policy",()=>{
