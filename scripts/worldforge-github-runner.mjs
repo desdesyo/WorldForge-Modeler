@@ -327,8 +327,20 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
   const previousTag = "v" + String(currentVersion).padStart(4, "0");
   const previousGlb = path.join(projectDir, "versions", previousTag + ".glb");
   const previousJson = path.join(projectDir, "versions", previousTag + ".json");
+  const previousCheckpoint = path.join(projectDir, "versions", previousTag + ".checkpoint.json");
+  const previousLowPoly = path.join(projectDir, "versions", previousTag + ".low-poly.glb");
   if (!existsSync(previousGlb)) await copyFile(path.join(projectDir, "model.glb"), previousGlb);
+  if (existsSync(checkpointFile) && !existsSync(previousCheckpoint)) await copyFile(checkpointFile, previousCheckpoint);
+  if (existsSync(lowPolyFile) && !existsSync(previousLowPoly)) await copyFile(lowPolyFile, previousLowPoly);
   if (!existsSync(previousJson)) await copyFile(metadataFile, previousJson);
+  if (existsSync(previousJson)) {
+    const previousMetadata = JSON.parse(await readFile(previousJson, "utf8"));
+    if (previousMetadata.metadata?.mfgCheckpoint) {
+      previousMetadata.metadata.mfgCheckpoint.path = "versions/" + previousTag + ".checkpoint.json";
+      previousMetadata.metadata.mfgCheckpoint.lowPolyAsset = existsSync(previousLowPoly) ? "versions/" + previousTag + ".low-poly.glb" : null;
+      await writeFile(previousJson, JSON.stringify(previousMetadata, null, 2) + "\\n");
+    }
+  }
 
   const nextVersion = currentVersion + 1;
   const nextTag = "v" + String(nextVersion).padStart(4, "0");
@@ -338,7 +350,7 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
   if (model.checkpoint.lowPolyBase64) {
     await writeFile(lowPolyFile, Buffer.from(model.checkpoint.lowPolyBase64, "base64"));
   } else if (existsSync(lowPolyFile)) {
-    await access(lowPolyFile);
+    await unlink(lowPolyFile);
   }
   const mainGlb = Buffer.from(model.glb.base64, "base64");
   if (mainGlb.length < 1000 || mainGlb.subarray(0, 4).toString() !== "glTF") throw new Error("Exported main GLB failed its binary header check.");
@@ -351,7 +363,7 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
     metadata: {
       ...(metadata.metadata || {}),
       ...model.metadata,
-      mfgCheckpoint: { schemaVersion: 1, path: "automation/checkpoint.json", lowPolyAsset: "automation/low-poly.glb", savedAt: now, currentStage: after.currentStage, completed: after.completed, total: after.total }
+      mfgCheckpoint: { schemaVersion: 1, path: "automation/checkpoint.json", lowPolyAsset: model.checkpoint.lowPolyBase64 ? "automation/low-poly.glb" : null, savedAt: now, currentStage: after.currentStage, completed: after.completed, total: after.total }
     }
   };
   await writeFile(metadataFile, JSON.stringify(updatedMetadata, null, 2) + "\n");
@@ -400,7 +412,7 @@ async function writeSummary(data) {
     data.result ? `- Verified action: ${data.result.completedStage?.action || "AUTOPILOT.RUN_CURRENT_STAGE"}` : "",
     data.pageErrors?.length ? `- Browser errors: ${data.pageErrors.join("; ")}` : "- Browser page errors: none observed",
     "",
-    "TEC-9 R4 v24 is preserved in version history; the runner writes new versioned checkpoints only."
+    "The original R4 model, checkpoint, and derived low-poly artifact are preserved under their versioned history paths."
   ].filter(Boolean);
   if (summary) await writeFile(summary, lines.join("\n") + "\n");
   console.log(lines.join("\n"));
