@@ -362,6 +362,7 @@ test('persistent R4 automation is owned by the modeler and cannot be recreated a
  assert.match(runner, /__WORLDFORGE_WORKSPACE__\.runAutomationStage\(\)/);
  assert.doesNotMatch(runner,/worldForgeCommandCenter\.execute\(\{ op: "AUTOPILOT\.RUN_CURRENT_STAGE"/);
  assert.match(runner,/persistMainCheckpoint/);
- assert.match(workflow,/engine\/v2\/worldforge-reference\.html/);
+ assert.match(workflow,/workflow_dispatch:/);
+ assert.doesNotMatch(workflow,/^  push:/m,'runner must not execute on every repository push');
  assert.doesNotMatch(page,/id=["']worldForgeAutomation(?:Run|Start|Continue)/i,'automation must not add user-facing controls');
 });
