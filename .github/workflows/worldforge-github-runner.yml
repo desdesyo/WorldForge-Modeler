@@ -2,13 +2,6 @@ name: WorldForge GitHub Runner
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'engine/v2/worldforge-reference.html'
-      - 'engine/v2/worldforge-modeling-pipeline.mjs'
-      - 'engine/v2/worldforge-mfg-workflow.mjs'
-      - 'scripts/worldforge-github-runner.mjs'
 
 permissions:
   contents: write
