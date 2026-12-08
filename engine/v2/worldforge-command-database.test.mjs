@@ -158,3 +158,21 @@ test("coordinate frames must be unique right-handed signed axis bases",()=>{
 test("model-space transform validation advertises all supported coordinate spaces",()=>{
  assert.throws(()=>validateWorldForgeCommand({op:"TRANSFORM.APPLY",target:"receiver",space:"screen"}),/space local\|model\|world/);
 });
+
+test("TEC-9 reference-first commands require per-view observations, measured scale, and two-view verification",()=>{
+ const observations={
+  "tec9-original-left":["upper receiver front contour","top rail and sight line","grip-to-magazine junction"],
+  "tec9-original-right":["rear receiver cap outline","side plate boundary","trigger guard profile"]
+ };
+ assert.equal(validateWorldForgeCommand({op:"REFERENCE.ANALYZE",observations}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"REFERENCE.ANALYZE",observations:{"tec9-original-left":["one"],"tec9-original-right":["two"]}}),/three concrete observations/);
+ assert.equal(validateWorldForgeCommand({op:"REFERENCE.ALIGN",lengthMm:330,axisMap:{length:"x",height:"y",width:"z"}}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"REFERENCE.ALIGN",lengthMm:0,axisMap:{length:"x",height:"y",width:"z"}}),/positive lengthMm/);
+ assert.throws(()=>validateWorldForgeCommand({op:"REFERENCE.ALIGN",lengthMm:330,axisMap:{length:"x",height:"x",width:"z"}}),/unique x\/y\/z axes/);
+ assert.equal(validateWorldForgeCommand({op:"REFERENCE.VERIFY",scope:"blockout",approvedViewIds:["tec9-original-left","tec9-original-right"],notes:{"tec9-original-left":"left checked","tec9-original-right":"right checked"}}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"REFERENCE.VERIFY",scope:"final",approvedViewIds:["tec9-original-left"],notes:{"tec9-original-left":"checked"}}),/both verified TEC-9 views/);
+ assert.throws(()=>validateWorldForgeCommand({op:"REFERENCE.VERIFY",scope:"blockout",approvedViewIds:["tec9-original-left","tec9-original-right"],notes:{"tec9-original-left":"checked"}}),/separate visual comparison note/);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["REFERENCE.ANALYZE"].stage,"references");
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["REFERENCE.ALIGN"].stage,"references");
+ assert.deepEqual(WORLDFORGE_COMMAND_CAPABILITIES["REFERENCE.VERIFY"].stage,["blockout","high-poly","visual-review"]);
+});
