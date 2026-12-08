@@ -38,6 +38,29 @@ try {
   const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}`;
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:90000});
   await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.id==="tec9-r4-authored-independent-v2",null,{timeout:150000});
+  const localReferencePaths={};
+  for(const [viewId,url] of [
+    ["left","https://images.guns.com/prod/2021/02/15/58-TEC-9-12712-1.jpg?imwidth=700"],
+    ["right","https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg"]
+  ]){
+    const refPage=await context.newPage();
+    await refPage.goto(url,{waitUntil:"load",timeout:60000});
+    await refPage.waitForFunction(()=>document.images.length>0&&document.images[0].complete&&document.images[0].naturalWidth>0,null,{timeout:30000});
+    const image=refPage.locator("img").first();
+    const info=await image.evaluate(img=>({naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,renderedWidth:img.clientWidth,renderedHeight:img.clientHeight}));
+    const file=path.join(artifactDir,`reference-${viewId}.png`);
+    await image.screenshot({path:file});
+    await writeFile(path.join(artifactDir,`reference-${viewId}.json`),JSON.stringify({url,...info},null,2)+"\\n");
+    localReferencePaths[viewId]=file;
+    await refPage.close();
+  }
+  await page.locator("#mfgLocalLeftReference").setInputFiles(localReferencePaths.left);
+  await page.locator("#mfgLocalRightReference").setInputFiles(localReferencePaths.right);
+  await page.waitForFunction(()=>{
+    const refs=window.__WORLDFORGE_WORKSPACE__?.getRemoteStateMetadata?.().mfgReferenceUrls||[];
+    return refs.filter(item=>item.localReferenceId).length===2;
+  },null,{timeout:30000});
+  const localReferenceConfirmation=await page.evaluate(()=>window.worldForgeCommandCenter.execute({op:"MFG.REFERENCE.CONFIRM"}));
   const checkpointPath=path.join(projectDir,"automation","checkpoint.json");
   if(existsSync(checkpointPath)){
     const checkpoint=JSON.parse(await readFile(checkpointPath,"utf8"));
@@ -56,7 +79,7 @@ try {
   if(workspace.activeModel.id!==projectId || !workspace.commandApi) throw new Error("Wrong project or command API unavailable");
   const referenceRun=await page.evaluate(async()=>{
     const execute=window.worldForgeCommandCenter.execute;
-    const analysis=await execute({op:"REFERENCE.ANALYZE",observations:{
+    const confirmation=await execute({op:"MFG.REFERENCE.CONFIRM"});\n    const analysis=await execute({op:"REFERENCE.ANALYZE",observations:{
       "tec9-original-left":[
         "округлый верхний корпус с непрерывной верхней линией",
         "короткая открытая передняя секция без перфорированного кожуха",
@@ -73,7 +96,7 @@ try {
     let silhouette=null,silhouetteError=null;
     try{silhouette=await execute({op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"});}
     catch(error){silhouetteError=error.message;}
-    return {analysis,alignment,autopilot,silhouette,silhouetteError,stageAfter:window.__WORLDFORGE_MFG_AUTOPILOT__||null};
+    return {confirmation,analysis,alignment,autopilot,silhouette,silhouetteError,stageAfter:window.__WORLDFORGE_MFG_AUTOPILOT__||null};
   });
   const inventory=await page.evaluate(async()=>{
     return await window.worldForgeCommandCenter.execute({op:"INSPECT.COMPONENT",target:"all"});
@@ -113,20 +136,7 @@ try {
     sceneMeshes:window.__WORLDFORGE_WORKSPACE__.scene.meshes.length,
     autopilot:window.__WORLDFORGE_MFG_AUTOPILOT__||null
   }));
-  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({workspace,referenceRun,auditData,inventory,pageErrors},null,2)+"\n");
-  for (const [label,url] of [
-    ["reference-left","https://images.guns.com/prod/2021/02/15/58-TEC-9-12712-1.jpg?imwidth=700"],
-    ["reference-right","https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg"]
-  ]) {
-    const refPage=await context.newPage();
-    const errors=[];
-    refPage.on("pageerror",e=>errors.push(e.message));
-    await refPage.goto(url,{waitUntil:"load",timeout:60000});
-    await refPage.waitForTimeout(500);
-    await refPage.screenshot({path:path.join(artifactDir,`${label}.png`),fullPage:true});
-    await writeFile(path.join(artifactDir,`${label}.json`),JSON.stringify({url,title:await refPage.title(),image:await refPage.locator("img").first().evaluate(img=>({complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight})).catch(()=>null),errors},null,2)+"\n");
-    await refPage.close();
-  }
+  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({workspace,localReferenceConfirmation,referenceRun,auditData,inventory,pageErrors},null,2)+"\n");
   console.log("TEC-9 reference audit completed. No model geometry or project files were changed.");
   console.log("Reference comparison:",JSON.stringify(referenceRun.silhouette||{error:referenceRun.silhouetteError}));
   console.log(JSON.stringify({activeModel:workspace.activeModel,bounds:auditData.bounds,componentCount:inventory.components?.length,triangles:inventory.components?.reduce((sum,item)=>sum+(item.triangles||0),0),pageErrors},null,2));
