@@ -6,7 +6,7 @@ export const TEC9_GEOMETRY_MUTATION_OPS = Object.freeze([
   "GEOMETRY.STACK.APPLY","GEOMETRY.STACK.DISCARD","GEOMETRY.STACK.REFRESH","GEOMETRY.DEFORM"
 ]);
 const plain = value => !!value && typeof value === "object" && !Array.isArray(value);
-const nonempty = value => typeof value === "string" && value.trim().length >= 12 && !/^(?:ориентир|landmark)\\s*\\d*$/i.test(value.trim());
+const nonempty = value => typeof value === "string" && value.trim().length >= 12;
 const tec9 = modelId => /tec[-_]?9/i.test(String(modelId || ""));
 const exactViews = values => Array.isArray(values) &&
   TEC9_REQUIRED_REFERENCE_VIEWS.every(id => values.includes(id)) &&
