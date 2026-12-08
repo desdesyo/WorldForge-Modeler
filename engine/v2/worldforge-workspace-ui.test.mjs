@@ -34,3 +34,12 @@ test("blue modeler browser module script parses as JavaScript", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("material editing controls remain connected and texture PNG is sent to GitHub without a local download", () => {
+  for (const id of ["modelMaterialLayerSelect","addModelMaterialLayer","modelPaintTarget","toggleModelPaint","undoModelPaint","exportModelTexture","bakeModelUvAtlas","restoreModelUvAtlas","mfgGeometryTarget","mfgAddLiveModifier","mfgApplyLiveModifierStack"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /function sendWorldForgePngToGithub\(dataUrl,prefix\)/);
+  assert.match(html, /sendWorldForgePngToGithub\(exportTextureDataUrl\(currentModelTexture\),'worldforge-texture'\)/);
+  assert.doesNotMatch(html, /a\.download='worldforge-material-/);
+});
