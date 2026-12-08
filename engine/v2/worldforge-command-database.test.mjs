@@ -176,3 +176,11 @@ test("TEC-9 reference-first commands require per-view observations, measured sca
  assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["REFERENCE.ALIGN"].stage,"references");
  assert.deepEqual(WORLDFORGE_COMMAND_CAPABILITIES["REFERENCE.VERIFY"].stage,["blockout","high-poly","visual-review"]);
 });
+
+test("automatic TEC-9 silhouette check is a typed two-profile stage command",()=>{
+ const command={op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"};
+ assert.equal(validateWorldForgeCommand(command).ok,true);
+ assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command==="REFERENCE.SILHOUETTE.CHECK"));
+ assert.deepEqual(WORLDFORGE_COMMAND_CAPABILITIES["REFERENCE.SILHOUETTE.CHECK"].stage,["blockout","high-poly","visual-review"]);
+ assert.throws(()=>validateWorldForgeCommand({op:"REFERENCE.SILHOUETTE.CHECK",scope:"draft"}),/scope must be blockout/);
+});
