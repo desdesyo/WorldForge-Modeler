@@ -1287,6 +1287,7 @@ async function captureTec9ProfileImageData(viewId){
    });
    try{scene.render();}catch(error){if(!settled){settled=true;clearTimeout(timer);scene.onAfterRenderObservable.remove(observer);reject(error);}}
   });
+  if(new URLSearchParams(location.search).get('debugSilhouette')==='1'){window.__TEC9_LAST_SILHOUETTE_DATA_URLS__=window.__TEC9_LAST_SILHOUETTE_DATA_URLS__||{};window.__TEC9_LAST_SILHOUETTE_DATA_URLS__[viewId]=dataUrl;}
   return await decodeWorldForgeImageData(dataUrl,'контрольного кадра '+viewId);
  }finally{
   for(const state of states){if(state.mesh.isDisposed?.())continue;state.mesh.material=state.material;state.mesh.isVisible=state.visible;state.mesh.visibility=state.visibility;state.mesh.setEnabled(state.enabled);}
