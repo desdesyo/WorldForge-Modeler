@@ -1,0 +1,40 @@
+name: TEC-9 Reference Copy
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/tec9-reference-copy.trigger"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: worldforge-tec9-r4-main
+  cancel-in-progress: false
+jobs:
+  reference-copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser automation
+        run: npm install --no-save --package-lock=false playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check runner syntax
+        run: node --check scripts/worldforge-github-runner.mjs
+      - name: Run reference-driven TEC-9 R4 copy pass
+        run: node scripts/worldforge-github-runner.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WORLDFORGE_RUN_MODE: tec9-reference-copy
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tec9-reference-copy-report
+          path: artifacts/tec9-reference-copy/
+          if-no-files-found: warn
+          retention-days: 14
