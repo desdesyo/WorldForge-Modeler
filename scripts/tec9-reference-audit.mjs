@@ -79,7 +79,8 @@ try {
   if(workspace.activeModel.id!==projectId || !workspace.commandApi) throw new Error("Wrong project or command API unavailable");
   const referenceRun=await page.evaluate(async()=>{
     const execute=window.worldForgeCommandCenter.execute;
-    const confirmation=await execute({op:"MFG.REFERENCE.CONFIRM"});\n    const analysis=await execute({op:"REFERENCE.ANALYZE",observations:{
+    const confirmation=await execute({op:"MFG.REFERENCE.CONFIRM"});
+    const analysis=await execute({op:"REFERENCE.ANALYZE",observations:{
       "tec9-original-left":[
         "округлый верхний корпус с непрерывной верхней линией",
         "короткая открытая передняя секция без перфорированного кожуха",
