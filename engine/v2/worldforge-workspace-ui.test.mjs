@@ -44,6 +44,13 @@ test("material editing controls remain connected and texture PNG is sent to GitH
   assert.doesNotMatch(html, /a\.download='worldforge-material-/);
 });
 
+test("shared project catalog requests have a bounded timeout and cannot leave startup loading forever", () => {
+  assert.match(html, /async function fetchWorldForgeCatalogJson\(url,label,timeoutMs=12000\)/);
+  assert.match(html, /new AbortController\(\),timer=setTimeout\(\(\)=>controller\.abort\(\),timeoutMs\)/);
+  assert.match(html, /fetchWorldForgeCatalogJson\(WORLDFORGE_SHARED_PROJECTS_BASE\+"index\.json\?refresh="/);
+  assert.match(html, /Каталог будет доступен после восстановления связи с GitHub/);
+});
+
 test("canonical entry preserves the approved WorldForge V1.0 compact etalon", () => {
   const entry = readFileSync(resolve("index.html"), "utf8");
   assert.match(entry, /view=picker&amp;wfui=1\.0|view=picker&wfui=1\.0/);
