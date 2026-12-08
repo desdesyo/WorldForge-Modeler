@@ -1,7 +1,7 @@
 // SOLO WorldForge Reference Critic — deterministic visual QA for non-functional game props.
 // Compares registered reference/render silhouettes and audits named component geometry.
 // It deliberately reports measurable evidence; it does not pretend to be a semantic vision model.
-export const REFERENCE_CRITIC_VERSION = "1.0.0";
+export const REFERENCE_CRITIC_VERSION = "1.1.0";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 export function extractForegroundMask(imageData,{threshold=34}={}){
@@ -17,6 +17,31 @@ export function extractForegroundMask(imageData,{threshold=34}={}){
   }
   return {mask,width,height,bounds:count?{minX,minY,maxX:maxX+1,maxY:maxY+1}:null,foregroundPixels:count};
 }
+export function flipImageDataHorizontal(imageData){
+  const {data,width,height}=imageData;
+  if(!data||!width||!height||data.length!==width*height*4)throw new TypeError("Некорректный RGBA-кадр для зеркалирования.");
+  const flipped=new Uint8ClampedArray(data.length);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const source=(y*width+x)*4,destination=(y*width+(width-1-x))*4;
+    flipped[destination]=data[source];flipped[destination+1]=data[source+1];flipped[destination+2]=data[source+2];flipped[destination+3]=data[source+3];
+  }
+  return {width,height,data:flipped};
+}
+function cropForegroundMask(source,{ignoreStartFraction=0,ignoreEndFraction=0}={}){
+  if(!source?.bounds||(!ignoreStartFraction&&!ignoreEndFraction))return source;
+  const startFraction=clamp(ignoreStartFraction,0,.8),endFraction=clamp(ignoreEndFraction,0,.8);
+  if(startFraction+endFraction>=.9)throw new RangeError("Слишком большая исключённая область силуэта.");
+  const {width,height,bounds}=source,mask=new Uint8Array(source.mask);
+  const minX=bounds.minX,maxX=bounds.maxX,span=maxX-minX;
+  const keepStart=minX+Math.floor(span*startFraction),keepEnd=maxX-Math.floor(span*endFraction);
+  let left=width,top=height,right=-1,bottom=-1,count=0;
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const index=y*width+x;
+    if(x<keepStart||x>=keepEnd){mask[index]=0;continue;}
+    if(mask[index]){count++;left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}
+  }
+  return {...source,mask,foregroundPixels:count,bounds:count?{minX:left,minY:top,maxX:right+1,maxY:bottom+1}:null};
+}
 export function normalizeMask(source,size=192){
   if(!source?.bounds) throw new Error("На изображении не найден объект на контрастном фоне.");
   const {mask,width,height,bounds}=source, out=new Uint8Array(size*size);
@@ -29,10 +54,11 @@ export function normalizeMask(source,size=192){
   }
   return out;
 }
-export function compareReferenceFrames(referenceImageData,renderImageData,{size=192,threshold=34}={}){
-  const referenceForeground=extractForegroundMask(referenceImageData,{threshold});
+export function compareReferenceFrames(referenceImageData,renderImageData,{size=192,threshold=34,flipReferenceX=false,ignoreStartFraction=0,ignoreEndFraction=0}={}){
+  const orientedReference=flipReferenceX?flipImageDataHorizontal(referenceImageData):referenceImageData;
+  const referenceForeground=cropForegroundMask(extractForegroundMask(orientedReference,{threshold}),{ignoreStartFraction,ignoreEndFraction});
   if(!referenceForeground.bounds)throw new Error("Референс: объект не найден на контрастном фоне ("+referenceImageData.width+"×"+referenceImageData.height+", foreground "+referenceForeground.foregroundPixels+").");
-  const renderForeground=extractForegroundMask(renderImageData,{threshold});
+  const renderForeground=cropForegroundMask(extractForegroundMask(renderImageData,{threshold}),{ignoreStartFraction,ignoreEndFraction});
   if(!renderForeground.bounds)throw new Error("Кадр модели: объект не найден на контрастном фоне ("+renderImageData.width+"×"+renderImageData.height+", foreground "+renderForeground.foregroundPixels+").");
   const a=normalizeMask(referenceForeground,size);
   const b=normalizeMask(renderForeground,size);
@@ -40,7 +66,7 @@ export function compareReferenceFrames(referenceImageData,renderImageData,{size=
   for(let i=0;i<a.length;i++){const av=a[i]>0,bv=b[i]>0;if(av&&bv)intersection++;if(av||bv)union++;if(av&&!bv)refOnly++;if(bv&&!av)renderOnly++;}
   const iou=union?intersection/union:0;
   const report={
-    metric:"registered-silhouette-iou",iou,percent:Math.round(iou*1000)/10,
+    metric:"registered-silhouette-iou",orientationAdjusted:flipReferenceX,ignoredStartFraction:ignoreStartFraction,ignoredEndFraction:ignoreEndFraction,iou,percent:Math.round(iou*1000)/10,
     referenceMissingPercent:Math.round(refOnly/Math.max(1,union)*1000)/10,
     excessSilhouettePercent:Math.round(renderOnly/Math.max(1,union)*1000)/10,
     verdict:iou>=.88?"strong-match":iou>=.72?"review":"reject",
