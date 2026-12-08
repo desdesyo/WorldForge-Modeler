@@ -190,8 +190,13 @@ export function assertTec9ReferenceFirstAllowed({ modelId, op, evidence = {}, ge
 
 export function isTec9ReferenceWorkflowComplete(evidence = {}, modelId, geometrySignature = null) {
   const verification = evidence.referenceVerifications?.final;
+  const silhouette = evidence.referenceSilhouetteChecks?.final;
   return evidence.referenceAnalysis?.modelId === modelId &&
     evidence.referenceAlignment?.modelId === modelId &&
+    silhouette?.approved === true &&
+    silhouette.modelId === modelId &&
+    silhouette.geometrySignature === geometrySignature &&
+    silhouette.requiredViewIds?.length === 2 &&
     verification?.approved === true &&
     verification.modelId === modelId &&
     verification.geometrySignature === geometrySignature;
