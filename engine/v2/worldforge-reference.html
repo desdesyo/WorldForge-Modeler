@@ -1266,42 +1266,34 @@ async function captureTec9ProfileImageData(viewId){
  const savedClear=scene.clearColor.clone(),savedActiveCamera=scene.activeCamera,savedActiveCameras=scene.activeCameras?[...scene.activeCameras]:null,savedCameraLayerMask=camera.layerMask,savedRenderTargetsEnabled=scene.renderTargetsEnabled;
  const states=scene.meshes.map(mesh=>({mesh,enabled:mesh.isEnabled?.()!==false,visible:mesh.isVisible,visibility:mesh.visibility,material:mesh.material,layerMask:mesh.layerMask}));
  const meshSet=new Set(meshes),flat=new B.StandardMaterial('tec9-silhouette-flat-'+Date.now(),scene);
- const hierarchyNodes=[root,...root.getDescendants(false)];let ancestor=root.parent;while(ancestor){hierarchyNodes.push(ancestor);ancestor=ancestor.parent;}
- const hierarchyStates=[...new Map(hierarchyNodes.map(node=>[node.uniqueId,node])).values()].map(node=>({node,enabled:node.isEnabled?.()!==false,isVisible:node.isVisible,visibility:node.visibility}));
  flat.disableLighting=true;flat.diffuseColor=new B.Color3(1,1,1);flat.emissiveColor=new B.Color3(1,1,1);flat.specularColor=new B.Color3(0,0,0);flat.backFaceCulling=false;flat.alpha=1;
  try{
-  for(const state of hierarchyStates){state.node.setEnabled?.(true);if('isVisible' in state.node)state.node.isVisible=true;if('visibility' in state.node)state.node.visibility=1;}
   for(const state of states){
    const mesh=state.mesh;
-   if(!meshSet.has(mesh)){mesh.setEnabled(false);continue;}
-   mesh.setEnabled(true);mesh.isVisible=true;mesh.visibility=1;mesh.layerMask=0x0FFFFFFF;mesh.material=flat;
+   if(!meshSet.has(mesh)){mesh.isVisible=false;mesh.visibility=0;continue;}
+   mesh.isVisible=true;mesh.visibility=1;mesh.layerMask=0x0FFFFFFF;mesh.material=flat;
   }
   scene.activeCameras=null;scene.activeCamera=camera;camera.layerMask=0x0FFFFFFF;scene.clearColor=new B.Color4(.025,.035,.055,1);
   camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.orthoLeft=-extent;camera.orthoRight=extent;camera.orthoTop=extent;camera.orthoBottom=-extent;
   camera.upVector.copyFrom(B.Vector3.Up());
   camera.setTarget(center);camera.alpha=viewId==='tec9-original-left'?Math.PI/2:Math.PI*1.5;camera.beta=Math.PI/2;camera.radius=Math.max(1,size.length()*2.2);
-  const width=512,height=512,rtt=new B.RenderTargetTexture('tec9-silhouette-'+viewId+'-'+Date.now(),{width,height},scene,false,true,B.Engine.TEXTURETYPE_UNSIGNED_BYTE,false,B.Texture.NEAREST_SAMPLINGMODE);
-  rtt.activeCamera=camera;rtt.renderList=null;rtt.clearColor=scene.clearColor.clone();rtt.ignoreCameraViewport=true;rtt.refreshRate=B.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;scene.renderTargetsEnabled=true;
-  let imageData;
-  try{
-   rtt.render(true);
-   const pixels=await rtt.readPixels(0,0,undefined,true);
-   if(!pixels||pixels.length!==width*height*4)throw new Error('RenderTargetTexture вернул неполный буфер пикселей.');
-   const flipped=new Uint8ClampedArray(pixels.length),rowBytes=width*4;
-   for(let y=0;y<height;y++)flipped.set(pixels.subarray((height-1-y)*rowBytes,(height-y)*rowBytes),y*rowBytes);
-   imageData=new ImageData(flipped,width,height);
-   if(new URLSearchParams(location.search).get('debugSilhouette')==='1'){
-    const debugCanvas=document.createElement('canvas');debugCanvas.width=width;debugCanvas.height=height;debugCanvas.getContext('2d').putImageData(imageData,0,0);
-    window.__TEC9_LAST_SILHOUETTE_DATA_URLS__=window.__TEC9_LAST_SILHOUETTE_DATA_URLS__||{};window.__TEC9_LAST_SILHOUETTE_DATA_URLS__[viewId]=debugCanvas.toDataURL('image/png');
-    window.__TEC9_CAPTURE_DEBUG__=window.__TEC9_CAPTURE_DEBUG__||{};
-    window.__TEC9_CAPTURE_DEBUG__[viewId]={sceneMeshes:scene.meshes.length,modelMeshes:meshes.length,matchedMeshes:scene.meshes.filter(mesh=>meshSet.has(mesh)).length,disabledHierarchyNodes:hierarchyStates.filter(item=>!item.enabled).map(item=>item.node.name),activeCamera:scene.activeCamera?.name||null,cameraName:camera.name||null,cameraClass:camera.getClassName?.()||null,activeCameraMatches:scene.activeCamera===camera,activeCameras:scene.activeCameras?.length||0,cameraLayerMask:camera.layerMask,renderTargetsEnabled:scene.renderTargetsEnabled,renderListMode:'all-visible',renderTargetWidth:width,renderTargetHeight:height,pixelBytes:pixels.length,firstMeshes:meshes.slice(0,4).map(mesh=>({name:mesh.name,enabled:mesh.isEnabled?.(),visible:mesh.isVisible,visibility:mesh.visibility,vertices:mesh.getTotalVertices?.(),renderingGroupId:mesh.renderingGroupId,layerMask:mesh.layerMask,material:mesh.material?.name,materialClass:mesh.material?.getClassName?.()}))};
-   }
-  }finally{rtt.dispose();}
-  return imageData;
+  const canvas=engine.getRenderingCanvas?.();if(!canvas)throw new Error('Нет canvas для контрольного кадра TEC-9.');
+  const dataUrl=await new Promise((resolve,reject)=>{
+   let settled=false,observer=null;const timer=setTimeout(()=>{if(!settled){settled=true;if(observer)scene.onAfterRenderObservable.remove(observer);reject(new Error('Таймаут чтения кадра TEC-9 после следующего кадра.'));}},15000);
+   observer=scene.onAfterRenderObservable.addOnce(()=>{
+    if(settled)return;settled=true;clearTimeout(timer);
+    try{resolve(canvas.toDataURL('image/png'));}catch(error){reject(new Error('Не удалось прочитать профильный canvas TEC-9: '+error.message));}
+   });
+  });
+  if(new URLSearchParams(location.search).get('debugSilhouette')==='1'){
+   window.__TEC9_LAST_SILHOUETTE_DATA_URLS__=window.__TEC9_LAST_SILHOUETTE_DATA_URLS__||{};window.__TEC9_LAST_SILHOUETTE_DATA_URLS__[viewId]=dataUrl;
+   window.__TEC9_CAPTURE_DEBUG__=window.__TEC9_CAPTURE_DEBUG__||{};
+   window.__TEC9_CAPTURE_DEBUG__[viewId]={sceneMeshes:scene.meshes.length,modelMeshes:meshes.length,matchedMeshes:scene.meshes.filter(mesh=>meshSet.has(mesh)).length,activeCamera:scene.activeCamera?.name||null,cameraName:camera.name||null,cameraClass:camera.getClassName?.()||null,activeCameraMatches:scene.activeCamera===camera,activeCameras:scene.activeCameras?.length||0,cameraLayerMask:camera.layerMask,canvasId:canvas.id,canvasWidth:canvas.width,canvasHeight:canvas.height,firstMeshes:meshes.slice(0,4).map(mesh=>({name:mesh.name,enabled:mesh.isEnabled?.(),visible:mesh.isVisible,visibility:mesh.visibility,vertices:mesh.getTotalVertices?.(),renderingGroupId:mesh.renderingGroupId,layerMask:mesh.layerMask,material:mesh.material?.name,materialClass:mesh.material?.getClassName?.()}))};
+  }
+  return await decodeWorldForgeImageData(dataUrl,'контрольного кадра '+viewId);
  }finally{
-  for(const state of states){if(state.mesh.isDisposed?.())continue;state.mesh.material=state.material;state.mesh.isVisible=state.visible;state.mesh.visibility=state.visibility;state.mesh.layerMask=state.layerMask;state.mesh.setEnabled(state.enabled);}
-  for(const state of hierarchyStates.reverse()){if(state.node.isDisposed?.())continue;if('isVisible' in state.node)state.node.isVisible=state.isVisible;if('visibility' in state.node)state.node.visibility=state.visibility;state.node.setEnabled?.(state.enabled);}
-  scene.clearColor=savedClear;scene.renderTargetsEnabled=savedRenderTargetsEnabled;scene.activeCameras=savedActiveCameras;scene.activeCamera=savedActiveCamera;camera.layerMask=savedCameraLayerMask;
+  for(const state of states){if(state.mesh.isDisposed?.())continue;state.mesh.material=state.material;state.mesh.isVisible=state.visible;state.mesh.visibility=state.visibility;state.mesh.layerMask=state.layerMask;if(state.mesh.isEnabled?.()!==state.enabled)state.mesh.setEnabled(state.enabled);}
+  scene.clearColor=savedClear;scene.activeCameras=savedActiveCameras;scene.activeCamera=savedActiveCamera;camera.layerMask=savedCameraLayerMask;
   camera.mode=savedCamera.mode;camera.orthoLeft=savedCamera.orthoLeft;camera.orthoRight=savedCamera.orthoRight;camera.orthoTop=savedCamera.orthoTop;camera.orthoBottom=savedCamera.orthoBottom;
   camera.upVector.copyFrom(savedCamera.upVector);camera.setTarget(savedCamera.target);camera.alpha=savedCamera.alpha;camera.beta=savedCamera.beta;camera.radius=savedCamera.radius;
   flat.dispose();
