@@ -14,3 +14,7 @@ test("reference critic can detect dark materials against a dark viewport when th
 });
 
 test("silhouette comparison identifies whether reference or model render is blank",()=>{const blank=frame(40,30,[0,0,0,0]);const valid=frame(40,30,[10,5,30,25]);assert.throws(()=>compareReferenceFrames(blank,valid),/Референс/);assert.throws(()=>compareReferenceFrames(valid,blank),/Кадр модели/);});
+
+test("left profile reference can be mirrored to the opposite model camera",()=>{const reference=frame(100,50,[10,10,30,40]);const model=frame(100,50,[70,10,90,40]);const result=compareReferenceFrames(reference,model,{flipReferenceX:true});assert.equal(result.iou,1);assert.equal(result.orientationAdjusted,true);});
+
+test("variant-specific front section can be excluded while comparing the shared body",()=>{const make=(front)=>{const data=new Uint8ClampedArray(100*50*4);for(let i=0;i<100*50;i++)data.set([8,12,18,255],i*4);for(let y=15;y<35;y++)for(let x=30;x<80;x++)data.set([220,220,220,255],(y*100+x)*4);for(let y=front[1];y<front[3];y++)for(let x=10;x<30;x++)data.set([220,220,220,255],(y*100+x)*4);return {data,width:100,height:50};};const reference=make([15,22]),model=make([28,35]);const raw=compareReferenceFrames(reference,model);const adjusted=compareReferenceFrames(reference,model,{ignoreStartFraction:.3});assert.ok(adjusted.iou>raw.iou);assert.equal(adjusted.iou,1);assert.equal(adjusted.ignoredStartFraction,.3);});
