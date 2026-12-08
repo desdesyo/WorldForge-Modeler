@@ -36,7 +36,7 @@ try {
   page.on("pageerror",error=>pageErrors.push(error.message));
   const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}`;
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:90000});
-  await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.id===${JSON.stringify(projectId)},null,{timeout:150000});
+  await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.id==="tec9-r4-authored-independent-v2",null,{timeout:150000});
   const workspace=await page.evaluate(()=>({
     activeModel:window.__WORLDFORGE_WORKSPACE__.activeModel,
     metadata:window.__WORLDFORGE_WORKSPACE__.getRemoteStateMetadata(),
