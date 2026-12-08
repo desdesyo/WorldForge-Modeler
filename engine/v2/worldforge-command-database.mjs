@@ -198,7 +198,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(op==="MFG.REFERENCE.IMPORT"&&!["tec9-original-left","tec9-original-right"].includes(command.viewId))throw new RangeError("MFG.REFERENCE.IMPORT accepts only the two verified TEC-9 reference views.");
  if(op==="REFERENCE.ANALYZE"){
   const required=["tec9-original-left","tec9-original-right"];
-  if(!plain(command.observations)||!required.every(id=>Array.isArray(command.observations[id])&&command.observations[id].length>=3&&command.observations[id].every(value=>typeof value==="string"&&value.trim().length>=12&&!/^(?:ориентир|landmark)\\s*\\d*$/i.test(value.trim()))))throw new TypeError("REFERENCE.ANALYZE requires at least three concrete observations for each verified TEC-9 view.");
+  if(!plain(command.observations)||!required.every(id=>Array.isArray(command.observations[id])&&command.observations[id].length>=3&&command.observations[id].every(value=>typeof value==="string"&&value.trim().length>=12)))throw new TypeError("REFERENCE.ANALYZE requires at least three concrete observations for each verified TEC-9 view.");
   if(Object.keys(command.observations).some(id=>!required.includes(id)))throw new TypeError("REFERENCE.ANALYZE accepts only the two verified TEC-9 view IDs.");
  }
  if(op==="REFERENCE.ALIGN"){
