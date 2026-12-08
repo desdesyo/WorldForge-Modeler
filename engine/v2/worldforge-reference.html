@@ -1278,9 +1278,15 @@ async function captureTec9ProfileImageData(viewId){
   camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.orthoLeft=-extent*aspect;camera.orthoRight=extent*aspect;camera.orthoTop=extent;camera.orthoBottom=-extent;
   camera.upVector.copyFrom(B.Vector3.Up());
   camera.setTarget(center);camera.alpha=viewId==='tec9-original-left'?Math.PI/2:Math.PI*1.5;camera.beta=Math.PI/2;camera.radius=Math.max(1,size.length()*2.2);
-  scene.render();
   const canvas=engine.getRenderingCanvas?.();if(!canvas)throw new Error('Нет canvas для контрольного кадра TEC-9.');
-  let dataUrl;try{dataUrl=canvas.toDataURL('image/png');}catch(error){throw new Error('Не удалось прочитать профильный canvas TEC-9: '+error.message);}
+  const dataUrl=await new Promise((resolve,reject)=>{
+   let settled=false,observer=null;const timer=setTimeout(()=>{if(!settled){settled=true;if(observer)scene.onAfterRenderObservable.remove(observer);reject(new Error('Таймаут чтения кадра TEC-9 после рендера.'));}},15000);
+   observer=scene.onAfterRenderObservable.addOnce(()=>{
+    if(settled)return;settled=true;clearTimeout(timer);
+    try{resolve(canvas.toDataURL('image/png'));}catch(error){reject(new Error('Не удалось прочитать профильный canvas TEC-9: '+error.message));}
+   });
+   try{scene.render();}catch(error){if(!settled){settled=true;clearTimeout(timer);scene.onAfterRenderObservable.remove(observer);reject(error);}}
+  });
   return await decodeWorldForgeImageData(dataUrl,'контрольного кадра '+viewId);
  }finally{
   for(const state of states){if(state.mesh.isDisposed?.())continue;state.mesh.material=state.material;state.mesh.isVisible=state.visible;state.mesh.visibility=state.visibility;state.mesh.setEnabled(state.enabled);}
