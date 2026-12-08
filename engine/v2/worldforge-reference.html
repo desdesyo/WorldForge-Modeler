@@ -1196,6 +1196,72 @@ function assertTec9ReferenceGate(op){
  return assertTec9ReferenceFirstAllowed({modelId:activeModelId,op,evidence:activeMfgEvidence,geometrySignature:tec9ReferenceGeometrySignature()});
 }
 function assertWorldForgeCommandGeometryStage(){if(getMandatoryModelingPipeline(activeModelId).enforcement==='blocking'&&!['blockout','high-poly'].includes(window.__WORLDFORGE_MFG_AUTOPILOT__?.currentStage))throw new Error('Команда изменения формы заблокирована автопилотом. Геометрию можно менять только на Blockout или High Poly.');assertTec9ReferenceGate('GEOMETRY.DEFORM');}
+
+async function decodeWorldForgeImageData(url,label){
+ const image=new Image();image.crossOrigin='anonymous';image.decoding='async';
+ await new Promise((resolve,reject)=>{let done=false;const timer=setTimeout(()=>{if(!done){done=true;reject(new Error('Таймаут загрузки '+label+'.'));}},12000);image.onload=()=>{if(!done){done=true;clearTimeout(timer);resolve();}};image.onerror=()=>{if(!done){done=true;clearTimeout(timer);reject(new Error('Не удалось загрузить '+label+'. Проверь доступность фотографии.'));}};image.src=url;});
+ const scale=Math.min(1,1024/Math.max(image.naturalWidth,image.naturalHeight));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+ const context=canvas.getContext('2d',{willReadFrequently:true});if(!context)throw new Error('Не удалось создать буфер изображения '+label+'.');
+ context.drawImage(image,0,0,canvas.width,canvas.height);
+ try{return context.getImageData(0,0,canvas.width,canvas.height);}catch(error){throw new Error('Браузер запретил чтение пикселей '+label+' (CORS). Загрузи фото в локальную библиотеку референсов и повтори проверку.');}
+}
+async function captureTec9ProfileImageData(viewId){
+ const root=activeModelRoot;if(!root||root.isDisposed?.())throw new Error('Нет активной модели TEC-9.');
+ const meshes=mfgMeshes(root).filter(mesh=>mesh&&!mesh.isDisposed?.()&&(mesh.getTotalVertices?.()||0)>0);
+ if(!meshes.length)throw new Error('В TEC-9 нет отображаемой геометрии для сравнения.');
+ const alignment=activeMfgEvidence.referenceAlignment;
+ if(alignment?.axisMap?.length!=='x'||alignment?.axisMap?.height!=='y'||alignment?.axisMap?.width!=='z')throw new Error('Автосверка профиля пока поддерживает привязку длина=X, высота=Y, ширина=Z. Выполни REFERENCE.ALIGN с этой системой осей.');
+ const bounds=root.getHierarchyBoundingVectors(true),min=bounds.min,max=bounds.max;
+ const center=min.add(max).scale(.5),size=max.subtract(min),extent=Math.max(size.x,size.y)*.58;
+ if(!Number.isFinite(extent)||extent<=.001)throw new Error('Не удалось определить габариты профиля TEC-9.');
+ const savedCamera={alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:camera.target.clone(),mode:camera.mode,orthoLeft:camera.orthoLeft,orthoRight:camera.orthoRight,orthoTop:camera.orthoTop,orthoBottom:camera.orthoBottom,upVector:camera.upVector.clone()};
+ const savedClear=scene.clearColor.clone(),savedActiveCamera=scene.activeCamera;
+ const states=scene.meshes.map(mesh=>({mesh,enabled:mesh.isEnabled?.()!==false,visible:mesh.isVisible,visibility:mesh.visibility,material:mesh.material}));
+ const meshSet=new Set(meshes),flat=new B.StandardMaterial('tec9-silhouette-flat-'+Date.now(),scene);
+ flat.disableLighting=true;flat.diffuseColor=new B.Color3(1,1,1);flat.emissiveColor=new B.Color3(1,1,1);flat.specularColor=new B.Color3(0,0,0);flat.backFaceCulling=false;
+ try{
+  for(const state of states){
+   const mesh=state.mesh;
+   if(!meshSet.has(mesh)){mesh.setEnabled(false);continue;}
+   mesh.setEnabled(true);mesh.isVisible=true;mesh.visibility=1;mesh.material=flat;
+  }
+  scene.activeCamera=camera;scene.clearColor=new B.Color4(.025,.035,.055,1);
+  camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.orthoLeft=-extent;camera.orthoRight=extent;camera.orthoTop=extent;camera.orthoBottom=-extent;
+  camera.upVector.copyFrom(B.Vector3.Up());
+  camera.setTarget(center);camera.alpha=viewId==='tec9-original-left'?Math.PI/2:Math.PI*1.5;camera.beta=Math.PI/2;camera.radius=Math.max(1,size.length()*2.2);
+  const dataUrl=await new Promise((resolve,reject)=>{let done=false;const timer=setTimeout(()=>{if(!done){done=true;reject(new Error('Таймаут рендера профильного кадра TEC-9.'));}},15000);try{B.Tools.CreateScreenshotUsingRenderTarget(engine,camera,{width:512,height:512},value=>{if(!done){done=true;clearTimeout(timer);resolve(value);}},'image/png',1);}catch(error){clearTimeout(timer);done=true;reject(error);}});
+  return await decodeWorldForgeImageData(dataUrl,'контрольного кадра '+viewId);
+ }finally{
+  for(const state of states){if(state.mesh.isDisposed?.())continue;state.mesh.material=state.material;state.mesh.isVisible=state.visible;state.mesh.visibility=state.visibility;state.mesh.setEnabled(state.enabled);}
+  scene.clearColor=savedClear;scene.activeCamera=savedActiveCamera;
+  camera.mode=savedCamera.mode;camera.orthoLeft=savedCamera.orthoLeft;camera.orthoRight=savedCamera.orthoRight;camera.orthoTop=savedCamera.orthoTop;camera.orthoBottom=savedCamera.orthoBottom;
+  camera.upVector.copyFrom(savedCamera.upVector);camera.setTarget(savedCamera.target);camera.alpha=savedCamera.alpha;camera.beta=savedCamera.beta;camera.radius=savedCamera.radius;
+  flat.dispose();
+ }
+}
+function renderTec9SilhouetteDiagnostic(results){
+ const canvas=$('mfgSilhouetteDiagnostic'),status=$('mfgSilhouetteStatus');if(!canvas||!status)return;
+ const size=192,cell=384;canvas.width=cell*2;canvas.height=cell;
+ const context=canvas.getContext('2d');if(!context)throw new Error('Не удалось создать карту расхождений.');
+ context.fillStyle='#071225';context.fillRect(0,0,canvas.width,canvas.height);
+ for(let view=0;view<results.length;view++){
+  const result=results[view],pixels=context.createImageData(size,size);
+  for(let i=0;i<result.referenceMask.length;i++){
+   const ref=result.referenceMask[i]>0,model=result.renderMask[i]>0,offset=i*4;
+   if(ref&&model){pixels.data[offset]=235;pixels.data[offset+1]=235;pixels.data[offset+2]=235;}
+   else if(ref){pixels.data[offset]=255;pixels.data[offset+1]=72;pixels.data[offset+2]=72;}
+   else if(model){pixels.data[offset]=40;pixels.data[offset+1]=210;pixels.data[offset+2]=255;}
+   else{pixels.data[offset]=7;pixels.data[offset+1]=18;pixels.data[offset+2]=37;}
+   pixels.data[offset+3]=255;
+  }
+  const temp=document.createElement('canvas');temp.width=size;temp.height=size;temp.getContext('2d').putImageData(pixels,0,0);
+  context.imageSmoothingEnabled=false;context.drawImage(temp,view*cell,0,cell,cell);
+  context.fillStyle='#fff';context.font='bold 14px sans-serif';context.fillText(result.viewId==='tec9-original-left'?'ЛЕВЫЙ ПРОФИЛЬ':'ПРАВЫЙ ПРОФИЛЬ',view*cell+12,22);
+ }
+ canvas.style.display='block';
+ status.textContent='IoU: '+results.map(item=>(item.percent).toFixed(1)+'%').join(' / ')+' · порог 72%. Белый — совпадение, красный — отсутствует в модели, голубой — лишняя геометрия.';
+}
 function resolveWorldForgeCommandTargets(reference){
  const meshes=mfgMeshes(activeModelRoot),manifest=worldForgeCommandManifest(),token=String(reference||'').trim();
  if(!token)throw new Error('Target is empty.');
