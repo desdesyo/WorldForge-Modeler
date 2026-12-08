@@ -31,7 +31,7 @@ test("alignment requires a measured scale and unique axes",()=>{
  assert.throws(()=>createTec9ReferenceAlignment({modelId:analysis.modelId,analysis,lengthMm:330,axisMap:{length:"x",height:"x",width:"z"}}),/unique/);
 });
 test("verification is tied to both views and a geometry fingerprint",()=>{
- const {analysis,alignment}=prepared(),signature="hash-1";
+ const {analysis,alignment}=prepared(),signature="geometry-hash-1";
  const verification=createTec9ReferenceVerification({modelId:analysis.modelId,scope:"blockout",analysis,alignment,approvedViewIds:analysis.referenceIds,notes:{"tec9-original-left":"Profile checked","tec9-original-right":"Rear profile checked"},geometrySignature:signature});
  assert.equal(verification.approved,true);
  assert.throws(()=>createTec9ReferenceVerification({modelId:analysis.modelId,scope:"blockout",analysis,alignment,approvedViewIds:["tec9-original-left"],notes:{"tec9-original-left":"checked"},geometrySignature:signature}),/оба обязательных ракурса/);
@@ -41,11 +41,11 @@ test("geometry edits and snapshots are blocked until analysis, alignment and sta
  assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.DEFORM"}),/REFERENCE.ANALYZE/);
  const evidence={referenceAnalysis:analysis,referenceAlignment:alignment};
  assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.DEFORM",evidence}));
- assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"hash-1"}),/REFERENCE.VERIFY/);
- evidence.referenceVerifications={blockout:{approved:true,modelId,geometrySignature:"old"}};
- assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"new"}),/REFERENCE.VERIFY/);
- evidence.referenceVerifications.blockout.geometrySignature="hash-1";
- assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"hash-1"}));
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"geometry-hash-1"}),/REFERENCE.VERIFY/);
+ evidence.referenceVerifications={blockout:{approved:true,modelId,geometrySignature:"old-geometry-hash"}};
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"new-geometry-hash"}),/REFERENCE.VERIFY/);
+ evidence.referenceVerifications.blockout.geometrySignature="geometry-hash-1";
+ assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"geometry-hash-1"}));
 });
 test("non-TEC9 projects are not affected by TEC-9 policy",()=>{
  assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId:"cat-figurine",op:"GEOMETRY.DEFORM"}));
