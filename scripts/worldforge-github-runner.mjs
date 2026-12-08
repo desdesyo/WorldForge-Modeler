@@ -338,7 +338,7 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
     if (previousMetadata.metadata?.mfgCheckpoint) {
       previousMetadata.metadata.mfgCheckpoint.path = "versions/" + previousTag + ".checkpoint.json";
       previousMetadata.metadata.mfgCheckpoint.lowPolyAsset = existsSync(previousLowPoly) ? "versions/" + previousTag + ".low-poly.glb" : null;
-      await writeFile(previousJson, JSON.stringify(previousMetadata, null, 2) + "\\n");
+      await writeFile(previousJson, JSON.stringify(previousMetadata, null, 2) + "\n");
     }
   }
 
