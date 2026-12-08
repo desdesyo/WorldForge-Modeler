@@ -158,3 +158,13 @@ test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
  assert.ok(modelerHtml.includes("referenceSilhouetteChecks:activeMfgEvidence.referenceSilhouetteChecks||{}"));
  assert.ok(modelerHtml.includes("referenceSilhouetteChecks:activeMfgEvidence.referenceSilhouetteChecks||{}"));
 });
+
+
+test("shared TEC-9 projects can be opened in the full editable workspace, not only the read-only picker",()=>{
+ assert.ok(modelerHtml.includes("['picker','editor'].includes(view)"));
+ assert.ok(modelerHtml.includes("view==='picker'?'picker-only':'editor-mode'"));
+ assert.ok(modelerHtml.includes('id="viewerEditProject"'));
+ assert.ok(modelerHtml.includes('url.searchParams.set("view","editor")'));
+ assert.ok(modelerHtml.includes('url.searchParams.set("editProject",select.value)'));
+ assert.ok(modelerHtml.includes("openWorldForgeSharedProject(requestedSharedProjectId,requestedSharedVersion,!!sharedEditProjectId)"));
+});
