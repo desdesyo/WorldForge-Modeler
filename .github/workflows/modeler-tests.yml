@@ -16,7 +16,6 @@ jobs:
         with:
           node-version: 22
       - name: Syntax check modeler modules
-        run: |
-          for f in engine/v2/worldforge-*.mjs; do node --check "$f"; done
+        run: npm run check
       - name: Run modeler regression tests
         run: npm test

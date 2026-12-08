@@ -1,0 +1,48 @@
+name: WorldForge GitHub Runner
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'engine/v2/worldforge-reference.html'
+      - 'engine/v2/worldforge-modeling-pipeline.mjs'
+      - 'engine/v2/worldforge-mfg-workflow.mjs'
+      - 'scripts/worldforge-github-runner.mjs'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: worldforge-tec9-r4-main
+  cancel-in-progress: false
+
+jobs:
+  run-current-stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout MAIN
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install browser automation
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+
+      - name: Execute one verified WorldForge stage and checkpoint to MAIN
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node scripts/worldforge-github-runner.mjs

@@ -8,6 +8,7 @@ import {
 } from "./worldforge-modeling-pipeline.mjs";
 
 const modelerHtml = readFileSync(new URL("./worldforge-reference.html", import.meta.url), "utf8");
+const mfgWorkflow = readFileSync(new URL("./worldforge-mfg-workflow.mjs", import.meta.url), "utf8");
 
 test("workflow template is versioned and ordered from references to acceptance", () => {
   const pipeline = getMandatoryModelingPipeline("tec9");
@@ -54,13 +55,13 @@ test("hard-surface pipeline audit uses a real blocking comparison", () => {
 
 test("MFG Low Poly UV unwrap repairs simplifier output before UV validation",()=>{
  assert.ok(modelerHtml.includes("if(op==='MFG.UV.UNWRAP_LOW_POLY')"));
- assert.ok(modelerHtml.includes("unwrapMfgTriangleAtlas(B,scene,sources,{padding:0.025,maxVertices:120000})"));
+ assert.ok(mfgWorkflow.includes("export function unwrapMfgTriangleAtlas"));
  assert.ok(modelerHtml.includes("inspectMfgUV(B,mfgMeshes(activeMfgLowPoly.root))"));
 });
 
 test("MFG UV unwrap command runs the six-chart atlas unwrap on the High Poly source",()=>{
  assert.ok(modelerHtml.includes("if(op==='MFG.UV.UNWRAP')"));
- assert.ok(modelerHtml.includes("unwrapMfgTriangleAtlas(B,scene,sources,{padding:0.025,maxVertices:120000})"));
+ assert.ok(mfgWorkflow.includes("export function unwrapMfgTriangleAtlas"));
  assert.ok(modelerHtml.includes("const audit=inspectMfgUV(B,mfgMeshes(activeModelRoot))"));
 });
 

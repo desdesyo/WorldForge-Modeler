@@ -5,6 +5,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test engine/v2/worldforge-*.test.mjs",
-    "check": "node --check engine/v2/worldforge-reference-modeler.mjs && node --check engine/v2/worldforge-bridge.mjs"
+    "check": "for f in engine/v2/worldforge-*.mjs; do node --check \"$f\"; done"
   }
 }
