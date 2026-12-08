@@ -1274,10 +1274,13 @@ async function captureTec9ProfileImageData(viewId){
    mesh.setEnabled(true);mesh.isVisible=true;mesh.visibility=1;mesh.material=flat;
   }
   scene.activeCamera=camera;scene.clearColor=new B.Color4(.025,.035,.055,1);
-  camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.orthoLeft=-extent;camera.orthoRight=extent;camera.orthoTop=extent;camera.orthoBottom=-extent;
+  const renderWidth=Math.max(1,engine.getRenderWidth?.()||engine.getRenderingCanvas?.()?.width||512),renderHeight=Math.max(1,engine.getRenderHeight?.()||engine.getRenderingCanvas?.()?.height||512),aspect=renderWidth/renderHeight;
+  camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.orthoLeft=-extent*aspect;camera.orthoRight=extent*aspect;camera.orthoTop=extent;camera.orthoBottom=-extent;
   camera.upVector.copyFrom(B.Vector3.Up());
   camera.setTarget(center);camera.alpha=viewId==='tec9-original-left'?Math.PI/2:Math.PI*1.5;camera.beta=Math.PI/2;camera.radius=Math.max(1,size.length()*2.2);
-  const dataUrl=await new Promise((resolve,reject)=>{let done=false;const timer=setTimeout(()=>{if(!done){done=true;reject(new Error('Таймаут рендера профильного кадра TEC-9.'));}},15000);try{B.Tools.CreateScreenshotUsingRenderTarget(engine,camera,{width:512,height:512},value=>{if(!done){done=true;clearTimeout(timer);resolve(value);}},'image/png',1);}catch(error){clearTimeout(timer);done=true;reject(error);}});
+  scene.render();
+  const canvas=engine.getRenderingCanvas?.();if(!canvas)throw new Error('Нет canvas для контрольного кадра TEC-9.');
+  let dataUrl;try{dataUrl=canvas.toDataURL('image/png');}catch(error){throw new Error('Не удалось прочитать профильный canvas TEC-9: '+error.message);}
   return await decodeWorldForgeImageData(dataUrl,'контрольного кадра '+viewId);
  }finally{
   for(const state of states){if(state.mesh.isDisposed?.())continue;state.mesh.material=state.material;state.mesh.isVisible=state.visible;state.mesh.visibility=state.visibility;state.mesh.setEnabled(state.enabled);}
