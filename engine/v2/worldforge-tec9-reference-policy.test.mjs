@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,
+  createTec9ReferenceVerification,fingerprintTec9Geometry,assertTec9ReferenceFirstAllowed
+} from "./worldforge-tec9-reference-policy.mjs";
+const refs=[
+ {id:"tec9-original-left",url:"https://example.test/left.jpg"},
+ {id:"tec9-original-right",url:"https://example.test/right.jpg"}
+];
+const observations={
+ "tec9-original-left":["upper receiver silhouette","muzzle profile","grip and magazine junction"],
+ "tec9-original-right":["rear cap contour","sight rail profile","trigger guard outline"]
+};
+function prepared(){
+ const analysis=createTec9ReferenceAnalysis({modelId:"tec9-r4-authored-independent-v2",references:refs,observations});
+ const alignment=createTec9ReferenceAlignment({modelId:analysis.modelId,analysis,lengthMm:330,axisMap:{length:"x",height:"y",width:"z"}});
+ return {analysis,alignment};
+}
+test("TEC-9 inventory requires both named real reference views",()=>{
+ assert.equal(auditTec9ReferenceInventory(refs).passed,true);
+ assert.deepEqual(auditTec9ReferenceInventory(refs.slice(0,1)).missingViews,["tec9-original-right"]);
+});
+test("analysis requires three concrete observations for each reference view",()=>{
+ assert.throws(()=>createTec9ReferenceAnalysis({modelId:"tec9-r4",references:refs,observations:{...observations,"tec9-original-right":["one"]}}),/минимум три/);
+ assert.equal(prepared().analysis.referenceIds.length,2);
+});
+test("alignment requires a measured scale and unique axes",()=>{
+ const {analysis}=prepared();
+ assert.throws(()=>createTec9ReferenceAlignment({modelId:analysis.modelId,analysis,lengthMm:0,axisMap:{length:"x",height:"y",width:"z"}}),/positive/);
+ assert.throws(()=>createTec9ReferenceAlignment({modelId:analysis.modelId,analysis,lengthMm:330,axisMap:{length:"x",height:"x",width:"z"}}),/unique/);
+});
+test("verification is tied to both views and a geometry fingerprint",()=>{
+ const {analysis,alignment}=prepared(),signature="hash-1";
+ const verification=createTec9ReferenceVerification({modelId:analysis.modelId,scope:"blockout",analysis,alignment,approvedViewIds:analysis.referenceIds,notes:{"tec9-original-left":"Profile checked","tec9-original-right":"Rear profile checked"},geometrySignature:signature});
+ assert.equal(verification.approved,true);
+ assert.throws(()=>createTec9ReferenceVerification({modelId:analysis.modelId,scope:"blockout",analysis,alignment,approvedViewIds:["tec9-original-left"],notes:{"tec9-original-left":"checked"},geometrySignature:signature}),/оба обязательных ракурса/);
+});
+test("geometry edits and snapshots are blocked until analysis, alignment and stage review exist",()=>{
+ const {analysis,alignment}=prepared(),modelId=analysis.modelId;
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.DEFORM"}),/REFERENCE.ANALYZE/);
+ const evidence={referenceAnalysis:analysis,referenceAlignment:alignment};
+ assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.DEFORM",evidence}));
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"hash-1"}),/REFERENCE.VERIFY/);
+ evidence.referenceVerifications={blockout:{approved:true,modelId,geometrySignature:"old"}};
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"new"}),/REFERENCE.VERIFY/);
+ evidence.referenceVerifications.blockout.geometrySignature="hash-1";
+ assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"hash-1"}));
+});
+test("non-TEC9 projects are not affected by TEC-9 policy",()=>{
+ assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId:"cat-figurine",op:"GEOMETRY.DEFORM"}));
+});
+test("geometry fingerprint changes when vertex coordinates change",()=>{
+ const make=x=>({name:"receiver",getVerticesData:()=>[x,0,0],getIndices:()=>[0,1,2]});
+ assert.notEqual(fingerprintTec9Geometry([make(1)]),fingerprintTec9Geometry([make(2)]));
+});
