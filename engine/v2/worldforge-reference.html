@@ -1926,6 +1926,23 @@ async function refreshWorldForgeSharedProjects(){
  }catch(error){for(const target of [select,viewerSelect].filter(Boolean)){target.replaceChildren();const option=document.createElement("option");option.value="";option.textContent="Список недоступен";target.append(option);}label.textContent=error.message;return [];}
 }
 async function openWorldForgeSharedProject(projectId=null,versionOverride=null,editMode=false){
+ const loadStatus=$("viewerLoadStatus"),projectStatus=$("worldForgeSharedProjectStatus");
+ const setLoadStatus=(message,error=false)=>{if(loadStatus){loadStatus.className=error?"active error":"active";loadStatus.textContent=message;}if(error&&projectStatus)projectStatus.textContent=message;};
+ const timedFetch=async(url,label,timeoutMs=25000)=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
+  try{return await fetch(url,{cache:"no-store",signal:controller.signal});}
+  catch(error){if(controller.signal.aborted)throw new Error(label+": превышено время ожидания ("+Math.round(timeoutMs/1000)+" с). Проверь интернет и доступность GitHub.");throw new Error(label+": "+(error?.message||error));}
+  finally{clearTimeout(timer);}
+ };
+ const importWithTimeout=(promise,timeoutMs=45000)=>{
+  let timedOut=false,timer;
+  const guarded=promise.then(result=>{
+   if(timedOut){const lateNodes=[...new Set([...(result.transformNodes||[]),...(result.meshes||[])])];for(const node of lateNodes.reverse())if(node&&!node.isDisposed?.())node.dispose(false,true);return null;}
+   return result;
+  });
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{timedOut=true;reject(new Error("Babylon.js не завершил импорт GLB за "+Math.round(timeoutMs/1000)+" с. Возможна ошибка загрузчика или несовместимость файла."));},timeoutMs);});
+  return Promise.race([guarded,timeout]).finally(()=>clearTimeout(timer));
+ };
  const id=projectId||$("worldForgeSharedProjectSelect").value;
  if(projectId)$("worldForgeSharedProjectSelect").value=projectId;if(!id)throw new Error("Выбери опубликованный проект.");
  if(!/^[a-z0-9][a-z0-9._-]{2,63}$/i.test(id))throw new Error("Некорректный идентификатор проекта.");
@@ -1936,17 +1953,26 @@ async function openWorldForgeSharedProject(projectId=null,versionOverride=null,e
   const version=Number(selected);if(!Number.isInteger(version)||version<1)throw new Error("Некорректная версия проекта.");
   const versionName="v"+String(version).padStart(4,"0");assetPath="versions/"+versionName+".glb";metadataPath="versions/"+versionName+".json";versionLabel=String(version);
  }
- const [assetResponse,metadataResponse]=await Promise.all([fetch(base+assetPath+"?refresh="+Date.now(),{cache:"no-store"}),fetch(base+metadataPath+"?refresh="+Date.now(),{cache:"no-store"})]);
+ setLoadStatus("Подключаюсь к GitHub: "+id+"…");
+ const assetUrl=base+assetPath+"?refresh="+Date.now(),metadataUrl=base+metadataPath+"?refresh="+Date.now();
+ const assetResponse=await timedFetch(assetUrl,"Не удалось получить GLB");
  if(!assetResponse.ok)throw new Error("GLB проекта недоступен: HTTP "+assetResponse.status);
- const blob=await assetResponse.blob();if(blob.size<1000)throw new Error("Файл проекта не прошёл проверку GLB.");
- let metadata={};if(metadataResponse.ok)metadata=await metadataResponse.json();
- const loadStatus=$("viewerLoadStatus");if(loadStatus){loadStatus.className="active";loadStatus.textContent="Загружаю "+(metadata.name||id)+"…";}
+ setLoadStatus("Скачиваю модель "+id+"…");
+ const blob=await assetResponse.blob();if(blob.size<1000)throw new Error("Файл проекта не прошёл проверку GLB (размер меньше 1 КБ).");
+ let metadata={};
+ try{const metadataResponse=await timedFetch(metadataUrl,"Не удалось получить метаданные",12000);if(metadataResponse.ok)metadata=await metadataResponse.json();}
+ catch(error){console.warn("[WorldForge] Метаданные недоступны, использую значения по умолчанию:",error);}
  if(editMode){
   const bytes=new Uint8Array(await blob.arrayBuffer());let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
   await window.__WORLDFORGE_WORKSPACE__.importGLBBase64(btoa(binary),metadata.name||id,metadata.metadata||metadata);
  }else{
+  setLoadStatus("Импортирую геометрию GLB в Babylon.js…");
+  if(!B?.SceneLoader?.ImportMeshAsync)throw new Error("Babylon.js SceneLoader недоступен. Проверь загрузку babylonjs.loaders.min.js.");
   const objectUrl=URL.createObjectURL(blob);let imported;
-  try{imported=await B.SceneLoader.ImportMeshAsync(null,"",objectUrl,scene,undefined,".glb");}finally{URL.revokeObjectURL(objectUrl);}
+  try{imported=await importWithTimeout(B.SceneLoader.ImportMeshAsync(null,"",objectUrl,scene,progress=>{if(progress?.lengthComputable)setLoadStatus("Импортирую GLB… "+Math.round(progress.loaded/progress.total*100)+"%");} ,".glb"));}
+  catch(error){throw new Error("Ошибка импорта модели: "+(error?.message||error));}
+  finally{URL.revokeObjectURL(objectUrl);}
+  if(!imported)throw new Error("Импорт GLB был отменён по тайм-ауту.");
   const nodes=[...new Set([...(imported.transformNodes||[]),...(imported.meshes||[])])];
   const meshes=(imported.meshes||[]).filter(mesh=>mesh&&!mesh.isDisposed?.()&&(mesh.getTotalVertices?.()||0)>0);
   if(!meshes.length){for(const node of [...nodes].reverse())if(node&&!node.isDisposed?.())node.dispose(false,true);throw new Error("GLB импортирован, но не содержит отображаемой геометрии.");}
@@ -1991,7 +2017,7 @@ async function openWorldForgeSharedProject(projectId=null,versionOverride=null,e
 $("worldForgeRefreshSharedProjects")?.addEventListener("click",()=>refreshWorldForgeSharedProjects());
 $("worldForgeSharedProjectSelect")?.addEventListener("change",()=>refreshWorldForgeSharedVersions());
 $("worldForgeOpenSharedProject")?.addEventListener("click",()=>openWorldForgeSharedProject().catch(error=>{$("worldForgeSharedProjectStatus").textContent="Не удалось открыть проект: "+error.message;}));
-$("viewerOpenProject")?.addEventListener("click",async()=>{const button=$("viewerOpenProject"),select=$("viewerProjectSelect");if(!select?.value)return;button.disabled=true;try{await openWorldForgeSharedProject(select.value,"latest",false);}catch(error){const loadStatus=$("viewerLoadStatus");if(loadStatus){loadStatus.className="active error";loadStatus.textContent="Не удалось открыть проект: "+error.message;}const sharedStatus=$("worldForgeSharedProjectStatus");if(sharedStatus)sharedStatus.textContent="Не удалось открыть проект: "+error.message;}finally{button.disabled=false;}});
+$("viewerOpenProject")?.addEventListener("click",async()=>{const button=$("viewerOpenProject"),select=$("viewerProjectSelect");if(!select?.value)return;button.disabled=true;try{await openWorldForgeSharedProject(select.value,"latest",false);}catch(error){const message="Не удалось открыть проект: "+(error?.message||error);const loadStatus=$("viewerLoadStatus");if(loadStatus){loadStatus.className="active error";loadStatus.textContent=message;}const sharedStatus=$("worldForgeSharedProjectStatus");if(sharedStatus)sharedStatus.textContent=message;console.error("[WorldForge] Project load failed:",error);}finally{button.disabled=false;}});
 window.__WORLDFORGE_SHARED_PROJECTS__={refresh:refreshWorldForgeSharedProjects,open:(id,version="latest")=>openWorldForgeSharedProject(id,version)};
 const sharedProjectQuery=new URLSearchParams(location.search),sharedProjectId=sharedProjectQuery.get("project"),sharedEditProjectId=sharedProjectQuery.get("editProject");
 const requestedSharedProjectId=sharedEditProjectId||sharedProjectId,requestedSharedVersion=sharedProjectQuery.get("version")||"latest";
