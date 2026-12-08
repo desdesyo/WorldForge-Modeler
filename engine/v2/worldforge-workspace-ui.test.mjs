@@ -43,3 +43,16 @@ test("material editing controls remain connected and texture PNG is sent to GitH
   assert.match(html, /sendWorldForgePngToGithub\(exportTextureDataUrl\(currentModelTexture\),'worldforge-texture'\)/);
   assert.doesNotMatch(html, /a\.download='worldforge-material-/);
 });
+
+test("canonical entry opens the full authoring editor, not the read-only picker view", () => {
+  const entry = readFileSync(resolve("index.html"), "utf8");
+  assert.match(entry, /view=editor&amp;wfui=1\.1|view=editor&wfui=1\.1/);
+  assert.match(html, /const canonicalUi='1\.1'/);
+  assert.match(html, /params\.set\('view','editor'\)/);
+  assert.match(html, /classList\.add\('editor-mode'\)/);
+  assert.doesNotMatch(html, /document\.documentElement\.classList\.add\('picker-only'\)/);
+  assert.match(html, /setDrawerOpen\(true\)/);
+  for (const id of ["modelMaterialLayerSelect","addModelMaterialLayer","modelPaintTarget","toggleModelPaint","undoModelPaint","exportModelTexture","bakeModelUvAtlas","restoreModelUvAtlas","mfgGeometryTarget","mfgAddLiveModifier","mfgApplyLiveModifierStack"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+});
