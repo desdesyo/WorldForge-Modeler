@@ -1406,10 +1406,40 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   persistTec9ReferenceEvidence();renderMandatoryModelingPipeline();
   return {ok:true,modelId:activeModelId,alignment:activeMfgEvidence.referenceAlignment,requiredNextCommand:'AUTOPILOT.RUN_CURRENT_STAGE'};
  }
+ if(op==='REFERENCE.SILHOUETTE.CHECK'){
+  if(!/tec[-_]?9/i.test(String(activeModelId||'')))throw new Error('REFERENCE.SILHOUETTE.CHECK предназначена для проекта TEC-9.');
+  const stageByScope={blockout:'blockout','high-poly':'high-poly',final:'visual-review'};
+  assertMfgAutopilotStage(stageByScope[command.scope]);
+  if(command.scope==='final'&&(activeMfgEvidence.finalAudit?.complete!==true||activeMfgEvidence.finalAudit?.modelId!==activeModelId))throw new Error('Финальная автосверка доступна только после полного технического аудита и GLB round-trip.');
+  const remoteRefs=activeModelRoot.metadata?.worldForge?.mfgReferenceUrls||[];
+  const inventory=auditTec9ReferenceInventory(remoteRefs);
+  if(!inventory.passed||activeMfgEvidence.referenceSetVerified!==true)throw new Error('Для автосверки сначала подтверди оба профильных фото TEC-9.');
+  if(activeMfgEvidence.referenceAnalysis?.modelId!==activeModelId||activeMfgEvidence.referenceAlignment?.modelId!==activeModelId)throw new Error('Сначала выполни REFERENCE.ANALYZE и REFERENCE.ALIGN.');
+  try{
+   const results=[];
+   for(const viewId of ['tec9-original-left','tec9-original-right']){
+    const reference=remoteRefs.find(item=>item.id===viewId),referenceImage=await decodeWorldForgeImageData(reference.url||reference.sourceUrl,'референса '+viewId);
+    const renderImage=await captureTec9ProfileImageData(viewId);
+    const comparison=compareReferenceFrames(referenceImage,renderImage,{threshold:26,size:192});
+    results.push({viewId,...comparison});
+   }
+   const geometrySignature=tec9ReferenceGeometrySignature();
+   const evidence=createTec9SilhouetteEvidence({modelId:activeModelId,scope:command.scope,analysis:activeMfgEvidence.referenceAnalysis,alignment:activeMfgEvidence.referenceAlignment,geometrySignature,comparisons:results.map(item=>({viewId:item.viewId,iou:item.iou,percent:item.percent,referenceMissingPercent:item.referenceMissingPercent,excessSilhouettePercent:item.excessSilhouettePercent,verdict:item.verdict}))});
+   activeMfgEvidence.modelId=activeModelId;activeMfgEvidence.referenceSilhouetteChecks={...(activeMfgEvidence.referenceSilhouetteChecks||{}),[command.scope]:evidence};
+   if(!evidence.approved)delete activeMfgEvidence.referenceVerifications[command.scope];
+   persistTec9ReferenceEvidence();renderTec9SilhouetteDiagnostic(results);renderMandatoryModelingPipeline();
+   return {ok:true,passed:evidence.approved,modelId:activeModelId,scope:command.scope,threshold:evidence.threshold,minIoU:evidence.minIoU,comparisons:evidence.comparisons,geometrySignature,requiredNextCommand:evidence.approved?'REFERENCE.VERIFY':'GEOMETRY.DEFORM'};
+  }catch(error){
+   const status=$('mfgSilhouetteStatus');if(status)status.textContent='Автоматическая сверка остановлена без подтверждения: '+error.message;
+   throw error;
+  }
+ }
  if(op==='REFERENCE.VERIFY'){
   const stageByScope={blockout:'blockout','high-poly':'high-poly',final:'visual-review'};
   assertMfgAutopilotStage(stageByScope[command.scope]);
   if(command.scope==='final'&&(activeMfgEvidence.finalAudit?.complete!==true||activeMfgEvidence.finalAudit?.modelId!==activeModelId))throw new Error('Финальная сверка доступна только после полного технического аудита и GLB round-trip.');
+  const silhouette=activeMfgEvidence.referenceSilhouetteChecks?.[command.scope],currentSignature=tec9ReferenceGeometrySignature();
+  if(silhouette?.approved!==true||silhouette.modelId!==activeModelId||silhouette.geometrySignature!==currentSignature)throw new Error('Сначала выполни успешную REFERENCE.SILHOUETTE.CHECK для обоих профилей и текущей геометрии.');
   const verification=createTec9ReferenceVerification({modelId:activeModelId,scope:command.scope,analysis:activeMfgEvidence.referenceAnalysis,alignment:activeMfgEvidence.referenceAlignment,approvedViewIds:command.approvedViewIds,notes:command.notes,geometrySignature:tec9ReferenceGeometrySignature()});
   activeMfgEvidence.modelId=activeModelId;activeMfgEvidence.referenceVerifications={...(activeMfgEvidence.referenceVerifications||{}),[command.scope]:verification};
   if(command.scope==='final')activeMfgEvidence.visualReview={approved:true,modelId:activeModelId,approvedAt:verification.verifiedAt,reviewedViews:[...verification.approvedViewIds],basis:'reference-first-view-by-view-verification',geometrySignature:verification.geometrySignature};
