@@ -237,7 +237,27 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
     applied.push({ target: operation.target, vector: operation.vector, pivot: operation.pivot, bevel: operation.bevel || null, deform, bevelApplied: !!bevel, appliedStack });
   }
 
+  const inventoryAfterLocal = await execute({ op: "INSPECT.COMPONENT", target: "all" });
+  const localBounds = inventoryAfterLocal.components.reduce((acc, component) => {
+    const b = component.worldBounds; if (!b) return acc;
+    for (const axis of ["x", "y", "z"]) { acc.min[axis] = Math.min(acc.min[axis], b.min[axis]); acc.max[axis] = Math.max(acc.max[axis], b.max[axis]); }
+    return acc;
+  }, { min: { x: Infinity, y: Infinity, z: Infinity }, max: { x: -Infinity, y: -Infinity, z: -Infinity } });
+  const currentLength = localBounds.max.x - localBounds.min.x;
+  const referenceLength = 330 / 1000;
+  const referenceScale = referenceLength / currentLength;
+  if (!Number.isFinite(referenceScale) || referenceScale < .4 || referenceScale > .9) throw new Error("Reference scale is outside the safe TEC-9 range: " + referenceScale);
+  const modelPivot = { x: (localBounds.min.x + localBounds.max.x) / 2, y: (localBounds.min.y + localBounds.max.y) / 2, z: (localBounds.min.z + localBounds.max.z) / 2 };
+  for (const component of inventoryAfterLocal.components) {
+    const id = component.semantic?.id, b = component.worldBounds;
+    if (!id || !b) continue;
+    const pad = .001;
+    const region = { shape: "box", min: { x: b.min.x - pad, y: b.min.y - pad, z: b.min.z - pad }, max: { x: b.max.x + pad, y: b.max.y + pad, z: b.max.z + pad } };
+    await execute({ op: "GEOMETRY.DEFORM", target: id, space: "model", deformMode: "scale", region, vector: { x: referenceScale, y: referenceScale, z: referenceScale }, pivot: modelPivot, falloff: 0 });
+    await execute({ op: "GEOMETRY.STACK.APPLY" });
+  }
   const inventoryAfter = await execute({ op: "INSPECT.COMPONENT", target: "all" });
+
 
   const geometryAudit = await execute({ op: "AUDIT.GEOMETRY", target: "all" });
   const afterCheck = await execute({ op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
@@ -249,6 +269,9 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   }
 
   const improvement = afterCheck.minIoU - baseline.minIoU;
+  const finalBounds = inventoryAfter.components.reduce((acc, component) => { const b=component.worldBounds; if(!b)return acc; acc.minX=Math.min(acc.minX,b.min.x); acc.maxX=Math.max(acc.maxX,b.max.x); return acc; }, {minX:Infinity,maxX:-Infinity});
+  const finalLengthMm = (finalBounds.maxX-finalBounds.minX)*1000;
+  if (Math.abs(finalLengthMm-330)>2) throw new Error("Reference length check failed: " + finalLengthMm + " mm.");
   const auditPayload = geometryAudit.result || geometryAudit;
   const auditBlockers = auditPayload.blockers || auditPayload.issues || [];
   if (geometryAudit.ok === false || auditPayload.valid === false || auditBlockers.length) {
@@ -276,11 +299,11 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
     const cleanMetadata = stripLocal(metadata);
     cleanMetadata.worldForgeTec9ReferenceCopy = referenceCopy;
     return { glb, checkpoint: stripLocal(checkpoint), metadata: cleanMetadata };
-  }, { referenceCopy: { schema: "solo.worldforge.tec9-reference-copy/v1", status: afterCheck.passed ? "silhouette-passed-awaiting-manual-review" : "draft", baselineMinIoU: baseline.minIoU, afterMinIoU: afterCheck.minIoU, improvement, threshold: afterCheck.threshold, operations: applied.map(item => ({ target: item.target, vector: item.vector, bevel: item.bevelApplied ? item.bevel : null })), bevelWarnings, createdAt: new Date().toISOString() } });
+  }, { referenceCopy: { schema: "solo.worldforge.tec9-reference-copy/v1", status: afterCheck.passed ? "silhouette-passed-awaiting-manual-review" : "draft", baselineMinIoU: baseline.minIoU, afterMinIoU: afterCheck.minIoU, improvement, referenceLengthMm: 330, referenceScale, finalLengthMm, threshold: afterCheck.threshold, operations: applied.map(item => ({ target: item.target, vector: item.vector, bevel: item.bevelApplied ? item.bevel : null })), bevelWarnings, createdAt: new Date().toISOString() } });
   if (!model.glb?.base64 || model.checkpoint.modelId !== projectId) throw new Error("Reference-copy export does not match protected R4 project.");
   const after = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
-  const result = { completedStage: { action: "TEC9.REFERENCE.COPY" }, confirmation, analysis, alignment, baseline, afterCheck, improvement, geometryAudit, operations: applied, bevelWarnings };
-  await writeFile(path.join(artifactDir, "model-inspection.json"), JSON.stringify({ before, after, baseline, afterCheck, improvement, geometryAudit, inventoryBefore, inventoryAfter, operations: applied, bevelWarnings, pageErrors }, null, 2) + "\n");
+  const result = { completedStage: { action: "TEC9.REFERENCE.COPY" }, confirmation, analysis, alignment, baseline, afterCheck, improvement, referenceScale, finalLengthMm, geometryAudit, operations: applied, bevelWarnings };
+  await writeFile(path.join(artifactDir, "model-inspection.json"), JSON.stringify({ before, after, baseline, afterCheck, improvement, referenceScale, finalLengthMm, geometryAudit, inventoryBefore, inventoryAfter, operations: applied, bevelWarnings, pageErrors }, null, 2) + "\n");
   await persistMainCheckpoint({ model, before, after, result, pageErrors });
   await writeSummary({ status: "stage-saved", version: (Number(JSON.parse(await readFile(metadataFile, "utf8")).version) || 1), before, after, result, pageErrors });
   console.log("TEC-9 R4 reference-copy draft saved. IoU:", baseline.minIoU, "→", afterCheck.minIoU);
