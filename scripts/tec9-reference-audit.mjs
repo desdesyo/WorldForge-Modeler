@@ -108,6 +108,7 @@ try {
     diagnosticVisible:!!document.getElementById("mfgSilhouetteDiagnostic")&&getComputedStyle(document.getElementById("mfgSilhouetteDiagnostic")).display!=="none"
   }));
   if(silhouetteUi.diagnosticVisible)await page.locator("#mfgSilhouetteDiagnostic").screenshot({path:path.join(artifactDir,"silhouette-diagnostic.png")});
+  console.log("Silhouette UI:",silhouetteUi.status);
   await page.evaluate(()=>{
     const scene=window.__WORLDFORGE_WORKSPACE__.scene;
     const camera=scene.activeCamera;
