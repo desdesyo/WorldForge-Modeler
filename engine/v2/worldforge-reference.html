@@ -117,7 +117,7 @@ import {WORLDFORGE_MATERIAL_PRESETS,createProceduralMaterial,applyMaterialToMesh
 import {searchCommonsImages,lookupCommonsImageByTitle} from './worldforge-reference-search.mjs';
 import {listWorldForgeReferences,saveWorldForgeReferences} from './worldforge-reference-store.mjs?v=2-mfg-reference-intake';
 import {evaluateModelMeshes,assertModelExportable,inspectMaterialQuality,inspectTransparentLayerIntersections,repairWorldForgeMaterials,repairWorldForgeGeometry,analyzeRenderedView} from './worldforge-quality-gate.mjs?v=16-explicit-foliage-category';
-import {compareReferenceFrames} from './worldforge-reference-critic.mjs?v=2-two-view-diagnostic';
+import {compareReferenceFrames} from './worldforge-reference-critic.mjs?v=3-labelled-mask-errors';
 import {TEC9_GEOMETRY_MUTATION_OPS,auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,assertTec9ReferenceFirstAllowed} from './worldforge-tec9-reference-policy.mjs?v=2-silhouette-gate';
 import {bakeStaticMeshesToAtlas,commitBakedReplacement,restoreBakedReplacement} from './worldforge-uv-baker.mjs?v=2-dynamic-texture-source';
 import {publishGeneratedAsset} from './worldforge-bridge.mjs?v=8-blueprint-contract';
