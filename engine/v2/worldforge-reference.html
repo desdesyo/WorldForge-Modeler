@@ -1244,7 +1244,7 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   const record={id:command.viewId,name:source.name,url:source.url,sourceUrl:source.url,sourceTitle:source.sourceTitle,referenceUse:'private-model-reference-only',addedAt:Date.now()};
   const next=[...existing.filter(item=>item.id!==command.viewId),record];
   activeModelRoot.metadata={...(activeModelRoot.metadata||{}),worldForge:{...(activeModelRoot.metadata?.worldForge||{}),mfgReferenceUrls:next}};
-  activeMfgEvidence.referenceSetVerified=false;activeMfgEvidence.referenceCount=0;activeMfgEvidence.referenceAnalysis=null;activeMfgEvidence.referenceAlignment=null;activeMfgEvidence.referenceVerifications={};activeMfgEvidence.visualReview=null;
+  activeMfgEvidence.modelId=activeModelId;activeMfgEvidence.referenceSetVerified=false;activeMfgEvidence.referenceCount=0;activeMfgEvidence.referenceAnalysis=null;activeMfgEvidence.referenceAlignment=null;activeMfgEvidence.referenceVerifications={};activeMfgEvidence.visualReview=null;
   persistTec9ReferenceEvidence();
   await renderMyReferenceGallery();
   const local=await listWorldForgeReferences();
