@@ -125,6 +125,166 @@ try {
   await new Promise(resolve => server.close(resolve));
 }
 
+
+async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile }) {
+  await mkdir(artifactDir, { recursive: true });
+  const referenceUrls = [
+    ["left", "https://images.guns.com/prod/2021/02/15/58-TEC-9-12712-1.jpg?imwidth=700"],
+    ["right", "https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg"]
+  ];
+  const localReferences = {};
+  for (const [side, url] of referenceUrls) {
+    const refPage = await context.newPage();
+    await refPage.goto(url, { waitUntil: "load", timeout: 60000 });
+    await refPage.waitForFunction(() => document.images.length > 0 && document.images[0].complete && document.images[0].naturalWidth > 0, null, { timeout: 30000 });
+    const file = path.join(artifactDir, `reference-${side}.png`);
+    await refPage.locator("img").first().screenshot({ path: file });
+    localReferences[side] = file;
+    await refPage.close();
+  }
+  await page.locator("#mfgLocalLeftReference").setInputFiles(localReferences.left);
+  await page.locator("#mfgLocalRightReference").setInputFiles(localReferences.right);
+  await page.waitForFunction(() => {
+    const refs = window.__WORLDFORGE_WORKSPACE__?.getRemoteStateMetadata?.().mfgReferenceUrls || [];
+    return refs.filter(item => item.localReferenceId).length === 2;
+  }, null, { timeout: 30000 });
+
+  const execute = async command => {
+    const response = await page.evaluate(async value => window.worldForgeCommandCenter.execute(value), command);
+    if (!response?.ok) throw new Error(`${command.op} failed: ${JSON.stringify(response)}`);
+    return response;
+  };
+  const confirmation = await execute({ op: "MFG.REFERENCE.CONFIRM" });
+  const analysis = await execute({ op: "REFERENCE.ANALYZE", observations: {
+    "tec9-original-left": [
+      "округлый верхний корпус с непрерывной верхней линией",
+      "короткая открытая передняя секция без перфорированного кожуха",
+      "наклонная полимерная рукоять и прямой съёмный магазин"
+    ],
+    "tec9-original-right": [
+      "округлый верхний корпус с тонким боковым швом и малыми крепёжными точками",
+      "передний цилиндрический кожух с крупными круглыми отверстиями",
+      "прямой магазин и наклонная текстурированная рукоять"
+    ]
+  }});
+  const alignment = await execute({ op: "REFERENCE.ALIGN", lengthMm: 330, axisMap: { length: "x", height: "y", width: "z" } });
+  const autopilotBefore = await execute({ op: "AUTOPILOT.INSPECT" });
+  if (autopilotBefore.currentStage && autopilotBefore.currentStage !== "blockout") {
+    throw new Error("TEC-9 reference-copy pass requires blockout stage; current stage is " + autopilotBefore.currentStage);
+  }
+
+  const inventoryBefore = await execute({ op: "INSPECT.COMPONENT", target: "all" });
+  const componentMap = new Map((inventoryBefore.components || []).map(component => [component.semantic?.id, component]));
+  const baseline = await execute({ op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
+  if (!Number.isFinite(baseline.minIoU)) throw new Error("Baseline reference silhouette check did not produce an IoU score.");
+
+  const operations = [
+    { target: "tec9.magazine", vector: { x: .78, y: .86, z: .96 }, pivot: { x: -.0695, y: .028, z: 0 }, bevel: .003 },
+    { target: "tec9.magazine-floorplate", vector: { x: .78, y: .92, z: .96 }, pivot: { x: -.052, y: -.337, z: 0 }, bevel: .002 },
+    { target: "tec9.magazine-ribs", vector: { x: .78, y: .86, z: .48 }, pivot: { x: -.064, y: -.043, z: 0 } },
+    { target: "tec9.grip", vector: { x: .72, y: .92, z: .92 }, pivot: { x: .035, y: .06, z: 0 }, bevel: .004 },
+    { target: "tec9.grip-panels", vector: { x: .72, y: .92, z: .90 }, pivot: { x: .035, y: .06, z: 0 }, bevel: .002 },
+    { target: "tec9.grip-ribs", vector: { x: .72, y: .92, z: .55 }, pivot: { x: .035, y: .06, z: 0 } },
+    { target: "tec9.receiver", vector: { x: 1, y: .90, z: .95 }, pivot: { x: -.0115, y: .113, z: 0 }, bevel: .006 },
+    { target: "tec9.side-panels", vector: { x: .86, y: .72, z: .90 }, pivot: { x: -.008, y: .112, z: 0 }, bevel: .002 },
+    { target: "tec9.receiver-insets", vector: { x: .68, y: .70, z: .90 }, pivot: { x: .018, y: .112, z: 0 }, bevel: .0015 },
+    { target: "tec9.lower", vector: { x: .98, y: .90, z: .95 }, pivot: { x: .0085, y: .062, z: 0 }, bevel: .005 },
+    { target: "tec9.receiver-cap", vector: { x: 1.15, y: .85, z: .90 }, pivot: { x: .151, y: .109, z: 0 }, bevel: .004 },
+    { target: "tec9.shroud", vector: { x: 1.04, y: .86, z: .90 }, pivot: { x: -.2185, y: .112, z: 0 }, bevel: .008 },
+    { target: "tec9.shroud-panels", vector: { x: .96, y: .72, z: .90 }, pivot: { x: -.218, y: .112, z: 0 }, bevel: .002 },
+    { target: "tec9.shroud-vents", vector: { x: .98, y: .30, z: .80 }, pivot: { x: -.218, y: .112, z: 0 } },
+    { target: "tec9.muzzle", vector: { x: 1.50, y: .85, z: .85 }, pivot: { x: -.292, y: .111, z: 0 }, bevel: .003 },
+    { target: "tec9.sight-rail", vector: { x: .95, y: .75, z: .90 }, pivot: { x: -.0055, y: .1635, z: 0 }, bevel: .0015 },
+    { target: "tec9.rail-ribs", vector: { x: .95, y: .60, z: .90 }, pivot: { x: -.005, y: .174, z: 0 } },
+    { target: "tec9.front-sight", vector: { x: .90, y: .75, z: .85 }, pivot: { x: -.122, y: .173, z: 0 }, bevel: .001 },
+    { target: "tec9.rear-sight", vector: { x: .90, y: .75, z: .85 }, pivot: { x: .121, y: .169, z: 0 }, bevel: .001 },
+    { target: "tec9.fasteners", vector: { x: .75, y: .80, z: .75 }, pivot: { x: 0, y: .112, z: 0 }, bevel: .001 }
+  ];
+
+  const applied = [], bevelWarnings = [];
+  for (const operation of operations) {
+    const component = componentMap.get(operation.target);
+    if (!component?.worldBounds) throw new Error("Reference-copy target is missing from component inventory: " + operation.target);
+    const min = component.worldBounds.min, max = component.worldBounds.max, pad = .001;
+    const region = { shape: "box", min: { x: min.x - pad, y: min.y - pad, z: min.z - pad }, max: { x: max.x + pad, y: max.y + pad, z: max.z + pad } };
+    const deform = await execute({ op: "GEOMETRY.DEFORM", target: operation.target, space: "model", deformMode: "scale", region, vector: operation.vector, pivot: operation.pivot, falloff: 0 });
+    let bevel = null;
+    if (operation.bevel) {
+      try { bevel = await execute({ op: "GEOMETRY.BEVEL", target: operation.target, width: operation.bevel }); }
+      catch (error) { bevelWarnings.push({ target: operation.target, error: error.message }); }
+    }
+    const appliedStack = await execute({ op: "GEOMETRY.STACK.APPLY" });
+    applied.push({ target: operation.target, vector: operation.vector, pivot: operation.pivot, bevel: operation.bevel || null, deform, bevelApplied: !!bevel, appliedStack });
+  }
+
+  const inventoryAfter = await execute({ op: "INSPECT.COMPONENT", target: "all" });
+  const geometryAudit = await execute({ op: "AUDIT.GEOMETRY", target: "all" });
+  const afterCheck = await execute({ op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
+  const improvement = afterCheck.minIoU - baseline.minIoU;
+  const auditPayload = geometryAudit.result || geometryAudit;
+  const auditBlockers = auditPayload.blockers || auditPayload.issues || [];
+  if (geometryAudit.ok === false || auditPayload.valid === false || auditBlockers.length) {
+    throw new Error("Geometry audit blocked the reference-copy draft: " + JSON.stringify(geometryAudit));
+  }
+  if (!Number.isFinite(afterCheck.minIoU) || improvement < .025) {
+    throw new Error("Reference-copy pass did not improve the minimum silhouette IoU enough; baseline=" + baseline.minIoU + ", after=" + afterCheck.minIoU);
+  }
+
+  const frameCamera = async inventory => {
+    const components = inventory.components || [];
+    const bounds = components.reduce((acc, component) => {
+      const b = component.worldBounds; if (!b) return acc;
+      for (const axis of ["x", "y", "z"]) { acc.min[axis] = Math.min(acc.min[axis], b.min[axis]); acc.max[axis] = Math.max(acc.max[axis], b.max[axis]); }
+      return acc;
+    }, { min: { x: Infinity, y: Infinity, z: Infinity }, max: { x: -Infinity, y: -Infinity, z: -Infinity } });
+    const center = { x: (bounds.min.x + bounds.max.x) / 2, y: (bounds.min.y + bounds.max.y) / 2, z: (bounds.min.z + bounds.max.z) / 2 };
+    const size = { x: bounds.max.x - bounds.min.x, y: bounds.max.y - bounds.min.y, z: bounds.max.z - bounds.min.z };
+    await page.evaluate(({ center, size }) => {
+      const ws = window.__WORLDFORGE_WORKSPACE__, scene = ws.scene, B = window.BABYLON, camera = scene.activeCamera;
+      const canvas = scene.getEngine().getRenderingCanvas(), aspect = Math.max(.5, (canvas?.width || 1) / Math.max(1, canvas?.height || 1));
+      const extent = Math.max(size.y / 2, size.x / (2 * aspect)) * 1.15;
+      camera.mode = B.Camera.ORTHOGRAPHIC_CAMERA; camera.orthoLeft = -extent * aspect; camera.orthoRight = extent * aspect; camera.orthoTop = extent; camera.orthoBottom = -extent;
+      camera.setTarget(new B.Vector3(center.x, center.y, center.z)); camera.alpha = Math.PI * 1.5; camera.beta = Math.PI / 2; camera.radius = Math.max(1, Math.hypot(size.x, size.y, size.z) * 2.2);
+    }, { center, size });
+    await page.waitForTimeout(500);
+  };
+  await frameCamera(inventoryBefore);
+  await page.locator("#view").screenshot({ path: path.join(artifactDir, "model-before.png") });
+  await frameCamera(inventoryAfter);
+  await page.locator("#view").screenshot({ path: path.join(artifactDir, "model-after.png") });
+  const diagnostic = page.locator("#mfgSilhouetteDiagnostic");
+  if (await diagnostic.count() && await diagnostic.isVisible().catch(() => false)) {
+    await diagnostic.screenshot({ path: path.join(artifactDir, "silhouette-diagnostic.png") });
+  }
+
+  const model = await page.evaluate(async ({ referenceCopy }) => {
+    const workspace = window.__WORLDFORGE_WORKSPACE__;
+    const glb = await workspace.exportGLBBase64();
+    const checkpoint = await workspace.exportMfgCheckpoint();
+    const metadata = workspace.getRemoteStateMetadata();
+    const stripLocal = value => {
+      if (Array.isArray(value)) return value.map(stripLocal);
+      if (value && typeof value === "object") {
+        const out = {};
+        for (const [key, child] of Object.entries(value)) if (!["localReferenceId", "localReferenceDataUrl", "localReferenceBlob"].includes(key)) out[key] = stripLocal(child);
+        return out;
+      }
+      return value;
+    };
+    checkpoint.lowPolyBase64 = undefined;
+    const cleanMetadata = stripLocal(metadata);
+    cleanMetadata.worldForgeTec9ReferenceCopy = referenceCopy;
+    return { glb, checkpoint: stripLocal(checkpoint), metadata: cleanMetadata };
+  }, { referenceCopy: { schema: "solo.worldforge.tec9-reference-copy/v1", status: afterCheck.passed ? "silhouette-passed-awaiting-manual-review" : "draft", baselineMinIoU: baseline.minIoU, afterMinIoU: afterCheck.minIoU, improvement, threshold: afterCheck.threshold, operations: applied.map(item => ({ target: item.target, vector: item.vector, bevel: item.bevelApplied ? item.bevel : null })), bevelWarnings, createdAt: new Date().toISOString() } });
+  if (!model.glb?.base64 || model.checkpoint.modelId !== projectId) throw new Error("Reference-copy export does not match protected R4 project.");
+  const after = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
+  const result = { completedStage: { action: "TEC9.REFERENCE.COPY" }, confirmation, analysis, alignment, baseline, afterCheck, improvement, geometryAudit, operations: applied, bevelWarnings };
+  await writeFile(path.join(artifactDir, "model-inspection.json"), JSON.stringify({ before, after, baseline, afterCheck, improvement, geometryAudit, inventoryBefore, inventoryAfter, operations: applied, bevelWarnings, pageErrors }, null, 2) + "\n");
+  await persistMainCheckpoint({ model, before, after, result, pageErrors });
+  await writeSummary({ status: "stage-saved", version: (Number(JSON.parse(await readFile(metadataFile, "utf8")).version) || 1), before, after, result, pageErrors });
+  console.log("TEC-9 R4 reference-copy draft saved. IoU:", baseline.minIoU, "→", afterCheck.minIoU);
+}
+
 async function persistMainCheckpoint({ model, before, after, result, pageErrors }) {
   await mkdir(path.join(projectDir, "versions"), { recursive: true });
   await mkdir(automationDir, { recursive: true });
