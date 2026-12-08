@@ -164,6 +164,7 @@ test("shared TEC-9 projects can be opened in the full editable workspace, not on
  assert.ok(modelerHtml.includes("['picker','editor'].includes(view)"));
  assert.ok(modelerHtml.includes("view==='picker'?'picker-only':'editor-mode'"));
  assert.ok(modelerHtml.includes('id="viewerEditProject"'));
+assert.ok(!modelerHtml.includes("editorModeNotice"), "editor mode must not add a separate banner or extra UI chrome");
  assert.ok(modelerHtml.includes('url.searchParams.set("view","editor")'));
  assert.ok(modelerHtml.includes('url.searchParams.set("editProject",select.value)'));
  assert.ok(modelerHtml.includes("openWorldForgeSharedProject(requestedSharedProjectId,requestedSharedVersion,!!sharedEditProjectId)"));
