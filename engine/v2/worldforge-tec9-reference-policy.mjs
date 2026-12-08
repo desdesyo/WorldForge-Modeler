@@ -6,7 +6,7 @@ export const TEC9_GEOMETRY_MUTATION_OPS = Object.freeze([
   "GEOMETRY.STACK.APPLY","GEOMETRY.STACK.DISCARD","GEOMETRY.STACK.REFRESH","GEOMETRY.DEFORM"
 ]);
 const plain = value => !!value && typeof value === "object" && !Array.isArray(value);
-const nonempty = value => typeof value === "string" && value.trim().length > 0;
+const nonempty = value => typeof value === "string" && value.trim().length >= 12 && !/^(?:ориентир|landmark)\\s*\\d*$/i.test(value.trim());
 const tec9 = modelId => /tec[-_]?9/i.test(String(modelId || ""));
 const exactViews = values => Array.isArray(values) &&
   TEC9_REQUIRED_REFERENCE_VIEWS.every(id => values.includes(id)) &&
@@ -135,7 +135,7 @@ export function assertTec9ReferenceFirstAllowed({ modelId, op, evidence = {}, ge
       throw new Error("TEC-9 заблокирован: текущая геометрия не прошла REFERENCE.VERIFY для этапа " + scope + ".");
     }
   }
-  if (op === "MFG.HIGH_POLY.SAVE" && evidence.referenceVerifications?.blockout?.approved !== true) {
+  if (op === "MFG.HIGH_POLY.SAVE" && (evidence.referenceVerifications?.blockout?.approved !== true || evidence.blockoutSnapshot?.referenceGeometrySignature !== evidence.referenceVerifications?.blockout?.geometrySignature)) {
     throw new Error("TEC-9 заблокирован: Blockout должен иметь отдельную сверку с референсами.");
   }
   if (op === "accept_artifact") {
