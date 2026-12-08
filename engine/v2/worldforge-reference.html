@@ -109,6 +109,7 @@ import {searchCommonsImages,lookupCommonsImageByTitle} from './worldforge-refere
 import {listWorldForgeReferences,saveWorldForgeReferences} from './worldforge-reference-store.mjs?v=2-mfg-reference-intake';
 import {evaluateModelMeshes,assertModelExportable,inspectMaterialQuality,inspectTransparentLayerIntersections,repairWorldForgeMaterials,repairWorldForgeGeometry,analyzeRenderedView} from './worldforge-quality-gate.mjs?v=16-explicit-foliage-category';
 import {compareReferenceFrames} from './worldforge-reference-critic.mjs?v=1';
+import {TEC9_GEOMETRY_MUTATION_OPS,auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,createTec9ReferenceVerification,fingerprintTec9Geometry,assertTec9ReferenceFirstAllowed} from './worldforge-tec9-reference-policy.mjs?v=1';
 import {bakeStaticMeshesToAtlas,commitBakedReplacement,restoreBakedReplacement} from './worldforge-uv-baker.mjs?v=2-dynamic-texture-source';
 import {publishGeneratedAsset} from './worldforge-bridge.mjs?v=8-blueprint-contract';
 import {createWorldForgeToolRegistry,runWorldForgePlan,CAT_FIGURINE_AUTONOMOUS_PLAN,WORLD_FORGE_EMPTY_ARGS} from './worldforge-agent-orchestrator.mjs?v=2';
@@ -120,7 +121,7 @@ import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
-import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=14-mfg-lowpoly-uv";
+import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=15-tec9-reference-lock";
 
 const $=id=>document.getElementById(id),trace=$('trace'),ctx=trace.getContext('2d'),status=$('status'),B=window.BABYLON;
 let worldForgeLearningStorePromise=null,worldForgeFeedbackCache=[];
@@ -747,19 +748,20 @@ function createProductionAgentRegistry(state){
   assertMfgAutopilotStage('references');
   const references=await listWorldForgeReferences().catch(()=>[]);
   const evidence=window.__WORLDFORGE_MFG_EVIDENCE__?.modelId===activeModelId?window.__WORLDFORGE_MFG_EVIDENCE__:activeMfgEvidence;
-  if(references.length<2||evidence.referenceSetVerified!==true)throw Error('MFG reference intake requires 2+ stored views and explicit user confirmation in the MFG Workbench.');
+  const inventory=auditTec9ReferenceInventory(activeModelRoot?.metadata?.worldForge?.mfgReferenceUrls||[]);
+  if(!inventory.passed||evidence.referenceSetVerified!==true||evidence.referenceAnalysis?.modelId!==activeModelId||evidence.referenceAlignment?.modelId!==activeModelId)throw Error('TEC-9 reference gate is blocking: confirm both profile photos, run REFERENCE.ANALYZE, then REFERENCE.ALIGN with measured scale and axes.');
   renderMandatoryModelingPipeline();return {ok:true,referenceCount:references.length,userConfirmed:true};
  });
  registry.register('verify_mfg_blockout',WORLD_FORGE_EMPTY_ARGS,async()=>{
   assertMfgAutopilotStage('blockout');
   const evidence=window.__WORLDFORGE_MFG_EVIDENCE__?.modelId===activeModelId?window.__WORLDFORGE_MFG_EVIDENCE__:activeMfgEvidence;
-  if(!evidence.blockoutSnapshot?.persisted||!evidence.blockoutSnapshot.meshCount)throw Error('Approve and save the Blockout in MFG Workbench before the agent continues.');
+  if(!evidence.blockoutSnapshot?.persisted||!evidence.blockoutSnapshot.meshCount||(/tec[-_]?9/i.test(String(activeModelId||''))&&evidence.blockoutSnapshot.referenceGeometrySignature!==evidence.referenceVerifications?.blockout?.geometrySignature))throw Error('Blockout requires a saved snapshot and a matching REFERENCE.VERIFY result for its exact geometry.');
   renderMandatoryModelingPipeline();return {ok:true,stage:'blockout',snapshotId:evidence.blockoutSnapshot.id,meshCount:evidence.blockoutSnapshot.meshCount,triangles:evidence.blockoutSnapshot.triangleCount};
  });
  registry.register('verify_mfg_high_poly',WORLD_FORGE_EMPTY_ARGS,async()=>{
   assertMfgAutopilotStage('high-poly');
   const evidence=window.__WORLDFORGE_MFG_EVIDENCE__?.modelId===activeModelId?window.__WORLDFORGE_MFG_EVIDENCE__:activeMfgEvidence;
-  if(!evidence.highPolySnapshot?.persisted||!evidence.highPolySnapshot.triangleCount||evidence.highPolySnapshot.geometryHash===evidence.blockoutSnapshot?.geometryHash)throw Error('Edit/refine the model after Blockout, then save a distinct High Poly Master in MFG Workbench.');
+  if(!evidence.highPolySnapshot?.persisted||!evidence.highPolySnapshot.triangleCount||evidence.highPolySnapshot.geometryHash===evidence.blockoutSnapshot?.geometryHash||(/tec[-_]?9/i.test(String(activeModelId||''))&&evidence.highPolySnapshot.referenceGeometrySignature!==evidence.referenceVerifications?.['high-poly']?.geometrySignature))throw Error('High Poly requires a distinct saved mesh and a matching REFERENCE.VERIFY result for its exact geometry.');
   renderMandatoryModelingPipeline();return {ok:true,stage:'high-poly-master',snapshotId:evidence.highPolySnapshot.id,meshCount:evidence.highPolySnapshot.meshCount,triangles:evidence.highPolySnapshot.triangleCount,geometryHash:evidence.highPolySnapshot.geometryHash};
  });
  registry.register('create_mfg_low_poly',WORLD_FORGE_EMPTY_ARGS,async()=>mfgCreateLowPolyOperation());
@@ -911,9 +913,9 @@ function renderMandatoryModelingPipeline(){
  const stages=pipeline.stages;
  const passed={
   method:!!activeModelRoot&&!!activeModelId&&!!activeModelRoot.metadata?.worldForge?.mfgMethod?.key,
-  references:evidence.referenceSetVerified===true&&Number(evidence.referenceCount||0)>=2,
-  blockout:!!evidence.blockoutSnapshot?.persisted&&!!evidence.blockoutSnapshot?.meshCount,
-  'high-poly':!!evidence.highPolySnapshot?.persisted&&evidence.highPolySnapshot.geometryHash!==evidence.blockoutSnapshot?.geometryHash,
+  references:evidence.referenceSetVerified===true&&Number(evidence.referenceCount||0)>=2&&(!/tec[-_]?9/i.test(String(activeModelId||''))||(evidence.referenceAnalysis?.modelId===activeModelId&&evidence.referenceAlignment?.modelId===activeModelId)),
+  blockout:!!evidence.blockoutSnapshot?.persisted&&!!evidence.blockoutSnapshot?.meshCount&&(!/tec[-_]?9/i.test(String(activeModelId||''))||evidence.blockoutSnapshot.referenceGeometrySignature===evidence.referenceVerifications?.blockout?.geometrySignature),
+  'high-poly':!!evidence.highPolySnapshot?.persisted&&evidence.highPolySnapshot.geometryHash!==evidence.blockoutSnapshot?.geometryHash&&(!/tec[-_]?9/i.test(String(activeModelId||''))||evidence.highPolySnapshot.referenceGeometrySignature===evidence.referenceVerifications?.['high-poly']?.geometrySignature),
   'low-poly':!!evidence.lowPoly?.root&&!evidence.lowPoly.root.isDisposed?.()&&evidence.lowPoly.outputTriangles>0&&evidence.lowPoly.outputTriangles<evidence.lowPoly.sourceTriangles,
   topology:evidence.topologyAudit?.passed===true,
   uv:evidence.uvAudit?.passed===true,
@@ -922,8 +924,8 @@ function renderMandatoryModelingPipeline(){
   'pipeline-audit':execution.mfgPipeline?.preflightComplete===true,
   'export-roundtrip':execution.published?.roundTrip?.passed===true,
   'final-audit':execution.mfgFinalPipeline?.complete===true,
-  'visual-review':evidence.visualReview?.approved===true&&evidence.visualReview?.modelId===activeModelId,
-  acceptance:execution.mfgFinalPipeline?.complete===true&&execution.accepted?.accepted===true&&evidence.visualReview?.approved===true
+  'visual-review':evidence.visualReview?.approved===true&&evidence.visualReview?.modelId===activeModelId&&(!/tec[-_]?9/i.test(String(activeModelId||''))||evidence.visualReview.geometrySignature===tec9ReferenceGeometrySignature()),
+  acceptance:execution.mfgFinalPipeline?.complete===true&&execution.accepted?.accepted===true&&evidence.visualReview?.approved===true&&(!/tec[-_]?9/i.test(String(activeModelId||''))||evidence.visualReview.geometrySignature===tec9ReferenceGeometrySignature())
  };
  host.replaceChildren();
  const heading=document.createElement('div');heading.textContent='Профиль: '+pipeline.profile+' · режим: '+pipeline.enforcement+' · версия '+pipeline.version;heading.style.cssText='margin:3px 0 7px;color:#c7d9ee;font-size:10px';host.append(heading);
@@ -1138,7 +1140,7 @@ $('mfgRefreshLiveModifierSource').addEventListener('click',()=>{try{if(!activeMf
 $('mfgValidateUV').addEventListener('click',()=>{try{mfgValidateUVOperation()}catch(error){mfgStatus('UV-проверка остановлена: '+error.message)}});
 $('mfgBake').addEventListener('click',async()=>{try{await mfgBakeOperation()}catch(error){mfgStatus('Bake не выполнен: '+error.message)}});
 $('mfgInspectPBR').addEventListener('click',()=>{try{mfgInspectPBROperation()}catch(error){mfgStatus('PBR-проверка остановлена: '+error.message)}});
-$('mfgApproveVisualSimilarity').addEventListener('click',()=>{try{if(!activeModelId)throw new Error('Сначала открой модель.');if(activeMfgEvidence.finalAudit?.complete!==true||activeMfgEvidence.finalAudit?.modelId!==activeModelId)throw new Error('Сначала пройди все технические этапы и GLB round-trip.');activeMfgEvidence.modelId=activeModelId;activeMfgEvidence.visualReview={approved:true,modelId:activeModelId,approvedAt:new Date().toISOString(),reviewedViews:['front','rear','left','right','top','oblique'],basis:'user-confirmed-reference-similarity'};window.__WORLDFORGE_MFG_EVIDENCE__=activeMfgEvidence;$('mfgVisualApprovalStatus').textContent='Визуальное сходство подтверждено вручную для '+activeModelId+'. Теперь повтори запуск Production Agent для финальной приёмки.';mfgStatus('Визуальная приёмка подтверждена пользователем. Финальный запуск теперь может пройти художественный gate.');}catch(error){$('mfgVisualApprovalStatus').textContent='Визуальная приёмка не подтверждена: '+error.message;mfgStatus('Визуальная приёмка заблокирована: '+error.message);}});
+$('mfgApproveVisualSimilarity').addEventListener('click',async()=>{try{if(!activeModelId)throw new Error('Сначала открой модель.');if(!/tec[-_]?9/i.test(String(activeModelId||'')))throw new Error('Для этой модели используйте её профиль визуальной приёмки.');await executeWorldForgeCommand({op:'REFERENCE.VERIFY',scope:'final',approvedViewIds:['tec9-original-left','tec9-original-right'],notes:{'tec9-original-left':'Пользователь вручную сравнил финальную геометрию с левым профильным референсом.','tec9-original-right':'Пользователь вручную сравнил финальную геометрию с правым профильным референсом.'}});$('mfgVisualApprovalStatus').textContent='Финальная сверка по обоим референсам записана. Теперь повтори запуск Production Agent для приёмки.';mfgStatus('REFERENCE.VERIFY: финальная геометрия сверена с обоими референсами.');}catch(error){$('mfgVisualApprovalStatus').textContent='Визуальная приёмка не подтверждена: '+error.message;mfgStatus('Визуальная приёмка заблокирована: '+error.message);}});
 refreshMfgMethodPanel();
 
 
@@ -1172,7 +1174,19 @@ function worldForgeCommandPartRecords(){
   return {id:semantic?.id||null,label:semantic?.label||mesh.name,meshName:mesh.name,aliases:semantic?.aliases||[],group:semantic?.group||null,uniqueId:mesh.uniqueId,vertices:mesh.getTotalVertices?.()||0,triangles:Math.floor((mesh.getTotalIndices?.()||0)/3),visible:mesh.isVisible!==false};
  });
 }
-function assertWorldForgeCommandGeometryStage(){if(getMandatoryModelingPipeline(activeModelId).enforcement==='blocking'&&!['blockout','high-poly'].includes(window.__WORLDFORGE_MFG_AUTOPILOT__?.currentStage))throw new Error('Команда изменения формы заблокирована автопилотом. Геометрию можно менять только на Blockout или High Poly.');}
+function tec9ReferenceGeometrySignature(){return fingerprintTec9Geometry(mfgMeshes(activeModelRoot));}
+function persistTec9ReferenceEvidence(){
+ if(!/tec[-_]?9/i.test(String(activeModelId||'')))return;
+ const world={...(activeModelRoot.metadata?.worldForge||{})};
+ world.mfgEvidence={...(world.mfgEvidence||{}),blockoutSnapshot:activeMfgEvidence.blockoutSnapshot||null,highPolySnapshot:activeMfgEvidence.highPolySnapshot||null,referenceSetVerified:activeMfgEvidence.referenceSetVerified===true,referenceCount:Number(activeMfgEvidence.referenceCount)||0,referenceAnalysis:activeMfgEvidence.referenceAnalysis||null,referenceAlignment:activeMfgEvidence.referenceAlignment||null,referenceVerifications:activeMfgEvidence.referenceVerifications||{},visualReview:activeMfgEvidence.visualReview||null};
+ activeModelRoot.metadata={...(activeModelRoot.metadata||{}),worldForge:world};
+ window.__WORLDFORGE_MFG_EVIDENCE__=activeMfgEvidence;
+}
+function assertTec9ReferenceGate(op){
+ if(!/tec[-_]?9/i.test(String(activeModelId||'')))return {allowed:true,required:false};
+ return assertTec9ReferenceFirstAllowed({modelId:activeModelId,op,evidence:activeMfgEvidence,geometrySignature:tec9ReferenceGeometrySignature()});
+}
+function assertWorldForgeCommandGeometryStage(){if(getMandatoryModelingPipeline(activeModelId).enforcement==='blocking'&&!['blockout','high-poly'].includes(window.__WORLDFORGE_MFG_AUTOPILOT__?.currentStage))throw new Error('Команда изменения формы заблокирована автопилотом. Геометрию можно менять только на Blockout или High Poly.');assertTec9ReferenceGate('GEOMETRY.DEFORM');}
 function resolveWorldForgeCommandTargets(reference){
  const meshes=mfgMeshes(activeModelRoot),manifest=worldForgeCommandManifest(),token=String(reference||'').trim();
  if(!token)throw new Error('Target is empty.');
@@ -1209,6 +1223,7 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
  const validation=validateWorldForgeCommand(command,{allowBatch:!nested}),op=validation.op;
  if(!activeModelRoot||!activeModelId)throw new Error('Открой модель перед отправкой команды.');
  const manifest=worldForgeCommandManifest();
+ if(TEC9_GEOMETRY_MUTATION_OPS.includes(op)||op==='MFG.BLOCKOUT.SAVE'||op==='MFG.HIGH_POLY.SAVE')assertTec9ReferenceGate(op);
  if(op==='MFG.REFERENCE.IMPORT'){
   const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__;if(!autopilot||autopilot.complete)throw new Error('Reference import is available only while the MFG pipeline is active.');
   const sources={
@@ -1266,15 +1281,21 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
  }
  if(op==='MFG.HIGH_POLY.SAVE'){
   assertMfgAutopilotStage('high-poly');
+  assertTec9ReferenceGate(op);
   await saveMfgStage('high-poly-master');
   const snapshot=activeMfgEvidence.highPolySnapshot;
+  if(/tec[-_]?9/i.test(String(activeModelId||'')))snapshot.referenceGeometrySignature=activeMfgEvidence.referenceVerifications?.['high-poly']?.geometrySignature;
+  persistTec9ReferenceEvidence();
   renderMandatoryModelingPipeline();
   return {ok:true,modelId:activeModelId,stage:'high-poly-master',snapshotId:snapshot.id,persisted:snapshot.persisted,meshCount:snapshot.meshCount,triangleCount:snapshot.triangleCount,geometryHash:snapshot.geometryHash};
  }
  if(op==='MFG.BLOCKOUT.SAVE'){
   assertMfgAutopilotStage('blockout');
+  assertTec9ReferenceGate(op);
   await saveMfgStage('blockout');
   const snapshot=activeMfgEvidence.blockoutSnapshot;
+  if(/tec[-_]?9/i.test(String(activeModelId||'')))snapshot.referenceGeometrySignature=activeMfgEvidence.referenceVerifications?.blockout?.geometrySignature;
+  persistTec9ReferenceEvidence();
   renderMandatoryModelingPipeline();
   return {ok:true,modelId:activeModelId,stage:'blockout',snapshotId:snapshot.id,persisted:snapshot.persisted,meshCount:snapshot.meshCount,triangleCount:snapshot.triangleCount,geometryHash:snapshot.geometryHash};
  }
@@ -1282,14 +1303,41 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__;if(!autopilot||autopilot.complete)throw new Error('Reference confirmation is available only while the MFG pipeline is active.');
   const localReferences=await listWorldForgeReferences();
   const remoteReferences=activeModelRoot?.metadata?.worldForge?.mfgReferenceUrls||[];
+  const inventory=auditTec9ReferenceInventory(remoteReferences);
+  if(!inventory.passed)throw new Error('Нельзя подтвердить набор TEC-9: обязательны оба проверенных профильных ракурса — слева и справа.');
   const references=[...localReferences,...remoteReferences];
-  if(references.length<2)throw new Error('Нельзя подтвердить набор: сохранено только '+references.length+' фото, требуется минимум два.');
   activeMfgEvidence.modelId=activeModelId;activeMfgEvidence.referenceSetVerified=true;activeMfgEvidence.referenceCount=references.length;
   window.__WORLDFORGE_MFG_EVIDENCE__=activeMfgEvidence;
-  activeModelRoot.metadata={...(activeModelRoot.metadata||{}),worldForge:{...(activeModelRoot.metadata?.worldForge||{}),mfgEvidence:{blockoutSnapshot:activeMfgEvidence.blockoutSnapshot||null,highPolySnapshot:activeMfgEvidence.highPolySnapshot||null,referenceSetVerified:true,referenceCount:references.length}}};
+  persistTec9ReferenceEvidence();
   mfgStatus('Референсы подтверждены командой: '+references.length+' сохранённых фото TEC-9.');
   renderMandatoryModelingPipeline();
   return {ok:true,modelId:activeModelId,referenceCount:references.length,userConfirmed:true,referenceNames:references.map(item=>item.name)};
+ }
+ if(op==='REFERENCE.ANALYZE'){
+  assertMfgAutopilotStage('references');
+  const remoteReferences=activeModelRoot?.metadata?.worldForge?.mfgReferenceUrls||[];
+  if(activeMfgEvidence.referenceSetVerified!==true)throw new Error('Сначала выполни MFG.REFERENCE.CONFIRM.');
+  activeMfgEvidence.referenceAnalysis=createTec9ReferenceAnalysis({modelId:activeModelId,references:remoteReferences,observations:command.observations});
+  activeMfgEvidence.referenceAlignment=null;activeMfgEvidence.referenceVerifications={};activeMfgEvidence.visualReview=null;
+  persistTec9ReferenceEvidence();renderMandatoryModelingPipeline();
+  return {ok:true,modelId:activeModelId,analysis:activeMfgEvidence.referenceAnalysis,requiredNextCommand:'REFERENCE.ALIGN'};
+ }
+ if(op==='REFERENCE.ALIGN'){
+  assertMfgAutopilotStage('references');
+  activeMfgEvidence.referenceAlignment=createTec9ReferenceAlignment({modelId:activeModelId,analysis:activeMfgEvidence.referenceAnalysis,lengthMm:command.lengthMm,axisMap:command.axisMap});
+  activeMfgEvidence.referenceVerifications={};activeMfgEvidence.visualReview=null;
+  persistTec9ReferenceEvidence();renderMandatoryModelingPipeline();
+  return {ok:true,modelId:activeModelId,alignment:activeMfgEvidence.referenceAlignment,requiredNextCommand:'AUTOPILOT.RUN_CURRENT_STAGE'};
+ }
+ if(op==='REFERENCE.VERIFY'){
+  const stageByScope={blockout:'blockout','high-poly':'high-poly',final:'visual-review'};
+  assertMfgAutopilotStage(stageByScope[command.scope]);
+  if(command.scope==='final'&&(activeMfgEvidence.finalAudit?.complete!==true||activeMfgEvidence.finalAudit?.modelId!==activeModelId))throw new Error('Финальная сверка доступна только после полного технического аудита и GLB round-trip.');
+  const verification=createTec9ReferenceVerification({modelId:activeModelId,scope:command.scope,analysis:activeMfgEvidence.referenceAnalysis,alignment:activeMfgEvidence.referenceAlignment,approvedViewIds:command.approvedViewIds,notes:command.notes,geometrySignature:tec9ReferenceGeometrySignature()});
+  activeMfgEvidence.modelId=activeModelId;activeMfgEvidence.referenceVerifications={...(activeMfgEvidence.referenceVerifications||{}),[command.scope]:verification};
+  if(command.scope==='final')activeMfgEvidence.visualReview={approved:true,modelId:activeModelId,approvedAt:verification.verifiedAt,reviewedViews:[...verification.approvedViewIds],basis:'reference-first-view-by-view-verification',geometrySignature:verification.geometrySignature};
+  persistTec9ReferenceEvidence();renderMandatoryModelingPipeline();
+  return {ok:true,modelId:activeModelId,verification,acceptedForStage:command.scope};
  }
  if(op==='AUTOPILOT.INSPECT'){
   renderMandatoryModelingPipeline();
@@ -2148,7 +2196,7 @@ async exportGLBBase64(){
  }
 },
 getRemoteStateMetadata(){
- return {modelName:activeModelRoot?.name||null,modelId:activeModelId||null,camera:{alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:{x:camera.target.x,y:camera.target.y,z:camera.target.z}},sourceMeshName:activeMfgLiveSource?.name||null,liveModifiers:activeMfgLiveStack?.modifiers||[],semanticModel:activeModelRoot?buildWorldForgeSemanticIndex():null,semanticHistory:activeModelRoot?.metadata?.worldForgeSemanticHistory||[],commandManifest:activeModelRoot?worldForgeCommandManifest():null,commandHistory:activeModelId?window.worldForgeCommandCenter?.history?.()||[]:[],mfgMethod:activeModelRoot?.metadata?.worldForge?.mfgMethod||null,mfgReferenceUrls:activeModelRoot?.metadata?.worldForge?.mfgReferenceUrls||[],mfgEvidence:activeMfgEvidence.modelId===activeModelId?{blockoutSnapshot:activeMfgEvidence.blockoutSnapshot||null,highPolySnapshot:activeMfgEvidence.highPolySnapshot||null,referenceSetVerified:activeMfgEvidence.referenceSetVerified===true,referenceCount:Number(activeMfgEvidence.referenceCount)||0}:null,spatialJoints:activeModelRoot?.metadata?.worldForgeJoints||[],spatialFrame:activeModelRoot?.metadata?.worldForgeSpatialFrame||{schema:"solo.worldforge.spatial/v1",handedness:"right",right:"+X",up:"+Y",forward:"+Z",units:"metres"}};
+ return {modelName:activeModelRoot?.name||null,modelId:activeModelId||null,camera:{alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:{x:camera.target.x,y:camera.target.y,z:camera.target.z}},sourceMeshName:activeMfgLiveSource?.name||null,liveModifiers:activeMfgLiveStack?.modifiers||[],semanticModel:activeModelRoot?buildWorldForgeSemanticIndex():null,semanticHistory:activeModelRoot?.metadata?.worldForgeSemanticHistory||[],commandManifest:activeModelRoot?worldForgeCommandManifest():null,commandHistory:activeModelId?window.worldForgeCommandCenter?.history?.()||[]:[],mfgMethod:activeModelRoot?.metadata?.worldForge?.mfgMethod||null,mfgReferenceUrls:activeModelRoot?.metadata?.worldForge?.mfgReferenceUrls||[],mfgEvidence:activeMfgEvidence.modelId===activeModelId?{blockoutSnapshot:activeMfgEvidence.blockoutSnapshot||null,highPolySnapshot:activeMfgEvidence.highPolySnapshot||null,referenceSetVerified:activeMfgEvidence.referenceSetVerified===true,referenceCount:Number(activeMfgEvidence.referenceCount)||0,referenceAnalysis:activeMfgEvidence.referenceAnalysis||null,referenceAlignment:activeMfgEvidence.referenceAlignment||null,referenceVerifications:activeMfgEvidence.referenceVerifications||{},visualReview:activeMfgEvidence.visualReview||null}:null,spatialJoints:activeModelRoot?.metadata?.worldForgeJoints||[],spatialFrame:activeModelRoot?.metadata?.worldForgeSpatialFrame||{schema:"solo.worldforge.spatial/v1",handedness:"right",right:"+X",up:"+Y",forward:"+Z",units:"metres"}};
 },
 async importGLBBase64(base64,name="WorldForge restored project",metadata={}){
  if(typeof base64!=="string"||base64.length<100||base64.length>90000000)throw new TypeError("Invalid persisted GLB payload.");
@@ -2164,7 +2212,7 @@ async importGLBBase64(base64,name="WorldForge restored project",metadata={}){
  importedRoot=root;activeModelRoot=root;activeModelId=metadata.modelId||"remote-restored";root.metadata={...(root.metadata||{}),worldForge:{...(root.metadata?.worldForge||{}),modelId:activeModelId}};
  if(metadata.mfgMethod)root.metadata={...(root.metadata||{}),worldForge:{...(root.metadata?.worldForge||{}),mfgMethod:metadata.mfgMethod}};
  if(Array.isArray(metadata.mfgReferenceUrls))root.metadata={...(root.metadata||{}),worldForge:{...(root.metadata?.worldForge||{}),mfgReferenceUrls:metadata.mfgReferenceUrls}};
- if(metadata.mfgEvidence&&typeof metadata.mfgEvidence==="object"){activeMfgEvidence={modelId:activeModelId,...metadata.mfgEvidence,referenceSetVerified:metadata.mfgEvidence.referenceSetVerified===true,referenceCount:Number(metadata.mfgEvidence.referenceCount)||0};window.__WORLDFORGE_MFG_EVIDENCE__=activeMfgEvidence;root.metadata={...(root.metadata||{}),worldForge:{...(root.metadata?.worldForge||{}),mfgEvidence:metadata.mfgEvidence}};}
+ if(metadata.mfgEvidence&&typeof metadata.mfgEvidence==="object"){activeMfgEvidence={modelId:activeModelId,...metadata.mfgEvidence,referenceSetVerified:metadata.mfgEvidence.referenceSetVerified===true,referenceCount:Number(metadata.mfgEvidence.referenceCount)||0,referenceVerifications:metadata.mfgEvidence.referenceVerifications||{}};window.__WORLDFORGE_MFG_EVIDENCE__=activeMfgEvidence;root.metadata={...(root.metadata||{}),worldForge:{...(root.metadata?.worldForge||{}),mfgEvidence:metadata.mfgEvidence}};}
  if(metadata.commandManifest?.schema===WORLDFORGE_COMMAND_SCHEMA){const manifest=createWorldForgeCommandManifest(activeModelId,metadata.commandManifest);worldForgeCommandManifests.set(activeModelId,manifest);try{localStorage.setItem(worldForgeCommandStorageKey(activeModelId),JSON.stringify(manifest));}catch{}}
  if(Array.isArray(metadata.commandHistory)){try{localStorage.setItem('worldforge-command-history:'+activeModelId,JSON.stringify(metadata.commandHistory.slice(-200)));}catch{}}
  repairWorldForgeMaterials(root.getChildMeshes(false));
