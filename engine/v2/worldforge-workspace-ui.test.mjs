@@ -44,15 +44,16 @@ test("material editing controls remain connected and texture PNG is sent to GitH
   assert.doesNotMatch(html, /a\.download='worldforge-material-/);
 });
 
-test("canonical entry opens the full authoring editor, not the read-only picker view", () => {
+test("canonical entry preserves the approved WorldForge V1.0 compact etalon", () => {
   const entry = readFileSync(resolve("index.html"), "utf8");
-  assert.match(entry, /view=editor&amp;wfui=1\.1|view=editor&wfui=1\.1/);
-  assert.match(html, /const canonicalUi='1\.1'/);
-  assert.match(html, /params\.set\('view','editor'\)/);
-  assert.match(html, /classList\.add\('editor-mode'\)/);
-  assert.doesNotMatch(html, /document\.documentElement\.classList\.add\('picker-only'\)/);
-  assert.match(html, /setDrawerOpen\(true\)/);
-  for (const id of ["modelMaterialLayerSelect","addModelMaterialLayer","modelPaintTarget","toggleModelPaint","undoModelPaint","exportModelTexture","bakeModelUvAtlas","restoreModelUvAtlas","mfgGeometryTarget","mfgAddLiveModifier","mfgApplyLiveModifierStack"]) {
+  assert.match(entry, /view=picker&amp;wfui=1\\.0|view=picker&wfui=1\\.0/);
+  assert.match(html, /const canonicalUi='1\\.0'/);
+  assert.match(html, /params\\.set\\('view','picker'\\)/);
+  assert.match(html, /classList\\.add\\('picker-only'\\)/);
+  assert.match(html, /setDrawerOpen\\(false\\)/);
+  assert.match(html, /WORLD FORGE VIEWER · V1\\.0 · ЭТАЛОН/);
+  for (const id of ["viewerProjectSelect","openPen","cameraFrameShift","fullscreenBtn","spinModelBtn","fillLightBtn","backgroundMode","inspectionPanel","inspectionPrev","inspectionNext","inspectionTour"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
+  assert.doesNotMatch(html, /WORLD FORGE EDITOR · V1\\.1/);
 });
