@@ -100,6 +100,7 @@ try {
     return {confirmation,analysis,alignment,autopilot,silhouette,silhouetteError,stageAfter:window.__WORLDFORGE_MFG_AUTOPILOT__||null};
   });
   const silhouetteFrames=await page.evaluate(()=>window.__TEC9_LAST_SILHOUETTE_DATA_URLS__||{});
+  const captureDebug=await page.evaluate(()=>window.__TEC9_CAPTURE_DEBUG__||{});
   for(const [viewId,dataUrl] of Object.entries(silhouetteFrames)){
     const encoded=dataUrl.split(",")[1];
     if(encoded)await writeFile(path.join(artifactDir,`silhouette-${viewId}.png`),Buffer.from(encoded,"base64"));
@@ -149,7 +150,7 @@ try {
     sceneMeshes:window.__WORLDFORGE_WORKSPACE__.scene.meshes.length,
     autopilot:window.__WORLDFORGE_MFG_AUTOPILOT__||null
   }));
-  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({workspace,localReferenceConfirmation,referenceRun,silhouetteUi,silhouetteFrameIds:Object.keys(silhouetteFrames),auditData,inventory,pageErrors},null,2)+"\n");
+  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({workspace,localReferenceConfirmation,referenceRun,silhouetteUi,silhouetteFrameIds:Object.keys(silhouetteFrames),captureDebug,auditData,inventory,pageErrors},null,2)+"\n");
   console.log("TEC-9 reference audit completed. No model geometry or project files were changed.");
   console.log("Reference comparison:",JSON.stringify(referenceRun.silhouette||{error:referenceRun.silhouetteError}));
   console.log(JSON.stringify({activeModel:workspace.activeModel,bounds:auditData.bounds,componentCount:inventory.components?.length,triangles:inventory.components?.reduce((sum,item)=>sum+(item.triangles||0),0),pageErrors},null,2));
