@@ -119,6 +119,7 @@ try {
   const captureDebug=await page.evaluate(()=>window.__TEC9_CAPTURE_DEBUG__||{});
   console.log("TEC-9 capture debug:",JSON.stringify(captureDebug));
   console.log("RenderTarget pixel diagnostics:",JSON.stringify(captureDebug));
+  console.log("DOM canvas diagnostics:",JSON.stringify(domDebug));
   for(const [viewId,dataUrl] of Object.entries(silhouetteFrames)){
     const encoded=dataUrl.split(",")[1];
     if(encoded)await writeFile(path.join(artifactDir,`silhouette-${viewId}.png`),Buffer.from(encoded,"base64"));
