@@ -177,6 +177,26 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   const componentMap = new Map((inventoryBefore.components || []).map(component => [component.semantic?.id, component]));
   const baseline = await execute({ op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   if (!Number.isFinite(baseline.minIoU)) throw new Error("Baseline reference silhouette check did not produce an IoU score.");
+  const frameCamera = async inventory => {
+    const components = inventory.components || [];
+    const bounds = components.reduce((acc, component) => {
+      const b = component.worldBounds; if (!b) return acc;
+      for (const axis of ["x", "y", "z"]) { acc.min[axis] = Math.min(acc.min[axis], b.min[axis]); acc.max[axis] = Math.max(acc.max[axis], b.max[axis]); }
+      return acc;
+    }, { min: { x: Infinity, y: Infinity, z: Infinity }, max: { x: -Infinity, y: -Infinity, z: -Infinity } });
+    const center = { x: (bounds.min.x + bounds.max.x) / 2, y: (bounds.min.y + bounds.max.y) / 2, z: (bounds.min.z + bounds.max.z) / 2 };
+    const size = { x: bounds.max.x - bounds.min.x, y: bounds.max.y - bounds.min.y, z: bounds.max.z - bounds.min.z };
+    await page.evaluate(({ center, size }) => {
+      const ws = window.__WORLDFORGE_WORKSPACE__, scene = ws.scene, B = window.BABYLON, camera = scene.activeCamera;
+      const canvas = scene.getEngine().getRenderingCanvas(), aspect = Math.max(.5, (canvas?.width || 1) / Math.max(1, canvas?.height || 1));
+      const extent = Math.max(size.y / 2, size.x / (2 * aspect)) * 1.15;
+      camera.mode = B.Camera.ORTHOGRAPHIC_CAMERA; camera.orthoLeft = -extent * aspect; camera.orthoRight = extent * aspect; camera.orthoTop = extent; camera.orthoBottom = -extent;
+      camera.setTarget(new B.Vector3(center.x, center.y, center.z)); camera.alpha = Math.PI * 1.5; camera.beta = Math.PI / 2; camera.radius = Math.max(1, Math.hypot(size.x, size.y, size.z) * 2.2);
+    }, { center, size });
+    await page.waitForTimeout(500);
+  };
+  await frameCamera(inventoryBefore);
+  await page.locator("#view").screenshot({ path: path.join(artifactDir, "model-before.png") });
 
   const operations = [
     { target: "tec9.magazine", vector: { x: .78, y: .86, z: .96 }, pivot: { x: -.0695, y: .028, z: 0 }, bevel: .003 },
@@ -218,6 +238,13 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   }
 
   const inventoryAfter = await execute({ op: "INSPECT.COMPONENT", target: "all" });
+  await frameCamera(inventoryAfter);
+  await page.locator("#view").screenshot({ path: path.join(artifactDir, "model-after.png") });
+  const diagnostic = page.locator("#mfgSilhouetteDiagnostic");
+  if (await diagnostic.count() && await diagnostic.isVisible().catch(() => false)) {
+    await diagnostic.screenshot({ path: path.join(artifactDir, "silhouette-diagnostic.png") });
+  }
+
   const geometryAudit = await execute({ op: "AUDIT.GEOMETRY", target: "all" });
   const afterCheck = await execute({ op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   const improvement = afterCheck.minIoU - baseline.minIoU;
@@ -228,33 +255,6 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   }
   if (!Number.isFinite(afterCheck.minIoU) || improvement < .025) {
     throw new Error("Reference-copy pass did not improve the minimum silhouette IoU enough; baseline=" + baseline.minIoU + ", after=" + afterCheck.minIoU);
-  }
-
-  const frameCamera = async inventory => {
-    const components = inventory.components || [];
-    const bounds = components.reduce((acc, component) => {
-      const b = component.worldBounds; if (!b) return acc;
-      for (const axis of ["x", "y", "z"]) { acc.min[axis] = Math.min(acc.min[axis], b.min[axis]); acc.max[axis] = Math.max(acc.max[axis], b.max[axis]); }
-      return acc;
-    }, { min: { x: Infinity, y: Infinity, z: Infinity }, max: { x: -Infinity, y: -Infinity, z: -Infinity } });
-    const center = { x: (bounds.min.x + bounds.max.x) / 2, y: (bounds.min.y + bounds.max.y) / 2, z: (bounds.min.z + bounds.max.z) / 2 };
-    const size = { x: bounds.max.x - bounds.min.x, y: bounds.max.y - bounds.min.y, z: bounds.max.z - bounds.min.z };
-    await page.evaluate(({ center, size }) => {
-      const ws = window.__WORLDFORGE_WORKSPACE__, scene = ws.scene, B = window.BABYLON, camera = scene.activeCamera;
-      const canvas = scene.getEngine().getRenderingCanvas(), aspect = Math.max(.5, (canvas?.width || 1) / Math.max(1, canvas?.height || 1));
-      const extent = Math.max(size.y / 2, size.x / (2 * aspect)) * 1.15;
-      camera.mode = B.Camera.ORTHOGRAPHIC_CAMERA; camera.orthoLeft = -extent * aspect; camera.orthoRight = extent * aspect; camera.orthoTop = extent; camera.orthoBottom = -extent;
-      camera.setTarget(new B.Vector3(center.x, center.y, center.z)); camera.alpha = Math.PI * 1.5; camera.beta = Math.PI / 2; camera.radius = Math.max(1, Math.hypot(size.x, size.y, size.z) * 2.2);
-    }, { center, size });
-    await page.waitForTimeout(500);
-  };
-  await frameCamera(inventoryBefore);
-  await page.locator("#view").screenshot({ path: path.join(artifactDir, "model-before.png") });
-  await frameCamera(inventoryAfter);
-  await page.locator("#view").screenshot({ path: path.join(artifactDir, "model-after.png") });
-  const diagnostic = page.locator("#mfgSilhouetteDiagnostic");
-  if (await diagnostic.count() && await diagnostic.isVisible().catch(() => false)) {
-    await diagnostic.screenshot({ path: path.join(artifactDir, "silhouette-diagnostic.png") });
   }
 
   const model = await page.evaluate(async ({ referenceCopy }) => {
