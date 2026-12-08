@@ -41,9 +41,9 @@ test("geometry edits and snapshots are blocked until analysis, alignment and sta
  assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.DEFORM"}),/REFERENCE.ANALYZE/);
  const evidence={referenceAnalysis:analysis,referenceAlignment:alignment};
  assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.DEFORM",evidence}));
- assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"geometry-hash-1"}),/REFERENCE.VERIFY/);
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"geometry-hash-1"}),/REFERENCE.SILHOUETTE.CHECK/);
  evidence.referenceVerifications={blockout:{approved:true,modelId,geometrySignature:"old-geometry-hash"}};
- assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"new-geometry-hash"}),/REFERENCE.VERIFY/);
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"new-geometry-hash"}),/REFERENCE.SILHOUETTE.CHECK/);
  evidence.referenceVerifications.blockout.geometrySignature="geometry-hash-1";
  assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"geometry-hash-1"}),/SILHOUETTE.CHECK/);
  evidence.referenceSilhouetteChecks={blockout:{approved:true,modelId,geometrySignature:"geometry-hash-1",requiredViewIds:["tec9-original-left","tec9-original-right"]}};
