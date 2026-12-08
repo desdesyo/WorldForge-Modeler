@@ -1,7 +1,7 @@
 // Persistent, typed command language for the WorldForge modeler.
 // Commands describe intent and parameters; the modeler owns the meaning and execution.
 export const WORLDFORGE_COMMAND_SCHEMA = "solo.worldforge.command/v1";
-export const WORLDFORGE_COMMAND_DB_VERSION = "1.2.0";
+export const WORLDFORGE_COMMAND_DB_VERSION = "1.3.0";
 
 const clone=value=>structuredClone(value);
 const plain=value=>!!value&&typeof value==="object"&&!Array.isArray(value);
@@ -67,7 +67,10 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"autopilot.inspect",command:"AUTOPILOT.INSPECT",label:"Проверить автопилот",category:"workflow",template:{op:"AUTOPILOT.INSPECT"},description:"Прочитать текущий этап MFG, подтверждённые проверки, оставшиеся этапы и разрешённое действие без изменения модели."},
  {id:"autopilot.run-current-stage",command:"AUTOPILOT.RUN_CURRENT_STAGE",label:"Выполнить текущий этап",category:"workflow",template:{op:"AUTOPILOT.RUN_CURRENT_STAGE"},description:"Выполнить только действие текущего разрешённого этапа и подтвердить его свидетельство; остановиться при ошибке или отсутствии подтверждения."},
  {id:"mfg.reference.import",command:"MFG.REFERENCE.IMPORT",label:"Добавить фото в MFG Workbench",category:"references",template:{op:"MFG.REFERENCE.IMPORT",viewId:"tec9-original-left"},description:"Импортировать один из двух проверенных фоторакурсов TEC-9 в локальную библиотеку MFG Workbench; принимает только фиксированные источники."},
- {id:"mfg.reference.confirm",command:"MFG.REFERENCE.CONFIRM",label:"Подтвердить набор референсов",category:"references",template:{op:"MFG.REFERENCE.CONFIRM"},description:"Подтвердить набор после проверки наличия минимум двух сохранённых фотографий."},
+ {id:"mfg.reference.confirm",command:"MFG.REFERENCE.CONFIRM",label:"Подтвердить набор референсов",category:"references",template:{op:"MFG.REFERENCE.CONFIRM"},description:"Подтвердить наличие двух обязательных профильных фотографий TEC-9."},
+ {id:"reference.analyze",command:"REFERENCE.ANALYZE",label:"Проанализировать референсы TEC-9",category:"references",template:{op:"REFERENCE.ANALYZE",observations:{"tec9-original-left":["ориентир 1","ориентир 2","ориентир 3"],"tec9-original-right":["ориентир 1","ориентир 2","ориентир 3"]}},description:"Зафиксировать минимум три конкретных визуальных ориентира отдельно для каждого проверенного фоторакурса. Без анализа геометрические команды заблокированы."},
+ {id:"reference.align",command:"REFERENCE.ALIGN",label:"Совместить референсы и масштаб",category:"references",template:{op:"REFERENCE.ALIGN",lengthMm:330,axisMap:{length:"x",height:"y",width:"z"}},description:"Привязать длину, высоту и ширину фотографий к осям модели по измеренному размеру. Без привязки геометрические команды заблокированы."},
+ {id:"reference.verify",command:"REFERENCE.VERIFY",label:"Проверить геометрию по фото",category:"references",template:{op:"REFERENCE.VERIFY",scope:"blockout",approvedViewIds:["tec9-original-left","tec9-original-right"],notes:{"tec9-original-left":"Сходство проверено","tec9-original-right":"Сходство проверено"}},description:"Зафиксировать отдельную визуальную сверку текущей геометрии с обоими референсами. Проверка привязана к fingerprint геометрии и сбрасывается при изменениях."},
  {id:"mfg.blockout.save",command:"MFG.BLOCKOUT.SAVE",label:"Сохранить текущий Blockout",category:"workflow",template:{op:"MFG.BLOCKOUT.SAVE"},description:"Сохранить текущую исходную геометрию R4 как отдельный Blockout snapshot, не меняя меши."},
  {id:"mfg.high-poly.save",command:"MFG.HIGH_POLY.SAVE",label:"Сохранить High Poly Master",category:"workflow",template:{op:"MFG.HIGH_POLY.SAVE"},description:"Сохранить отдельный High Poly Master только после реальных изменений геометрии относительно Blockout."},
  {id:"mfg.high-poly.reopen",command:"MFG.HIGH_POLY.REOPEN",label:"Повторно открыть High Poly",category:"workflow",template:{op:"MFG.HIGH_POLY.REOPEN"},description:"Вернуть этап High Poly для корректировки после сохранённого snapshot; сбросить только High Poly evidence, не меняя геометрию."},
@@ -104,6 +107,9 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "AUTOPILOT.RUN_CURRENT_STAGE":{status:"implemented",mutates:true,stage:"current-only"},
  "MFG.REFERENCE.IMPORT":{status:"implemented",mutates:true,stage:"references"},
  "MFG.REFERENCE.CONFIRM":{status:"implemented",mutates:true,stage:"references"},
+ "REFERENCE.ANALYZE":{status:"implemented",mutates:true,stage:"references"},
+ "REFERENCE.ALIGN":{status:"implemented",mutates:true,stage:"references"},
+ "REFERENCE.VERIFY":{status:"implemented",mutates:true,stage:["blockout","high-poly","visual-review"]},
  "MFG.BLOCKOUT.SAVE":{status:"implemented",mutates:true,stage:"blockout"},
  "MFG.HIGH_POLY.SAVE":{status:"implemented",mutates:true,stage:"high-poly"},
  "MFG.HIGH_POLY.REOPEN":{status:"implemented",mutates:true,stage:"low-poly-reopen"},
@@ -153,6 +159,9 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "AUTOPILOT.RUN_CURRENT_STAGE":[],
   "MFG.REFERENCE.IMPORT":["viewId"],
   "MFG.REFERENCE.CONFIRM":[],
+  "REFERENCE.ANALYZE":["observations"],
+  "REFERENCE.ALIGN":["lengthMm","axisMap"],
+  "REFERENCE.VERIFY":["scope","approvedViewIds","notes"],
   "MFG.BLOCKOUT.SAVE":[],
   "MFG.HIGH_POLY.SAVE":[],
   "MFG.HIGH_POLY.REOPEN":[],
@@ -187,6 +196,22 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
 
  if(cap.status!=="implemented")throw new Error(op+" заблокирована: "+cap.reason);
  if(op==="MFG.REFERENCE.IMPORT"&&!["tec9-original-left","tec9-original-right"].includes(command.viewId))throw new RangeError("MFG.REFERENCE.IMPORT accepts only the two verified TEC-9 reference views.");
+ if(op==="REFERENCE.ANALYZE"){
+  const required=["tec9-original-left","tec9-original-right"];
+  if(!plain(command.observations)||!required.every(id=>Array.isArray(command.observations[id])&&command.observations[id].length>=3&&command.observations[id].every(value=>typeof value==="string"&&value.trim())))throw new TypeError("REFERENCE.ANALYZE requires at least three concrete observations for each verified TEC-9 view.");
+  if(Object.keys(command.observations).some(id=>!required.includes(id)))throw new TypeError("REFERENCE.ANALYZE accepts only the two verified TEC-9 view IDs.");
+ }
+ if(op==="REFERENCE.ALIGN"){
+  if(!Number.isFinite(command.lengthMm)||command.lengthMm<=0)throw new RangeError("REFERENCE.ALIGN requires a measured positive lengthMm.");
+  const axes=command.axisMap;
+  if(!plain(axes)||!["length","height","width"].every(key=>["x","y","z"].includes(axes[key]))||new Set(["length","height","width"].map(key=>axes[key])).size!==3)throw new TypeError("REFERENCE.ALIGN axisMap must map length, height and width to unique x/y/z axes.");
+ }
+ if(op==="REFERENCE.VERIFY"){
+  const required=["tec9-original-left","tec9-original-right"];
+  if(!["blockout","high-poly","final"].includes(command.scope))throw new TypeError("REFERENCE.VERIFY scope must be blockout|high-poly|final.");
+  if(!Array.isArray(command.approvedViewIds)||required.some(id=>!command.approvedViewIds.includes(id))||new Set(command.approvedViewIds).size!==2)throw new TypeError("REFERENCE.VERIFY requires both verified TEC-9 views.");
+  if(!plain(command.notes)||!required.every(id=>typeof command.notes[id]==="string"&&command.notes[id].trim()))throw new TypeError("REFERENCE.VERIFY requires a separate visual comparison note for each view.");
+ }
  if(op==="BATCH.RUN"){
   if(!allowBatch)throw new Error("Вложенные BATCH.RUN запрещены.");
   if(!Array.isArray(command.commands)||!command.commands.length||command.commands.length>64)throw new RangeError("BATCH.RUN принимает от 1 до 64 команд.");
