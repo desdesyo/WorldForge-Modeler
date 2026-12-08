@@ -238,6 +238,9 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   }
 
   const inventoryAfter = await execute({ op: "INSPECT.COMPONENT", target: "all" });
+
+  const geometryAudit = await execute({ op: "AUDIT.GEOMETRY", target: "all" });
+  const afterCheck = await execute({ op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   await frameCamera(inventoryAfter);
   await page.locator("#view").screenshot({ path: path.join(artifactDir, "model-after.png") });
   const diagnostic = page.locator("#mfgSilhouetteDiagnostic");
@@ -245,8 +248,6 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
     await diagnostic.screenshot({ path: path.join(artifactDir, "silhouette-diagnostic.png") });
   }
 
-  const geometryAudit = await execute({ op: "AUDIT.GEOMETRY", target: "all" });
-  const afterCheck = await execute({ op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   const improvement = afterCheck.minIoU - baseline.minIoU;
   const auditPayload = geometryAudit.result || geometryAudit;
   const auditBlockers = auditPayload.blockers || auditPayload.issues || [];
