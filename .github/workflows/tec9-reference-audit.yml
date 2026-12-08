@@ -1,0 +1,44 @@
+name: TEC-9 Reference Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/tec9-reference-audit.mjs"
+      - ".github/workflows/tec9-reference-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tec9-reference-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout MAIN
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium automation
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Render R4 and both photo references
+        run: node scripts/tec9-reference-audit.mjs
+      - name: Upload reference comparison images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tec9-reference-audit
+          path: tec9-reference-audit/
+          if-no-files-found: warn
+          retention-days: 7
