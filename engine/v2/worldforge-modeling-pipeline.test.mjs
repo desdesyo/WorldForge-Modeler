@@ -152,6 +152,7 @@ test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
  assert.ok(modelerHtml.includes("createTec9SilhouetteEvidence"));
  assert.ok(modelerHtml.includes("captureTec9ProfileImageData"));
  assert.ok(modelerHtml.includes("canvas.toDataURL('image/png')"));
+ assert.ok(modelerHtml.includes("scene.onAfterRenderObservable.addOnce"));
  assert.ok(modelerHtml.includes("const renderWidth="));
  assert.ok(modelerHtml.includes("storeTec9LocalReference"));
  assert.ok(modelerHtml.includes("loadTec9ReferenceImageData"));
