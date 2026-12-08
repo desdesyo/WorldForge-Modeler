@@ -115,6 +115,36 @@ export function createTec9ReferenceVerification({ modelId, scope, analysis, alig
   };
 }
 
+
+export function createTec9SilhouetteEvidence({ modelId, scope, analysis, alignment, geometrySignature, comparisons } = {}) {
+  if (!tec9(modelId) || analysis?.modelId !== modelId || alignment?.modelId !== modelId ||
+      analysis?.policyVersion !== TEC9_REFERENCE_POLICY_VERSION || alignment?.policyVersion !== TEC9_REFERENCE_POLICY_VERSION) {
+    throw new Error("Сначала выполни REFERENCE.ANALYZE и REFERENCE.ALIGN для этого проекта TEC-9.");
+  }
+  if (!["blockout","high-poly","final"].includes(scope)) throw new RangeError("Silhouette scope must be blockout, high-poly or final.");
+  if (!nonempty(geometrySignature)) throw new TypeError("A current geometry signature is required.");
+  if (!Array.isArray(comparisons) || comparisons.length !== 2 ||
+      !TEC9_REQUIRED_REFERENCE_VIEWS.every(id => comparisons.some(item => item?.viewId === id))) {
+    throw new Error("Автосверка должна содержать оба профильных ракурса TEC-9.");
+  }
+  const normalized = comparisons.map(item => {
+    if (!Number.isFinite(item.iou) || item.iou < 0 || item.iou > 1) throw new RangeError("Silhouette IoU must be between 0 and 1.");
+    return { viewId: item.viewId, iou: item.iou, percent: Math.round(item.iou * 1000) / 10,
+      referenceMissingPercent: Number(item.referenceMissingPercent) || 0,
+      excessSilhouettePercent: Number(item.excessSilhouettePercent) || 0,
+      verdict: item.verdict || (item.iou >= .88 ? "strong-match" : item.iou >= .72 ? "review" : "reject") };
+  });
+  const minIoU = Math.min(...normalized.map(item => item.iou));
+  return {
+    policyVersion: TEC9_REFERENCE_POLICY_VERSION, modelId, scope,
+    geometrySignature, requiredViewIds: [...TEC9_REQUIRED_REFERENCE_VIEWS],
+    comparisons: normalized, minIoU, threshold: .72,
+    approved: normalized.every(item => item.iou >= .72),
+    checkedAt: new Date().toISOString(),
+    basis: "automated-registered-silhouette-iou"
+  };
+}
+
 export function assertTec9ReferenceFirstAllowed({ modelId, op, evidence = {}, geometrySignature = null } = {}) {
   if (!tec9(modelId)) return { allowed: true, required: false };
   const analysis = evidence.referenceAnalysis;
@@ -130,6 +160,11 @@ export function assertTec9ReferenceFirstAllowed({ modelId, op, evidence = {}, ge
   if (op === "MFG.BLOCKOUT.SAVE" || op === "MFG.HIGH_POLY.SAVE") {
     const scope = op === "MFG.BLOCKOUT.SAVE" ? "blockout" : "high-poly";
     const verification = evidence.referenceVerifications?.[scope];
+    const silhouette = evidence.referenceSilhouetteChecks?.[scope];
+    if (silhouette?.approved !== true || silhouette.modelId !== modelId ||
+        silhouette.geometrySignature !== geometrySignature || silhouette.requiredViewIds?.length !== 2) {
+      throw new Error("TEC-9 заблокирован: сначала REFERENCE.SILHOUETTE.CHECK по обоим фото; минимальный IoU должен быть не ниже 72%.");
+    }
     if (verification?.approved !== true || verification.modelId !== modelId ||
         verification.geometrySignature !== geometrySignature) {
       throw new Error("TEC-9 заблокирован: текущая геометрия не прошла REFERENCE.VERIFY для этапа " + scope + ".");
@@ -140,6 +175,11 @@ export function assertTec9ReferenceFirstAllowed({ modelId, op, evidence = {}, ge
   }
   if (op === "accept_artifact") {
     const verification = evidence.referenceVerifications?.final;
+    const silhouette = evidence.referenceSilhouetteChecks?.final;
+    if (silhouette?.approved !== true || silhouette.modelId !== modelId ||
+        silhouette.geometrySignature !== geometrySignature || silhouette.requiredViewIds?.length !== 2) {
+      throw new Error("TEC-9 нельзя принять: финальная геометрия не прошла REFERENCE.SILHOUETTE.CHECK по обоим фото с IoU не ниже 72%.");
+    }
     if (verification?.approved !== true || verification.modelId !== modelId ||
         verification.geometrySignature !== geometrySignature) {
       throw new Error("TEC-9 нельзя принять: финальная геометрия не прошла REFERENCE.VERIFY.");
