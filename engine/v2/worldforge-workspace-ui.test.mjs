@@ -46,14 +46,14 @@ test("material editing controls remain connected and texture PNG is sent to GitH
 
 test("canonical entry preserves the approved WorldForge V1.0 compact etalon", () => {
   const entry = readFileSync(resolve("index.html"), "utf8");
-  assert.match(entry, /view=picker&amp;wfui=1\\.0|view=picker&wfui=1\\.0/);
-  assert.match(html, /const canonicalUi='1\\.0'/);
-  assert.match(html, /params\\.set\\('view','picker'\\)/);
-  assert.match(html, /classList\\.add\\('picker-only'\\)/);
-  assert.match(html, /setDrawerOpen\\(false\\)/);
-  assert.match(html, /WORLD FORGE VIEWER · V1\\.0 · ЭТАЛОН/);
+  assert.match(entry, /view=picker&amp;wfui=1\.0|view=picker&wfui=1\.0/);
+  assert.match(html, /const canonicalUi='1\.0'/);
+  assert.match(html, /params\.set\('view','picker'\)/);
+  assert.match(html, /classList\.add\('picker-only'\)/);
+  assert.match(html, /setDrawerOpen\(false\)/);
+  assert.match(html, /WORLD FORGE VIEWER · V1\.0 · ЭТАЛОН/);
   for (const id of ["viewerProjectSelect","openPen","cameraFrameShift","fullscreenBtn","spinModelBtn","fillLightBtn","backgroundMode","inspectionPanel","inspectionPrev","inspectionNext","inspectionTour"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
-  assert.doesNotMatch(html, /WORLD FORGE EDITOR · V1\\.1/);
+  assert.doesNotMatch(html, /WORLD FORGE EDITOR · V1\.1/);
 });
