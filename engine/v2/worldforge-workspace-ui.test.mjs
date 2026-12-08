@@ -67,7 +67,7 @@ test("canonical entry preserves the approved WorldForge V1.0 compact etalon", ()
   const entry = readFileSync(resolve("index.html"), "utf8");
   assert.match(entry, /view=picker&amp;wfui=1\.0|view=picker&wfui=1\.0/);
   assert.match(html, /const canonicalUi='1\.0'/);
-  assert.match(html, /params\.set\("view","picker"\)/);
+  assert.match(html, /params\.set\([\'"]view[\'"],[\'"]picker[\'"]\)/);
   assert.match(html, /classList\.add\(view==='picker'\?'picker-only':'editor-mode'\)/);
   assert.match(html, /setDrawerOpen\(false\)/);
   assert.match(html, /WORLD FORGE VIEWER · V1\.0 · ЭТАЛОН/);
