@@ -123,7 +123,7 @@ test("AUTOPILOT.RUN_CURRENT_STAGE executes exactly one allowed stage without the
 });
 
 test("persistent typed command center is mounted in the independent modeler",()=>{
- assert.ok(modelerHtml.includes("worldforge-command-database.mjs?v=15-tec9-reference-lock"));
+ assert.ok(modelerHtml.includes("worldforge-command-database.mjs?v=16-tec9-silhouette-check"));
  assert.ok(modelerHtml.includes("window.worldForgeCommandCenter"));
  assert.ok(modelerHtml.includes("run_modeler_command"));
  assert.ok(modelerHtml.includes("commandManifest:activeModelRoot?worldForgeCommandManifest():null"));
@@ -139,7 +139,7 @@ test("persistent typed command center is mounted in the independent modeler",()=
 });
 
 test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
- assert.ok(modelerHtml.includes("worldforge-tec9-reference-policy.mjs?v=1"));
+ assert.ok(modelerHtml.includes("worldforge-tec9-reference-policy.mjs?v=2-silhouette-gate"));
  assert.ok(modelerHtml.includes("if(TEC9_GEOMETRY_MUTATION_OPS.includes(op)||op==='MFG.BLOCKOUT.SAVE'||op==='MFG.HIGH_POLY.SAVE')assertTec9ReferenceGate(op)"));
  assert.ok(modelerHtml.includes("if(op==='REFERENCE.ANALYZE')"));
  assert.ok(modelerHtml.includes("if(op==='REFERENCE.ALIGN')"));
@@ -148,4 +148,8 @@ test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
  assert.ok(modelerHtml.includes("snapshot.referenceGeometrySignature=activeMfgEvidence.referenceVerifications"));
  assert.ok(modelerHtml.includes("assertWorldForgeCommandGeometryStage();"));
  assert.ok(modelerHtml.includes("auditTec9ReferenceInventory(remoteReferences)"));
+ assert.ok(modelerHtml.includes("if(op==='REFERENCE.SILHOUETTE.CHECK')"));
+ assert.ok(modelerHtml.includes("createTec9SilhouetteEvidence"));
+ assert.ok(modelerHtml.includes("captureTec9ProfileImageData"));
+ assert.ok(modelerHtml.includes("referenceSilhouetteChecks:activeMfgEvidence.referenceSilhouetteChecks||{}"));
 });
