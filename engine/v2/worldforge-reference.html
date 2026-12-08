@@ -1266,8 +1266,11 @@ async function captureTec9ProfileImageData(viewId){
  const savedClear=scene.clearColor.clone(),savedActiveCamera=scene.activeCamera,savedActiveCameras=scene.activeCameras?[...scene.activeCameras]:null,savedCameraLayerMask=camera.layerMask;
  const states=scene.meshes.map(mesh=>({mesh,enabled:mesh.isEnabled?.()!==false,visible:mesh.isVisible,visibility:mesh.visibility,material:mesh.material,layerMask:mesh.layerMask}));
  const meshSet=new Set(meshes),flat=new B.StandardMaterial('tec9-silhouette-flat-'+Date.now(),scene);
- flat.disableLighting=true;flat.diffuseColor=new B.Color3(1,1,1);flat.emissiveColor=new B.Color3(1,1,1);flat.specularColor=new B.Color3(0,0,0);flat.backFaceCulling=false;
+ const hierarchyNodes=[root,...root.getDescendants(false)];let ancestor=root.parent;while(ancestor){hierarchyNodes.push(ancestor);ancestor=ancestor.parent;}
+ const hierarchyStates=[...new Map(hierarchyNodes.map(node=>[node.uniqueId,node])).values()].map(node=>({node,enabled:node.isEnabled?.()!==false,isVisible:node.isVisible,visibility:node.visibility}));
+ flat.disableLighting=true;flat.diffuseColor=new B.Color3(1,1,1);flat.emissiveColor=new B.Color3(1,1,1);flat.specularColor=new B.Color3(0,0,0);flat.backFaceCulling=false;flat.alpha=1;
  try{
+  for(const state of hierarchyStates){state.node.setEnabled?.(true);if('isVisible' in state.node)state.node.isVisible=true;if('visibility' in state.node)state.node.visibility=1;}
   for(const state of states){
    const mesh=state.mesh;
    if(!meshSet.has(mesh)){mesh.setEnabled(false);continue;}
@@ -1291,11 +1294,12 @@ async function captureTec9ProfileImageData(viewId){
    window.__TEC9_LAST_SILHOUETTE_DATA_URLS__=window.__TEC9_LAST_SILHOUETTE_DATA_URLS__||{};
    window.__TEC9_LAST_SILHOUETTE_DATA_URLS__[viewId]=dataUrl;
    window.__TEC9_CAPTURE_DEBUG__=window.__TEC9_CAPTURE_DEBUG__||{};
-   window.__TEC9_CAPTURE_DEBUG__[viewId]={sceneMeshes:scene.meshes.length,modelMeshes:meshes.length,matchedMeshes:scene.meshes.filter(mesh=>meshSet.has(mesh)).length,activeCamera:scene.activeCamera?.name||null,cameraName:camera.name||null,cameraClass:camera.getClassName?.()||null,activeCameraMatches:scene.activeCamera===camera,activeCameras:scene.activeCameras?.length||0,cameraLayerMask:camera.layerMask,canvasWidth:canvas.width,canvasHeight:canvas.height};
+   window.__TEC9_CAPTURE_DEBUG__[viewId]={sceneMeshes:scene.meshes.length,modelMeshes:meshes.length,matchedMeshes:scene.meshes.filter(mesh=>meshSet.has(mesh)).length,disabledHierarchyNodes:hierarchyStates.filter(item=>!item.enabled).map(item=>item.node.name),activeCamera:scene.activeCamera?.name||null,cameraName:camera.name||null,cameraClass:camera.getClassName?.()||null,activeCameraMatches:scene.activeCamera===camera,activeCameras:scene.activeCameras?.length||0,cameraLayerMask:camera.layerMask,canvasWidth:canvas.width,canvasHeight:canvas.height};
   }
   return await decodeWorldForgeImageData(dataUrl,'контрольного кадра '+viewId);
  }finally{
   for(const state of states){if(state.mesh.isDisposed?.())continue;state.mesh.material=state.material;state.mesh.isVisible=state.visible;state.mesh.visibility=state.visibility;state.mesh.layerMask=state.layerMask;state.mesh.setEnabled(state.enabled);}
+  for(const state of hierarchyStates.reverse()){if(state.node.isDisposed?.())continue;if('isVisible' in state.node)state.node.isVisible=state.isVisible;if('visibility' in state.node)state.node.visibility=state.visibility;state.node.setEnabled?.(state.enabled);}
   scene.clearColor=savedClear;scene.activeCameras=savedActiveCameras;scene.activeCamera=savedActiveCamera;camera.layerMask=savedCameraLayerMask;
   camera.mode=savedCamera.mode;camera.orthoLeft=savedCamera.orthoLeft;camera.orthoRight=savedCamera.orthoRight;camera.orthoTop=savedCamera.orthoTop;camera.orthoBottom=savedCamera.orthoBottom;
   camera.upVector.copyFrom(savedCamera.upVector);camera.setTarget(savedCamera.target);camera.alpha=savedCamera.alpha;camera.beta=savedCamera.beta;camera.radius=savedCamera.radius;
