@@ -1,0 +1,135 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {
+  WORLD_FORGE_MODELING_PIPELINE_VERSION,
+  getMandatoryModelingPipeline,
+  getMandatoryMfgExecutionSteps
+} from "./worldforge-modeling-pipeline.mjs";
+
+const modelerHtml = readFileSync(new URL("./worldforge-reference.html", import.meta.url), "utf8");
+
+test("workflow template is versioned and ordered from references to acceptance", () => {
+  const pipeline = getMandatoryModelingPipeline("tec9");
+  assert.equal(pipeline.version, WORLD_FORGE_MODELING_PIPELINE_VERSION);
+  assert.equal(pipeline.enforcement, "blocking");
+  assert.equal(pipeline.stages[0].id, "method");
+  assert.equal(pipeline.stages[1].id, "references");
+  assert.equal(pipeline.stages.at(-2).id, "visual-review");
+  assert.equal(pipeline.stages.at(-1).id, "acceptance");
+  assert.ok(pipeline.stages.every((stage, index) => stage.order === index + 1 && stage.required));
+  assert.equal(getMandatoryModelingPipeline("tec9-new-authored-master-r3").enforcement, "blocking");
+  assert.equal(getMandatoryMfgExecutionSteps("tec9-new-authored-master-r3").length, 9);
+});
+
+test("hard-surface production plan uses the same mandatory stage order", () => {
+  const steps = getMandatoryMfgExecutionSteps("tec9");
+  assert.deepEqual(steps.map(step => step.tool), [
+    "select_mfg_method", "verify_mfg_references", "verify_mfg_blockout",
+    "verify_mfg_high_poly", "create_mfg_low_poly", "inspect_mfg_topology",
+    "validate_mfg_uv", "bake_mfg_textures", "inspect_mfg_pbr"
+  ]);
+});
+
+test("unsupported model types are guided, not falsely marked as hard-surface gates", () => {
+  const pipeline = getMandatoryModelingPipeline("cat-figurine");
+  assert.equal(pipeline.enforcement, "guided");
+  assert.ok(pipeline.stages.every(stage => !stage.required));
+  assert.deepEqual(getMandatoryMfgExecutionSteps("cat-figurine"), []);
+});
+
+test("hard-surface pipeline audit uses a real blocking comparison", () => {
+  assert.match(modelerHtml, /if\(getMandatoryModelingPipeline\(activeModelId\)\.enforcement!==['"]blocking['"]\)/);
+  assert.ok(modelerHtml.includes("mfgApproveVisualSimilarity"));
+  assert.ok(modelerHtml.includes("activeMfgEvidence.visualReview?.approved!==true"));
+  assert.ok(modelerHtml.includes("acceptance:'technical-and-visual'"));
+  assert.ok(modelerHtml.includes("activeModelRoot.metadata?.worldForge?.mfgMethod?.key"));
+  assert.ok(modelerHtml.includes("evidence.lowPoly.outputTriangles<evidence.lowPoly.sourceTriangles"));
+  assert.ok(modelerHtml.includes("method-selection"));
+  assert.ok(modelerHtml.includes("resolveWorldForgeAutopilot"));
+  assert.ok(modelerHtml.includes("АВТОПИЛОТ · ТЕКУЩИЙ ЭТАП"));
+  assert.ok(modelerHtml.includes("button.disabled=autopilot.currentStage!==stageId"));
+  assert.doesNotMatch(modelerHtml, /if\(!getMandatoryModelingPipeline\(activeModelId\)\.enforcement===['"]blocking['"]\)/);
+});
+
+test("MFG Low Poly UV unwrap repairs simplifier output before UV validation",()=>{
+ assert.ok(modelerHtml.includes("if(op==='MFG.UV.UNWRAP_LOW_POLY')"));
+ assert.ok(modelerHtml.includes("unwrapMfgTriangleAtlas(B,scene,sources,{padding:0.025,maxVertices:120000})"));
+ assert.ok(modelerHtml.includes("inspectMfgUV(B,mfgMeshes(activeMfgLowPoly.root))"));
+});
+
+test("MFG UV unwrap command runs the six-chart atlas unwrap on the High Poly source",()=>{
+ assert.ok(modelerHtml.includes("if(op==='MFG.UV.UNWRAP')"));
+ assert.ok(modelerHtml.includes("unwrapMfgTriangleAtlas(B,scene,sources,{padding:0.025,maxVertices:120000})"));
+ assert.ok(modelerHtml.includes("const audit=inspectMfgUV(B,mfgMeshes(activeModelRoot))"));
+});
+
+test("MFG UV diagnostic exposes the real validation report through the command interface",()=>{
+ assert.ok(modelerHtml.includes("if(op==='MFG.UV.INSPECT')"));
+ assert.ok(modelerHtml.includes("const report=mfgValidateUVOperation()"));
+});
+
+test("High Poly can be safely reopened through a typed command before downstream MFG work",()=>{
+ assert.ok(modelerHtml.includes("if(op==='MFG.HIGH_POLY.REOPEN')"));
+ assert.ok(modelerHtml.includes("autopilot.currentStage!=='low-poly'"));
+ assert.ok(modelerHtml.includes("highPolySnapshot:null"));
+});
+
+test("MFG Blockout and High Poly evidence round-trips with the persisted GLB",()=>{
+ assert.ok(modelerHtml.includes("mfgEvidence:activeMfgEvidence.modelId===activeModelId"));
+ assert.ok(modelerHtml.includes("if(metadata.mfgEvidence&&typeof metadata.mfgEvidence==="+"\"object\""+")"));
+ assert.ok(modelerHtml.includes("mfgEvidence:{blockoutSnapshot:activeMfgEvidence.blockoutSnapshot||null,highPolySnapshot:activeMfgEvidence.highPolySnapshot||null,referenceSetVerified:activeMfgEvidence.referenceSetVerified===true,referenceCount:Number(activeMfgEvidence.referenceCount)||0}"));
+ assert.ok(modelerHtml.includes("if(op==='MFG.HIGH_POLY.SAVE')"));
+});
+
+test("Blockout snapshot is saved through the typed MFG command before autopilot verification",()=>{
+ assert.ok(modelerHtml.includes("if(op==='MFG.BLOCKOUT.SAVE')"));
+ assert.ok(modelerHtml.includes("await saveMfgStage('blockout')"));
+});
+
+test("TEC-9 reference photos persist as project-linked remote image records visible in the MFG gallery",()=>{
+ assert.ok(modelerHtml.includes("mfgReferenceUrls:activeModelRoot?.metadata?.worldForge?.mfgReferenceUrls||[]"));
+ assert.ok(modelerHtml.includes("const remoteRefs=activeModelRoot?.metadata?.worldForge?.mfgReferenceUrls||[]"));
+ assert.ok(modelerHtml.includes("storage:'project-metadata-url'"));
+ assert.ok(modelerHtml.includes("await renderMyReferenceGallery()"));
+ assert.ok(modelerHtml.includes("source.href=ref.sourceUrl||ref.url"));
+});
+
+test("TEC-9 reference photos enter and confirm only through typed MFG commands",()=>{
+ assert.ok(modelerHtml.includes("if(op==='MFG.REFERENCE.IMPORT')"));
+ assert.ok(modelerHtml.includes("if(op==='MFG.REFERENCE.CONFIRM')"));
+ assert.ok(modelerHtml.includes("saveWorldForgeReferences"));
+ assert.ok(modelerHtml.includes("referenceSetVerified=true"));
+});
+
+test("selected MFG method survives a fresh control-run import/export cycle",()=>{
+ assert.ok(modelerHtml.includes("mfgMethod:activeModelRoot?.metadata?.worldForge?.mfgMethod||null"));
+ assert.ok(modelerHtml.includes("if(metadata.mfgMethod)root.metadata="));
+});
+
+test("AUTOPILOT.RUN_CURRENT_STAGE executes exactly one allowed stage without the full-plan acceptance gate",()=>{
+ const start=modelerHtml.indexOf("if(op==='AUTOPILOT.RUN_CURRENT_STAGE')");
+ const end=modelerHtml.indexOf("if(op==='MODEL.INSPECT')",start);
+ assert.ok(start>=0&&end>start);
+ const handler=modelerHtml.slice(start,end);
+ assert.ok(handler.includes("before.allowedActions.includes(stage.action)"));
+ assert.ok(handler.includes("registry.execute(stage.action,{})"));
+ assert.ok(handler.includes("const verified=after?.stages?.find(item=>item.id===stage.id)?.complete===true"));
+ assert.doesNotMatch(handler,/runWorldForgePlan/);
+});
+
+test("persistent typed command center is mounted in the independent modeler",()=>{
+ assert.ok(modelerHtml.includes("worldforge-command-database.mjs?v=14-mfg-lowpoly-uv"));
+ assert.ok(modelerHtml.includes("window.worldForgeCommandCenter"));
+ assert.ok(modelerHtml.includes("run_modeler_command"));
+ assert.ok(modelerHtml.includes("commandManifest:activeModelRoot?worldForgeCommandManifest():null"));
+ assert.ok(modelerHtml.includes("metadata.commandManifest"));
+ assert.ok(modelerHtml.includes("worldForgeCommandInput"));
+ assert.ok(modelerHtml.includes("PART.BIND"));
+ assert.ok(modelerHtml.includes("GROUP.BIND"));
+ assert.ok(modelerHtml.includes("TRANSFORM.APPLY"));
+ assert.ok(modelerHtml.includes("GEOMETRY.DEFORM"));
+ assert.ok(modelerHtml.includes("MATERIAL.ASSIGN"));
+ assert.ok(modelerHtml.includes("worldforge-command-manifest:"));
+ assert.ok(modelerHtml.includes("validateWorldForgeCommand"));
+});

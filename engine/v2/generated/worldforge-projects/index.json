@@ -1,0 +1,37 @@
+{
+  "schema": "solo.worldforge.shared-project-index/v1",
+  "projects": [
+    {
+      "id": "tec9-r4-authored-independent-v2",
+      "name": "TEC-9 · R4 Independent Authored Master v2",
+      "modelId": "tec9-r4-authored-independent-v2",
+      "version": 27,
+      "updatedAt": "2026-12-08T12:35:49.875Z",
+      "asset": "./tec9-r4-authored-independent-v2/model.glb"
+    },
+    {
+      "id": "tec9-r4-03",
+      "name": "03",
+      "modelId": "tec9-r4-03",
+      "version": 1,
+      "updatedAt": "2026-12-08T02:53:49.727Z",
+      "asset": "./tec9-r4-03/model.glb"
+    },
+    {
+      "id": "tec9-new-authored-master-r4",
+      "name": "TEC-9 · New Authored Master R4 · UV0 repair",
+      "modelId": "tec9-new-authored-master-r4",
+      "version": 6,
+      "updatedAt": "2026-12-07T19:12:51.357Z",
+      "asset": "./tec9-new-authored-master-r4/model.glb"
+    },
+    {
+      "id": "wf-smoke-project",
+      "name": "TEC-9 — тестовая сессия",
+      "modelId": "tec9",
+      "version": 4,
+      "updatedAt": "2026-12-07T14:57:12.693Z",
+      "asset": "./wf-smoke-project/model.glb"
+    }
+  ]
+}

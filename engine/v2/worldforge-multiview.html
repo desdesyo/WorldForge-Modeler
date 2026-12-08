@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#101820"><title>WorldForge — Multi-view Reconstruction</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071225;color:#eaf2ff;font:13px system-ui,sans-serif}#layout{height:100%;display:grid;grid-template-columns:minmax(280px,360px) 1fr}aside{overflow:auto;padding:14px;background:#0b1830;border-right:1px solid #315987}main{position:relative;min-width:0}#view{width:100%;height:100%;display:block;touch-action:none}h2,h3{color:#83bdff}h2{font-size:16px}h3{font-size:12px;margin:16px 0 6px}label{display:block;color:#b4c8e5;font-size:11px;margin:8px 0 4px}input,select,button{width:100%;padding:8px;background:#102544;color:#eaf2ff;border:1px solid #315987;border-radius:7px;font:inherit}button{cursor:pointer;margin-top:8px}button.primary{background:#174d87;border-color:#67b4ff}#status{white-space:pre-wrap;background:#101e24;padding:9px;border-radius:7px;margin-top:10px;font-size:11px;line-height:1.5}#top{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;pointer-events:none}#top span{background:#0b1830dd;border:1px solid #315987;padding:8px;border-radius:7px}#metrics{margin-left:auto;font:11px ui-monospace,monospace}.mask-preview{display:block;width:100%;max-width:180px;height:auto;aspect-ratio:1;margin:6px 0 10px;background:repeating-conic-gradient(#24363c 0% 25%,#17262c 0% 50%) 50%/16px 16px;border:1px solid #315987;border-radius:6px}.mask-preview.empty{opacity:.35}.mask-preview{cursor:crosshair;touch-action:none;user-select:none}.mask-preview.selected{outline:2px solid #83bdff;outline-offset:2px}#savedRefs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}#savedRefs .ref-card{min-width:0;border:1px solid #40575d;border-radius:6px;padding:5px;background:#102544}#savedRefs img{width:100%;height:66px;object-fit:contain;background:#071225}#savedRefs small{display:block;font-size:9px;overflow-wrap:anywhere}#savedRefs button{font-size:9px;padding:5px 3px;margin-top:4px}.hint{color:#aebfc1;font-size:11px;line-height:1.45}details.align{margin:5px 0 8px;padding:7px;border:1px solid #31464d;border-radius:7px}details.align summary{cursor:pointer;color:#83bdff;font-size:11px}details.align label{margin:6px 0 3px}details.align input,details.align select{padding:5px;font-size:11px}details.align .pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}details.align .check{display:flex;align-items:center;gap:6px}details.align .check input{width:auto}@media(max-width:720px){#layout{grid-template-columns:1fr;grid-template-rows:48vh 52vh}aside{grid-row:2;border:0;border-top:1px solid #315987}main{grid-row:1}}
+</style></head><body><div id="layout"><aside>
+<h2>WORLDFORGE / MULTI-VIEW</h2><a href="./worldforge-reference.html?view=picker" style="display:block;padding:9px;border:1px solid #67b4ff;border-radius:7px;color:#eaf2ff;text-decoration:none;background:#12365b">← НАЗАД В СИНИЙ МОДЕЛЬЕР</a>
+<p class="hint">Загрузи 2–3 фотографии одного и того же предмета. Выбери ортогональные ракурсы и создай объём по пересечению силуэтов. Фото обрабатываются локально в браузере.</p>
+<h3>1 · ФОТОГРАФИИ</h3><p class="hint">Можно назначить фото из библиотеки, загруженной в основном редакторе.</p><div id="savedRefStatus" class="hint">Загружаю библиотеку…</div><div id="savedRefs"></div>
+<label>Вид спереди (плоскость XY)</label><input id="front" type="file" accept="image/*"><canvas class="mask-preview" id="frontPreview" width="256" height="256" aria-label="Предпросмотр силуэта спереди"></canvas>
+<label>Вид сбоку (плоскость ZY)</label><input id="side" type="file" accept="image/*"><canvas class="mask-preview" id="sidePreview" width="256" height="256" aria-label="Предпросмотр силуэта сбоку"></canvas>
+<label>Вид сверху (плоскость XZ, необязательно)</label><input id="topView" type="file" accept="image/*"><canvas class="mask-preview" id="topViewPreview" width="256" height="256" aria-label="Предпросмотр силуэта сверху"></canvas>
+<details class="align"><summary>Выравнивание: спереди</summary><label>Поворот</label><select id="frontRotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select><div class="pair"><label class="check"><input id="frontFlipX" type="checkbox"> Отразить X</label><label class="check"><input id="frontFlipY" type="checkbox"> Отразить Y</label></div><div class="pair"><label>Масштаб<input id="frontScale" type="range" min=".7" max="1.3" step=".01" value="1"></label><label>Смещение X<input id="frontOffsetX" type="range" min="-.25" max=".25" step=".01" value="0"></label></div><label>Смещение Y<input id="frontOffsetY" type="range" min="-.25" max=".25" step=".01" value="0"></label></details>
+<details class="align"><summary>Выравнивание: сбоку</summary><label>Поворот</label><select id="sideRotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select><div class="pair"><label class="check"><input id="sideFlipX" type="checkbox"> Отразить X</label><label class="check"><input id="sideFlipY" type="checkbox"> Отразить Y</label></div><div class="pair"><label>Масштаб<input id="sideScale" type="range" min=".7" max="1.3" step=".01" value="1"></label><label>Смещение X<input id="sideOffsetX" type="range" min="-.25" max=".25" step=".01" value="0"></label></div><label>Смещение Y<input id="sideOffsetY" type="range" min="-.25" max=".25" step=".01" value="0"></label></details>
+<details class="align"><summary>Выравнивание: сверху</summary><label>Поворот</label><select id="topRotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select><div class="pair"><label class="check"><input id="topFlipX" type="checkbox"> Отразить X</label><label class="check"><input id="topFlipY" type="checkbox"> Отразить Y</label></div><div class="pair"><label>Масштаб<input id="topScale" type="range" min=".7" max="1.3" step=".01" value="1"></label><label>Смещение X<input id="topOffsetX" type="range" min="-.25" max=".25" step=".01" value="0"></label></div><label>Смещение Y<input id="topOffsetY" type="range" min="-.25" max=".25" step=".01" value="0"></label></details>
+<h3>2 · РУЧНАЯ ПРАВКА СИЛУЭТА</h3><p class="hint">Выбери предпросмотр, затем закрашивай объект или стирай лишнее. Правка попадёт в итоговую модель.</p><div class="pair"><button id="brushRestore" type="button">Восстановить</button><button id="brushErase" type="button">Стереть</button></div><label>Диаметр кисти: <span id="brushSizeLabel">12 px</span></label><input id="brushSize" type="range" min="2" max="48" value="12"><div class="pair"><button id="undoBrush" type="button">Отменить</button><button id="clearBrush" type="button">Сбросить правку</button></div><h3>3 · ПАРАМЕТРЫ</h3>
+<label>Разрешение объёма</label><input id="resolution" type="range" min="12" max="64" step="4" value="32"><div id="resolutionLabel" class="hint">32 × 32 × 32 · до 32 768 ячеек</div>
+<label>Допуск удаления фона</label><input id="tolerance" type="range" min="5" max="100" value="34"><label>Размер модели X/Y/Z</label><div class="hint">Габариты задаются условно, в относительных единицах.</div>
+<button id="build" class="primary">ПОСТРОИТЬ ОБЪЁМ ИЗ РАКУРСОВ</button><button id="export">ЭКСПОРТ GLB</button><button id="sendToCartographer" class="primary">ПЕРЕДАТЬ В КАРТОГРАФ / ОБЩУЮ БИБЛИОТЕКУ</button>
+<div id="status">Ожидание фотографий.</div>
+<p class="hint">Важно: это visual hull, а не фотограмметрия. Вогнутости, внутренние полости и детали, не видимые в силуэтах, не восстанавливаются. Автоматически обрезаются пустые поля, силуэты центрируются и сохраняют пропорции; вертикальный масштаб выравнивается по высоте. Фото должны быть одного объекта, снятого почти ортогонально. Поворот, отражение, масштаб и смещение каждого силуэта можно скорректировать в блоках выравнивания; перспективные искажения автоматически не исправляются.</p>
+</aside><main><canvas id="view"></canvas><div id="top"><span>3D VISUAL HULL · ORBIT / ZOOM</span><span id="metrics">Ожидание</span></div></main></div>
+<script src="https://cdn.babylonjs.com/babylon.js"></script><script src="https://cdn.babylonjs.com/serializers/babylonjs.serializers.min.js"></script>
+<script type="module">
+import {segmentBackgroundAuto} from './worldforge-reference-modeler.mjs';
+import {listWorldForgeReferences} from './worldforge-reference-store.mjs?v=1';
+import {createVisualHullMesh,normalizeSilhouetteMask,transformSilhouetteMask,paintSilhouetteMask,paintSilhouetteStroke} from './worldforge-visual-hull.mjs';
+import {publishGeneratedAsset} from './worldforge-bridge.mjs?v=7';
+const B=window.BABYLON,$=id=>document.getElementById(id),canvas=$('view');
+const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:false}),scene=new B.Scene(engine);scene.clearColor=new B.Color4(.025,.045,.06,1);
+const camera=new B.ArcRotateCamera('camera',-Math.PI/2,1.08,4.8,B.Vector3.Zero(),scene);camera.attachControl(canvas,true);camera.lowerRadiusLimit=1;camera.upperRadiusLimit=20;scene.activeCamera=camera;
+const hemi=new B.HemisphericLight('ambient',new B.Vector3(0,1,0),scene);hemi.intensity=.9;const sun=new B.DirectionalLight('sun',new B.Vector3(-.5,-1,.4),scene);sun.intensity=1.1;
+let model=null,lastGeometry=null,lastViews=[];
+function say(s){$('status').textContent=s}
+
+async function renderSavedReferences(){
+ const box=$('savedRefs'),label=$('savedRefStatus');box.replaceChildren();
+ try{
+  const refs=await listWorldForgeReferences();label.textContent=refs.length?'Доступно фото: '+refs.length+'. Назначай разные снимки спереди, сбоку и сверху.':'Библиотека пуста — вернись в картограф и нажми «＋ РЕФЕРЕНС».';
+  for(const ref of refs){
+   const card=document.createElement('div');card.className='ref-card';const img=document.createElement('img');img.alt=ref.name;img.src=URL.createObjectURL(ref.blob);const name=document.createElement('small');name.textContent=ref.name;card.append(img,name);
+   for(const [prefix,id,labelText] of [['front','front','СПЕРЕДИ'],['side','side','СБОКУ'],['top','topView','СВЕРХУ']]){
+    const btn=document.createElement('button');btn.type='button';btn.textContent=labelText;btn.onclick=async()=>{try{const file=new File([ref.blob],ref.name,{type:ref.type||ref.blob.type||'image/jpeg'}),transfer=new DataTransfer();transfer.items.add(file);$(id).files=transfer.files;await refreshPreview(prefix,id);say('Референс «'+ref.name+'» назначен: '+labelText.toLowerCase()+'.')}catch(e){say('Не удалось назначить фото: '+e.message)}};card.append(btn);
+   }
+   box.append(card);
+  }
+ }catch(e){label.textContent='Библиотека недоступна: '+e.message}
+}
+renderSavedReferences();
+
+const previewCache=new Map(); let activeEditPrefix='front',brushForeground=true,painting=false,paintLast=null,paintLastPoint=null;
+function drawPreview(prefix,mask){
+ const canvas=$(prefix==='top'?'topViewPreview':prefix+'Preview'),ctx=canvas.getContext('2d');
+ const image=ctx.createImageData(256,256);
+ for(let i=0;i<mask.length;i++){const v=mask[i]>=128?255:0,j=i*4;image.data[j]=v;image.data[j+1]=v;image.data[j+2]=v;image.data[j+3]=v?255:0}
+ ctx.clearRect(0,0,256,256);ctx.putImageData(image,0,0);canvas.classList.remove('empty');canvas.classList.toggle('selected',prefix===activeEditPrefix);
+}
+async function refreshPreview(prefix,fileId){
+ const file=$(fileId).files[0],canvas=$(prefix==='top'?'topViewPreview':prefix+'Preview');
+ if(!file){canvas.getContext('2d').clearRect(0,0,256,256);canvas.classList.add('empty');previewCache.delete(prefix);return}
+ try{
+  const v=await makeMask(file,'preview',Number($('tolerance').value));
+  const transformed=transformSilhouetteMask(v.mask,v.width,v.height,alignmentFor(prefix));
+  previewCache.set(prefix,{mask:v.mask,width:v.width,height:v.height,edited:null,undo:[]});
+  drawPreview(prefix,transformed);
+ }catch(e){say('Предпросмотр: '+e.message)}
+}
+function refreshTransformedPreview(prefix){
+ const cached=previewCache.get(prefix);if(!cached)return;
+ if(cached.edited){cached.edited=null;cached.undo=[];say('Выравнивание изменено: ручная правка этого силуэта сброшена.');}drawPreview(prefix,transformSilhouetteMask(cached.mask,cached.width,cached.height,alignmentFor(prefix)));
+}
+function alignmentFor(prefix){
+ return {
+  rotation:Number($(prefix+'Rotation').value),
+  flipX:$(prefix+'FlipX').checked,flipY:$(prefix+'FlipY').checked,
+  scale:Number($(prefix+'Scale').value),
+  offsetX:Number($(prefix+'OffsetX').value),
+  offsetY:Number($(prefix+'OffsetY').value)
+ };
+}
+async function makeMask(file,direction,tolerance){
+ if(!file)return null;
+ const url=URL.createObjectURL(file);
+ try{
+  const image=new Image();image.src=url;await image.decode();
+  const scale=Math.min(1,640/Math.max(image.naturalWidth,image.naturalHeight)),w=Math.max(2,Math.round(image.naturalWidth*scale)),h=Math.max(2,Math.round(image.naturalHeight*scale));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,w,h);
+  const pixels=ctx.getImageData(0,0,w,h),mask=segmentBackgroundAuto(pixels,{tolerance,feather:0,maxPalette:4});
+  let foreground=0;for(const a of mask)if(a>=128)foreground++;
+  if(foreground<8)throw Error('Почти весь кадр удалён как фон. Уменьши допуск или выбери фото с простым фоном.');
+  const normalized=normalizeSilhouetteMask(mask,w,h,{outputSize:256,targetFraction:.82});
+  return {direction,...normalized,foreground};
+ }finally{URL.revokeObjectURL(url)}
+}
+function previewCanvas(prefix){return $(prefix==='top'?'topViewPreview':prefix+'Preview')}
+function activeCache(){return previewCache.get(activeEditPrefix)}
+function paintAt(event){const cached=activeCache(),target=previewCanvas(activeEditPrefix);if(!cached)return;const rect=target.getBoundingClientRect(),point={x:(event.clientX-rect.left)*256/rect.width,y:(event.clientY-rect.top)*256/rect.height};const current=cached.edited||transformSilhouetteMask(cached.mask,cached.width,cached.height,alignmentFor(activeEditPrefix));const from=paintLastPoint||point;cached.edited=paintSilhouetteStroke(current,256,256,from.x,from.y,point.x,point.y,Number($('brushSize').value)/2,brushForeground);paintLastPoint=point;drawPreview(activeEditPrefix,cached.edited)}
+for(const prefix of ['front','side','top']){const target=previewCanvas(prefix);target.addEventListener('pointerdown',event=>{activeEditPrefix=prefix;const cached=activeCache();if(!cached)return;cached.undo.push(new Uint8Array(cached.edited||transformSilhouetteMask(cached.mask,cached.width,cached.height,alignmentFor(prefix))));if(cached.undo.length>30)cached.undo.shift();painting=true;paintLast=prefix;paintLastPoint=null;target.setPointerCapture(event.pointerId);paintAt(event);event.preventDefault()});target.addEventListener('pointermove',event=>{if(painting&&paintLast===prefix)paintAt(event)});const stop=()=>{painting=false;paintLast=null;paintLastPoint=null};target.addEventListener('pointerup',stop);target.addEventListener('pointercancel',stop);target.addEventListener('lostpointercapture',stop);target.addEventListener('click',()=>{activeEditPrefix=prefix;for(const p of ['front','side','top'])previewCanvas(p).classList.toggle('selected',p===prefix)})}
+$('brushRestore').onclick=()=>{brushForeground=true;$('brushRestore').classList.add('primary');$('brushErase').classList.remove('primary')};
+$('brushErase').onclick=()=>{brushForeground=false;$('brushErase').classList.add('primary');$('brushRestore').classList.remove('primary')};
+$('brushSize').oninput=()=>{$('brushSizeLabel').textContent=$('brushSize').value+' px'};
+$('undoBrush').onclick=()=>{const c=activeCache();if(!c||!c.undo.length)return;c.edited=c.undo.pop();drawPreview(activeEditPrefix,c.edited)};
+$('clearBrush').onclick=()=>{const c=activeCache();if(!c)return;c.edited=null;c.undo=[];drawPreview(activeEditPrefix,transformSilhouetteMask(c.mask,c.width,c.height,alignmentFor(activeEditPrefix)))};
+for(const [prefix,fileId] of [['front','front'],['side','side'],['top','topView']]){
+ $(fileId).addEventListener('change',()=>refreshPreview(prefix,fileId));
+ for(const suffix of ['Rotation','FlipX','FlipY','Scale','OffsetX','OffsetY']){
+  const control=$(prefix+suffix);
+  control.addEventListener('input',()=>refreshTransformedPreview(prefix));
+  control.addEventListener('change',()=>refreshTransformedPreview(prefix));
+ }
+}
+$('tolerance').addEventListener('input',()=>{for(const [p,id] of [['front','front'],['side','side'],['top','topView']])if($(id).files[0])refreshPreview(p,id)});
+$('resolution').oninput=()=>{const n=Number($('resolution').value);$('resolutionLabel').textContent=n+' × '+n+' × '+n+' · до '+(n*n*n).toLocaleString('ru-RU')+' ячеек'};
+$('build').onclick=async()=>{
+ try{
+  say('Выделяю силуэты локально…');const tolerance=Number($('tolerance').value);
+  const views=[];
+  for(const [id,direction,prefix] of [['front','front','front'],['side','left','side'],['topView','top','top']]){
+   const file=$(id).files[0];if(file){let cached=previewCache.get(prefix);if(!cached){const v=await makeMask(file,direction,tolerance);cached={mask:v.mask,width:v.width,height:v.height,edited:null,undo:[]};previewCache.set(prefix,cached)}const finalMask=cached.edited||transformSilhouetteMask(cached.mask,cached.width,cached.height,alignmentFor(prefix));views.push({direction,mask:finalMask,width:256,height:256})}
+  }
+  if(views.length<2)throw Error('Загрузи минимум два ракурса: спереди и сбоку.');
+  if(model){model.dispose();model=null}
+  const result=createVisualHullMesh(B,scene,{name:'Multi-view visual hull',views,resolution:Number($('resolution').value),maxVoxels:262144,dimensions:{x:2,y:2,z:2}});
+  model=result.mesh;lastGeometry=result.geometry;lastViews=views.map(view=>({direction:view.direction,sourceFile:$(view.direction==='front'?'front':view.direction==='left'?'side':'topView').files[0]?.name||null,alignment:alignmentFor(view.direction==='front'?'front':view.direction==='left'?'side':'top')}));
+  const mat=new B.PBRMaterial('visual-hull-material',scene);mat.albedoColor=new B.Color3(.48,.62,.58);mat.metallic=.05;mat.roughness=.78;model.material=mat;
+  camera.target.set(0,0,0);camera.radius=4.8;
+  $('metrics').textContent=result.geometry.voxelCount.toLocaleString('ru-RU')+' voxels · '+result.geometry.triangleCount.toLocaleString('ru-RU')+' tris';
+  say('3D visual hull построен.\nРакурсы: '+views.map(v=>v.direction).join(', ')+'\nЯчеек объёма: '+result.geometry.voxelCount+'\nТреугольников: '+result.geometry.triangleCount+'\nРазмер сетки: '+Object.values(result.geometry.resolution).join(' × ')+'\nЭто геометрическое пересечение силуэтов, не фотограмметрия. Вогнутости и невидимые детали не восстановлены.');
+ }catch(e){say('Ошибка: '+e.message)}
+};
+$('sendToCartographer').onclick=async()=>{const button=$('sendToCartographer');button.disabled=true;button.textContent='СОХРАНЯЮ GLB…';try{if(!model||!lastGeometry||lastViews.length<2)throw Error('Сначала построй объём минимум по двум ракурсам.');if(!B.GLTF2Export?.GLBAsync)throw Error('GLB exporter не загружен.');const exported=await B.GLTF2Export.GLBAsync(scene,'worldforge-multiview-hull',{shouldExportNode:node=>node===model});const entry=Object.entries(exported.glTFFiles||{}).find(([name])=>name.toLowerCase().endsWith('.glb'));if(!entry)throw Error('Экспортёр не вернул GLB-файл.');const blob=entry[1] instanceof Blob?entry[1]:new Blob([await entry[1].arrayBuffer()],{type:'model/gltf-binary'});const saved=await publishGeneratedAsset({blob,name:'WorldForge Multi-view visual hull',metadata:{source:'WorldForge Multi-view Reconstruction',category:'other',method:'orthographic-visual-hull',referenceViews:lastViews,geometry:{voxelCount:lastGeometry.voxelCount,triangleCount:lastGeometry.triangleCount,resolution:lastGeometry.resolution},limitations:['Силуэтная visual-hull реконструкция, не фотограмметрия','Не восстанавливает невидимые детали и глубокие вогнутости']}});say('✓ Передано в общую библиотеку WorldForge. ID: '+saved.id+' · '+Math.round(saved.byteLength/1024)+' КБ. Картограф получит ассет через общий bridge.');button.textContent='✓ ПЕРЕДАНО В КАРТОГРАФ';}catch(error){say('Передача не выполнена: '+error.message);button.textContent='ПОВТОРИТЬ ПЕРЕДАЧУ';}finally{button.disabled=false;}};
+$('export').onclick=async()=>{
+ try{if(!model)throw Error('Сначала построй объём.');if(!B.GLTF2Export?.GLBAsync)throw Error('GLB exporter не загружен.');const result=await B.GLTF2Export.GLBAsync(scene,'worldforge-multiview-hull');result.downloadFiles();say('GLB экспортирован.')}
+ catch(e){say('Экспорт: '+e.message)}
+};
+engine.runRenderLoop(()=>scene.render());addEventListener('resize',()=>engine.resize());
+</script></body></html>

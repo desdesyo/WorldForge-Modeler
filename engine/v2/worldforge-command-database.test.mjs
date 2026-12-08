@@ -1,0 +1,160 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+ WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,
+ WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,
+ getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal
+} from "./worldforge-command-database.mjs";
+
+test("command database is versioned and has a complete typed template library",()=>{
+ assert.equal(WORLDFORGE_COMMAND_SCHEMA,"solo.worldforge.command/v1");
+ assert.ok(WORLDFORGE_COMMAND_DB_VERSION);
+ assert.ok(WORLDFORGE_COMMAND_TEMPLATES.length>=15);
+ for(const item of WORLDFORGE_COMMAND_TEMPLATES){
+  assert.ok(item.id&&item.command&&item.label&&item.category&&item.template.op===item.command);
+  assert.ok(WORLDFORGE_COMMAND_CAPABILITIES[item.command]);
+ }
+});
+
+test("autopilot commands are registered, typed, and have no undocumented parameters",()=>{
+ for(const op of ["AUTOPILOT.INSPECT","AUTOPILOT.RUN_CURRENT_STAGE"]){
+  assert.equal(validateWorldForgeCommand({op}).op,op);
+  assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===op));
+ }
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["AUTOPILOT.INSPECT"].mutates,false);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["AUTOPILOT.RUN_CURRENT_STAGE"].mutates,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"AUTOPILOT.INSPECT",stage:"high-poly"}),/does not accept field/);
+ assert.throws(()=>validateWorldForgeCommand({op:"AUTOPILOT.RUN_CURRENT_STAGE",action:"create_mfg_low_poly"}),/does not accept field/);
+});
+
+test("MFG reference intake commands accept only the two fixed TEC-9 photo sources",()=>{
+ assert.equal(validateWorldForgeCommand({op:"MFG.REFERENCE.IMPORT",viewId:"tec9-original-left"}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"MFG.REFERENCE.IMPORT",viewId:"tec9-original-right"}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"MFG.REFERENCE.CONFIRM"}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"MFG.REFERENCE.IMPORT",viewId:"https://example.com/image.jpg"}),/only the two verified/);
+ assert.throws(()=>validateWorldForgeCommand({op:"MFG.REFERENCE.IMPORT",viewId:"tec9-original-left",url:"https://example.com"}),/does not accept field/);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MFG.REFERENCE.IMPORT"].stage,"references");
+});
+
+test("MFG Blockout snapshot command is a typed, argument-free operation",()=>{
+ assert.equal(validateWorldForgeCommand({op:"MFG.BLOCKOUT.SAVE"}).op,"MFG.BLOCKOUT.SAVE");
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MFG.BLOCKOUT.SAVE"].stage,"blockout");
+ assert.throws(()=>validateWorldForgeCommand({op:"MFG.BLOCKOUT.SAVE",stage:"high-poly"}),/does not accept field/);
+});
+
+test("MFG High Poly snapshot command is a typed, argument-free operation",()=>{
+ assert.equal(validateWorldForgeCommand({op:"MFG.HIGH_POLY.SAVE"}).op,"MFG.HIGH_POLY.SAVE");
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MFG.HIGH_POLY.SAVE"].stage,"high-poly");
+ assert.throws(()=>validateWorldForgeCommand({op:"MFG.HIGH_POLY.SAVE",stage:"blockout"}),/does not accept field/);
+});
+
+test("MFG High Poly reopen is a typed argument-free correction command",()=>{
+ assert.equal(validateWorldForgeCommand({op:"MFG.HIGH_POLY.REOPEN"}).op,"MFG.HIGH_POLY.REOPEN");
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MFG.HIGH_POLY.REOPEN"].stage,"low-poly-reopen");
+ assert.throws(()=>validateWorldForgeCommand({op:"MFG.HIGH_POLY.REOPEN",force:true}),/does not accept field/);
+});
+
+test("MFG UV diagnostic is a typed argument-free command",()=>{
+ assert.equal(validateWorldForgeCommand({op:"MFG.UV.INSPECT"}).op,"MFG.UV.INSPECT");
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MFG.UV.INSPECT"].stage,"uv");
+ assert.throws(()=>validateWorldForgeCommand({op:"MFG.UV.INSPECT",target:"all"}),/does not accept field/);
+});
+
+test("MFG UV unwrap is a typed mutating operation limited to High Poly",()=>{
+ assert.equal(validateWorldForgeCommand({op:"MFG.UV.UNWRAP"}).op,"MFG.UV.UNWRAP");
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MFG.UV.UNWRAP"].stage,"high-poly");
+ assert.throws(()=>validateWorldForgeCommand({op:"MFG.UV.UNWRAP",padding:0.2}),/does not accept field/);
+});
+
+test("MFG Low Poly UV unwrap is a typed mutating operation limited to UV stage",()=>{
+ assert.equal(validateWorldForgeCommand({op:"MFG.UV.UNWRAP_LOW_POLY"}).op,"MFG.UV.UNWRAP_LOW_POLY");
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MFG.UV.UNWRAP_LOW_POLY"].stage,"uv");
+ assert.throws(()=>validateWorldForgeCommand({op:"MFG.UV.UNWRAP_LOW_POLY",padding:0.2}),/does not accept field/);
+});
+
+test("TEC-9 catalog defines semantic parts and assembly groups without guessing mesh names",()=>{
+ const catalog=WORLDFORGE_PART_CATALOG.tec9;
+ assert.ok(catalog.parts.some(part=>part.id==="barrel"));
+ assert.ok(catalog.parts.some(part=>part.id==="front-sight"));
+ assert.ok(catalog.parts.some(part=>part.id==="rear-sight"));
+ assert.ok(catalog.parts.some(part=>part.id==="magazine"));
+ assert.ok(catalog.groups.some(group=>group.id==="upper-assembly"));
+ assert.ok(catalog.parts.every(part=>part.label&&part.aliases.length&&part.group));
+ assert.equal(catalog.coordinateFrame.units,"metres");
+});
+
+test("command lookup returns detached templates",()=>{
+ const a=getWorldForgeCommandTemplate("geometry.bevel");
+ assert.equal(a.command,"GEOMETRY.BEVEL");
+ a.template.width=99;
+ assert.notEqual(getWorldForgeCommandTemplate("geometry.bevel").template.width,99);
+ assert.equal(getWorldForgeCommandTemplate("GEOMETRY.BEVEL").id,"geometry.bevel");
+});
+
+test("typed transform, geometry, material and batch commands validate",()=>{
+ assert.equal(validateWorldForgeCommand({op:"TRANSFORM.APPLY",target:"barrel",space:"local",position:{x:0,y:0,z:1},rotationDeg:{x:0,y:0,z:0},scale:{x:1,y:1,z:1}}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.BEVEL",target:"receiver",width:.02}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.SUBDIVIDE",target:"receiver",levels:2}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"MATERIAL.ASSIGN",target:"receiver",name:"steel",baseColor:"#777777",roughness:.4,metallic:.8}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"BATCH.RUN",commands:[{op:"PART.SELECT",target:"receiver"},{op:"INSPECT.COMPONENT",target:"receiver"}]}).ok,true);
+});
+
+test("unsafe, ambiguous and unsupported commands fail closed",()=>{
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.DEFORM",target:"receiver",deformMode:"translate",region:{shape:"box",min:{x:-1,y:-1,z:-1},max:{x:1,y:1,z:1}},vector:{x:0,y:.1,z:0},falloff:.05}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.DEFORM",target:"receiver",deformMode:"translate",region:{shape:"box",min:{x:1,y:1,z:1},max:{x:0,y:0,z:0}},vector:{x:0,y:.1,z:0},falloff:.05}),/min must be below max/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.BEVEL",target:"receiver",width:-1}),/positive/);
+ assert.throws(()=>validateWorldForgeCommand({op:"TRANSFORM.APPLY",target:"receiver",space:"local",position:{x:0,y:NaN,z:0}}),/finite/);
+ assert.throws(()=>validateWorldForgeCommand({op:"MATERIAL.ASSIGN",target:"receiver",name:"steel",baseColor:"red",roughness:2,metallic:0}),/#RRGGBB/);
+ assert.throws(()=>validateWorldForgeCommand({op:"BATCH.RUN",commands:[{op:"BATCH.RUN",commands:[{op:"PART.LIST"}]}]}),/Nested|Вложенные/);
+ assert.throws(()=>validateWorldForgeCommand({op:"DELETE.EVERYTHING"}),/Неизвестная команда/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.BEVEL",target:"receiver",width:.02,typo:4}),/does not accept field/);
+});
+
+test("per-model manifest keeps stable schema, coordinate frame and semantic identities",()=>{
+ const manifest=createWorldForgeCommandManifest("tec9",{revision:7,parts:[{id:"barrel",meshName:"Mesh_12"}],groups:[]});
+ assert.equal(manifest.modelId,"tec9");
+ assert.equal(manifest.revision,7);
+ assert.equal(manifest.parts[0].meshName,"Mesh_12");
+ assert.equal(manifest.coordinateFrame.units,"metres");
+});
+
+test("command templates are all accepted by the runtime validator",()=>{
+ for(const item of WORLDFORGE_COMMAND_TEMPLATES){
+  const copy=structuredClone(item.template);
+  assert.doesNotThrow(()=>validateWorldForgeCommand(copy),item.command);
+ }
+});
+
+test("modifier stack control commands are present and validated",()=>{
+ for(const op of ["GEOMETRY.STACK.INSPECT","GEOMETRY.STACK.APPLY","GEOMETRY.STACK.DISCARD","GEOMETRY.STACK.REFRESH"]){
+  assert.equal(validateWorldForgeCommand({op}).op,op);
+  assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===op));
+ }
+});
+
+test("model-space coordinates follow each model's signed right/up/forward frame",()=>{
+ const r4={right:"+Z",up:"+Y",forward:"-X"};
+ assert.deepEqual(worldForgeModelVectorToLocal({x:1,y:2,z:3},r4),{x:-3,y:2,z:1});
+ assert.deepEqual(worldForgeModelScaleToLocal({x:2,y:3,z:4},r4),{x:4,y:3,z:2});
+ assert.deepEqual(worldForgeModelVectorToLocal({x:1,y:2,z:3}),{x:1,y:2,z:3});
+});
+test("model-space deformation is typed and scale factors cannot collapse or invert geometry",()=>{
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.DEFORM",target:"receiver",space:"model",deformMode:"scale",region:{shape:"sphere",center:{x:0,y:0,z:0},radius:.5},vector:{x:1.1,y:1,z:1},falloff:.05}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.DEFORM",target:"receiver",space:"model",deformMode:"scale",region:{shape:"sphere",center:{x:0,y:0,z:0},radius:.5},vector:{x:0,y:1,z:1},falloff:.05}),/scale factors must be positive/);
+});
+
+test("transform templates default to model coordinates and accept explicit model space",()=>{
+ assert.equal(getWorldForgeCommandTemplate("transform.apply").template.space,"model");
+ assert.equal(validateWorldForgeCommand({op:"TRANSFORM.APPLY",target:"receiver",space:"model",position:{x:.1,y:0,z:.02}}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"TRANSFORM.APPLY",target:"receiver",space:"screen",position:{x:0,y:0,z:0}}),/space local\|model\|world/);
+});
+
+test("coordinate frames must be unique right-handed signed axis bases",()=>{
+ assert.throws(()=>createWorldForgeCommandManifest("bad",{coordinateFrame:{right:"+X",up:"+X",forward:"+Z"}}),/three unique axes/);
+ assert.throws(()=>worldForgeModelVectorToLocal({x:1,y:2,z:3},{right:"+X",up:"+Y",forward:"-Z"}),/right-handed/);
+ assert.equal(createWorldForgeCommandManifest("r4",{coordinateFrame:{right:"+Z",up:"+Y",forward:"-X"}}).coordinateFrame.right,"+Z");
+});
+
+test("model-space transform validation advertises all supported coordinate spaces",()=>{
+ assert.throws(()=>validateWorldForgeCommand({op:"TRANSFORM.APPLY",target:"receiver",space:"screen"}),/space local\|model\|world/);
+});

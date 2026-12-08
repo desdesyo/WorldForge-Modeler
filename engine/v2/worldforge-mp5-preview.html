@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>WorldForge — MP5 Preview</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#e7eeee;font:14px system-ui,sans-serif}#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}.top{position:fixed;z-index:2;top:10px;left:10px;right:10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;pointer-events:none}.top>*{pointer-events:auto}.brand,.stats,.panel{background:#0b1720eF;border:1px solid #526b75;border-radius:9px;padding:9px 12px;backdrop-filter:blur(10px)}.brand{font-weight:800;letter-spacing:1.2px;color:#d9bd89}button{background:#1b303a;color:#eef4f3;border:1px solid #617e87;border-radius:8px;padding:9px 12px;font:inherit;cursor:pointer}.stats{margin-left:auto;font:11px ui-monospace,monospace;color:#c7d6d9}.panel{position:fixed;z-index:2;left:10px;bottom:10px;max-width:min(430px,calc(100vw - 20px));color:#cbd8da}.panel p{margin:0 0 8px;font-size:12px;line-height:1.45}.hint{font-size:10px!important;color:#9eafb3;margin-top:8px!important}#loading{position:fixed;z-index:5;inset:0;display:grid;place-items:center;background:#101820}#loading[hidden]{display:none}@media(max-width:560px){.top{top:7px;left:7px;right:7px;gap:5px}.brand,.top button{font-size:11px;padding:7px}.stats{width:100%;margin:0}.panel{left:7px;bottom:7px;max-width:calc(100vw - 14px);padding:9px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Интерактивная 3D-модель MP5"></canvas>
+<div class="top"><span class="brand">WORLDFORGE · MP5 PREVIEW</span><button id="reset">ОБЗОР</button><button id="export">ЭКСПОРТ GLB</button><span class="stats" id="stats">Загрузка 3D-ядра…</span></div>
+<section class="panel"><p><b>MP5 · полуавтоматическая игровая конфигурация SAFE / SEMI.</b> Вращай модель пальцем или мышью, приближай двумя пальцами или колёсиком.</p><p class="hint" id="status">Инициализация сцены…</p></section>
+<div id="loading">Загружаю 3D-сцену…</div>
+<script>
+const $=id=>document.getElementById(id);
+const status=$('status'),stats=$('stats');
+function loadScript(url){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>reject(Error('Не удалось загрузить '+url));document.head.appendChild(s);});}
+async function boot(){
+ const sources=['https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js','https://cdn.babylonjs.com/babylon.js','https://unpkg.com/babylonjs@7.54.3/babylon.js'];
+ let lastError;
+ for(const url of sources){try{await loadScript(url);if(window.BABYLON?.Engine)break;}catch(e){lastError=e;}}
+ const B=window.BABYLON;
+ if(!B?.Engine)throw lastError||Error('3D-движок недоступен через доступные CDN.');
+ const {createMP5GameProp}=await import('./worldforge-weapon-presets.mjs');
+ const engine=new B.Engine($('view'),true,{antialias:true,stencil:false,preserveDrawingBuffer:false});
+ const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.035,.052,.067,1);
+ const camera=new B.ArcRotateCamera('mp5-camera',-Math.PI/2.5,1.18,5.4,new B.Vector3(.35,-.12,0),scene);
+ camera.attachControl($('view'),true);camera.lowerRadiusLimit=2.4;camera.upperRadiusLimit=11;camera.wheelDeltaPercentage=.012;camera.panningSensibility=0;
+ const hemi=new B.HemisphericLight('soft-sky',new B.Vector3(0,1,0),scene);hemi.intensity=1.15;hemi.groundColor=new B.Color3(.16,.19,.21);
+ const key=new B.DirectionalLight('key-light',new B.Vector3(-.5,-1,.35),scene);key.position=new B.Vector3(4,6,-4);key.intensity=1.6;
+ const floorMat=new B.StandardMaterial('studio-floor',scene);floorMat.diffuseColor=new B.Color3(.055,.075,.09);
+ const floor=B.MeshBuilder.CreateGround('studio-floor',{width:200,height:200},scene);floor.position.y=-.94;floor.material=floorMat;floor.isPickable=false;
+ const weapon=createMP5GameProp(B,scene,{name:'MP5 Semi-Auto',y:0});
+ const meshes=weapon.meshes.filter(m=>m!==weapon.root);
+ stats.textContent='Деталей модели: '+meshes.length+' · SAFE / SEMI';
+ $('reset').onclick=()=>{camera.setTarget(new B.Vector3(.35,-.12,0));camera.alpha=-Math.PI/2.5;camera.beta=1.18;camera.radius=5.4};
+ $('export').onclick=()=>{status.textContent='Экспорт GLB отключён в облегчённом просмотрщике. Для осмотра модели вращай экран.'};
+ engine.runRenderLoop(()=>scene.render());window.addEventListener('resize',()=>engine.resize());
+ $('loading').hidden=true;status.textContent='Готово. Вращай модель пальцем, масштабируй двумя пальцами.';
+}
+boot().catch(e=>{$('loading').textContent='Не удалось открыть модель: '+e.message;status.textContent=e.stack||e.message;stats.textContent='Ошибка загрузки';});
+</script>
+</body>
+</html>

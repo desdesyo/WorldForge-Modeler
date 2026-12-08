@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101820"><title>WorldForge — контрольный ландшафт</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1419;color:#e5eeee;font:13px system-ui,sans-serif}#renderCanvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}#hud{position:fixed;z-index:3;top:8px;left:8px;right:8px;display:flex;gap:7px;align-items:flex-start;pointer-events:none}#hud>*{pointer-events:auto;background:#0b171de8;border:1px solid #536b70;border-radius:8px;padding:8px;backdrop-filter:blur(8px)}#brand{font-weight:800;color:#dfc28c;letter-spacing:.5px}#stats{margin-left:auto;font:11px ui-monospace,monospace;line-height:1.5;max-width:min(58vw,440px)}#actions{position:fixed;z-index:4;left:8px;bottom:8px;display:flex;gap:6px}button{background:#14262e;color:#edf3f1;border:1px solid #617b80;border-radius:7px;padding:8px 10px;font:inherit}#hint{position:fixed;z-index:3;left:8px;top:55px;background:#0b171dcc;border:1px solid #536b70;border-radius:7px;padding:7px;color:#b9c9c9;font-size:11px}#state{position:fixed;z-index:4;right:8px;bottom:8px;background:#0b171de8;border:1px solid #536b70;border-radius:7px;padding:8px;max-width:55vw;font-size:11px}#state.error{color:#ffb2a8}@media(max-width:600px){#stats{font-size:9px;max-width:52vw}#brand{font-size:10px}#hint{top:60px;max-width:70vw}button{font-size:11px;padding:7px 8px}}
+</style></head><body>
+<canvas id="renderCanvas"></canvas>
+<div id="hud"><div id="brand">WORLDFORGE · CONTROL LANDSCAPE</div><div id="stats">Подготовка контрольного проекта…</div></div>
+<div id="hint">Проведи по экрану — вращение · щипок — масштаб · ПКМ/два пальца — панорама</div>
+<div id="actions"><button id="resetCamera">СБРОС КАМЕРЫ</button><button id="fullscreen">⛶ FULLSCREEN</button></div>
+<div id="state">Построение геометрии…</div>
+<script src="https://cdn.babylonjs.com/babylon.js"></script><script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script><script src="https://cdn.babylonjs.com/serializers/babylonjs.serializers.min.js"></script>
+<script type="module">
+import { createWorldForgeControlProject } from './worldforge-control-project.mjs?v=2';
+import { createHeightfieldTerrain, scatterInstancedAsset } from './worldforge-pipeline.mjs?v=2';
+import { createProceduralMaterial } from './worldforge-material-authoring.mjs?v=1';
+const B=window.BABYLON,canvas=document.getElementById('renderCanvas'),state=document.getElementById('state'),stats=document.getElementById('stats');
+const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,antialias:true});
+engine.setHardwareScalingLevel(Math.max(1,Math.min(1.6,(window.devicePixelRatio||1)/1.2)));
+const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.055,.085,.105,1);scene.skipPointerMovePicking=true;
+const camera=new B.ArcRotateCamera('control camera',-Math.PI*.72,1.02,172,new B.Vector3(0,0,0),scene);camera.lowerRadiusLimit=18;camera.upperRadiusLimit=260;camera.wheelDeltaPercentage=.012;camera.panningSensibility=65;camera.attachControl(canvas,true);scene.activeCamera=camera;
+const hemi=new B.HemisphericLight('sky fill',new B.Vector3(0,1,0),scene);hemi.intensity=.88;hemi.groundColor=new B.Color3(.17,.2,.19);
+const sun=new B.DirectionalLight('overcast key',new B.Vector3(-.45,-1,.28),scene);sun.position=new B.Vector3(45,80,-35);sun.intensity=1.05;
+function meshFromGeometry(name,g,category,material){const mesh=new B.Mesh(name,scene),data=new B.VertexData();data.positions=g.positions;data.indices=g.indices;data.normals=g.normals;data.uvs=g.uvs;data.applyToMesh(mesh,true);mesh.material=material;mesh.isPickable=false;mesh.metadata={worldForgeGeneratedAsset:true,worldForgeCategory:category,worldForgeControlProject:true,worldForgeTopology:g.topology};return mesh;}
+function makeMaterial(preset,seed){const result=createProceduralMaterial(B,scene,{preset,name:'Control '+preset,width:512,height:512,seed,detail:1.1,seamless:true});return result.material;}
+function resetCamera(){camera.alpha=-Math.PI*.72;camera.beta=1.02;camera.radius=172;camera.setTarget(B.Vector3.Zero());}
+async function build(){
+ state.textContent='Генерация рельефа, природных ассетов и scatter…';
+ const project=createWorldForgeControlProject({seed:20261206,terrainSegments:64,assetSeed:31});
+ const terrain=createHeightfieldTerrain(B,scene,{...project.terrain,name:'Control ridge and ravine'});
+ terrain.mesh.material=makeMaterial('forest',1);terrain.mesh.receiveShadows=false;
+ const sourceMeshes=[];
+ for(let i=0;i<project.assets.length;i++){
+  const asset=project.assets[i],material=makeMaterial(asset.materialPreset,31+i*17),source=meshFromGeometry(asset.id,asset.geometry,asset.category,material);
+  if(['grass','small-vegetation','forest-litter','moss','lichen'].includes(asset.category)){material.backFaceCulling=false;material.twoSidedLighting=true;}
+  sourceMeshes.push(source);
+ }
+ let instanceCount=0;
+ for(let i=0;i<sourceMeshes.length;i++){
+  const placements=project.placements.filter(p=>p.sourceIndex===i);
+  const instances=scatterInstancedAsset(sourceMeshes[i],placements,{name:'Control '+project.assets[i].category});
+  for(const instance of instances){instance.receiveShadows=false;instance.isPickable=false;}
+  instanceCount+=instances.length;
+ }
+ const trail=meshFromGeometry('Control foot trail',project.paths.trail,'trail',makeMaterial('wornTrail',701));
+ const erosion=meshFromGeometry('Control erosion channel',project.paths.erosion,'erosion',makeMaterial('wornTrail',702));
+ trail.isPickable=false;erosion.isPickable=false;
+ window.__WORLDFORGE_CONTROL_PROJECT__=project;window.__WORLDFORGE_CONTROL_QA__=project.qa;window.__WORLDFORGE_CONTROL_SCENE__=scene;
+ const perf=project.qa.performance;
+ stats.textContent='Рельеф '+project.terrain.width+'×'+project.terrain.depth+' м · '+project.qa.terrain.minHeight.toFixed(1)+'…'+project.qa.terrain.maxHeight.toFixed(1)+' м\n'+project.qa.scatter.placements+' instances · '+project.assets.length+' категорий\nГеометрия: '+perf.prototypeVertices.toLocaleString('ru-RU')+' вершин / '+perf.prototypeTriangles.toLocaleString('ru-RU')+' треугольников · '+(perf.estimatedUploadBytes/1048576).toFixed(2)+' MiB\nОценка draw calls: '+perf.estimatedDrawCalls+' / '+perf.mobileBudget.maxEstimatedDrawCalls+' · лимит экземпляров '+perf.mobileBudget.maxInstances;
+ state.textContent=project.qa.passed?'Контроль проекта пройден · рельеф / природные формы / тропа / эрозия':'Контроль проекта требует проверки';
+ state.className=project.qa.passed?'':'error';
+ resetCamera();
+}
+document.getElementById('resetCamera').addEventListener('click',resetCamera);
+document.getElementById('fullscreen').addEventListener('click',()=>{const el=document.documentElement;if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.();});
+window.addEventListener('resize',()=>engine.resize());
+try{await build();}catch(error){state.textContent='Ошибка контрольного проекта: '+error.message;state.className='error';console.error(error);}
+let telemetryAt=0;
+engine.runRenderLoop(()=>{
+ scene.render();
+ const now=performance.now();
+ if(now-telemetryAt>750&&window.__WORLDFORGE_CONTROL_PROJECT__){
+  const project=window.__WORLDFORGE_CONTROL_PROJECT__,perf=project.qa.performance;
+  const fps=engine.getFps(),active=scene.getActiveMeshes().length,vertices=scene.getTotalVertices(),scale=engine.getHardwareScalingLevel();
+  stats.textContent='Рельеф '+project.terrain.width+'×'+project.terrain.depth+' м · '+project.qa.terrain.minHeight.toFixed(1)+'…'+project.qa.terrain.maxHeight.toFixed(1)+' м\\n'+perf.instancedPlacements+' instances · '+project.assets.length+' категорий\\nГеометрия: '+perf.prototypeVertices.toLocaleString('ru-RU')+' вершин / '+perf.prototypeTriangles.toLocaleString('ru-RU')+' треугольников · '+(perf.estimatedUploadBytes/1048576).toFixed(2)+' MiB\\nFPS: '+fps.toFixed(1)+' · активных мешей: '+active+' · вершин сцены: '+vertices.toLocaleString('ru-RU')+'\\nDraw calls (оценка): '+perf.estimatedDrawCalls+' / '+perf.mobileBudget.maxEstimatedDrawCalls+' · hardware scale: '+scale.toFixed(2);
+  telemetryAt=now;
+ }
+});
+</script></body></html>

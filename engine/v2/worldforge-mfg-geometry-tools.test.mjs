@@ -1,0 +1,85 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {buildMirroredGeometry,buildArrayOffsets,buildLoopSubdivisionGeometry,buildBeveledGeometry,createMfgGeometryVariant,createMfgArrayVariants} from "./worldforge-mfg-geometry-tools.mjs";
+
+test("Mirror reflects actual vertex positions and reverses face winding",()=>{
+ const result=buildMirroredGeometry([1,0,0,2,0,0,1,1,0],[0,1,2],{axis:"x",offset:0,uvs:[0,0,1,0,0,1]});
+ assert.deepEqual(result.positions,[-1,0,0,-2,0,0,-1,1,0]);
+ assert.deepEqual(result.indices,[0,2,1]);
+ assert.equal(result.triangleCount,1);
+ assert.deepEqual(result.uvs,[0,0,1,0,0,1]);
+});
+test("Array creates deterministic non-zero offsets and rejects unsafe counts",()=>{
+ assert.deepEqual(buildArrayOffsets({count:3,axis:"z",spacing:1.5}),[{index:1,x:0,y:0,z:1.5},{index:2,x:0,y:0,z:3}]);
+ assert.throws(()=>buildArrayOffsets({count:1}),/count/i);
+ assert.throws(()=>buildArrayOffsets({count:33}),/count/i);
+});
+test("Loop subdivision smooths a closed tetrahedron and creates four child triangles per face",()=>{
+ const p=[1,1,1,-1,-1,1,-1,1,-1,1,-1,-1];
+ const ix=[0,2,1,0,1,3,0,3,2,1,2,3];
+ const result=buildLoopSubdivisionGeometry(p,ix,{maxTriangles:100,uvs:[0,0,1,0,1,1,0,1]});
+ assert.equal(result.triangleCount,16);
+ assert.equal(result.vertexCount,10);
+ assert.equal(result.subdivision,"Loop");
+ assert.equal(result.uvs.length,result.vertexCount*2);
+ assert.ok(result.uvs.every(Number.isFinite));
+ assert.ok(result.positions.every(Number.isFinite));
+ assert.throws(()=>buildLoopSubdivisionGeometry(p,ix,{maxTriangles:15}),/budget/i);
+});
+test("Loop subdivision refuses non-manifold edges",()=>{
+ const p=[0,0,0,1,0,0,0,1,0,0,-1,0,0,0,1];
+ const ix=[0,1,2,1,0,3,0,1,4];
+ assert.throws(()=>buildLoopSubdivisionGeometry(p,ix),/non-manifold/i);
+});
+
+test("Mirror and Loop Subdivision reject UV0 buffers with mismatched vertex counts", () => {
+ const p=[1,1,1,-1,-1,1,-1,1,-1,1,-1,-1],ix=[0,2,1,0,1,3,0,3,2,1,2,3];
+ assert.throws(()=>buildMirroredGeometry(p,ix,{uvs:[0,0]}),/UV0 count/i);
+ assert.throws(()=>buildLoopSubdivisionGeometry(p,ix,{uvs:[0,0]}),/UV0 count/i);
+});
+
+test("Babylon geometry variant creates a separate mesh and preserves UV0 and PBR material", () => {
+ const vector=()=>({x:0,y:0,z:0,copyFrom(value){this.x=value.x;this.y=value.y;this.z=value.z;}});
+ class Mesh {constructor(name,scene){this.name=name;this.scene=scene;this.position=vector();this.rotation=vector();this.scaling={x:1,y:1,z:1,copyFrom(value){this.x=value.x;this.y=value.y;this.z=value.z;}};}}
+ class VertexData {applyToMesh(mesh){mesh.data={positions:this.positions,indices:this.indices,normals:this.normals,uvs:this.uvs};}}
+ VertexData.ComputeNormals=(positions,indices,normals)=>{for(let i=0;i<positions.length;i++)normals[i]=0;};
+ const B={Mesh,VertexData,VertexBuffer:{PositionKind:"position",UVKind:"uv"}};
+ const scene={},material={name:"PBR"},parent={name:"root"};
+ const source={name:"panel",material,parent,position:vector(),rotation:vector(),scaling:{x:1,y:1,z:1},isPickable:true,metadata:{part:"panel"},getVerticesData:kind=>kind==="position"?[1,0,0,2,0,0,1,1,0]:[0,0,1,0,0,1],getIndices:()=>[0,1,2]};
+ const result=createMfgGeometryVariant(B,scene,source,{operation:"mirror",axis:"x"});
+ assert.notEqual(result.mesh,source);
+ assert.equal(result.mesh.parent,parent);
+ assert.equal(result.mesh.material,material);
+ assert.deepEqual(result.mesh.data.uvs,[0,0,1,0,0,1]);
+ assert.deepEqual(result.mesh.data.indices,[0,2,1]);
+ assert.equal(result.mesh.metadata.worldForgeMfg.reversible,true);
+ assert.equal(result.mesh.metadata.worldForgeMfg.uvCount,6);
+ assert.equal("uvs" in result.mesh.metadata.worldForgeMfg,false);
+});
+
+test("Babylon Array creates independent positioned mesh instances", () => {
+ const vector=()=>({x:0,y:0,z:0,copyFrom(value){this.x=value.x;this.y=value.y;this.z=value.z;}});
+ const parent={name:"root"},material={name:"PBR"};
+ const source={name:"vent",parent,material,position:vector(),clone(name,newParent){return{name,parent:newParent,position:vector(),material:null,dispose(){this.disposed=true;}};}};
+ const result=createMfgArrayVariants({}, {}, source,{count:3,axis:"z",spacing:.5});
+ assert.equal(result.count,3);
+ assert.equal(result.created.length,2);
+ assert.equal(result.created[0].position.z,.5);
+ assert.equal(result.created[1].position.z,1);
+ assert.equal(result.created[0].material,material);
+ assert.notEqual(result.created[0],result.created[1]);
+});
+
+test("Bevel creates width-controlled chamfer faces on a closed tetrahedron",()=>{
+ const p=[1,1,1,-1,-1,1,-1,1,-1,1,-1,-1],ix=[0,2,1,0,1,3,0,3,2,1,2,3];
+ const small=buildBeveledGeometry(p,ix,{width:.05,maxTriangles:500});
+ const large=buildBeveledGeometry(p,ix,{width:.15,maxTriangles:500});
+ assert.ok(small.triangleCount>ix.length/3);
+ assert.equal(small.uvs,null);
+ assert.ok(small.positions.every(Number.isFinite));
+ assert.ok(large.positions.every(Number.isFinite));
+ assert.notDeepEqual(small.positions,large.positions);
+ assert.ok(small.triangleCount<=500);
+ assert.throws(()=>buildBeveledGeometry(p,ix,{width:0}),/positive/i);
+ assert.throws(()=>buildBeveledGeometry([0,0,0,1,0,0,0,1,0],[0,1,2],{width:.1}),/closed/i);
+});

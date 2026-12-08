@@ -1,0 +1,10 @@
+{
+  "name": "worldforge-modeler",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test engine/v2/worldforge-*.test.mjs",
+    "check": "node --check engine/v2/worldforge-reference-modeler.mjs && node --check engine/v2/worldforge-bridge.mjs"
+  }
+}

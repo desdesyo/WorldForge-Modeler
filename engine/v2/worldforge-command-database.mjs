@@ -1,0 +1,237 @@
+// Persistent, typed command language for the WorldForge modeler.
+// Commands describe intent and parameters; the modeler owns the meaning and execution.
+export const WORLDFORGE_COMMAND_SCHEMA = "solo.worldforge.command/v1";
+export const WORLDFORGE_COMMAND_DB_VERSION = "1.2.0";
+
+const clone=value=>structuredClone(value);
+const plain=value=>!!value&&typeof value==="object"&&!Array.isArray(value);
+const finiteVector=(v,label)=>{if(!plain(v)||!["x","y","z"].every(k=>Number.isFinite(v[k])))throw new TypeError(label+" must contain finite x/y/z values.");return v;};
+const ids=values=>Array.isArray(values)&&values.length>0&&values.every(v=>typeof v==="string"&&v.trim());
+function axisToken(token){
+ const match=/^([+-]?)([XYZ])$/i.exec(String(token||""));
+ if(!match)throw new TypeError("Coordinate frame axis must be signed X/Y/Z.");
+ return {axis:match[2].toLowerCase(),sign:match[1]==="-"?-1:1};
+}
+function coordinateFrameAxes(frame={right:"+X",up:"+Y",forward:"+Z"}){
+ const axes={right:axisToken(frame.right||"+X"),up:axisToken(frame.up||"+Y"),forward:axisToken(frame.forward||"+Z")};
+ if(new Set(Object.values(axes).map(item=>item.axis)).size!==3)throw new TypeError("Coordinate frame must use three unique axes.");
+ const vector=item=>({x:item.axis==="x"?item.sign:0,y:item.axis==="y"?item.sign:0,z:item.axis==="z"?item.sign:0});
+ const r=vector(axes.right),u=vector(axes.up),f=vector(axes.forward),cross={x:r.y*u.z-r.z*u.y,y:r.z*u.x-r.x*u.z,z:r.x*u.y-r.y*u.x};
+ if(cross.x!==f.x||cross.y!==f.y||cross.z!==f.z)throw new TypeError("Coordinate frame must be right-handed: right × up = forward.");
+ return axes;
+}
+export function worldForgeModelVectorToLocal(vector,frame={right:"+X",up:"+Y",forward:"+Z"}){
+ finiteVector(vector,"model vector");
+ const axes=coordinateFrameAxes(frame),out={x:0,y:0,z:0};
+ for(const [key,role] of [["x","right"],["y","up"],["z","forward"]]){
+  const mapped=axes[role];out[mapped.axis]+=vector[key]*mapped.sign;
+ }
+ return out;
+}
+export function worldForgeModelScaleToLocal(scale,frame={right:"+X",up:"+Y",forward:"+Z"}){
+ finiteVector(scale,"model scale");
+ const axes=coordinateFrameAxes(frame),out={x:1,y:1,z:1};
+ for(const [key,role] of [["x","right"],["y","up"],["z","forward"]])out[axes[role].axis]=scale[key];
+ return out;
+}
+export const WORLDFORGE_PART_CATALOG=Object.freeze({
+ "tec9":{
+  label:"TEC-9",
+  coordinateFrame:{right:"+X",up:"+Y",forward:"+Z",units:"metres"},
+  groups:[
+   {id:"sights",label:"Прицельные приспособления",parts:["front-sight","rear-sight"]},
+   {id:"upper-assembly",label:"Верхняя сборка",parts:["receiver","bolt","barrel","muzzle"]},
+   {id:"controls",label:"Органы управления",parts:["trigger","trigger-guard","safety"]},
+   {id:"lower-assembly",label:"Нижняя сборка",parts:["frame","grip","magazine-well","magazine"]}
+  ],
+  parts:[
+   ["receiver","Корпус / ствольная коробка",["корпус","ресивер","receiver body"]],
+   ["barrel","Ствол",["ствол","barrel"]],
+   ["muzzle","Дульная часть",["дуло","дульная часть","muzzle"]],
+   ["front-sight","Мушка",["мушка","front sight"]],
+   ["rear-sight","Целик",["целик","rear sight"]],
+   ["bolt","Затвор",["затвор","bolt","затворная группа"]],
+   ["frame","Рамка",["рамка","frame"]],
+   ["grip","Рукоять",["рукоять","grip","пистолетная рукоять"]],
+   ["magazine-well","Шахта магазина",["шахта магазина","magwell","magazine well"]],
+   ["magazine","Магазин",["магазин","mag"]],
+   ["trigger","Спусковой крючок",["спуск","спусковой крючок","trigger"]],
+   ["trigger-guard","Спусковая скоба",["скоба","спусковая скоба","trigger guard"]],
+   ["safety","Предохранитель",["предохранитель","safety"]]
+  ].map(([id,label,aliases])=>({id,label,aliases,group:["front-sight","rear-sight"].includes(id)?"sights":["receiver","bolt","barrel","muzzle"].includes(id)?"upper-assembly":["trigger","trigger-guard","safety"].includes(id)?"controls":"lower-assembly"}))
+ }
+});
+
+export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
+ {id:"model.inspect",command:"MODEL.INSPECT",label:"Осмотреть модель",category:"inspection",template:{op:"MODEL.INSPECT"},description:"Сводка сцены, мешей, размеров, компонентов и материалов."},
+ {id:"autopilot.inspect",command:"AUTOPILOT.INSPECT",label:"Проверить автопилот",category:"workflow",template:{op:"AUTOPILOT.INSPECT"},description:"Прочитать текущий этап MFG, подтверждённые проверки, оставшиеся этапы и разрешённое действие без изменения модели."},
+ {id:"autopilot.run-current-stage",command:"AUTOPILOT.RUN_CURRENT_STAGE",label:"Выполнить текущий этап",category:"workflow",template:{op:"AUTOPILOT.RUN_CURRENT_STAGE"},description:"Выполнить только действие текущего разрешённого этапа и подтвердить его свидетельство; остановиться при ошибке или отсутствии подтверждения."},
+ {id:"mfg.reference.import",command:"MFG.REFERENCE.IMPORT",label:"Добавить фото в MFG Workbench",category:"references",template:{op:"MFG.REFERENCE.IMPORT",viewId:"tec9-original-left"},description:"Импортировать один из двух проверенных фоторакурсов TEC-9 в локальную библиотеку MFG Workbench; принимает только фиксированные источники."},
+ {id:"mfg.reference.confirm",command:"MFG.REFERENCE.CONFIRM",label:"Подтвердить набор референсов",category:"references",template:{op:"MFG.REFERENCE.CONFIRM"},description:"Подтвердить набор после проверки наличия минимум двух сохранённых фотографий."},
+ {id:"mfg.blockout.save",command:"MFG.BLOCKOUT.SAVE",label:"Сохранить текущий Blockout",category:"workflow",template:{op:"MFG.BLOCKOUT.SAVE"},description:"Сохранить текущую исходную геометрию R4 как отдельный Blockout snapshot, не меняя меши."},
+ {id:"mfg.high-poly.save",command:"MFG.HIGH_POLY.SAVE",label:"Сохранить High Poly Master",category:"workflow",template:{op:"MFG.HIGH_POLY.SAVE"},description:"Сохранить отдельный High Poly Master только после реальных изменений геометрии относительно Blockout."},
+ {id:"mfg.high-poly.reopen",command:"MFG.HIGH_POLY.REOPEN",label:"Повторно открыть High Poly",category:"workflow",template:{op:"MFG.HIGH_POLY.REOPEN"},description:"Вернуть этап High Poly для корректировки после сохранённого snapshot; сбросить только High Poly evidence, не меняя геометрию."},
+ {id:"mfg.uv.inspect",command:"MFG.UV.INSPECT",label:"Диагностика UV",category:"quality",template:{op:"MFG.UV.INSPECT"},description:"Проверить UV0 текущего Low Poly и вернуть полный отчёт, включая меши и причины отказа."},
+ {id:"mfg.uv.unwrap",command:"MFG.UV.UNWRAP",label:"Развернуть UV0",category:"quality",template:{op:"MFG.UV.UNWRAP"},description:"Создать UV0 Atlas на High Poly через проверенный шестичартовый unwrap, сохранив геометрию, материалы и семантические привязки."},
+ {id:"mfg.uv.unwrap-low-poly",command:"MFG.UV.UNWRAP_LOW_POLY",label:"Развернуть UV0 Low Poly",category:"quality",template:{op:"MFG.UV.UNWRAP_LOW_POLY"},description:"Создать UV0 Atlas на отдельном Low Poly после упрощения, не меняя число треугольников."},
+ {id:"part.catalog",command:"PART.CATALOG",label:"Каталог деталей",category:"structure",template:{op:"PART.CATALOG",modelId:"tec9"},description:"Показать типовой семантический состав объекта и рекомендуемые группы; не назначает mesh автоматически."},
+ {id:"part.list",command:"PART.LIST",label:"Список именных деталей",category:"structure",template:{op:"PART.LIST"},description:"Показать семантические детали и неразмеченные меши."},
+ {id:"part.bind",command:"PART.BIND",label:"Назначить имя детали",category:"structure",template:{op:"PART.BIND",partId:"barrel",meshName:"точное имя mesh",label:"Ствол",aliases:["ствол","barrel"],group:"upper-assembly"},description:"Связать существующий mesh с постоянным именем, русскими/английскими синонимами и группой."},
+ {id:"part.select",command:"PART.SELECT",label:"Выбрать деталь",category:"selection",template:{op:"PART.SELECT",target:"barrel"},description:"Выбрать одну деталь по ID, имени или синониму."},
+ {id:"group.bind",command:"GROUP.BIND",label:"Создать группу деталей",category:"structure",template:{op:"GROUP.BIND",groupId:"upper-assembly",label:"Верхняя сборка",parts:["receiver","bolt","barrel"]},description:"Создать именованную группу из уже размеченных деталей."},
+ {id:"group.select",command:"GROUP.SELECT",label:"Выбрать группу",category:"selection",template:{op:"GROUP.SELECT",target:"upper-assembly"},description:"Выбрать набор деталей для общей операции."},
+ {id:"transform.apply",command:"TRANSFORM.APPLY",label:"Точное положение и размер",category:"transform",template:{op:"TRANSFORM.APPLY",target:"barrel",space:"model",position:{x:0,y:0,z:0},rotationDeg:{x:0,y:0,z:0},scale:{x:1,y:1,z:1},mode:"absolute"},description:"Переместить, повернуть и масштабировать деталь в локальной или мировой системе координат."},
+ {id:"geometry.bevel",command:"GEOMETRY.BEVEL",label:"Скруглить рёбра геометрией",category:"geometry",template:{op:"GEOMETRY.BEVEL",target:"receiver",width:0.02},description:"Не разрушительный Bevel в стеке. Ширина в единицах модели; ограничения топологии проверяются исполнителем."},
+ {id:"geometry.deform",command:"GEOMETRY.DEFORM",label:"Точная локальная деформация",category:"geometry",template:{op:"GEOMETRY.DEFORM",target:"receiver",space:"model",deformMode:"translate",region:{shape:"box",min:{x:-0.2,y:0,z:-0.1},max:{x:0.2,y:0.4,z:0.1}},vector:{x:0,y:0.02,z:0},falloff:0.03},description:"Деформация только вершин внутри заданного box/sphere региона, с точным вектором и плавным falloff."},
+ {id:"geometry.subdivide",command:"GEOMETRY.SUBDIVIDE",label:"Увеличить плотность сетки",category:"geometry",template:{op:"GEOMETRY.SUBDIVIDE",target:"grip",levels:1},description:"Loop subdivision, 1–3 уровня; не заменяет контролируемую деформацию формы."},
+ {id:"geometry.mirror",command:"GEOMETRY.MIRROR",label:"Отразить деталь",category:"geometry",template:{op:"GEOMETRY.MIRROR",target:"receiver",axis:"x",offset:0},description:"Отражение относительно указанной локальной оси и координаты."},
+ {id:"geometry.array",command:"GEOMETRY.ARRAY",label:"Массив повторов",category:"geometry",template:{op:"GEOMETRY.ARRAY",target:"sights",axis:"x",count:2,spacing:0.1},description:"Повторить выбранные детали с точным шагом."},
+ {id:"geometry.stack.inspect",command:"GEOMETRY.STACK.INSPECT",label:"Осмотреть стек",category:"geometry",template:{op:"GEOMETRY.STACK.INSPECT"},description:"Состояние живого стека, порядок модификаторов, источник и число треугольников."},
+ {id:"geometry.stack.apply",command:"GEOMETRY.STACK.APPLY",label:"Применить стек",category:"geometry",template:{op:"GEOMETRY.STACK.APPLY"},description:"Подтвердить все изменения стека и записать их в исходный mesh."},
+ {id:"geometry.stack.discard",command:"GEOMETRY.STACK.DISCARD",label:"Отменить стек",category:"geometry",template:{op:"GEOMETRY.STACK.DISCARD"},description:"Отбросить все временные операции и восстановить исходный mesh."},
+ {id:"geometry.stack.refresh",command:"GEOMETRY.STACK.REFRESH",label:"Обновить источник",category:"geometry",template:{op:"GEOMETRY.STACK.REFRESH"},description:"Пересчитать стек от обновлённой исходной геометрии."},
+ {id:"material.assign",command:"MATERIAL.ASSIGN",label:"Назначить PBR-материал",category:"materials",template:{op:"MATERIAL.ASSIGN",target:"receiver",name:"matte-polymer",baseColor:"#25282b",roughness:0.72,metallic:0.12},description:"Назначить физически описанный материал с явными Base Color, Roughness и Metallic."},
+ {id:"inspect.component",command:"INSPECT.COMPONENT",label:"Измерить деталь",category:"inspection",template:{op:"INSPECT.COMPONENT",target:"barrel"},description:"Получить размеры, мировой bounding box, transform, mesh/triangle count."},
+ {id:"inspect.group",command:"INSPECT.GROUP",label:"Проверить сборку",category:"inspection",template:{op:"INSPECT.GROUP",target:"upper-assembly"},description:"Проверить все детали группы и их пространственные отношения."},
+ {id:"view.frame",command:"VIEW.FRAME",label:"Навести камеру на деталь",category:"inspection",template:{op:"VIEW.FRAME",target:"receiver"},description:"Навести активную камеру на bounding box выбранной детали или группы."},
+ {id:"audit.geometry",command:"AUDIT.GEOMETRY",label:"Проверить геометрию",category:"quality",template:{op:"AUDIT.GEOMETRY",target:"all"},description:"Проверить конечность координат, индексы, размеры и бюджет геометрии."},
+ {id:"batch.run",command:"BATCH.RUN",label:"Групповая последовательность",category:"batch",template:{op:"BATCH.RUN",commands:[{op:"PART.SELECT",target:"receiver"},{op:"INSPECT.COMPONENT",target:"receiver"}]},description:"Выполнить заранее валидированный список команд по порядку; остановиться на первой ошибке."}
+]);
+
+export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
+ "MODEL.INSPECT":{status:"implemented",mutates:false},
+ "AUTOPILOT.INSPECT":{status:"implemented",mutates:false},
+ "AUTOPILOT.RUN_CURRENT_STAGE":{status:"implemented",mutates:true,stage:"current-only"},
+ "MFG.REFERENCE.IMPORT":{status:"implemented",mutates:true,stage:"references"},
+ "MFG.REFERENCE.CONFIRM":{status:"implemented",mutates:true,stage:"references"},
+ "MFG.BLOCKOUT.SAVE":{status:"implemented",mutates:true,stage:"blockout"},
+ "MFG.HIGH_POLY.SAVE":{status:"implemented",mutates:true,stage:"high-poly"},
+ "MFG.HIGH_POLY.REOPEN":{status:"implemented",mutates:true,stage:"low-poly-reopen"},
+ "MFG.UV.INSPECT":{status:"implemented",mutates:false,stage:"uv"},
+ "MFG.UV.UNWRAP":{status:"implemented",mutates:true,stage:"high-poly"},
+ "MFG.UV.UNWRAP_LOW_POLY":{status:"implemented",mutates:true,stage:"uv"},
+ "PART.LIST":{status:"implemented",mutates:false},
+ "PART.CATALOG":{status:"implemented",mutates:false},
+ "PART.BIND":{status:"implemented",mutates:true},
+ "PART.SELECT":{status:"implemented",mutates:false},
+ "GROUP.BIND":{status:"implemented",mutates:true},
+ "GROUP.SELECT":{status:"implemented",mutates:false},
+ "TRANSFORM.APPLY":{status:"implemented",mutates:true},
+ "GEOMETRY.BEVEL":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.SUBDIVIDE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.MIRROR":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.ARRAY":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.STACK.INSPECT":{status:"implemented",mutates:false},
+ "GEOMETRY.STACK.APPLY":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.STACK.DISCARD":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.STACK.REFRESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "MATERIAL.ASSIGN":{status:"implemented",mutates:true},
+ "INSPECT.COMPONENT":{status:"implemented",mutates:false},
+ "INSPECT.GROUP":{status:"implemented",mutates:false},
+ "VIEW.FRAME":{status:"implemented",mutates:false},
+ "AUDIT.GEOMETRY":{status:"implemented",mutates:false},
+ "BATCH.RUN":{status:"implemented",mutates:true},
+ "GEOMETRY.DEFORM":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.BOOLEAN":{status:"blocked-until-csg-backend",mutates:true,reason:"CSG-движок не подключён; команда не будет подменена примитивами."},
+ "GEOMETRY.REMESH":{status:"blocked-until-remesh-backend",mutates:true,reason:"Нет валидированного remesh backend."},
+ "MATERIAL.TEXTURE":{status:"blocked-until-texture-layer-tool",mutates:true,reason:"Назначение готового PBR материала доступно; локальное рисование/маски требуют отдельного texture-layer инструмента."},
+ "INSPECT.RENDER":{status:"blocked-until-render-capture-adapter",mutates:false,reason:"Для гарантированного снимка нужен отдельный capture adapter с подтверждением сохранённого кадра."}
+});
+
+export function getWorldForgeCommandTemplate(idOrCommand){
+ const key=String(idOrCommand||"").toUpperCase();
+ const found=WORLDFORGE_COMMAND_TEMPLATES.find(item=>item.id===idOrCommand||item.command===key);
+ return found?clone(found):null;
+}
+export function validateWorldForgeCommand(command,{allowBatch=true}={}){
+ if(!plain(command)||typeof command.op!=="string")throw new TypeError("Команда должна быть объектом с полем op.");
+ const op=command.op.toUpperCase(),cap=WORLDFORGE_COMMAND_CAPABILITIES[op];
+ if(!cap)throw new RangeError("Неизвестная команда "+op+". Получи список из commandCenter.help().");
+ const fields={
+  "MODEL.INSPECT":[],
+  "AUTOPILOT.INSPECT":[],
+  "AUTOPILOT.RUN_CURRENT_STAGE":[],
+  "MFG.REFERENCE.IMPORT":["viewId"],
+  "MFG.REFERENCE.CONFIRM":[],
+  "MFG.BLOCKOUT.SAVE":[],
+  "MFG.HIGH_POLY.SAVE":[],
+  "MFG.HIGH_POLY.REOPEN":[],
+  "MFG.UV.INSPECT":[],
+  "MFG.UV.UNWRAP":[],
+  "MFG.UV.UNWRAP_LOW_POLY":[],
+  "PART.CATALOG":["modelId"],
+  "PART.LIST":[],
+  "PART.BIND":["partId","meshName","label","aliases","group"],
+  "PART.SELECT":["target"],
+  "GROUP.BIND":["groupId","label","parts","aliases"],
+  "GROUP.SELECT":["target"],
+  "TRANSFORM.APPLY":["target","space","position","rotationDeg","scale","mode"],
+  "GEOMETRY.BEVEL":["target","width"],
+  "GEOMETRY.SUBDIVIDE":["target","levels"],
+  "GEOMETRY.MIRROR":["target","axis","offset"],
+  "GEOMETRY.ARRAY":["target","axis","count","spacing"],
+  "GEOMETRY.STACK.INSPECT":[],
+  "GEOMETRY.STACK.APPLY":[],
+  "GEOMETRY.STACK.DISCARD":[],
+  "GEOMETRY.STACK.REFRESH":[],
+  "GEOMETRY.DEFORM":["target","space","deformMode","region","vector","pivot","falloff"],
+  "MATERIAL.ASSIGN":["target","name","baseColor","roughness","metallic"],
+  "INSPECT.COMPONENT":["target"],
+  "INSPECT.GROUP":["target"],
+  "VIEW.FRAME":["target"],
+  "AUDIT.GEOMETRY":["target"],
+  "BATCH.RUN":["commands"]
+ }[op];
+ const unknown=Object.keys(command).filter(key=>key!=="op"&&!fields.includes(key));
+ if(unknown.length)throw new TypeError(op+" does not accept field(s): "+unknown.join(", ")+".");
+
+ if(cap.status!=="implemented")throw new Error(op+" заблокирована: "+cap.reason);
+ if(op==="MFG.REFERENCE.IMPORT"&&!["tec9-original-left","tec9-original-right"].includes(command.viewId))throw new RangeError("MFG.REFERENCE.IMPORT accepts only the two verified TEC-9 reference views.");
+ if(op==="BATCH.RUN"){
+  if(!allowBatch)throw new Error("Вложенные BATCH.RUN запрещены.");
+  if(!Array.isArray(command.commands)||!command.commands.length||command.commands.length>64)throw new RangeError("BATCH.RUN принимает от 1 до 64 команд.");
+  command.commands.forEach(item=>validateWorldForgeCommand(item,{allowBatch:false}));
+ }
+ if(["PART.SELECT","GROUP.SELECT","INSPECT.COMPONENT","INSPECT.GROUP","VIEW.FRAME"].includes(op)&&!(typeof command.target==="string"&&command.target.trim()))throw new TypeError(op+" requires target.");
+ if(op==="PART.BIND"){
+  if(![command.partId,command.meshName,command.label].every(v=>typeof v==="string"&&v.trim()))throw new TypeError("PART.BIND requires partId, exact meshName and label.");
+  if(command.aliases!==undefined&&!ids(command.aliases))throw new TypeError("PART.BIND aliases must be non-empty strings.");
+ }
+ if(op==="GROUP.BIND"&&(!command.groupId||!command.label||!ids(command.parts)))throw new TypeError("GROUP.BIND requires groupId, label and parts[].");
+ if(op==="TRANSFORM.APPLY"){
+  if(!command.target||!["local","model","world"].includes(command.space||"model"))throw new TypeError("TRANSFORM.APPLY requires target and space local|model|world.");
+  if(command.position)finiteVector(command.position,"position");
+  if(command.rotationDeg)finiteVector(command.rotationDeg,"rotationDeg");
+  if(command.scale){finiteVector(command.scale,"scale");if(Object.values(command.scale).some(v=>v===0))throw new RangeError("Scale components cannot be zero.");}
+  if(!["absolute","relative"].includes(command.mode||"absolute"))throw new TypeError("Transform mode must be absolute or relative.");
+ }
+ if(["GEOMETRY.BEVEL","GEOMETRY.SUBDIVIDE","GEOMETRY.MIRROR","GEOMETRY.ARRAY","GEOMETRY.DEFORM"].includes(op)&&!command.target)throw new TypeError(op+" requires target.");
+ if(op==="GEOMETRY.BEVEL"&&(!Number.isFinite(command.width)||command.width<=0))throw new RangeError("Bevel width must be a positive model-space distance.");
+ if(op==="GEOMETRY.SUBDIVIDE"&&(!Number.isInteger(command.levels)||command.levels<1||command.levels>3))throw new RangeError("Subdivision levels must be 1..3.");
+ if(op==="GEOMETRY.DEFORM"){
+  if(command.space!==undefined&&!["local","model"].includes(command.space))throw new TypeError("GEOMETRY.DEFORM space must be local|model.");
+  if(!["translate","scale","rotate"].includes(command.deformMode))throw new TypeError("GEOMETRY.DEFORM requires translate|scale|rotate.");
+  if(!plain(command.region)||!["box","sphere"].includes(command.region.shape))throw new TypeError("GEOMETRY.DEFORM requires a box or sphere region.");
+  if(command.region.shape==="box"){finiteVector(command.region.min,"region.min");finiteVector(command.region.max,"region.max");if(["x","y","z"].some(k=>command.region.min[k]>=command.region.max[k]))throw new RangeError("Region min must be below max on all axes.");}
+  if(command.region.shape==="sphere"){finiteVector(command.region.center,"region.center");if(!(Number.isFinite(command.region.radius)&&command.region.radius>0))throw new RangeError("Sphere radius must be positive.");}
+  finiteVector(command.vector,"vector");
+  if(command.deformMode==="scale"&&Object.values(command.vector).some(v=>v<=0))throw new RangeError("Deformation scale factors must be positive.");
+  if(command.pivot)finiteVector(command.pivot,"pivot");
+  if(!Number.isFinite(command.falloff)||command.falloff<0)throw new RangeError("Falloff must be a non-negative model-space distance.");
+ }
+ if(["GEOMETRY.MIRROR","GEOMETRY.ARRAY"].includes(op)&&!["x","y","z"].includes(command.axis))throw new TypeError(op+" requires axis x|y|z.");
+ if(op==="GEOMETRY.ARRAY"&&(!Number.isInteger(command.count)||command.count<2||command.count>32||!Number.isFinite(command.spacing)||command.spacing===0))throw new RangeError("ARRAY requires count 2..32 and non-zero spacing.");
+ if(op==="MATERIAL.ASSIGN"){
+  if(!command.target||typeof command.name!=="string"||!command.name.trim())throw new TypeError("MATERIAL.ASSIGN requires target and material name.");
+  if(!/^#[0-9a-f]{6}$/i.test(command.baseColor||""))throw new TypeError("Material baseColor must be #RRGGBB.");
+  if(!Number.isFinite(command.roughness)||command.roughness<0||command.roughness>1||!Number.isFinite(command.metallic)||command.metallic<0||command.metallic>1)throw new RangeError("Roughness and metallic must be in 0..1.");
+ }
+ return {ok:true,op,capability:cap};
+}
+
+export function createWorldForgeCommandManifest(modelId,stored=null){
+ if(typeof modelId!=="string"||!modelId.trim())throw new TypeError("A model ID is required for a command manifest.");
+ const source=plain(stored)?stored:{};
+ const coordinateFrame=source.coordinateFrame||{right:"+X",up:"+Y",forward:"+Z",units:"metres"};coordinateFrameAxes(coordinateFrame);
+ return {schema:WORLDFORGE_COMMAND_SCHEMA,version:WORLDFORGE_COMMAND_DB_VERSION,modelId,revision:Number.isInteger(source.revision)?source.revision:1,coordinateFrame,parts:Array.isArray(source.parts)?source.parts:[],groups:Array.isArray(source.groups)?source.groups:[],updatedAt:Date.now()};
+}

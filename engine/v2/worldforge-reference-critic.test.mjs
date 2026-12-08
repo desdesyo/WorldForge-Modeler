@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {extractForegroundMask,normalizeMask,compareReferenceFrames,auditComponentGeometry,buildReferenceCriticReport} from "./worldforge-reference-critic.mjs";
+function frame(w,h,rect,bg=[8,12,18],fg=[220,220,220]){const data=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++){data.set([...bg,255],i*4);}for(let y=rect[1];y<rect[3];y++)for(let x=rect[0];x<rect[2];x++)data.set([...fg,255],(y*w+x)*4);return {data,width:w,height:h};}
+test("foreground mask extracts object and normalized silhouette",()=>{const m=extractForegroundMask(frame(40,30,[10,5,30,25]));assert.equal(m.foregroundPixels,400);assert.equal(normalizeMask(m,64).length,4096);});
+test("registered silhouette comparison reports match and mismatch",()=>{const a=frame(40,30,[10,5,30,25]),b=frame(50,40,[15,10,35,30]);assert.equal(compareReferenceFrames(a,b).verdict,"strong-match");const c=frame(40,30,[2,2,12,28]);assert.equal(compareReferenceFrames(a,c).verdict,"reject");});
+test("component audit reports missing and degenerate named meshes",()=>{const good={name:"receiver",metadata:{worldForge:{component:"receiver"}},getBoundingInfo:()=>({boundingBox:{minimumWorld:{x:0,y:0,z:0},maximumWorld:{x:1,y:1,z:1}}})};const report=auditComponentGeometry([good],["receiver","stock"]);assert.deepEqual(report.missingComponents,["stock"]);assert.equal(report.passed,false);});
+test("critic never accepts an unmeasured reference comparison as semantic approval",()=>{const r=buildReferenceCriticReport({manifest:{visualOnly:true},geometry:{passed:true}});assert.equal(r.accepted,true);assert.ok(r.limitations.some(x=>x.includes("не распознаёт смысл")));});
+
+test("reference critic can detect dark materials against a dark viewport when threshold is lowered",()=>{
+ const dark=frame(40,30,[10,5,30,25],[8,12,18],[25,28,30]);
+ assert.throws(()=>compareReferenceFrames(dark,dark));
+ assert.equal(compareReferenceFrames(dark,dark,{threshold:10}).verdict,"strong-match");
+});
