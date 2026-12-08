@@ -151,13 +151,14 @@ test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
  assert.ok(modelerHtml.includes("if(op==='REFERENCE.SILHOUETTE.CHECK')"));
  assert.ok(modelerHtml.includes("createTec9SilhouetteEvidence"));
  assert.ok(modelerHtml.includes("captureTec9ProfileImageData"));
- assert.ok(modelerHtml.includes("canvas.toDataURL('image/png')"));
- assert.ok(modelerHtml.includes("scene.onAfterRenderObservable.addOnce"));
  assert.ok(modelerHtml.includes("scene.activeCameras=null"));
  assert.ok(modelerHtml.includes("camera.layerMask=0x0FFFFFFF"));
+ assert.ok(modelerHtml.includes("new B.RenderTargetTexture"));
+ assert.ok(modelerHtml.includes("await rtt.readPixels"));
+ assert.ok(modelerHtml.includes("rtt.renderList=meshes"));
+ assert.ok(modelerHtml.includes("new ImageData(flipped,width,height)"));
  assert.ok(modelerHtml.includes("const hierarchyNodes=[root,...root.getDescendants(false)]"));
  assert.ok(modelerHtml.includes("state.node.setEnabled?.(true)"));
- assert.ok(modelerHtml.includes("const renderWidth="));
  assert.ok(modelerHtml.includes("storeTec9LocalReference"));
  assert.ok(modelerHtml.includes("loadTec9ReferenceImageData"));
  assert.ok(modelerHtml.includes("mfgLocalLeftReference"));
