@@ -69,11 +69,11 @@ try {
       ]
     }});
     const alignment=await execute({op:"REFERENCE.ALIGN",lengthMm:330,axisMap:{length:"x",height:"y",width:"z"}});
-    const stage=await execute({op:"AUTOPILOT.RUN_CURRENT_STAGE"});
+    const autopilot=await execute({op:"AUTOPILOT.INSPECT"});
     let silhouette=null,silhouetteError=null;
     try{silhouette=await execute({op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"});}
     catch(error){silhouetteError=error.message;}
-    return {analysis,alignment,stage,silhouette,silhouetteError,autopilot:window.__WORLDFORGE_MFG_AUTOPILOT__||null};
+    return {analysis,alignment,autopilot,silhouette,silhouetteError,stageAfter:window.__WORLDFORGE_MFG_AUTOPILOT__||null};
   });
   const inventory=await page.evaluate(async()=>{
     return await window.worldForgeCommandCenter.execute({op:"INSPECT.COMPONENT",target:"all"});
