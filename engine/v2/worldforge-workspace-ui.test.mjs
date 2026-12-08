@@ -51,6 +51,18 @@ test("shared project catalog requests have a bounded timeout and cannot leave st
   assert.match(html, /Каталог будет доступен после восстановления связи с GitHub/);
 });
 
+test("WorldForge bridge dependency is present and its blueprint contract is importable", async () => {
+  const bridge = await import("./worldforge-bridge.mjs");
+  const contract = await import("./poison-river-blueprint-contract.mjs");
+  assert.equal(typeof bridge.publishGeneratedAsset, "function");
+  assert.equal(typeof contract.validatePoisonRiverBlueprint, "function");
+  assert.equal(typeof contract.validateStoredPoisonRiverBlueprint, "function");
+  assert.deepEqual(contract.validatePoisonRiverBlueprint({ mapId: "ordinary-map" }, null), {
+    required: false, valid: true, reason: null
+  });
+  assert.equal(contract.validatePoisonRiverBlueprint({ mapId: "poison-river" }, null).reason, "user-blueprint-required");
+});
+
 test("canonical entry preserves the approved WorldForge V1.0 compact etalon", () => {
   const entry = readFileSync(resolve("index.html"), "utf8");
   assert.match(entry, /view=picker&amp;wfui=1\.0|view=picker&wfui=1\.0/);
