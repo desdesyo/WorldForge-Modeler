@@ -18,6 +18,9 @@ test("blue modeler exposes persistent project save, reopen and direct control", 
     assert.ok(html.includes(method), "missing workspace method: " + method);
   }
   assert.match(html, /liveModifiers:stack\?\.modifiers\|\|\[\]/);
+  assert.match(html, /normalizeTec9OpaqueMaterials\(projectId\)/);
+  assert.match(html, /normalizeTec9OpaqueMaterials\?\.\(id\)/);
+  assert.match(html, /transparentMaterialCount!==0/);
   assert.match(html, /createIndexedDbWorldForgeProjectStore/);
 });
 
