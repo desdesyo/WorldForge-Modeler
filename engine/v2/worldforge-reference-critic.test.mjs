@@ -12,3 +12,5 @@ test("reference critic can detect dark materials against a dark viewport when th
  assert.throws(()=>compareReferenceFrames(dark,dark));
  assert.equal(compareReferenceFrames(dark,dark,{threshold:10}).verdict,"strong-match");
 });
+
+test("silhouette comparison identifies whether reference or model render is blank",()=>{const blank=frame(40,30,[0,0,0,0]);const valid=frame(40,30,[10,5,30,25]);assert.throws(()=>compareReferenceFrames(blank,valid),/Референс/);assert.throws(()=>compareReferenceFrames(valid,blank),/Кадр модели/);});
