@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,
-  createTec9ReferenceVerification,fingerprintTec9Geometry,assertTec9ReferenceFirstAllowed
+  createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,assertTec9ReferenceFirstAllowed
 } from "./worldforge-tec9-reference-policy.mjs";
 const refs=[
  {id:"tec9-original-left",url:"https://example.test/left.jpg"},
@@ -53,4 +53,26 @@ test("non-TEC9 projects are not affected by TEC-9 policy",()=>{
 test("geometry fingerprint changes when vertex coordinates change",()=>{
  const make=x=>({name:"receiver",getVerticesData:()=>[x,0,0],getIndices:()=>[0,1,2]});
  assert.notEqual(fingerprintTec9Geometry([make(1)]),fingerprintTec9Geometry([make(2)]));
+});
+
+test("automated silhouette evidence requires both views and a 72 percent IoU floor",()=>{
+ const {analysis,alignment}=prepared(),modelId=analysis.modelId,geometrySignature="geometry-hash-silhouette";
+ const comparisons=[
+  {viewId:"tec9-original-left",iou:.91,verdict:"strong-match"},
+  {viewId:"tec9-original-right",iou:.78,verdict:"review"}
+ ];
+ const evidence=createTec9SilhouetteEvidence({modelId,scope:"blockout",analysis,alignment,geometrySignature,comparisons});
+ assert.equal(evidence.approved,true);
+ assert.equal(evidence.minIoU,.78);
+ assert.throws(()=>createTec9SilhouetteEvidence({modelId,scope:"blockout",analysis,alignment,geometrySignature,comparisons:[comparisons[0]]}),/оба профильных ракурса/);
+ assert.equal(createTec9SilhouetteEvidence({modelId,scope:"blockout",analysis,alignment,geometrySignature,comparisons:[comparisons[0],{...comparisons[1],iou:.71}]}).approved,false);
+});
+test("blockout and final acceptance require current automated silhouette checks",()=>{
+ const {analysis,alignment}=prepared(),modelId=analysis.modelId,geometrySignature="geometry-hash-current";
+ const verification={approved:true,modelId,geometrySignature};
+ const evidence={referenceAnalysis:analysis,referenceAlignment:alignment,referenceVerifications:{blockout:verification,final:verification}};
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature}),/SILHOUETTE.CHECK/);
+ evidence.referenceSilhouetteChecks={blockout:{approved:true,modelId,geometrySignature,requiredViewIds:["tec9-original-left","tec9-original-right"]}};
+ assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature}));
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"accept_artifact",evidence,geometrySignature}),/SILHOUETTE.CHECK/);
 });
