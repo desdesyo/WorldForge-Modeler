@@ -155,6 +155,8 @@ test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
  assert.ok(modelerHtml.includes("scene.onAfterRenderObservable.addOnce"));
  assert.ok(modelerHtml.includes("scene.activeCameras=null"));
  assert.ok(modelerHtml.includes("camera.layerMask=0x0FFFFFFF"));
+ assert.ok(modelerHtml.includes("const hierarchyNodes=[root,...root.getDescendants(false)]"));
+ assert.ok(modelerHtml.includes("state.node.setEnabled?.(true)"));
  assert.ok(modelerHtml.includes("const renderWidth="));
  assert.ok(modelerHtml.includes("storeTec9LocalReference"));
  assert.ok(modelerHtml.includes("loadTec9ReferenceImageData"));
