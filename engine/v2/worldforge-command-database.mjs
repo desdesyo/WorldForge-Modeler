@@ -70,7 +70,8 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"mfg.reference.confirm",command:"MFG.REFERENCE.CONFIRM",label:"Подтвердить набор референсов",category:"references",template:{op:"MFG.REFERENCE.CONFIRM"},description:"Подтвердить наличие двух обязательных профильных фотографий TEC-9."},
  {id:"reference.analyze",command:"REFERENCE.ANALYZE",label:"Проанализировать референсы TEC-9",category:"references",template:{op:"REFERENCE.ANALYZE",observations:{"tec9-original-left":["передний контур ствольной коробки","линия верхней планки и прицела","стык рукояти с магазином"],"tec9-original-right":["контур задней крышки корпуса","граница боковой панели","профиль спусковой скобы"]}},description:"Записать структурированные визуальные ориентиры, выделенные при изучении фотографий: минимум три для каждого ракурса. Движок проверяет полноту записей, но не подменяет собой компьютерное зрение."},
  {id:"reference.align",command:"REFERENCE.ALIGN",label:"Совместить референсы и масштаб",category:"references",template:{op:"REFERENCE.ALIGN",lengthMm:330,axisMap:{length:"x",height:"y",width:"z"}},description:"Привязать длину, высоту и ширину фотографий к осям модели по измеренному размеру. Без привязки геометрические команды заблокированы."},
- {id:"reference.verify",command:"REFERENCE.VERIFY",label:"Проверить геометрию по фото",category:"references",template:{op:"REFERENCE.VERIFY",scope:"blockout",approvedViewIds:["tec9-original-left","tec9-original-right"],notes:{"tec9-original-left":"Профиль проверен по контуру корпуса, планке и стыку рукояти.","tec9-original-right":"Профиль проверен по задней крышке, боковой панели и скобе."}},description:"Зафиксировать ручную визуальную сверку обоих ракурсов с текущей геометрией. Проверка привязана к fingerprint и сбрасывается после изменений; автоматический pixel/IoU score пока не заявляется."},
+ {id:"reference.silhouette.check",command:"REFERENCE.SILHOUETTE.CHECK",label:"Автоматически сравнить силуэты с фото",category:"references",template:{op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"},description:"Снять модель в ортографических левых и правых профильных ракурсах, сравнить нормализованные силуэты с обоими фото, рассчитать IoU и карту расхождений. Для прохождения оба ракурса должны набрать не менее 72%; результат привязан к fingerprint геометрии."},
+ {id:"reference.verify",command:"REFERENCE.VERIFY",label:"Подтвердить сверку по фото",category:"references",template:{op:"REFERENCE.VERIFY",scope:"blockout",approvedViewIds:["tec9-original-left","tec9-original-right"],notes:{"tec9-original-left":"Профиль проверен по контуру корпуса, планке и стыку рукояти.","tec9-original-right":"Профиль проверен по задней крышке, боковой панели и скобе."}},description:"Зафиксировать ручную проверку обоих ракурсов после успешного автоматического REFERENCE.SILHOUETTE.CHECK. Сверка также привязана к fingerprint."},
  {id:"mfg.blockout.save",command:"MFG.BLOCKOUT.SAVE",label:"Сохранить текущий Blockout",category:"workflow",template:{op:"MFG.BLOCKOUT.SAVE"},description:"Сохранить текущую исходную геометрию R4 как отдельный Blockout snapshot, не меняя меши."},
  {id:"mfg.high-poly.save",command:"MFG.HIGH_POLY.SAVE",label:"Сохранить High Poly Master",category:"workflow",template:{op:"MFG.HIGH_POLY.SAVE"},description:"Сохранить отдельный High Poly Master только после реальных изменений геометрии относительно Blockout."},
  {id:"mfg.high-poly.reopen",command:"MFG.HIGH_POLY.REOPEN",label:"Повторно открыть High Poly",category:"workflow",template:{op:"MFG.HIGH_POLY.REOPEN"},description:"Вернуть этап High Poly для корректировки после сохранённого snapshot; сбросить только High Poly evidence, не меняя геометрию."},
@@ -109,6 +110,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "MFG.REFERENCE.CONFIRM":{status:"implemented",mutates:true,stage:"references"},
  "REFERENCE.ANALYZE":{status:"implemented",mutates:true,stage:"references"},
  "REFERENCE.ALIGN":{status:"implemented",mutates:true,stage:"references"},
+ "REFERENCE.SILHOUETTE.CHECK":{status:"implemented",mutates:true,stage:["blockout","high-poly","visual-review"]},
  "REFERENCE.VERIFY":{status:"implemented",mutates:true,stage:["blockout","high-poly","visual-review"]},
  "MFG.BLOCKOUT.SAVE":{status:"implemented",mutates:true,stage:"blockout"},
  "MFG.HIGH_POLY.SAVE":{status:"implemented",mutates:true,stage:"high-poly"},
@@ -161,6 +163,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "MFG.REFERENCE.CONFIRM":[],
   "REFERENCE.ANALYZE":["observations"],
   "REFERENCE.ALIGN":["lengthMm","axisMap"],
+  "REFERENCE.SILHOUETTE.CHECK":["scope"],
   "REFERENCE.VERIFY":["scope","approvedViewIds","notes"],
   "MFG.BLOCKOUT.SAVE":[],
   "MFG.HIGH_POLY.SAVE":[],
@@ -205,6 +208,9 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(!Number.isFinite(command.lengthMm)||command.lengthMm<=0)throw new RangeError("REFERENCE.ALIGN requires a measured positive lengthMm.");
   const axes=command.axisMap;
   if(!plain(axes)||!["length","height","width"].every(key=>["x","y","z"].includes(axes[key]))||new Set(["length","height","width"].map(key=>axes[key])).size!==3)throw new TypeError("REFERENCE.ALIGN axisMap must map length, height and width to unique x/y/z axes.");
+ }
+ if(op==="REFERENCE.SILHOUETTE.CHECK"){
+  if(!["blockout","high-poly","final"].includes(command.scope))throw new TypeError("REFERENCE.SILHOUETTE.CHECK scope must be blockout|high-poly|final.");
  }
  if(op==="REFERENCE.VERIFY"){
   const required=["tec9-original-left","tec9-original-right"];
