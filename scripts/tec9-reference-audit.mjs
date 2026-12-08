@@ -69,6 +69,22 @@ try {
     const restored=await page.evaluate(async data=>window.__WORLDFORGE_WORKSPACE__.restoreMfgCheckpoint(data),checkpoint);
     console.log("Restored R4 MAIN checkpoint:",JSON.stringify(restored));
   }
+  const domDebug=await page.evaluate(()=>{
+    const ws=window.__WORLDFORGE_WORKSPACE__,sc=ws?.scene,engine=sc?.getEngine?.(),engineCanvas=engine?.getRenderingCanvas?.();
+    return {
+      viewTag:document.getElementById("view")?.tagName||null,
+      viewId:document.getElementById("view")?.id||null,
+      sceneId:sc?.uid||null,
+      engineClass:engine?.getClassName?.()||null,
+      engineCanvasId:engineCanvas?.id||null,
+      engineCanvasParent:engineCanvas?.parentElement?.id||null,
+      engineCanvasMatchesView:engineCanvas===document.getElementById("view"),
+      canvases:[...document.querySelectorAll("canvas")].map((c,i)=>({i,id:c.id,width:c.width,height:c.height,rect:{width:c.getBoundingClientRect().width,height:c.getBoundingClientRect().height},parentTag:c.parentElement?.tagName,parentId:c.parentElement?.id}))
+    };
+  });
+  for(const item of domDebug.canvases){
+    await page.locator("canvas").nth(item.i).screenshot({path:path.join(artifactDir,`dom-canvas-${item.i}.png`)});
+  }
   const workspace=await page.evaluate(()=>({
     activeModel:window.__WORLDFORGE_WORKSPACE__.activeModel,
     metadata:window.__WORLDFORGE_WORKSPACE__.getRemoteStateMetadata(),
@@ -152,7 +168,7 @@ try {
     sceneMeshes:window.__WORLDFORGE_WORKSPACE__.scene.meshes.length,
     autopilot:window.__WORLDFORGE_MFG_AUTOPILOT__||null
   }));
-  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({workspace,localReferenceConfirmation,referenceRun,silhouetteUi,silhouetteFrameIds:Object.keys(silhouetteFrames),captureDebug,auditData,inventory,pageErrors},null,2)+"\n");
+  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({domDebug,workspace,localReferenceConfirmation,referenceRun,silhouetteUi,silhouetteFrameIds:Object.keys(silhouetteFrames),captureDebug,auditData,inventory,pageErrors},null,2)+"\n");
   console.log("TEC-9 reference audit completed. No model geometry or project files were changed.");
   console.log("Reference comparison:",JSON.stringify(referenceRun.silhouette||{error:referenceRun.silhouetteError}));
   console.log(JSON.stringify({activeModel:workspace.activeModel,bounds:auditData.bounds,componentCount:inventory.components?.length,triangles:inventory.components?.reduce((sum,item)=>sum+(item.triangles||0),0),pageErrors},null,2));
