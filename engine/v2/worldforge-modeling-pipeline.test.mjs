@@ -137,3 +137,15 @@ test("persistent typed command center is mounted in the independent modeler",()=
  assert.ok(modelerHtml.includes("worldforge-command-manifest:"));
  assert.ok(modelerHtml.includes("validateWorldForgeCommand"));
 });
+
+test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
+ assert.ok(modelerHtml.includes("worldforge-tec9-reference-policy.mjs?v=1"));
+ assert.ok(modelerHtml.includes("if(TEC9_GEOMETRY_MUTATION_OPS.includes(op)||op==='MFG.BLOCKOUT.SAVE'||op==='MFG.HIGH_POLY.SAVE')assertTec9ReferenceGate(op)"));
+ assert.ok(modelerHtml.includes("if(op==='REFERENCE.ANALYZE')"));
+ assert.ok(modelerHtml.includes("if(op==='REFERENCE.ALIGN')"));
+ assert.ok(modelerHtml.includes("if(op==='REFERENCE.VERIFY')"));
+ assert.ok(modelerHtml.includes("assertTec9ReferenceGate('accept_artifact')"));
+ assert.ok(modelerHtml.includes("snapshot.referenceGeometrySignature=activeMfgEvidence.referenceVerifications"));
+ assert.ok(modelerHtml.includes("assertWorldForgeCommandGeometryStage();"));
+ assert.ok(modelerHtml.includes("auditTec9ReferenceInventory(remoteReferences)"));
+});
