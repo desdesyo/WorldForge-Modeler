@@ -332,6 +332,7 @@ function finishModelSculptStroke(){
  modelSculptStroke=null;modelSculptPointerId=null;
 }
 function setModelSculptEnabled(enabled){
+ if(enabled&&/tec[-_]?9/i.test(String(activeModelId||'')))assertTec9ReferenceGate('GEOMETRY.DEFORM');
  if(enabled&&modelPaintEnabled)setModelPaintEnabled(false);
  if(enabled&&!getModelSculptMeshes().length){$('modelSculptStatus').textContent='Сначала открой или импортируй 3D-модель.';return;}
  modelSculptEnabled=!!enabled;
@@ -346,8 +347,9 @@ function setModelSculptEnabled(enabled){
  $('toggleModelSculpt').style.borderColor=modelSculptEnabled?'#d9bd89':'#315987';
  $('modelSculptStatus').textContent=modelSculptEnabled?'Кисть активна: проводи по поверхности модели. Камера временно заблокирована.':'Кисть выключена. Вращение камеры восстановлено.';
 }
-$('solidifyModelSurface').onclick=()=>{try{const targets=getModelSculptMeshes();if(!targets.length)throw Error('Сначала выбери открытую поверхность модели.');const thickness=Number($('modelSolidifyThickness').value),created=targets.map(mesh=>createSolidifiedMesh(B,scene,mesh,thickness));$('modelSculptStatus').textContent='Создано объёмных копий: '+created.length+' · толщина '+thickness.toFixed(3)+' м · исходные меши сохранены.';}catch(e){$('modelSculptStatus').textContent='Объёмная копия не создана: '+e.message}};
+$('solidifyModelSurface').onclick=()=>{try{if(/tec[-_]?9/i.test(String(activeModelId||'')))assertTec9ReferenceGate('GEOMETRY.DEFORM');const targets=getModelSculptMeshes();if(!targets.length)throw Error('Сначала выбери открытую поверхность модели.');const thickness=Number($('modelSolidifyThickness').value),created=targets.map(mesh=>createSolidifiedMesh(B,scene,mesh,thickness));$('modelSculptStatus').textContent='Создано объёмных копий: '+created.length+' · толщина '+thickness.toFixed(3)+' м · исходные меши сохранены.';}catch(e){$('modelSculptStatus').textContent='Объёмная копия не создана: '+e.message}};
 function sculptModelAtEvent(event){
+ if(/tec[-_]?9/i.test(String(activeModelId||'')))assertTec9ReferenceGate('GEOMETRY.DEFORM');
  const meshes=getModelSculptMeshes();if(!meshes.length)return;
  const rect=$('view').getBoundingClientRect(),scaleX=engine.getRenderWidth()/Math.max(1,rect.width),scaleY=engine.getRenderHeight()/Math.max(1,rect.height);
  const pick=scene.pick((event.clientX-rect.left)*scaleX,(event.clientY-rect.top)*scaleY,mesh=>meshes.includes(mesh));
@@ -392,6 +394,7 @@ function createModelSculptTerrain(){
 $('createModelTerrain').addEventListener('click',()=>{try{createModelSculptTerrain();}catch(error){$('modelSculptStatus').textContent='Не удалось создать ландшафт: '+error.message;}});
 $('toggleModelSculpt').addEventListener('click',()=>setModelSculptEnabled(!modelSculptEnabled));
 $('undoModelSculpt').addEventListener('click',()=>{
+ try{if(/tec[-_]?9/i.test(String(activeModelId||'')))assertTec9ReferenceGate('GEOMETRY.DEFORM');}catch(error){$('modelSculptStatus').textContent=error.message;return;}
  const snapshots=modelSculptHistory.pop();if(!snapshots){$('modelSculptStatus').textContent='Нет штрихов для отмены.';return;}
  restoreSurfaceSnapshots(B,snapshots);$('modelSculptStatus').textContent='Последний штрих отменён; исходные позиции и нормали восстановлены.';
 });
@@ -1119,6 +1122,7 @@ function mfgAddLiveModifierOperation(args={}){
 }
 function mfgUpdateSelectedLiveModifier(){
  if(!activeMfgLiveStack||!activeMfgSelectedModifier)return;
+ assertWorldForgeCommandGeometryStage();
  const type=$('mfgLiveModifierType').value,patch={axis:$('mfgGeometryAxis').value,offset:Number($('mfgLiveOffset').value),levels:Number($('mfgLiveLevels').value),width:Number($('mfgLiveWidth').value),count:Number($('mfgGeometryArrayCount').value),spacing:Number($('mfgGeometrySpacing').value)};
  try{const current=activeMfgLiveStack.modifiers.find(item=>item.id===activeMfgSelectedModifier);if(!current)return;if(current.type!==type){const index=activeMfgLiveStack.modifiers.findIndex(item=>item.id===current.id);activeMfgLiveStack.remove(current.id);const id=activeMfgLiveStack.add(type,patch);activeMfgSelectedModifier=id;const nowIndex=activeMfgLiveStack.modifiers.findIndex(item=>item.id===id);for(let step=nowIndex;step>index;step--)activeMfgLiveStack.move(id,-1);mfgRenderLiveModifierStack();return;}activeMfgLiveStack.update(activeMfgSelectedModifier,patch);}catch(error){mfgStatus('Модификатор не обновлён: '+error.message)}
 }
@@ -1240,6 +1244,8 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   const record={id:command.viewId,name:source.name,url:source.url,sourceUrl:source.url,sourceTitle:source.sourceTitle,referenceUse:'private-model-reference-only',addedAt:Date.now()};
   const next=[...existing.filter(item=>item.id!==command.viewId),record];
   activeModelRoot.metadata={...(activeModelRoot.metadata||{}),worldForge:{...(activeModelRoot.metadata?.worldForge||{}),mfgReferenceUrls:next}};
+  activeMfgEvidence.referenceSetVerified=false;activeMfgEvidence.referenceCount=0;activeMfgEvidence.referenceAnalysis=null;activeMfgEvidence.referenceAlignment=null;activeMfgEvidence.referenceVerifications={};activeMfgEvidence.visualReview=null;
+  persistTec9ReferenceEvidence();
   await renderMyReferenceGallery();
   const local=await listWorldForgeReferences();
   return {ok:true,modelId:activeModelId,viewId:command.viewId,stored:true,storage:'project-metadata-url',name:record.name,referenceCount:local.length+next.length,sourceUrl:record.sourceUrl,referenceUse:record.referenceUse};
