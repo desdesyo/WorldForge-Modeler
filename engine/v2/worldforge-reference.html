@@ -1263,17 +1263,17 @@ async function captureTec9ProfileImageData(viewId){
  const center=min.add(max).scale(.5),size=max.subtract(min),extent=Math.max(size.x,size.y)*.58;
  if(!Number.isFinite(extent)||extent<=.001)throw new Error('Не удалось определить габариты профиля TEC-9.');
  const savedCamera={alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:camera.target.clone(),mode:camera.mode,orthoLeft:camera.orthoLeft,orthoRight:camera.orthoRight,orthoTop:camera.orthoTop,orthoBottom:camera.orthoBottom,upVector:camera.upVector.clone()};
- const savedClear=scene.clearColor.clone(),savedActiveCamera=scene.activeCamera;
- const states=scene.meshes.map(mesh=>({mesh,enabled:mesh.isEnabled?.()!==false,visible:mesh.isVisible,visibility:mesh.visibility,material:mesh.material}));
+ const savedClear=scene.clearColor.clone(),savedActiveCamera=scene.activeCamera,savedActiveCameras=scene.activeCameras?[...scene.activeCameras]:null,savedCameraLayerMask=camera.layerMask;
+ const states=scene.meshes.map(mesh=>({mesh,enabled:mesh.isEnabled?.()!==false,visible:mesh.isVisible,visibility:mesh.visibility,material:mesh.material,layerMask:mesh.layerMask}));
  const meshSet=new Set(meshes),flat=new B.StandardMaterial('tec9-silhouette-flat-'+Date.now(),scene);
  flat.disableLighting=true;flat.diffuseColor=new B.Color3(1,1,1);flat.emissiveColor=new B.Color3(1,1,1);flat.specularColor=new B.Color3(0,0,0);flat.backFaceCulling=false;
  try{
   for(const state of states){
    const mesh=state.mesh;
    if(!meshSet.has(mesh)){mesh.setEnabled(false);continue;}
-   mesh.setEnabled(true);mesh.isVisible=true;mesh.visibility=1;mesh.material=flat;
+   mesh.setEnabled(true);mesh.isVisible=true;mesh.visibility=1;mesh.layerMask=0x0FFFFFFF;mesh.material=flat;
   }
-  scene.activeCamera=camera;scene.clearColor=new B.Color4(.025,.035,.055,1);
+  scene.activeCameras=null;scene.activeCamera=camera;camera.layerMask=0x0FFFFFFF;scene.clearColor=new B.Color4(.025,.035,.055,1);
   const renderWidth=Math.max(1,engine.getRenderWidth?.()||engine.getRenderingCanvas?.()?.width||512),renderHeight=Math.max(1,engine.getRenderHeight?.()||engine.getRenderingCanvas?.()?.height||512),aspect=renderWidth/renderHeight;
   camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.orthoLeft=-extent*aspect;camera.orthoRight=extent*aspect;camera.orthoTop=extent;camera.orthoBottom=-extent;
   camera.upVector.copyFrom(B.Vector3.Up());
@@ -1287,11 +1287,16 @@ async function captureTec9ProfileImageData(viewId){
    });
    try{scene.render();}catch(error){if(!settled){settled=true;clearTimeout(timer);scene.onAfterRenderObservable.remove(observer);reject(error);}}
   });
-  if(new URLSearchParams(location.search).get('debugSilhouette')==='1'){window.__TEC9_LAST_SILHOUETTE_DATA_URLS__=window.__TEC9_LAST_SILHOUETTE_DATA_URLS__||{};window.__TEC9_LAST_SILHOUETTE_DATA_URLS__[viewId]=dataUrl;}
+  if(new URLSearchParams(location.search).get('debugSilhouette')==='1'){
+   window.__TEC9_LAST_SILHOUETTE_DATA_URLS__=window.__TEC9_LAST_SILHOUETTE_DATA_URLS__||{};
+   window.__TEC9_LAST_SILHOUETTE_DATA_URLS__[viewId]=dataUrl;
+   window.__TEC9_CAPTURE_DEBUG__=window.__TEC9_CAPTURE_DEBUG__||{};
+   window.__TEC9_CAPTURE_DEBUG__[viewId]={sceneMeshes:scene.meshes.length,modelMeshes:meshes.length,matchedMeshes:scene.meshes.filter(mesh=>meshSet.has(mesh)).length,activeCamera:scene.activeCamera?.name||null,cameraName:camera.name||null,cameraClass:camera.getClassName?.()||null,activeCameraMatches:scene.activeCamera===camera,activeCameras:scene.activeCameras?.length||0,cameraLayerMask:camera.layerMask,canvasWidth:canvas.width,canvasHeight:canvas.height};
+  }
   return await decodeWorldForgeImageData(dataUrl,'контрольного кадра '+viewId);
  }finally{
-  for(const state of states){if(state.mesh.isDisposed?.())continue;state.mesh.material=state.material;state.mesh.isVisible=state.visible;state.mesh.visibility=state.visibility;state.mesh.setEnabled(state.enabled);}
-  scene.clearColor=savedClear;scene.activeCamera=savedActiveCamera;
+  for(const state of states){if(state.mesh.isDisposed?.())continue;state.mesh.material=state.material;state.mesh.isVisible=state.visible;state.mesh.visibility=state.visibility;state.mesh.layerMask=state.layerMask;state.mesh.setEnabled(state.enabled);}
+  scene.clearColor=savedClear;scene.activeCameras=savedActiveCameras;scene.activeCamera=savedActiveCamera;camera.layerMask=savedCameraLayerMask;
   camera.mode=savedCamera.mode;camera.orthoLeft=savedCamera.orthoLeft;camera.orthoRight=savedCamera.orthoRight;camera.orthoTop=savedCamera.orthoTop;camera.orthoBottom=savedCamera.orthoBottom;
   camera.upVector.copyFrom(savedCamera.upVector);camera.setTarget(savedCamera.target);camera.alpha=savedCamera.alpha;camera.beta=savedCamera.beta;camera.radius=savedCamera.radius;
   flat.dispose();
