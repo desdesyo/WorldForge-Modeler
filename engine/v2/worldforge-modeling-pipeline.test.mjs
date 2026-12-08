@@ -73,13 +73,14 @@ test("MFG UV diagnostic exposes the real validation report through the command i
 test("High Poly can be safely reopened through a typed command before downstream MFG work",()=>{
  assert.ok(modelerHtml.includes("if(op==='MFG.HIGH_POLY.REOPEN')"));
  assert.ok(modelerHtml.includes("autopilot.currentStage!=='low-poly'"));
- assert.ok(modelerHtml.includes("highPolySnapshot:null"));
+ assert.ok(modelerHtml.includes("activeMfgEvidence.highPolySnapshot=null"));
+ assert.ok(modelerHtml.includes("persistTec9ReferenceEvidence();"));
 });
 
 test("MFG Blockout and High Poly evidence round-trips with the persisted GLB",()=>{
  assert.ok(modelerHtml.includes("mfgEvidence:activeMfgEvidence.modelId===activeModelId"));
  assert.ok(modelerHtml.includes("if(metadata.mfgEvidence&&typeof metadata.mfgEvidence==="+"\"object\""+")"));
- assert.ok(modelerHtml.includes("mfgEvidence:{blockoutSnapshot:activeMfgEvidence.blockoutSnapshot||null,highPolySnapshot:activeMfgEvidence.highPolySnapshot||null,referenceSetVerified:activeMfgEvidence.referenceSetVerified===true,referenceCount:Number(activeMfgEvidence.referenceCount)||0}"));
+ assert.ok(modelerHtml.includes("mfgEvidence:{blockoutSnapshot:activeMfgEvidence.blockoutSnapshot||null,highPolySnapshot:activeMfgEvidence.highPolySnapshot||null,referenceSetVerified:activeMfgEvidence.referenceSetVerified===true,referenceCount:Number(activeMfgEvidence.referenceCount)||0,referenceAnalysis:activeMfgEvidence.referenceAnalysis||null,referenceAlignment:activeMfgEvidence.referenceAlignment||null,referenceVerifications:activeMfgEvidence.referenceVerifications||{},visualReview:activeMfgEvidence.visualReview||null}"));
  assert.ok(modelerHtml.includes("if(op==='MFG.HIGH_POLY.SAVE')"));
 });
 
@@ -120,7 +121,7 @@ test("AUTOPILOT.RUN_CURRENT_STAGE executes exactly one allowed stage without the
 });
 
 test("persistent typed command center is mounted in the independent modeler",()=>{
- assert.ok(modelerHtml.includes("worldforge-command-database.mjs?v=14-mfg-lowpoly-uv"));
+ assert.ok(modelerHtml.includes("worldforge-command-database.mjs?v=15-tec9-reference-lock"));
  assert.ok(modelerHtml.includes("window.worldForgeCommandCenter"));
  assert.ok(modelerHtml.includes("run_modeler_command"));
  assert.ok(modelerHtml.includes("commandManifest:activeModelRoot?worldForgeCommandManifest():null"));
