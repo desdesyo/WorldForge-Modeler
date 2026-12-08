@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFile, writeFile, mkdir, copyFile, access } from "node:fs/promises";
+import { readFile, writeFile, mkdir, copyFile, access, unlink } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -11,6 +11,7 @@ const projectDir = path.resolve("engine/v2/generated/worldforge-projects", proje
 const automationDir = path.join(projectDir, "automation");
 const checkpointFile = path.join(automationDir, "checkpoint.json");
 const lowPolyFile = path.join(automationDir, "low-poly.glb");
+const artifactDir = path.resolve("artifacts/tec9-reference-copy");
 const metadataFile = path.join(projectDir, "metadata.json");
 const indexFile = path.resolve("engine/v2/generated/worldforge-projects/index.json");
 const port = 4173;
@@ -83,33 +84,37 @@ try {
   const before = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
   console.log("Pinned WorldForge automation profile:", JSON.stringify(profile));
   console.log("Autopilot before:", JSON.stringify({ currentStage: before.currentStage, completed: before.completed, total: before.total, pendingChecks: before.pendingChecks?.map(x => x.id) }));
-  const cycle = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.runAutomationStage());
-  if (cycle.status === "complete") {
-    console.log("All stages already complete. No model changes needed.");
-    await writeSummary({ status: "complete", before, pageErrors });
-    process.exitCode = 0;
-  } else if (cycle.status === "awaiting-user") {
-    console.log("Safe stop at modeler-owned manual approval gate:", cycle.before.currentStage);
-    await writeSummary({ status: "awaiting-user", before: cycle.before, pageErrors });
-    process.exitCode = 0;
-  } else if (cycle.status === "stage-passed") {
-    const model = await page.evaluate(async () => {
-      const workspace = window.__WORLDFORGE_WORKSPACE__;
-      const glb = await workspace.exportGLBBase64();
-      const checkpoint = await workspace.exportMfgCheckpoint();
-      return { glb, checkpoint, metadata: workspace.getRemoteStateMetadata() };
-    });
-    if (model.checkpoint.modelId !== profile.projectId || !model.glb?.base64) throw new Error("Checkpoint export does not match the modeler-pinned R4 project.");
-    await persistMainCheckpoint({ model, after: cycle.after, before: cycle.before, result: cycle.result, pageErrors });
-    await writeSummary({ status: "stage-saved", before: cycle.before, after: cycle.after, result: cycle.result, pageErrors });
-    if (!profile.manualGates.includes(cycle.after.currentStage) && cycle.after.currentStage !== "complete") {
-      await dispatchNextRun();
-      console.log("Next single-stage run queued by the pinned WorldForge runner.");
-    } else {
-      console.log("Runner paused at modeler-owned approval gate:", cycle.after.currentStage);
-    }
+  if (process.env.WORLDFORGE_RUN_MODE === "tec9-reference-copy") {
+    await runTec9ReferenceCopy({ page, context, pageErrors, before, profile });
   } else {
-    throw new Error("Unknown WorldForge automation cycle status: " + cycle.status);
+    const cycle = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.runAutomationStage());
+    if (cycle.status === "complete") {
+      console.log("All stages already complete. No model changes needed.");
+      await writeSummary({ status: "complete", before, pageErrors });
+      process.exitCode = 0;
+    } else if (cycle.status === "awaiting-user") {
+      console.log("Safe stop at modeler-owned manual approval gate:", cycle.before.currentStage);
+      await writeSummary({ status: "awaiting-user", before: cycle.before, pageErrors });
+      process.exitCode = 0;
+    } else if (cycle.status === "stage-passed") {
+      const model = await page.evaluate(async () => {
+        const workspace = window.__WORLDFORGE_WORKSPACE__;
+        const glb = await workspace.exportGLBBase64();
+        const checkpoint = await workspace.exportMfgCheckpoint();
+        return { glb, checkpoint, metadata: workspace.getRemoteStateMetadata() };
+      });
+      if (model.checkpoint.modelId !== profile.projectId || !model.glb?.base64) throw new Error("Checkpoint export does not match the modeler-pinned R4 project.");
+      await persistMainCheckpoint({ model, after: cycle.after, before: cycle.before, result: cycle.result, pageErrors });
+      await writeSummary({ status: "stage-saved", before: cycle.before, after: cycle.after, result: cycle.result, pageErrors });
+      if (!profile.manualGates.includes(cycle.after.currentStage) && cycle.after.currentStage !== "complete") {
+        await dispatchNextRun();
+        console.log("Next single-stage run queued by the pinned WorldForge runner.");
+      } else {
+        console.log("Runner paused at modeler-owned approval gate:", cycle.after.currentStage);
+      }
+    } else {
+      throw new Error("Unknown WorldForge automation cycle status: " + cycle.status);
+    }
   }
 } catch (error) {
   console.error(error?.stack || error);
