@@ -102,6 +102,12 @@ try {
   const inventory=await page.evaluate(async()=>{
     return await window.worldForgeCommandCenter.execute({op:"INSPECT.COMPONENT",target:"all"});
   });
+  await page.waitForTimeout(500);
+  const silhouetteUi=await page.evaluate(()=>({
+    status:document.getElementById("mfgSilhouetteStatus")?.textContent||"",
+    diagnosticVisible:!!document.getElementById("mfgSilhouetteDiagnostic")&&getComputedStyle(document.getElementById("mfgSilhouetteDiagnostic")).display!=="none"
+  }));
+  if(silhouetteUi.diagnosticVisible)await page.locator("#mfgSilhouetteDiagnostic").screenshot({path:path.join(artifactDir,"silhouette-diagnostic.png")});
   await page.evaluate(()=>{
     const scene=window.__WORLDFORGE_WORKSPACE__.scene;
     const camera=scene.activeCamera;
@@ -137,7 +143,7 @@ try {
     sceneMeshes:window.__WORLDFORGE_WORKSPACE__.scene.meshes.length,
     autopilot:window.__WORLDFORGE_MFG_AUTOPILOT__||null
   }));
-  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({workspace,localReferenceConfirmation,referenceRun,auditData,inventory,pageErrors},null,2)+"\n");
+  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({workspace,localReferenceConfirmation,referenceRun,silhouetteUi,auditData,inventory,pageErrors},null,2)+"\n");
   console.log("TEC-9 reference audit completed. No model geometry or project files were changed.");
   console.log("Reference comparison:",JSON.stringify(referenceRun.silhouette||{error:referenceRun.silhouetteError}));
   console.log(JSON.stringify({activeModel:workspace.activeModel,bounds:auditData.bounds,componentCount:inventory.components?.length,triangles:inventory.components?.reduce((sum,item)=>sum+(item.triangles||0),0),pageErrors},null,2));
