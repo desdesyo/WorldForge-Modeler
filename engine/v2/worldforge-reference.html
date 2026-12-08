@@ -821,11 +821,11 @@ registry.register('accept_artifact',WORLD_FORGE_EMPTY_ARGS,async()=>{
  return registry;
 }
 async function runWorldForgeProductionAgent(){
- if(/tec[-_]?9/i.test(String(activeModelId||'')))assertTec9ReferenceGate('GEOMETRY.DEFORM');
  if(activeModelRoot){activeModelRoot.setEnabled(true);if(activeMfgLowPoly?.root)activeMfgLowPoly.root.setEnabled(false);}
  const button=$('runProductionAgent'),label=$('productionAgentStatus'),prompt=$('productionAgentPrompt').value.trim(),referenceCount=Number($('productionAgentReferenceCount').value);
  button.disabled=true;button.textContent='АГЕНТ АНАЛИЗИРУЕТ ЗАДАНИЕ…';
  try{
+  if(/tec[-_]?9/i.test(String(activeModelId||'')))assertTec9ReferenceGate('GEOMETRY.DEFORM');
   const route=planWorldForgeProduction({prompt,referenceCount,activeModelId});
   window.__WORLDFORGE_PRODUCTION_AGENT__={version:'1.0.0',request:prompt,route,status:route.status,startedAt:new Date().toISOString(),steps:[]};
   if(route.status!=='ready'){
