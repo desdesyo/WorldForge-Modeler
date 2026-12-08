@@ -915,6 +915,8 @@ function renderMandatoryModelingPipeline(){
  const host=$('mandatoryModelingPipelineList');if(!host)return;
  const pipeline=getMandatoryModelingPipeline(activeModelId);
  const evidence=window.__WORLDFORGE_MFG_EVIDENCE__?.modelId===activeModelId?window.__WORLDFORGE_MFG_EVIDENCE__:activeMfgEvidence;
+ const silhouetteStatus=$('mfgSilhouetteStatus'),silhouetteChecks=Object.values(evidence.referenceSilhouetteChecks||{}).filter(Boolean).sort((a,b)=>String(b.checkedAt||'').localeCompare(String(a.checkedAt||''))),latestSilhouette=silhouetteChecks[0];
+ if(silhouetteStatus&&latestSilhouette)silhouetteStatus.textContent='Последняя автосверка · '+latestSilhouette.scope+' · '+latestSilhouette.comparisons.map(item=>item.viewId.replace('tec9-original-','')+': '+item.percent.toFixed(1)+'%').join(' / ')+' · '+(latestSilhouette.approved?'PASS':'FAIL')+' · порог 72%';
  const execution=window.__WORLDFORGE_LAST_EXECUTION_STATE__||{};
  const stages=pipeline.stages;
  const passed={
