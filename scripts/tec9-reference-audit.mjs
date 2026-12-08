@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 
@@ -37,16 +38,45 @@ try {
   const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}`;
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:90000});
   await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.id==="tec9-r4-authored-independent-v2",null,{timeout:150000});
+  const checkpointPath=path.join(projectDir,"automation","checkpoint.json");
+  if(existsSync(checkpointPath)){
+    const checkpoint=JSON.parse(await readFile(checkpointPath,"utf8"));
+    const lowPolyPath=path.join(projectDir,"automation","low-poly.glb");
+    if(existsSync(lowPolyPath))checkpoint.lowPolyBase64=(await readFile(lowPolyPath)).toString("base64");
+    const restored=await page.evaluate(async data=>window.__WORLDFORGE_WORKSPACE__.restoreMfgCheckpoint(data),checkpoint);
+    console.log("Restored R4 MAIN checkpoint:",JSON.stringify(restored));
+  }
   const workspace=await page.evaluate(()=>({
     activeModel:window.__WORLDFORGE_WORKSPACE__.activeModel,
     metadata:window.__WORLDFORGE_WORKSPACE__.getRemoteStateMetadata(),
     sceneMeshes:window.__WORLDFORGE_WORKSPACE__.scene.meshes.length,
-    commandApi:!!window.worldForgeCommandCenter?.execute
+    commandApi:!!window.worldForgeCommandCenter?.execute,
+    autopilot:window.__WORLDFORGE_MFG_AUTOPILOT__||null
   }));
   if(workspace.activeModel.id!==projectId || !workspace.commandApi) throw new Error("Wrong project or command API unavailable");
+  const referenceRun=await page.evaluate(async()=>{
+    const execute=window.worldForgeCommandCenter.execute;
+    const analysis=await execute({op:"REFERENCE.ANALYZE",observations:{
+      "tec9-original-left":[
+        "округлый верхний корпус с непрерывной верхней линией",
+        "короткая открытая передняя секция без перфорированного кожуха",
+        "наклонная полимерная рукоять и прямой съёмный магазин"
+      ],
+      "tec9-original-right":[
+        "округлый верхний корпус с тонким боковым швом и малыми крепёжными точками",
+        "передний цилиндрический кожух с крупными круглыми отверстиями",
+        "прямой магазин и наклонная текстурированная рукоять"
+      ]
+    }});
+    const alignment=await execute({op:"REFERENCE.ALIGN",lengthMm:330,axisMap:{length:"x",height:"y",width:"z"}});
+    const stage=await execute({op:"AUTOPILOT.RUN_CURRENT_STAGE"});
+    let silhouette=null,silhouetteError=null;
+    try{silhouette=await execute({op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"});}
+    catch(error){silhouetteError=error.message;}
+    return {analysis,alignment,stage,silhouette,silhouetteError,autopilot:window.__WORLDFORGE_MFG_AUTOPILOT__||null};
+  });
   const inventory=await page.evaluate(async()=>{
-    const result=await window.worldForgeCommandCenter.execute({op:"INSPECT.COMPONENT",target:"all"});
-    return result;
+    return await window.worldForgeCommandCenter.execute({op:"INSPECT.COMPONENT",target:"all"});
   });
   await page.evaluate(()=>{
     const scene=window.__WORLDFORGE_WORKSPACE__.scene;
@@ -80,9 +110,10 @@ try {
     activeModel:window.__WORLDFORGE_WORKSPACE__.activeModel,
     metadata:window.__WORLDFORGE_WORKSPACE__.getRemoteStateMetadata(),
     bounds:window.__TEC9_AUDIT_BOUNDS__,
-    sceneMeshes:window.__WORLDFORGE_WORKSPACE__.scene.meshes.length
+    sceneMeshes:window.__WORLDFORGE_WORKSPACE__.scene.meshes.length,
+    autopilot:window.__WORLDFORGE_MFG_AUTOPILOT__||null
   }));
-  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({workspace,auditData,inventory,pageErrors},null,2)+"\n");
+  await writeFile(path.join(artifactDir,"model-inspection.json"),JSON.stringify({workspace,referenceRun,auditData,inventory,pageErrors},null,2)+"\n");
   for (const [label,url] of [
     ["reference-left","https://images.guns.com/prod/2021/02/15/58-TEC-9-12712-1.jpg?imwidth=700"],
     ["reference-right","https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg"]
@@ -97,6 +128,7 @@ try {
     await refPage.close();
   }
   console.log("TEC-9 reference audit completed. No model geometry or project files were changed.");
+  console.log("Reference comparison:",JSON.stringify(referenceRun.silhouette||{error:referenceRun.silhouetteError}));
   console.log(JSON.stringify({activeModel:workspace.activeModel,bounds:auditData.bounds,componentCount:inventory.components?.length,triangles:inventory.components?.reduce((sum,item)=>sum+(item.triangles||0),0),pageErrors},null,2));
 } catch(error) {
   console.error(error?.stack||error);process.exitCode=1;
