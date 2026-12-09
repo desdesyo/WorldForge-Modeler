@@ -162,8 +162,16 @@ async function runDirectModelerCommand({ page, before, profile, pageErrors, comm
   console.log("Direct modeler command:", JSON.stringify({ op: command.op, mutates: audit.mutates, schema: audit.schema, version: audit.version }));
   const result = await page.evaluate(async value => window.worldForgeCommandCenter.execute(value), command);
   if (result?.ok === false) throw new Error("Modeler rejected command: " + JSON.stringify(result));
+  let commandResult = result;
+  if (typeof result?.imageDataUrl === "string" && result.imageDataUrl.startsWith("data:image/png;base64,")) {
+    await mkdir("artifacts/worldforge-command", { recursive: true });
+    const imageBytes = Buffer.from(result.imageDataUrl.split(",")[1], "base64");
+    if (imageBytes.length < 100 || imageBytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") throw new Error("INSPECT.RENDER returned an invalid PNG payload.");
+    await writeFile("artifacts/worldforge-command/render.png", imageBytes);
+    commandResult = { ...result, imageDataUrl: undefined, renderArtifact: "artifacts/worldforge-command/render.png", imageBytes: imageBytes.length };
+  }
   if (!audit.mutates) {
-    await writeSummary({ status: "command-readonly-passed", before, result: { completedStage: { action: command.op }, payload: result }, command, pageErrors });
+    await writeSummary({ status: "command-readonly-passed", before, result: { completedStage: { action: command.op }, payload: commandResult }, command, pageErrors });
     console.log("Read-only command completed; no model files were changed.");
     return;
   }
@@ -177,7 +185,7 @@ async function runDirectModelerCommand({ page, before, profile, pageErrors, comm
     throw new Error("Command export does not match the protected TEC-9 R4 project; checkpoint was not saved.");
   }
   const after = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
-  const wrappedResult = { completedStage: { action: "COMMAND:" + command.op }, commandResult: result };
+  const wrappedResult = { completedStage: { action: "COMMAND:" + command.op }, commandResult };
   await persistMainCheckpoint({ model, before, after, result: wrappedResult, pageErrors });
   await writeSummary({ status: "command-saved-to-main", before, after, result: wrappedResult, command, pageErrors });
   console.log("Verified modeler command saved as a new protected R4 checkpoint on MAIN.");
