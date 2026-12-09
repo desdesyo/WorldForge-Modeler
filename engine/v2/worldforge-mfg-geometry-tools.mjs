@@ -10,12 +10,13 @@ function validateGeometry(positions,indices){
 }
 const edgeKey=(a,b)=>a<b?a+":"+b:b+":"+a;
 
-export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=120000,segments=1,profile=.5,selectedEdges=null,clampOverlap=true}={}){
+export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=120000,segments=1,profile=.5,selectedEdges=null,clampOverlap=true,angleThresholdDeg=1}={}){
  validateGeometry(positions,indices);
  if(!finite(width)||width<=0)throw new RangeError("Bevel width must be a positive finite distance.");
  if(!Number.isInteger(segments)||segments<1||segments>8)throw new RangeError("Bevel segments must be 1..8.");
  if(!finite(profile)||profile<0||profile>1)throw new RangeError("Bevel profile must be 0..1.");
  if(typeof clampOverlap!=="boolean")throw new TypeError("Bevel clampOverlap must be boolean.");
+ if(!finite(angleThresholdDeg)||angleThresholdDeg<0||angleThresholdDeg>179)throw new RangeError("Bevel angleThresholdDeg must be 0..179.");
  if(!Number.isInteger(maxTriangles)||maxTriangles<1)throw new RangeError("Bevel maxTriangles must be a positive integer.");
  const count=positions.length/3,point=id=>[Number(positions[id*3]),Number(positions[id*3+1]),Number(positions[id*3+2])],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],length=a=>Math.hypot(...a),norm=a=>{const l=length(a);return l>1e-12?mul(a,1/l):[0,0,0];},key=(a,b)=>a<b?a+":"+b:b+":"+a;
  const faces=[],edges=new Map(),vertexNormals=Array.from({length:count},()=>[]);
@@ -32,7 +33,8 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  let selected=null;
  if(selectedEdges!==null){if(!Array.isArray(selectedEdges)||!selectedEdges.length)throw new TypeError("Bevel selectedEdges must be a non-empty array of vertex-index pairs.");selected=new Set();for(const pair of selectedEdges){if(!Array.isArray(pair)||pair.length!==2||!pair.every(v=>Number.isInteger(v)&&v>=0&&v<count)||pair[0]===pair[1])throw new TypeError("Bevel selectedEdges entries must be distinct vertex-index pairs.");const k=key(pair[0],pair[1]);if(!edges.has(k))throw new RangeError("Bevel selected edge "+k+" does not exist.");selected.add(k);}}
  let clampedEdges=0,selectedEdgeCount=0;
- for(const [k,edge] of edges){const chosen=selected===null||selected.has(k);let w=chosen?width:0;if(chosen){selectedEdgeCount++;if(clampOverlap){const safe=Math.min(faces[edge.sides[0].face].safe,faces[edge.sides[1].face].safe);if(w>safe){w=safe;clampedEdges++;}}}edge.width=w;}
+ const thresholdCos=Math.cos(angleThresholdDeg*Math.PI/180);
+ for(const [k,edge] of edges){const faceA=faces[edge.sides[0].face],faceB=faces[edge.sides[1].face],angleCos=Math.max(-1,Math.min(1,dot(faceA.normal,faceB.normal))),chosen=selected===null?angleCos<thresholdCos:selected.has(k);let w=chosen?width:0;if(chosen){selectedEdgeCount++;if(clampOverlap){const safe=Math.min(faces[edge.sides[0].face].safe,faces[edge.sides[1].face].safe);if(w>safe){w=safe;clampedEdges++;}}}edge.width=w;}
  // Offset each selected edge into its own face plane. Both incident faces use the same clamped width.
  for(const edge of edges.values())for(const side of edge.sides){
   const face=faces[side.face],a=point(side.start),b=point(side.end),dir=norm(sub(b,a)),toward=sub(face.center,a),inward=norm(sub(toward,mul(dir,dot(toward,dir)))),w=edge.width;
@@ -75,7 +77,7 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  }
  const edgeUses=new Map();for(let i=0;i<out.indices.length;i+=3){const [a,b,c]=out.indices.slice(i,i+3);for(const [u,v] of [[a,b],[b,c],[c,a]]){const k=key(u,v);edgeUses.set(k,(edgeUses.get(k)||0)+1);}}
  const bad=[...edgeUses.entries()].filter(([,n])=>n!==2).length;if(bad)throw new Error("Bevel output is not closed-manifold ("+bad+" edges); reduce width or adjust selected edges.");
- return {...out,uvs:null,vertexCount:out.positions.length/3,triangleCount:out.indices.length/3,bevelWidth:width,clampedEdges,selectedEdgeCount,segments,profile,operation:"bevel"};
+ return {...out,uvs:null,vertexCount:out.positions.length/3,triangleCount:out.indices.length/3,bevelWidth:width,clampedEdges,selectedEdgeCount,segments,profile,angleThresholdDeg,operation:"bevel"};
 }
 
 export function buildMirroredGeometry(positions,indices,{axis="x",offset=0,uvs=null}={}){
