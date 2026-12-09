@@ -224,10 +224,10 @@ test("Separate, Split and Join are registered typed geometry operations with str
  }
  assert.equal(validateWorldForgeCommand({op:"GEOMETRY.SEPARATE",target:"mesh_A",maxComponents:32,maxTriangles:1000}).ok,true);
  assert.equal(validateWorldForgeCommand({op:"GEOMETRY.SPLIT",target:"mesh_A",faceIndices:[0,2]}).ok,true);
- assert.equal(validateWorldForgeCommand({op:"GEOMETRY.JOIN",target:"assembly"}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.JOIN",targets:["mesh_A","mesh_B"]}).ok,true);
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.SEPARATE",target:"mesh_A",maxComponents:0}),/maxComponents/);
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.SPLIT",target:"mesh_A",faceIndices:[]}),/faceIndices/);
- assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.SPLIT",target:"mesh_A",faceIndices:[0],unsafe:true}),/does not accept field/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.SPLIT",target:"mesh_A",faceIndices:[0],unsafe:true}),/does not accept field/);\n assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.JOIN",targets:["mesh_A"]}),/at least two/);\n assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.JOIN",target:"group",targets:["mesh_A","mesh_B"]}),/exactly one/);
 });
 
 test("Weld and Fill Holes are first-class validated geometry commands",()=>{
