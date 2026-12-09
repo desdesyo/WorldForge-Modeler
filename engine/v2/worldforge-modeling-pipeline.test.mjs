@@ -189,5 +189,5 @@ test("TEC-9 copy pass uses a root transform for global scale and local geometry 
 
 test("TEC-9 reference profiles use matching camera orientation on each side",()=>{
  assert.ok(modelerHtml.includes("flipReferenceX:true"));
- assert.match(modelerHtml,/viewId==='tec9-original-left'\?\{threshold:26,size:192,ignoreStartFraction:\.18\}:\{threshold:26,size:192,flipReferenceX:true\}/);
+ assert.match(modelerHtml,/viewId==='tec9-original-left'\?\{threshold:26,size:192,ignoreEndFraction:\.18\}:\{threshold:26,size:192,flipReferenceX:true\}/);
 });
