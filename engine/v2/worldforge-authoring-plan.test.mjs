@@ -26,7 +26,7 @@ test("stage receipts are ordered, append-only, and require human approval for re
  assert.equal(p.receipts.length,WORLD_FORGE_AUTHORING_STAGES.length);
 });
 test("geometry fingerprint is deterministic and rejects malformed geometry",()=>{
- assert.deepEqual(geo(),geo());assert.notEqual(geo().hash,geo(.1).hash);
+ assert.deepEqual(geo(),geo());assert.notEqual(geo().hash,geo(.1).hash);assert.notEqual(fingerprintAuthoringGeometry([{name:"part",positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],transform:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}]).hash,fingerprintAuthoringGeometry([{name:"part",positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],transform:[2,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}]).hash);
  assert.throws(()=>fingerprintAuthoringGeometry([{name:"bad",positions:[0,0,NaN],indices:[0,0,0]}]),/invalid geometry/);
 });
 test("post-review mutations invalidate only technical and visual approval",()=>{
