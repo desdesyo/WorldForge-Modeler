@@ -56,7 +56,7 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  for(let id=0;id<count;id++){
   const raw=vertexRings[id];if(!raw.length)continue;const ring=[];for(const p of raw)if(!ring.some(q=>length(sub(p,q))<=epsilon))ring.push(p);if(ring.length<2)throw new Error("Bevel vertex cap has fewer than two boundary points.");
   const average=norm(vertexNormals[id].reduce((sum,n)=>add(sum,n),[0,0,0])),ref=Math.abs(average[0])<.8?[1,0,0]:[0,1,0],u=norm(cross(average,ref)),v=cross(average,u),centerPoint=point(id);
-  ring.sort((a,b)=>{const pa=sub(a,centerPoint),pb=sub(b,centerPoint);return Math.atan2(dot(pa,v),dot(pa,u))-Math.atan2(dot(pb,v),dot(pb,u));});
+  if(ring.length>segments+1)ring.sort((a,b)=>{const pa=sub(a,centerPoint),pb=sub(b,centerPoint);return Math.atan2(dot(pa,v),dot(pa,u))-Math.atan2(dot(pb,v),dot(pb,u));});
   for(let i=0;i<ring.length;i++)tri(centerPoint,ring[i],ring[(i+1)%ring.length]);
  }
  // The generated patches share positions; weld them and require a closed indexed manifold.
