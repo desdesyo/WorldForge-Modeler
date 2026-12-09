@@ -1534,6 +1534,17 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   if(!verified)throw new Error('Действие '+stage.action+' вернуло результат, но проверяемое свидетельство этапа «'+stage.label+'» не подтверждено. Этап не засчитан.');
   return {ok:true,modelId:activeModelId,completedStage:{id:stage.id,label:stage.label,action:stage.action,result:actionResult},currentStage:after.currentStage,currentStageLabel:after.currentStageLabel,completed:after.completed,total:after.total,confirmedChecks:after.stages.filter(item=>item.complete).map(item=>item.id)};
  }
+ if(op==='MODEL.ROOT.SCALE'){
+  assertWorldForgeCommandGeometryStage();
+  const current=activeModelRoot.scaling||new B.Vector3(1,1,1),mode=command.mode||'absolute',next={};
+  for(const axis of ['x','y','z'])next[axis]=mode==='relative'?current[axis]*command.scale[axis]:command.scale[axis];
+  if(!Object.values(next).every(value=>Number.isFinite(value)&&value>0))throw new Error('Корневой масштаб должен быть положительным и конечным.');
+  activeModelRoot.scaling.set(next.x,next.y,next.z);activeModelRoot.computeWorldMatrix?.(true);
+  for(const mesh of mfgMeshes(activeModelRoot))mesh.computeWorldMatrix?.(true);
+  invalidateMfgDerivedEvidence('root model scale');refreshMfgMethodPanel();
+  const bounds=activeModelRoot.getHierarchyBoundingVectors?.(true);
+  return {ok:true,modelId:activeModelId,scale:next,mode,bounds:bounds?{min:{x:bounds.min.x,y:bounds.min.y,z:bounds.min.z},max:{x:bounds.max.x,y:bounds.max.y,z:bounds.max.z}}:null};
+ }
  if(op==='MODEL.INSPECT')return {ok:true,modelId:activeModelId,commandSchema:WORLDFORGE_COMMAND_SCHEMA,commandDbVersion:WORLDFORGE_COMMAND_DB_VERSION,coordinateFrame:manifest.coordinateFrame,parts:worldForgeCommandPartRecords(),meshes:inspectWorldForgeCommandMeshes(mfgMeshes(activeModelRoot))};
  if(op==='PART.CATALOG'){
   const key=/tec[-_]?9/i.test(activeModelId)?'tec9':String(command.modelId||'').toLowerCase();
