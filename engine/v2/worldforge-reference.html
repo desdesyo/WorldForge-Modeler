@@ -133,6 +133,7 @@ import {buildBridgeEdgeLoopsGeometry} from './worldforge-mfg-bridge-loops.mjs?v=
 import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry,buildSdfRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=3-binary-voxel-sdf-remesh';
 import {inspectMfgTopology as inspectMfgGeometryTopology,assertMfgClosedManifold} from './worldforge-mfg-topology.mjs?v=1';
 import {buildWeldVerticesGeometry,buildFillBoundaryHoleGeometry} from './worldforge-mfg-topology-edit.mjs?v=1-weld-fill-holes';
+import {buildSeparateConnectedComponentsGeometry,buildSplitSelectedFacesGeometry,buildJoinMeshGeometries} from './worldforge-mfg-components.mjs?v=1-components-operations';
 import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=2-region-deform';
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
@@ -1730,6 +1731,38 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   source.metadata={...(source.metadata||{}),worldForgeBridgeLoopsHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;resultMesh.isVisible=true;
   refreshMfgMethodPanel();invalidateMfgDerivedEvidence('bridge edge loops');
   return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,loopACount:data.loopACount,loopBCount:data.loopBCount,resampledCount:data.resampledCount,segments:data.segments,twist:data.twist,alignmentOffset:data.alignmentOffset,quads:data.quads,sourceBoundaryLoops:data.sourceBoundaryLoops,resultBoundaryLoops:data.resultBoundaryLoops,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
+ }
+ if(op==='GEOMETRY.SEPARATE'){
+  assertWorldForgeCommandGeometryStage();
+  const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length!==1)throw new Error('SEPARATE requires one mesh.');
+  const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices(),uvs=source.getVerticesData(B.VertexBuffer.UVKind),normals=source.getVerticesData(B.VertexBuffer.NormalKind),colors=source.getVerticesData(B.VertexBuffer.ColorKind);
+  const faceMaterials=new Array(indices.length/3).fill(0);for(const sub of source.subMeshes||[])for(let i=Math.floor(sub.indexStart/3);i<Math.floor((sub.indexStart+sub.indexCount)/3);i++)faceMaterials[i]=sub.materialIndex||0;
+  const data=buildSeparateConnectedComponentsGeometry(positions,indices,{uvs:uvs?Array.from(uvs):null,normals:normals?Array.from(normals):null,colors:colors?Array.from(colors):null,faceMaterials,maxTriangles:command.maxTriangles||250000,maxComponents:command.maxComponents||256});
+  if(data.componentCount<2)throw new Error('SEPARATE found only one connected component; source unchanged.');
+  const results=data.components.map((part,index)=>{const mesh=createMfgGeometryResult(B,scene,source,part,{name:source.name+' · component '+(index+1),operation:'separate-connected-component'});if(part.normals)mesh.setVerticesData(B.VertexBuffer.NormalKind,part.normals,true,3);if(part.colors)mesh.setVerticesData(B.VertexBuffer.ColorKind,part.colors,true,part.colors.length/part.vertexCount);return {name:mesh.name,vertices:part.vertexCount,triangles:part.triangleCount};});
+  source.metadata={...(source.metadata||{}),worldForgeSeparateHidden:{results:results.map(item=>item.name),wasVisible:source.isVisible!==false}};source.isVisible=false;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('separate components');
+  return {ok:true,source:source.name,componentCount:data.componentCount,results,sourcePreserved:true,uvPreserved:!!uvs};
+ }
+ if(op==='GEOMETRY.SPLIT'){
+  assertWorldForgeCommandGeometryStage();
+  const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length!==1)throw new Error('SPLIT requires one mesh.');
+  const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices(),uvs=source.getVerticesData(B.VertexBuffer.UVKind),normals=source.getVerticesData(B.VertexBuffer.NormalKind),colors=source.getVerticesData(B.VertexBuffer.ColorKind);
+  const faceMaterials=new Array(indices.length/3).fill(0);for(const sub of source.subMeshes||[])for(let i=Math.floor(sub.indexStart/3);i<Math.floor((sub.indexStart+sub.indexCount)/3);i++)faceMaterials[i]=sub.materialIndex||0;
+  const data=buildSplitSelectedFacesGeometry(positions,indices,{faceIndices:command.faceIndices,uvs:uvs?Array.from(uvs):null,normals:normals?Array.from(normals):null,colors:colors?Array.from(colors):null,faceMaterials,maxTriangles:command.maxTriangles||250000});
+  const make=(part,label)=>{const mesh=createMfgGeometryResult(B,scene,source,part,{name:source.name+' · '+label,operation:'split-selected-faces'});if(part.normals)mesh.setVerticesData(B.VertexBuffer.NormalKind,part.normals,true,3);if(part.colors)mesh.setVerticesData(B.VertexBuffer.ColorKind,part.colors,true,part.colors.length/part.vertexCount);return mesh;};
+  const selected=make(data.selected,'selected faces'),remainder=make(data.remaining,'remainder');source.metadata={...(source.metadata||{}),worldForgeSplitHidden:{selected:selected.name,remainder:remainder.name,wasVisible:source.isVisible!==false}};source.isVisible=false;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('split faces');
+  return {ok:true,source:source.name,selected:selected.name,remainder:remainder.name,selectedFaces:data.selectedFaceCount,remainingFaces:data.remainingFaceCount,sourcePreserved:true,uvPreserved:!!uvs};
+ }
+ if(op==='GEOMETRY.JOIN'){
+  assertWorldForgeCommandGeometryStage();const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length<2)throw new Error('JOIN requires at least two meshes.');
+  const first=targets[0],equal=(a,b)=>Math.abs(a.x-b.x)<1e-8&&Math.abs(a.y-b.y)<1e-8&&Math.abs(a.z-b.z)<1e-8;
+  for(const mesh of targets.slice(1))if(mesh.parent!==first.parent||!equal(mesh.position,first.position)||!equal(mesh.rotation,first.rotation)||!equal(mesh.scaling,first.scaling))throw new Error('JOIN requires identical parent and transforms; sources unchanged.');
+  const materials=[],materialIds=new Map(),geometries=targets.map(mesh=>{const p=mesh.getVerticesData(B.VertexBuffer.PositionKind),ix=mesh.getIndices(),uv=mesh.getVerticesData(B.VertexBuffer.UVKind),n=mesh.getVerticesData(B.VertexBuffer.NormalKind),col=mesh.getVerticesData(B.VertexBuffer.ColorKind),fm=new Array(ix.length/3).fill(0);for(const sub of mesh.subMeshes||[])for(let i=Math.floor(sub.indexStart/3);i<Math.floor((sub.indexStart+sub.indexCount)/3);i++)fm[i]=sub.materialIndex||0;const mats=mesh.material instanceof B.MultiMaterial?mesh.material.subMaterials:[mesh.material];for(let i=0;i<fm.length;i++){const mat=mats[fm[i]]||mesh.material;let id=materialIds.get(mat);if(id===undefined){id=materials.length;materialIds.set(mat,id);materials.push(mat);}fm[i]=id;}return {positions:Array.from(p),indices:Array.from(ix),uvs:uv?Array.from(uv):null,normals:n?Array.from(n):null,colors:col?Array.from(col):null,faceMaterials:fm};});
+  const data=buildJoinMeshGeometries(geometries,{maxTriangles:command.maxTriangles||250000}),joined=createMfgGeometryResult(B,scene,first,data,{name:targets.map(m=>m.name).join(' + ')+' · JOIN',operation:'join-meshes'});
+  if(data.normals)joined.setVerticesData(B.VertexBuffer.NormalKind,data.normals,true,3);if(data.colors)joined.setVerticesData(B.VertexBuffer.ColorKind,data.colors,true,data.attributes.colorSize);
+  if(materials.length>1){const multi=new B.MultiMaterial(joined.name+' · materials',scene);multi.subMaterials=materials;joined.material=multi;joined.subMeshes=[];for(const group of data.materialGroups)B.SubMesh.AddToMesh(group.materialIndex,0,data.vertexCount,group.indexStart,group.indexCount,joined);}else if(materials.length===1)joined.material=materials[0];
+  for(const mesh of targets){mesh.metadata={...(mesh.metadata||{}),worldForgeJoinHidden:{result:joined.name,wasVisible:mesh.isVisible!==false}};mesh.isVisible=false;}refreshMfgMethodPanel();invalidateMfgDerivedEvidence('join meshes');
+  return {ok:true,sources:targets.map(m=>m.name),resultMesh:joined.name,sourceMeshCount:targets.length,vertices:data.vertexCount,triangles:data.triangleCount,materialCount:materials.length,uvPreserved:data.attributes.uv0,sourcesPreserved:true};
  }
  if(op==='GEOMETRY.WELD'){
   assertWorldForgeCommandGeometryStage();
