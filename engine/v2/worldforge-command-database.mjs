@@ -1,7 +1,7 @@
 // Persistent, typed command language for the WorldForge modeler.
 // Commands describe intent and parameters; the modeler owns the meaning and execution.
 export const WORLDFORGE_COMMAND_SCHEMA = "solo.worldforge.command/v1";
-export const WORLDFORGE_COMMAND_DB_VERSION = "1.5.0";
+export const WORLDFORGE_COMMAND_DB_VERSION = "1.6.0";
 
 const clone=value=>structuredClone(value);
 const plain=value=>!!value&&typeof value==="object"&&!Array.isArray(value);
@@ -100,7 +100,9 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"inspect.group",command:"INSPECT.GROUP",label:"Проверить сборку",category:"inspection",template:{op:"INSPECT.GROUP",target:"upper-assembly"},description:"Проверить все детали группы и их пространственные отношения."},
  {id:"view.frame",command:"VIEW.FRAME",label:"Навести камеру на деталь",category:"inspection",template:{op:"VIEW.FRAME",target:"receiver"},description:"Навести активную камеру на bounding box выбранной детали или группы."},
  {id:"audit.geometry",command:"AUDIT.GEOMETRY",label:"Проверить геометрию",category:"quality",template:{op:"AUDIT.GEOMETRY",target:"all"},description:"Проверить конечность координат, индексы, размеры и бюджет геометрии."},
- {id:"batch.run",command:"BATCH.RUN",label:"Групповая последовательность",category:"batch",template:{op:"BATCH.RUN",commands:[{op:"PART.SELECT",target:"receiver"},{op:"INSPECT.COMPONENT",target:"receiver"}]},description:"Выполнить заранее валидированный список команд по порядку; остановиться на первой ошибке."}
+ {id:"batch.run",command:"BATCH.RUN",label:"Групповая последовательность",category:"batch",template:{op:"BATCH.RUN",commands:[{op:"PART.SELECT",target:"receiver"},{op:"INSPECT.COMPONENT",target:"receiver"}]},description:"Выполнить заранее валидированный список команд по порядку; остановиться на первой ошибке."},
+ {id:"material.texture",command:"MATERIAL.TEXTURE",label:"Нанести текстуру по UV",category:"materials",template:{op:"MATERIAL.TEXTURE",uv:{x:0.5,y:0.5},channel:"albedo",color:"#ffffff",radius:12,opacity:0.85,softness:0.7},description:"Нанести мазок на активный материал по UV-координатам: albedo, AO, roughness, metallic или маска слоя."},
+ {id:"inspect.render",command:"INSPECT.RENDER",label:"Снять контрольный кадр",category:"inspection",template:{op:"INSPECT.RENDER"},description:"Получить PNG контрольного кадра текущего viewport с размерами и данными активной камеры."}
 ]);
 
 export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
@@ -144,8 +146,8 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "GEOMETRY.DEFORM":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.BOOLEAN":{status:"blocked-until-csg-backend",mutates:true,reason:"CSG-движок не подключён; команда не будет подменена примитивами."},
  "GEOMETRY.REMESH":{status:"blocked-until-remesh-backend",mutates:true,reason:"Нет валидированного remesh backend."},
- "MATERIAL.TEXTURE":{status:"blocked-until-texture-layer-tool",mutates:true,reason:"Назначение готового PBR материала доступно; локальное рисование/маски требуют отдельного texture-layer инструмента."},
- "INSPECT.RENDER":{status:"blocked-until-render-capture-adapter",mutates:false,reason:"Для гарантированного снимка нужен отдельный capture adapter с подтверждением сохранённого кадра."}
+ "MATERIAL.TEXTURE":{status:"implemented",mutates:true},
+ "INSPECT.RENDER":{status:"implemented",mutates:false}
 });
 
 export function getWorldForgeCommandTemplate(idOrCommand){
@@ -191,6 +193,8 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "GEOMETRY.STACK.REFRESH":[],
   "GEOMETRY.DEFORM":["target","space","deformMode","region","vector","pivot","falloff"],
   "MATERIAL.ASSIGN":["target","name","baseColor","roughness","metallic"],
+  "MATERIAL.TEXTURE":["uv","channel","color","radius","opacity","softness","value","hide","erase"],
+  "INSPECT.RENDER":[],
   "INSPECT.COMPONENT":["target"],
   "INSPECT.GROUP":["target"],
   "VIEW.FRAME":["target"],
@@ -259,6 +263,17 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  }
  if(["GEOMETRY.MIRROR","GEOMETRY.ARRAY"].includes(op)&&!["x","y","z"].includes(command.axis))throw new TypeError(op+" requires axis x|y|z.");
  if(op==="GEOMETRY.ARRAY"&&(!Number.isInteger(command.count)||command.count<2||command.count>32||!Number.isFinite(command.spacing)||command.spacing===0))throw new RangeError("ARRAY requires count 2..32 and non-zero spacing.");
+ if(op==="MATERIAL.TEXTURE"){
+  if(!plain(command.uv)||!Number.isFinite(command.uv.x)||!Number.isFinite(command.uv.y)||command.uv.x<0||command.uv.x>1||command.uv.y<0||command.uv.y>1)throw new TypeError("MATERIAL.TEXTURE uv must contain x/y in 0..1.");
+  if(!["albedo","ao","roughness","metallic","mask"].includes(command.channel||"albedo"))throw new TypeError("MATERIAL.TEXTURE channel must be albedo|ao|roughness|metallic|mask.");
+  if(command.color!==undefined&&!/^#[0-9a-f]{6}$/i.test(command.color))throw new TypeError("MATERIAL.TEXTURE color must be #RRGGBB.");
+  if(command.radius!==undefined&&(!Number.isFinite(command.radius)||command.radius<1||command.radius>256))throw new RangeError("MATERIAL.TEXTURE radius must be 1..256 pixels.");
+  if(command.opacity!==undefined&&(!Number.isFinite(command.opacity)||command.opacity<0||command.opacity>1))throw new RangeError("MATERIAL.TEXTURE opacity must be 0..1.");
+  if(command.softness!==undefined&&(!Number.isFinite(command.softness)||command.softness<0||command.softness>1))throw new RangeError("MATERIAL.TEXTURE softness must be 0..1.");
+  if(["ao","roughness","metallic"].includes(command.channel||"albedo")&&(!Number.isFinite(command.value)||command.value<0||command.value>1))throw new RangeError("PBR channel value must be 0..1.");
+  if(command.hide!==undefined&&typeof command.hide!=="boolean")throw new TypeError("MATERIAL.TEXTURE hide must be boolean.");
+  if(command.erase!==undefined&&typeof command.erase!=="boolean")throw new TypeError("MATERIAL.TEXTURE erase must be boolean.");
+ }
  if(op==="MATERIAL.ASSIGN"){
   if(!command.target||typeof command.name!=="string"||!command.name.trim())throw new TypeError("MATERIAL.ASSIGN requires target and material name.");
   if(!/^#[0-9a-f]{6}$/i.test(command.baseColor||""))throw new TypeError("Material baseColor must be #RRGGBB.");
