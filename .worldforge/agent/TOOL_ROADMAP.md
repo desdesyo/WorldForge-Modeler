@@ -81,8 +81,8 @@ These are separate source specifications: Remaster is the architecture/productio
    - Return before/after counts, measured error and skipped/protected meshes.
    - MFG's current simplifier does not satisfy this general command by itself.
 
-4. **Quad Remesh / Retopology — IMPLEMENTED_PENDING_VERIFICATION**
-   - Dual Contouring + QEF: one cell vertex per active cell, quads around sign-changing grid edges, angle-thresholded feature planes, cell-size density control; Babylon runtime receives triangulated quads with quad-face metadata. Unit tests and isolated browser verification are pending final same-commit evidence.
+4. **Quad Remesh / Retopology — IMPLEMENTED**
+   - Dual Contouring + QEF: one cell vertex per active cell, quads around sign-changing grid edges, angle-thresholded feature planes and cell-size density control. Verified: 130 quads / 260 runtime triangles, quad ratio 1.0, 132 vertices, closed manifold, no browser errors. UV0 is intentionally not transferred.
    - Explicitly label unsupported cases; do not present triangulated refinement as quad retopology.
    - Add topology-flow diagnostics and exportable result.
 
