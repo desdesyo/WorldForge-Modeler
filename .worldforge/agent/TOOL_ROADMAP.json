@@ -14,7 +14,7 @@
     "Do not claim a tool exists from UI labels, templates, mocks, or docs alone",
     "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA"
   ],
-  "next": "weld-merge",
+  "next": "components",
   "priorities": [
     {
       "id": "voxel-remesh",
@@ -68,14 +68,16 @@
     {
       "id": "weld-merge",
       "priority": "P1",
-      "status": "AUDIT_REQUIRED",
-      "name": "Weld / Merge by Distance"
+      "status": "IMPLEMENTED",
+      "name": "Weld / Merge by Distance",
+      "acceptance": "PASS on disposable browser fixture at SHA 62eda51c: typed GEOMETRY.WELD, spatial-hash neighbor search + deterministic union-find, UV/material seam preservation defaults on, degenerate/duplicate face accounting, material groups retained. Fixture: 5 → 4 vertices, 4 triangles, 1 weld, closed manifold, UV buffer present, no page errors."
     },
     {
       "id": "fill-holes",
       "priority": "P1",
-      "status": "AUDIT_REQUIRED",
-      "name": "Fill Holes / Cap"
+      "status": "IMPLEMENTED_LIMITED",
+      "name": "Fill Holes / Cap",
+      "acceptance": "PASS for explicit planar boundary loops on disposable browser fixture at SHA 62eda51c: typed GEOMETRY.FILL_HOLES, boundary loop validation, ear-clipped cap, scale-relative planarity guard and non-manifold rejection. Fixture capped a 4-vertex open loop with 2 triangles, 0 remaining boundary loops, closed manifold, no page errors. Non-planar cap strategies are not implemented."
     },
     {
       "id": "components",
