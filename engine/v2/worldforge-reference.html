@@ -125,7 +125,7 @@ import {createWorldForgeToolRegistry,runWorldForgePlan,CAT_FIGURINE_AUTONOMOUS_P
 import {planWorldForgeProduction,getWorldForgeSpecialists} from './worldforge-production-agent.mjs?v=2-mfg-stage-executor';
 import {createWorldForgeBackendRegistry,createWorldForgeExecutionTask,WORLDFORGE_EXECUTION_SCHEMA,WORLDFORGE_CAPABILITIES} from './worldforge-execution-contract.mjs?v=1-provider-neutral';
 import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,createMfgLowPolyVariant,unwrapMfgTriangleAtlas,captureMfgSnapshot,persistMfgSnapshot,listMfgSnapshots} from './worldforge-mfg-workflow.mjs?v=4-inplace-restore';
-import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=1';
+import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=2-shared-bevel-topology';
 import {buildQuadricDecimateGeometry} from './worldforge-mfg-decimate.mjs?v=1-qem';
 import {buildDualContouringQuadRemeshGeometry} from './worldforge-mfg-quad-remesh.mjs?v=1-dual-contouring-qef';
 import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry,buildSdfRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=3-binary-voxel-sdf-remesh';
@@ -134,7 +134,7 @@ import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
-import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=23-command-bridge-2-1-0";
+import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=24-command-bridge-2-2-0";
 
 const $=id=>document.getElementById(id),trace=$('trace'),ctx=trace.getContext('2d'),status=$('status'),B=window.BABYLON;
 let worldForgeLearningStorePromise=null,worldForgeFeedbackCache=[];
