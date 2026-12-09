@@ -49,6 +49,6 @@ test("Loop Cut fails atomically on open, disconnected, invalid or non-quad-cross
  assert.throws(()=>buildLoopCutGeometry(tetra.positions,tetra.indices.slice(0,-3),{loopEdges:equator}),/closed two-manifold/);
  assert.throws(()=>buildLoopCutGeometry(tetra.positions,tetra.indices,{loopEdges:[[0,1],[1,3],[0,2]]}),/degree/);
  assert.throws(()=>buildLoopCutGeometry(tetra.positions,tetra.indices,{loopEdges:[[0,1],[1,3],[3,2],[2,0],[0,3]]}),/repeat|degree/);
- assert.throws(()=>buildLoopCutGeometry(tetra.positions,tetra.indices,{loopEdges:equator,maxTriangles:5}),/source exceeds/);
+ assert.throws(()=>buildLoopCutGeometry(tetra.positions,tetra.indices,{loopEdges:equator,maxTriangles:5}),/output exceeds/);
  assert.deepEqual(tetra,source);
 });
