@@ -55,7 +55,23 @@ Uses a sampled signed distance field and marching-tetrahedra zero-isosurface ext
 - Creates a separate result and hides (does not delete) the source. UV0 is not preserved; source material and transform are inherited.
 - This command must not be reported as Voxel Remesh or the reverse.
 
-## Six-command isolated browser fixture
+
+## GEOMETRY.DECIMATE
+
+Uses quadric-error-metric edge collapse to reduce triangle count.
+
+```json
+{"op":"GEOMETRY.DECIMATE","target":"receiver-shell","targetRatio":0.5,"preserveBoundaries":true,"preserveUVSeams":true,"preserveMaterialSeams":true,"preserveSharpEdges":false}
+```
+
+- Choose either `targetRatio` (0.05–0.95) or `targetTriangles`.
+- Boundary vertices, UV-seam boundaries and material-seam edges can be locked; sharp-edge preservation is optional with `sharpAngleDeg`.
+- Uses link-condition and face-flip checks before each collapse; interpolates UVs along the collapsed edge and groups output faces by material index.
+- Reports achieved triangle count, collapse count, target status, maximum accumulated collapse error and preservation settings.
+- Creates a separate result and hides the source. If no legal collapse exists under the chosen constraints, the command fails without hiding the source.
+- Open boundaries are retained when `preserveBoundaries` is enabled. Non-manifold edges are rejected.
+
+## Seven-command isolated browser fixture
 
 Workflow: .github/workflows/worldforge-geometry-fixture.yml
 
