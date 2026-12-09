@@ -10,6 +10,10 @@ on:
       - ".worldforge/agent/TOOL_ROADMAP.json"
       - "engine/v2/worldforge-reference.html"
       - "engine/v2/worldforge-command-database.mjs"
+      - "engine/v2/worldforge-mfg-live-modifiers.mjs"
+      - ".worldforge/agent/TOOL_ROADMAP.md"
+      - "docs/WORLDFORGE_GEOMETRY_COMMANDS.md"
+      - "engine/v2/worldforge-command-database.md"
       - "scripts/worldforge-github-runner.mjs"
       - ".github/workflows/worldforge-geometry-fixture.yml"
   workflow_dispatch:
