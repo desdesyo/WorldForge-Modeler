@@ -174,7 +174,6 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   }
 
   const inventoryBefore = await execute({ op: "INSPECT.COMPONENT", target: "all" });
-  const boundsInModelSpace = bounds => bounds;
   const componentMap = new Map((inventoryBefore.components || []).map(component => [component.semantic?.id, component]));
   const baseline = await execute({ op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   if (!Number.isFinite(baseline.minIoU)) throw new Error("Baseline reference silhouette check did not produce an IoU score.");
@@ -236,7 +235,7 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
       catch (error) { bevelWarnings.push({ target: operation.target, error: error.message }); }
     }
     const appliedStack = await execute({ op: "GEOMETRY.STACK.APPLY" });
-    applied.push({ target: operation.target, vector: operation.vector, pivot: operation.pivot, bevel: operation.bevel || null, deform, bevelApplied: !!bevel, appliedStack });
+    applied.push({ target: operation.target, vector: operation.vector, pivot, localBounds: modelBounds, bevel: operation.bevel || null, deform, bevelApplied: !!bevel, appliedStack });
   }
 
   const inventoryAfterLocal = await execute({ op: "INSPECT.COMPONENT", target: "all" });
@@ -251,7 +250,7 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   if (!Number.isFinite(referenceScale) || referenceScale < .4 || referenceScale > .9) throw new Error("Reference scale is outside the safe TEC-9 range: " + referenceScale);
   const modelPivot = { x: (localBounds.min.x + localBounds.max.x) / 2, y: (localBounds.min.y + localBounds.max.y) / 2, z: (localBounds.min.z + localBounds.max.z) / 2 };
   for (const component of inventoryAfterLocal.components) {
-    const id = component.semantic?.id, b = component.worldBounds;
+    const id = component.semantic?.id, b = component.localBounds;
     if (!id || !b) continue;
     const pad = .001;
     const modelBounds = b;
