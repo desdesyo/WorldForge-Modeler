@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {buildMirroredGeometry,buildArrayOffsets,buildLoopSubdivisionGeometry,buildBeveledGeometry,createMfgGeometryVariant,createMfgArrayVariants} from "./worldforge-mfg-geometry-tools.mjs";
+import {inspectMfgTopology} from "./worldforge-mfg-topology.mjs";
 
 test("Mirror reflects actual vertex positions and reverses face winding",()=>{
  const result=buildMirroredGeometry([1,0,0,2,0,0,1,1,0],[0,1,2],{axis:"x",offset:0,uvs:[0,0,1,0,0,1]});
@@ -82,4 +83,14 @@ test("Bevel creates width-controlled chamfer faces on a closed tetrahedron",()=>
  assert.ok(small.triangleCount<=500);
  assert.throws(()=>buildBeveledGeometry(p,ix,{width:0}),/positive/i);
  assert.throws(()=>buildBeveledGeometry([0,0,0,1,0,0,0,1,0],[0,1,2],{width:.1}),/closed/i);
+});
+
+test("Bevel supports selected edges and segmented profile while preserving closed topology",()=>{
+ const solid={positions:[1,1,1,-1,-1,1,-1,1,-1,1,-1,-1],indices:[0,2,1,0,1,3,0,3,2,1,2,3]};
+ const selected=buildBeveledGeometry(solid.positions,solid.indices,{width:.04,segments:3,profile:.8,selectedEdges:[[0,1]],maxTriangles:1000});
+ assert.equal(selected.selectedEdgeCount,1);assert.equal(selected.segments,3);assert.equal(inspectMfgTopology(selected).isClosedManifold,true);
+ const full=buildBeveledGeometry(solid.positions,solid.indices,{width:5,segments:2,clampOverlap:true,maxTriangles:1000});
+ assert.ok(full.clampedEdges>0);assert.equal(inspectMfgTopology(full).isClosedManifold,true);
+ assert.throws(()=>buildBeveledGeometry(solid.positions,solid.indices,{width:.02,segments:9}),/segments/i);
+ assert.throws(()=>buildBeveledGeometry(solid.positions,solid.indices,{width:.02,selectedEdges:[[0,99]]}),/does not exist/i);
 });
