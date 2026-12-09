@@ -33,7 +33,7 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  let clampedEdges=0,selectedEdgeCount=0;
  for(const [k,edge] of edges){const chosen=selected===null||selected.has(k);let w=chosen?width:0;if(chosen){selectedEdgeCount++;if(clampOverlap){const safe=Math.min(faces[edge.sides[0].face].safe,faces[edge.sides[1].face].safe);if(w>safe){w=safe;clampedEdges++;}}}edge.width=w;}
  for(const face of faces){
-  for(let i=0;i<3;i++){const id=face.ids[i],prev=face.ids[(i+2)%3],next=face.ids[(i+1)%3],wp=edges.get(key(prev,id)).width,wn=edges.get(key(id,next)).width,v=point(id);face.corners.push({id,prev:add(v,mul(norm(sub(point(prev),v)),wp)),next:add(v,mul(norm(sub(point(next),v)),wn)});}
+  for(let i=0;i<3;i++){const id=face.ids[i],prev=face.ids[(i+2)%3],next=face.ids[(i+1)%3],wp=edges.get(key(prev,id)).width,wn=edges.get(key(id,next)).width,v=point(id);face.corners.push({id,prev:add(v,mul(norm(sub(point(prev),v)),wp)),next:add(v,mul(norm(sub(point(next),v)),wn))});}
  }
  for(const edge of edges.values()){
   for(const side of edge.sides){const face=faces[side.face];side.a=side.start===edge.a?face.corners[side.startCorner].next:face.corners[side.endCorner].prev;side.b=side.end===edge.b?face.corners[side.endCorner].prev:face.corners[side.startCorner].next;}
