@@ -49,10 +49,10 @@ try {
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?editProject=${encodeURIComponent(projectId)}`;
+  const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}`;
   console.log("Opening the existing published TEC-9 R4 project in the WorldForge editor:", url);
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
-  await page.waitForFunction(() => !!window.__WORLDFORGE_WORKSPACE__?.activeModel?.id, null, { timeout: 150000 });
+  await page.waitForFunction(() => document.documentElement.classList.contains("editor-mode") && !!window.__WORLDFORGE_WORKSPACE__?.activeModel?.id, null, { timeout: 150000 });
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
   if (active.id !== projectId) throw new Error(`Wrong model opened: ${active.id}`);
   if (!await page.evaluate(() => !!window.worldForgeCommandCenter?.execute)) throw new Error("Existing WorldForge command center is unavailable.");
