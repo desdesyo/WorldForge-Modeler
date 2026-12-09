@@ -195,3 +195,5 @@ test("TEC-9 reference profiles use matching camera orientation on each side",()=
 test("TEC-9 reference-copy runner opens the explicit editor route, never the picker viewer",()=>{assert.ok(githubRunner.includes("?view=editor&wfui=1.0&editProject="));assert.ok(githubRunner.includes("document.documentElement.classList.contains(\"editor-mode\")"));});
 
 test("TEC-9 reference-copy runner uses the audit viewport and captures before/after profile frames",()=>{assert.ok(githubRunner.includes("width: 1600, height: 1100"));assert.ok(githubRunner.includes("&debugSilhouette=1"));assert.ok(githubRunner.includes("silhouette-before-"));assert.ok(githubRunner.includes("silhouette-after-"));});
+
+test("TEC-9 silhouette refinements preserve attachment edges with top and rear pivots",()=>{assert.ok(githubRunner.includes('pivotMode: "top"'));assert.ok(githubRunner.includes('pivotMode: "rear"'));assert.ok(githubRunner.includes("y: max.y"));assert.ok(githubRunner.includes("x: min.x"));});
