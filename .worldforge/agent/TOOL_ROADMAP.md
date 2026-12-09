@@ -25,6 +25,7 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
 | Capability | Status | Evidence / boundary |
 |---|---|---|
 | Typed persistent command database and bridge | IMPLEMENTED_BASELINE | `worldforge-command-database.mjs`, `WORLDFORGE_BRIDGE.md`; audit command coverage before extending |
+| Runtime command-only guard | IMPLEMENTED_BASELINE | `worldforge-command-only-policy.mjs`; external workspace edits are accepted only through `run_modeler_command`; direct scene/mutator access and unrecognized write actions fail with `WORLD_FORGE_COMMAND_ONLY`; unit tests cover rejection and command routing |
 | Solid-mesh BSP Boolean (union/subtract/intersect) | IMPLEMENTED_BASELINE | `worldforge-csg-remesh.mjs`; requires distinct closed two-manifold meshes; UV seams are not preserved |
 | Uniform surface-refinement Remesh | IMPLEMENTED_LIMITED | Splits long edges and optionally smooths; does not collapse short edges, SDF-remesh or decimate |
 | Binary Voxel Remesh | IMPLEMENTED | `GEOMETRY.VOXEL_REMESH`; deterministic 2×2×2 occupancy and exposed-voxel boundary extraction; closed manifold verified on isolated browser fixture; UV0 intentionally dropped |
