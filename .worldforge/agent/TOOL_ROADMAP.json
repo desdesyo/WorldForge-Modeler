@@ -19,9 +19,9 @@
     {
       "id": "voxel-remesh",
       "priority": "P0",
-      "status": "IMPLEMENTED_PENDING_VERIFICATION",
+      "status": "IMPLEMENTED",
       "name": "Voxel Remesh",
-      "acceptance": "Implemented binary 2x2x2 occupancy sampling and deterministic exposed-voxel boundary extraction through typed GEOMETRY.VOXEL_REMESH; UV0 is explicitly dropped. Pending isolated browser PNG/JSON, topology, volume, determinism and failure-budget evidence."
+      "acceptance": "PASS: typed GEOMETRY.VOXEL_REMESH, 2x2x2 occupancy sampling, deterministic exposed-voxel boundary extraction, source preserved/hidden, max-voxel/ray-test/triangle budgets, unit tests (volume/determinism/invalid/open/budget cases), isolated browser run: 152 vertices, 300 triangles, 125 occupied voxels, closed manifold, no page errors. UV0 is intentionally dropped; output is blocky."
     },
     {
       "id": "sdf-remesh",
