@@ -105,7 +105,8 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"inspect.render",command:"INSPECT.RENDER",label:"Снять контрольный кадр",category:"inspection",template:{op:"INSPECT.RENDER"},description:"Получить PNG контрольного кадра текущего viewport с размерами и данными активной камеры."},
  {id:"geometry.boolean",command:"GEOMETRY.BOOLEAN",label:"Булева операция над мешами",category:"geometry",template:{op:"GEOMETRY.BOOLEAN",target:"mesh_A",tool:"mesh_B",operation:"subtract"},description:"BSP CSG: union, subtract или intersect. Создаёт отдельный результат, исходники сохраняет."},
  {id:"geometry.remesh",command:"GEOMETRY.REMESH",label:"Равномерная перестройка сетки",category:"geometry",template:{op:"GEOMETRY.REMESH",target:"mesh_A",targetEdgeLength:0.08,iterations:3,smoothing:0.12},description:"Перестраивает триангуляцию через согласованное разбиение общих рёбер и опциональное сглаживание, сохраняя исходный меш."},
- {id:"geometry.voxel-remesh",command:"GEOMETRY.VOXEL_REMESH",label:"Voxel Remesh",category:"geometry",template:{op:"GEOMETRY.VOXEL_REMESH",target:"mesh_A",voxelSize:0.05,maxVoxels:250000,maxTriangles:250000},description:"Бинарная вокселизация замкнутого меша и извлечение границы занятых вокселей; блочный результат без UV0, исходник сохраняется."},\n {id:"geometry.sdf-remesh",command:"GEOMETRY.SDF_REMESH",label:"SDF Remesh",category:"geometry",template:{op:"GEOMETRY.SDF_REMESH",target:"mesh_A",cellSize:0.05,bandWidth:4,maxSamples:250000,maxTriangles:250000},description:"Подписанное поле расстояний с извлечением нулевой изоповерхности marching tetrahedra; отдельный алгоритм от бинарного Voxel Remesh, UV0 не сохраняется."}
+ {id:"geometry.voxel-remesh",command:"GEOMETRY.VOXEL_REMESH",label:"Voxel Remesh",category:"geometry",template:{op:"GEOMETRY.VOXEL_REMESH",target:"mesh_A",voxelSize:0.05,maxVoxels:250000,maxTriangles:250000},description:"Бинарная вокселизация замкнутого меша и извлечение границы занятых вокселей; блочный результат без UV0, исходник сохраняется."},
+ {id:"geometry.sdf-remesh",command:"GEOMETRY.SDF_REMESH",label:"SDF Remesh",category:"geometry",template:{op:"GEOMETRY.SDF_REMESH",target:"mesh_A",cellSize:0.05,bandWidth:4,maxSamples:250000,maxTriangles:250000},description:"Подписанное поле расстояний с извлечением нулевой изоповерхности marching tetrahedra; отдельный алгоритм от бинарного Voxel Remesh, UV0 не сохраняется."}
 ]);
 
 export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
@@ -149,7 +150,8 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "GEOMETRY.DEFORM":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.BOOLEAN":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
- "GEOMETRY.VOXEL_REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},\n "GEOMETRY.SDF_REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.VOXEL_REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.SDF_REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "MATERIAL.TEXTURE":{status:"implemented",mutates:true},
  "INSPECT.RENDER":{status:"implemented",mutates:false}
 });
@@ -198,7 +200,8 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "GEOMETRY.DEFORM":["target","space","deformMode","region","vector","pivot","falloff"],
   "GEOMETRY.BOOLEAN":["target","tool","operation","maxTriangles"],
   "GEOMETRY.REMESH":["target","targetEdgeLength","iterations","smoothing","maxTriangles"],
-  "GEOMETRY.VOXEL_REMESH":["target","voxelSize","maxVoxels","maxTriangles","maxRayTests"],\n  "GEOMETRY.SDF_REMESH":["target","cellSize","bandWidth","maxSamples","maxTriangles","maxDistanceTests","maxRayTests"],
+  "GEOMETRY.VOXEL_REMESH":["target","voxelSize","maxVoxels","maxTriangles","maxRayTests"],
+  "GEOMETRY.SDF_REMESH":["target","cellSize","bandWidth","maxSamples","maxTriangles","maxDistanceTests","maxRayTests"],
   "MATERIAL.ASSIGN":["target","name","baseColor","roughness","metallic"],
   "MATERIAL.TEXTURE":["uv","channel","color","radius","opacity","softness","value","hide","erase"],
   "INSPECT.RENDER":[],
