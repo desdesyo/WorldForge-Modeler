@@ -5,6 +5,7 @@ on:
     paths:
       - "engine/v2/worldforge-csg-remesh.mjs"
       - "engine/v2/worldforge-mfg-decimate.mjs"
+      - "engine/v2/worldforge-mfg-geometry-tools.mjs"
       - "engine/v2/worldforge-mfg-quad-remesh.mjs"
       - ".worldforge/agent/TOOL_ROADMAP.json"
       - "engine/v2/worldforge-reference.html"
