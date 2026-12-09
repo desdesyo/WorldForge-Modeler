@@ -1,7 +1,7 @@
 // Persistent, typed command language for the WorldForge modeler.
 // Commands describe intent and parameters; the modeler owns the meaning and execution.
 export const WORLDFORGE_COMMAND_SCHEMA = "solo.worldforge.command/v1";
-export const WORLDFORGE_COMMAND_DB_VERSION = "2.4.0";
+export const WORLDFORGE_COMMAND_DB_VERSION = "2.5.0";
 
 const clone=value=>structuredClone(value);
 const plain=value=>!!value&&typeof value==="object"&&!Array.isArray(value);
@@ -138,6 +138,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "GEOMETRY.BEVEL":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.EXTRUDE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.INSET":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.BRIDGE_LOOPS":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.SUBDIVIDE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.MIRROR":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.ARRAY":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
@@ -198,6 +199,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "GEOMETRY.BEVEL":["target","width","segments","profile","selectedEdges","clampOverlap","angleThresholdDeg"],
   "GEOMETRY.EXTRUDE":["target","faceIndices","distance","maxTriangles"],
   "GEOMETRY.INSET":["target","faceIndices","width","clampOverlap","maxTriangles"],
+  "GEOMETRY.BRIDGE_LOOPS":["target","loopA","loopB","segments","twist","maxTriangles","maxVertices"],
   "GEOMETRY.SUBDIVIDE":["target","levels"],
   "GEOMETRY.MIRROR":["target","axis","offset"],
   "GEOMETRY.ARRAY":["target","axis","count","spacing"],
@@ -267,7 +269,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(command.scale){finiteVector(command.scale,"scale");if(Object.values(command.scale).some(v=>v===0))throw new RangeError("Scale components cannot be zero.");}
   if(!["absolute","relative"].includes(command.mode||"absolute"))throw new TypeError("Transform mode must be absolute or relative.");
  }
- if(["GEOMETRY.BOOLEAN","GEOMETRY.REMESH","GEOMETRY.VOXEL_REMESH","GEOMETRY.SDF_REMESH","GEOMETRY.DECIMATE","GEOMETRY.QUAD_REMESH","GEOMETRY.EXTRUDE","GEOMETRY.INSET"].includes(op)&&!(typeof command.target==="string"&&command.target.trim()))throw new TypeError(op+" requires target.");
+ if(["GEOMETRY.BOOLEAN","GEOMETRY.REMESH","GEOMETRY.VOXEL_REMESH","GEOMETRY.SDF_REMESH","GEOMETRY.DECIMATE","GEOMETRY.QUAD_REMESH","GEOMETRY.EXTRUDE","GEOMETRY.INSET","GEOMETRY.BRIDGE_LOOPS"].includes(op)&&!(typeof command.target==="string"&&command.target.trim()))throw new TypeError(op+" requires target.");
  if(op==="GEOMETRY.BOOLEAN"){
   if(!(typeof command.tool==="string"&&command.tool.trim())||command.tool===command.target)throw new TypeError("GEOMETRY.BOOLEAN requires a distinct tool mesh.");
   if(!["union","subtract","intersect"].includes(command.operation))throw new TypeError("GEOMETRY.BOOLEAN operation must be union|subtract|intersect.");
@@ -283,6 +285,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(["GEOMETRY.BEVEL","GEOMETRY.SUBDIVIDE","GEOMETRY.MIRROR","GEOMETRY.ARRAY","GEOMETRY.DEFORM"].includes(op)&&!command.target)throw new TypeError(op+" requires target.");
  if(op==="GEOMETRY.BEVEL"){if(!Number.isFinite(command.width)||command.width<=0)throw new RangeError("Bevel width must be a positive model-space distance.");if(command.segments!==undefined&&(!Number.isInteger(command.segments)||command.segments<1||command.segments>8))throw new RangeError("Bevel segments must be 1..8.");if(command.profile!==undefined&&(!Number.isFinite(command.profile)||command.profile<0||command.profile>1))throw new RangeError("Bevel profile must be 0..1.");if(command.clampOverlap!==undefined&&typeof command.clampOverlap!=="boolean")throw new TypeError("Bevel clampOverlap must be boolean.");if(command.angleThresholdDeg!==undefined&&(!Number.isFinite(command.angleThresholdDeg)||command.angleThresholdDeg<0||command.angleThresholdDeg>179))throw new RangeError("Bevel angleThresholdDeg must be 0..179.");if(command.selectedEdges!==undefined&&(!Array.isArray(command.selectedEdges)||!command.selectedEdges.length))throw new TypeError("Bevel selectedEdges must be a non-empty array of vertex-index pairs.");}
  if(op==="GEOMETRY.EXTRUDE"||op==="GEOMETRY.INSET"){if(!Array.isArray(command.faceIndices)||!command.faceIndices.length||!command.faceIndices.every(Number.isInteger))throw new TypeError(op+" faceIndices must be a non-empty array of triangle indices.");if(op==="GEOMETRY.EXTRUDE"&&(!Number.isFinite(command.distance)||Math.abs(command.distance)<1e-9))throw new RangeError("EXTRUDE distance must be finite and non-zero.");if(op==="GEOMETRY.INSET"&&(!Number.isFinite(command.width)||command.width<=0))throw new RangeError("INSET width must be positive.");if(op==="GEOMETRY.INSET"&&command.faceIndices.length!==1)throw new RangeError("INSET currently accepts exactly one triangle per command.");if(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<1||command.maxTriangles>1000000))throw new RangeError(op+" maxTriangles must be 1..1000000.");if(op==="GEOMETRY.INSET"&&command.clampOverlap!==undefined&&typeof command.clampOverlap!=="boolean")throw new TypeError("INSET clampOverlap must be boolean.");}
+ if(op==="GEOMETRY.BRIDGE_LOOPS"){if(command.segments!==undefined&&(!Number.isInteger(command.segments)||command.segments<1||command.segments>16))throw new RangeError("BRIDGE_LOOPS segments must be 1..16.");if(command.twist!==undefined&&!Number.isInteger(command.twist))throw new TypeError("BRIDGE_LOOPS twist must be an integer.");for(const key of ["loopA","loopB"])if(command[key]!==undefined&&(!Array.isArray(command[key])||command[key].length<3||!command[key].every(Number.isInteger)))throw new TypeError("BRIDGE_LOOPS "+key+" must be an array of boundary vertex indices.");if(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<1||command.maxTriangles>1000000))throw new RangeError("BRIDGE_LOOPS maxTriangles must be 1..1000000.");if(command.maxVertices!==undefined&&(!Number.isInteger(command.maxVertices)||command.maxVertices<3||command.maxVertices>1000000))throw new RangeError("BRIDGE_LOOPS maxVertices must be 3..1000000.");}
  if(op==="GEOMETRY.SUBDIVIDE"&&(!Number.isInteger(command.levels)||command.levels<1||command.levels>3))throw new RangeError("Subdivision levels must be 1..3.");
  if(op==="GEOMETRY.DEFORM"){
   if(command.space!==undefined&&!["local","model"].includes(command.space))throw new TypeError("GEOMETRY.DEFORM space must be local|model.");
