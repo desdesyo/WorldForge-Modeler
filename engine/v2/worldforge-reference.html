@@ -127,7 +127,7 @@ import {createWorldForgeBackendRegistry,createWorldForgeExecutionTask,WORLDFORGE
 import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,createMfgLowPolyVariant,unwrapMfgTriangleAtlas,captureMfgSnapshot,persistMfgSnapshot,listMfgSnapshots} from './worldforge-mfg-workflow.mjs?v=4-inplace-restore';
 import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=1';
 import {buildBooleanGeometry,buildUniformRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=1-bsp-uniform-remesh';
-import {inspectMfgTopology as inspectMfgGeometryTopology} from './worldforge-mfg-topology.mjs?v=1';
+import {inspectMfgTopology as inspectMfgGeometryTopology,assertMfgClosedManifold} from './worldforge-mfg-topology.mjs?v=1';
 import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=2-region-deform';
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
@@ -1631,7 +1631,9 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
    const positions=[];for(let i=0;i<raw.length;i+=3){const w=B.Vector3.TransformCoordinates(new B.Vector3(raw[i],raw[i+1],raw[i+2]),world),local=B.Vector3.TransformCoordinates(w,inverseRoot);positions.push(local.x,local.y,local.z);}
    return {positions,indices:Array.from(indices),uvs:uv?Array.from(uv):null};
   };
-  const resultData=buildBooleanGeometry(toRootGeometry(target),toRootGeometry(tool),{operation:command.operation,maxTriangles:command.maxTriangles||250000});
+  const targetGeometry=toRootGeometry(target),toolGeometry=toRootGeometry(tool);
+  assertMfgClosedManifold(targetGeometry,{operation:"Boolean target"});assertMfgClosedManifold(toolGeometry,{operation:"Boolean tool"});
+  const resultData=buildBooleanGeometry(targetGeometry,toolGeometry,{operation:command.operation,maxTriangles:command.maxTriangles||250000});
   const resultMesh=createMfgGeometryResult(B,scene,null,resultData,{name:target.name+' · BOOLEAN '+command.operation.toUpperCase(),operation:'boolean-'+command.operation,materialSource:target,parent:root,copyTransform:false});
   resultMesh.isPickable=true;resultMesh.metadata={...(resultMesh.metadata||{}),worldForgeMfg:{...(resultMesh.metadata?.worldForgeMfg||{}),boolean:{operation:command.operation,sources:[target.name,tool.name],sourceVisibility:[target.isVisible!==false,tool.isVisible!==false]}}};
   target.metadata={...(target.metadata||{}),worldForgeBooleanHidden:{result:resultMesh.name,wasVisible:target.isVisible!==false}};tool.metadata={...(tool.metadata||{}),worldForgeBooleanHidden:{result:resultMesh.name,wasVisible:tool.isVisible!==false}};
