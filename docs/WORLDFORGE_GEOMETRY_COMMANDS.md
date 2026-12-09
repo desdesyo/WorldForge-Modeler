@@ -57,6 +57,19 @@ Uses a sampled signed distance field and marching-tetrahedra zero-isosurface ext
 
 
 
+
+## GEOMETRY.BRIDGE_LOOPS
+
+```json
+{"op":"GEOMETRY.BRIDGE_LOOPS","target":"two-open-loops","segments":2,"twist":1}
+```
+
+- Automatically detects exactly two simple directed boundary loops; optional `loopA` and `loopB` identify them by vertex-index sets.
+- Unequal loops are resampled to a common count by splitting boundary edges and re-tessellating adjacent source triangles.
+- Correspondence is aligned by minimum paired-vertex distance; `twist` applies an additional integer vertex offset.
+- `segments` creates intermediate bridge rings (1–16).
+- Result must be closed-manifold. UV0 is not transferred; source is retained and hidden.
+
 ## GEOMETRY.EXTRUDE
 
 ```json
