@@ -46,17 +46,18 @@ export function buildWeldVerticesGeometry(positions,indices,{tolerance=.0001,uvs
   if(!roots.has(root)){const next=outPositions.length/3;roots.set(root,next);outPositions.push(...point(positions,id));if(outUvs)outUvs.push(Number(uvs[id*2]),Number(uvs[id*2+1]));}
   map[id]=roots.get(root);
  }
- const outIndices=[],outMaterials=faceMaterials?[]:null,seen=new Set();let removedDegenerateFaces=0,removedDuplicateFaces=0;
+ const materialBuckets=new Map(),seen=new Set();let removedDegenerateFaces=0,removedDuplicateFaces=0;
  for(let f=0;f<faceCount;f++){
   const tri=[map[indices[f*3]],map[indices[f*3+1]],map[indices[f*3+2]]];
   if(new Set(tri).size!==3){removedDegenerateFaces++;continue;}
   const key=tri.slice().sort((a,b)=>a-b).join(":");
   if(seen.has(key)){removedDuplicateFaces++;continue;}
-  seen.add(key);outIndices.push(...tri);if(outMaterials)outMaterials.push(faceMaterials[f]);
+  seen.add(key);const material=faceMaterials?.[f]??0;if(!materialBuckets.has(material))materialBuckets.set(material,[]);materialBuckets.get(material).push(...tri);
  }
+ const outIndices=[],materialGroups=[];for(const [material,groupIndices] of [...materialBuckets.entries()].sort((a,b)=>a[0]-b[0])){materialGroups.push({materialIndex:material,indexStart:outIndices.length,indexCount:groupIndices.length});outIndices.push(...groupIndices);}
  if(!outIndices.length)throw new Error("Weld would remove every source face; source was left unchanged.");
  if(outIndices.length/3>maxTriangles)throw new RangeError("Weld output exceeds maxTriangles budget.");
- return {positions:outPositions,indices:outIndices,uvs:outUvs,faceMaterials:outMaterials,vertexCount:outPositions.length/3,triangleCount:outIndices.length/3,sourceVertexCount:count,sourceTriangleCount:faceCount,weldedVertices:count-outPositions.length/3,removedDegenerateFaces,removedDuplicateFaces,preserveUVSeams,preserveMaterialSeams,tolerance,operation:"weld-by-distance"};
+ return {positions:outPositions,indices:outIndices,uvs:outUvs,materialGroups,vertexCount:outPositions.length/3,triangleCount:outIndices.length/3,sourceVertexCount:count,sourceTriangleCount:faceCount,weldedVertices:count-outPositions.length/3,removedDegenerateFaces,removedDuplicateFaces,preserveUVSeams,preserveMaterialSeams,tolerance,operation:"weld-by-distance"};
 }
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
 const cross2=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
@@ -100,7 +101,7 @@ export function buildFillBoundaryHoleGeometry(positions,indices,{boundaryLoop,ma
  validate(positions,indices,{maxTriangles});
  if(!Array.isArray(boundaryLoop)||boundaryLoop.length<3||!boundaryLoop.every(Number.isInteger))throw new TypeError("Fill Holes requires an explicit boundaryLoop vertex-index array.");
  if(!finite(planarityTolerance)||planarityTolerance<0)throw new RangeError("planarityTolerance must be non-negative.");
- const loops=findBoundaryLoops(indices),same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+ const loops=findBoundaryLoops(indices),same=(a,b)=>a.length===b.length&&a.some((_,offset)=>a.every((v,i)=>v===b[(i+offset)%b.length]));
  const loop=loops.find(candidate=>same(candidate,boundaryLoop)||same(candidate,[...boundaryLoop].reverse()));
  if(!loop)throw new RangeError("boundaryLoop does not exactly match a detected boundary loop.");
  const ordered=loop.slice().reverse(),pts=ordered.map(id=>point(positions,id));
