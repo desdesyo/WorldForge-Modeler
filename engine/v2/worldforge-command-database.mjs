@@ -202,7 +202,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
 
  if(cap.status!=="implemented")throw new Error(op+" заблокирована: "+cap.reason);
  if(op==="MODEL.ROOT.SCALE"){
-  if(!plain(command.scale)||!["x","y","z"].every(axis=>finite(command.scale[axis])&&command.scale[axis]>0))throw new TypeError("MODEL.ROOT.SCALE requires positive finite x/y/z scale values.");
+  if(!plain(command.scale)||!["x","y","z"].every(axis=>Number.isFinite(command.scale[axis])&&command.scale[axis]>0))throw new TypeError("MODEL.ROOT.SCALE requires positive finite x/y/z scale values.");
   if(command.mode!==undefined&&!["absolute","relative"].includes(command.mode))throw new TypeError("MODEL.ROOT.SCALE mode must be absolute or relative.");
  }
  if(op==="MFG.REFERENCE.IMPORT"&&!["tec9-original-left","tec9-original-right"].includes(command.viewId))throw new RangeError("MFG.REFERENCE.IMPORT accepts only the two verified TEC-9 reference views.");
