@@ -94,10 +94,10 @@ These are separate source specifications: Remaster is the architecture/productio
    - Typed EXTRUDE supports one or more selected triangles, averaged selected-region vertex normals, duplicated cap and boundary side walls. INSET computes parallel in-plane offsets for one selected triangle per command and clamps to 90% of its inradius. Both require closed two-manifold input and verify closed output. Verified in isolated browser: each operation produced 18 triangles / 11 vertices, no page errors; 343/343 tests pass. UV0 is not transferred; Inset is currently single-triangle only.
 7. **Bridge Edge Loops — IMPLEMENTED**
    - Verified on disposable browser fixture at SHA `2c4b6f87`: boundary loops 6 and 8 vertices resampled to 8, 2 bridge segments, twist 1, 16 quads, 42 vertices / 80 triangles, closed manifold, no page errors. UV0 is not transferred.
-8. **Weld / Merge by Distance — AUDIT_REQUIRED**
-   - Tolerance-based vertex welding with UV/material seam preservation controls.
-9. **Fill Holes / Cap — AUDIT_REQUIRED**
-   - Boundary-loop detection, planar/non-planar cap strategy, explicit selection and no silent hole filling.
+8. **Weld / Merge by Distance — IMPLEMENTED**
+   - Typed `GEOMETRY.WELD` uses spatial-hash neighbor search and deterministic union-find. UV/material seam preservation defaults on; removes/counts degenerate and duplicate faces; retains material submesh groups. Verified on disposable browser fixture at SHA `62eda51c`: 5 → 4 vertices, 4 triangles, 1 weld, closed manifold, UV buffer present, no page errors.
+9. **Fill Holes / Cap — IMPLEMENTED_LIMITED**
+   - Typed `GEOMETRY.FILL_HOLES` requires an explicitly selected detected boundary loop and uses planar ear clipping with scale-relative planarity tolerance. Non-planar and non-manifold sources fail without changing the source. Verified at SHA `62eda51c`: 4-vertex open boundary capped with 2 triangles; 0 remaining boundary loops; closed manifold; no page errors. Non-planar cap strategies remain future work.
 10. **Separate / Join / Split Components — AUDIT_REQUIRED**
     - By loose parts, selected faces, material, or connected component; preserve transforms and assignments.
 11. **Loop Cut / Edge Slide — NOT_IMPLEMENTED unless source audit proves otherwise**
@@ -208,4 +208,4 @@ A capability moves to `IMPLEMENTED` only after:
 
 ## Immediate next work item
 
-**P0 sequence:** Voxel Remesh, SDF Remesh, QEM Decimate and Quad Remesh / Retopology are implemented and verified on the isolated fixture. Latest same-SHA validation (`2c4b6f87`): 345/345 regression tests, 12 real browser commands, successful Pages deployment. Next P1 item: Weld / Merge by Distance. Keep each algorithm distinct and use only isolated disposable fixtures.
+**Core geometry verification:** latest same-SHA validation (`62eda51c`): 351/351 regression tests, 14 real browser commands, PNG + JSON artifact, successful Pages deployment, `pageErrors: []`, R4 unchanged and main checkpoint untouched. Weld is verified; Fill Holes is verified for planar loops only. The 360×360 fixture render is technical evidence, not visual/artistic approval. Next P1 item: Separate / Join / Split Components. Keep each algorithm distinct and use only isolated disposable fixtures.
