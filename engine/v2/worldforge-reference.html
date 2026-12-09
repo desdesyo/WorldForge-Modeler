@@ -127,6 +127,7 @@ import {createWorldForgeBackendRegistry,createWorldForgeExecutionTask,WORLDFORGE
 import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,createMfgLowPolyVariant,unwrapMfgTriangleAtlas,captureMfgSnapshot,persistMfgSnapshot,listMfgSnapshots} from './worldforge-mfg-workflow.mjs?v=4-inplace-restore';
 import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=1';
 import {buildBooleanGeometry,buildUniformRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=1-bsp-uniform-remesh';
+import {inspectMfgTopology as inspectMfgGeometryTopology} from './worldforge-mfg-topology.mjs?v=1';
 import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=2-region-deform';
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
@@ -1635,7 +1636,7 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   resultMesh.isPickable=true;resultMesh.metadata={...(resultMesh.metadata||{}),worldForgeMfg:{...(resultMesh.metadata?.worldForgeMfg||{}),boolean:{operation:command.operation,sources:[target.name,tool.name],sourceVisibility:[target.isVisible!==false,tool.isVisible!==false]}}};
   target.metadata={...(target.metadata||{}),worldForgeBooleanHidden:{result:resultMesh.name,wasVisible:target.isVisible!==false}};tool.metadata={...(tool.metadata||{}),worldForgeBooleanHidden:{result:resultMesh.name,wasVisible:tool.isVisible!==false}};
   target.isVisible=false;tool.isVisible=false;resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('Boolean '+command.operation);
-  return {ok:true,modelId:activeModelId,operation:command.operation,resultMesh:resultMesh.name,vertices:resultData.vertexCount,triangles:resultData.triangleCount,backend:resultData.backend,sourcesPreserved:true,topology:inspectMfgTopology(resultData)};
+  return {ok:true,modelId:activeModelId,operation:command.operation,resultMesh:resultMesh.name,vertices:resultData.vertexCount,triangles:resultData.triangleCount,backend:resultData.backend,sourcesPreserved:true,topology:inspectMfgGeometryTopology(resultData)};
  }
  if(op==='GEOMETRY.REMESH'){
   assertWorldForgeCommandGeometryStage();
@@ -1645,7 +1646,7 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · REMESH',operation:'uniform-surface-remesh'});
   source.metadata={...(source.metadata||{}),worldForgeRemeshHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;
   resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('uniform surface remesh');
-  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,targetEdgeLength:data.targetEdgeLength,splitPasses:data.splitPasses,smoothing:data.smoothing,topology:inspectMfgTopology(data),sourcesPreserved:true};
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,targetEdgeLength:data.targetEdgeLength,splitPasses:data.splitPasses,smoothing:data.smoothing,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
  }
  if(op==='GEOMETRY.STACK.INSPECT')return {ok:true,active:!!activeMfgLiveStack,source:activeMfgLiveSource?.name||null,modifiers:activeMfgLiveStack?.modifiers||[],previewTriangles:activeMfgLiveStack?.preview?Math.floor(activeMfgLiveStack.preview.getTotalIndices()/3):0};
  if(op==='GEOMETRY.STACK.APPLY'){assertWorldForgeCommandGeometryStage();return {ok:true,...mfgApplyLiveModifierStack()};}
