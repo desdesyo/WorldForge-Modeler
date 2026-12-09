@@ -4,6 +4,7 @@ All stages are driven through the typed run_modeler_command bridge. The plan is 
 
 ## Commands
 
+- AUTHORING.REFERENCES.LIST: returns saved reference IDs and safe metadata (without exposing image blobs), so a caller can select exact IDs for the plan.
 - AUTHORING.PLAN.CREATE: requires 2–20 reference IDs already saved in the local reference library. Each image is hashed with SHA-256. The plan records filename, MIME type, byte size, content hash, source URL/title when available, intended use, and provenance (user-uploaded or url-import). Unknown licenses remain explicitly unspecified; no source or license is invented.
 - AUTHORING.PLAN.INSPECT: reports the current stage, completed stages, provenance, and append-only receipts.
 - AUTHORING.STAGE.COMPLETE: advances exactly one stage in order. It cannot skip or repeat a stage.
