@@ -216,6 +216,10 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
   const created = await execute({ op:"GEOMETRY.CREATE_MESH", name:"WF_TEST_TYPED_CREATE", positions:[0,0,0, .4,0,0, 0,.3,0], indices:[0,1,2], uvs:[0,0,1,0,0,1], colors:[.2,.8,.1,1, 1,.4,.05,1, .2,.8,.1,1], material:{color:"#d4d7dc",roughness:.5,metallic:.3}, position:{x:0,y:.6,z:0} });
   if (created.vertices !== 3 || created.triangles !== 1 || !created.uv0 || !created.vertexColors || created.createdThrough !== "typed-command-center") throw new Error("Typed mesh creation fixture failed: " + JSON.stringify(created));
+  const mirrorSource = await execute({op:"GEOMETRY.CREATE_MESH",name:"WF_TEST_MIRROR_HALF",positions:[0,0,0,0,1,0,0,0,1,.5,.5,.5],indices:[0,1,3,1,2,3,2,0,3],material:{color:"#8d9aa8",roughness:.45,metallic:.5},position:{x:1.5,y:.6,z:0}});
+  if(mirrorSource.vertices!==4||mirrorSource.triangles!==3) throw new Error("Mirror source fixture creation failed: "+JSON.stringify(mirrorSource));
+  const mirror = await execute({op:"GEOMETRY.MIRROR_APPLY",target:"WF_TEST_MIRROR_HALF",axis:"x",offset:0,tolerance:.00001,maxTriangles:80000,name:"WF_TEST_MIRROR_FULL"});
+  if(mirror.vertices!==5||mirror.triangles!==6||mirror.seamVertices!==3||!mirror.sourcePreservedHidden) throw new Error("Applied mirror fixture failed seam/topology checks: "+JSON.stringify(mirror));
   const weld = await execute({ op:"GEOMETRY.WELD", target:"WF_TEST_WELD", tolerance:.0001, preserveUVSeams:true, preserveMaterialSeams:true, maxTriangles:50000 });
   if (weld.weldedVertices !== 1 || !weld.topology?.isClosedManifold) throw new Error("Weld fixture failed vertex/topology checks: " + JSON.stringify(weld));
   const fillHoles = await execute({ op:"GEOMETRY.FILL_HOLES", target:"WF_TEST_FILL", boundaryLoop:[0,1,2,3], planarityTolerance:.001, maxTriangles:50000 });
