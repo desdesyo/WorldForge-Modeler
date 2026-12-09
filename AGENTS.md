@@ -1,0 +1,37 @@
+# WorldForge agent instructions
+
+These instructions are mandatory for every coding/modeling agent working in this repository.
+
+## First action on every task
+1. Read `.worldforge/agent/TOOL_ROADMAP.md` and `.worldforge/agent/TOOL_ROADMAP.json`.
+2. Inspect the current `main` branch and the relevant implementation before proposing or changing anything.
+3. Select the highest-priority incomplete capability that directly blocks the requested task. Update the roadmap only when evidence changes; never mark a tool complete from a stub, UI label, template, mocked response, or metadata flag.
+4. Use the existing WorldForge command database/command bridge for model operations. Do not manually edit model geometry, GLB buffers, generated model files, or checkpoints as a substitute for a modeler command.
+5. For geometry-tool development, use a dedicated disposable fixture model. Never use a user's accepted production asset as a test fixture.
+
+## Permanent protected-asset rules
+- The accepted TEC-9 R4 master and its history/assets are immutable reference data. Do not modify, replace, rename, delete, regenerate over, or use them as a destructive test target.
+- Keep all experimental geometry and tool acceptance runs isolated from R4. Verify the fixture model ID in every report.
+- Do not weaken reference locks, checkpoint guards, or production acceptance gates to make a test pass.
+
+## Tool implementation rules
+- A tool is implemented only when it has a real geometry/material operation, a typed command with validated arguments, deterministic output, failure handling, regression tests, and an isolated browser fixture where visual/geometry behavior matters.
+- No fake buttons, template-only commands, aliases that simulate unavailable algorithms, or success responses without changed/verified output.
+- Keep algorithm names honest: current surface-refinement Remesh is not Voxel/SDF Remesh or Decimate. Implement and report those as separate capabilities.
+- Preserve UVs, material assignments, hard edges, holes, disconnected parts, transforms, and component identity where the algorithm claims to preserve them. Document any unavoidable loss.
+- Add budgets and cancellation/abort paths for expensive operations; fail clearly before exhausting browser memory.
+- Keep mobile-browser performance in mind. Heavy reconstruction/retopology may be an isolated offline worker, but it must have a documented input/output contract and reproducible results.
+
+## Mandatory verification before declaring completion
+- Run relevant unit/regression tests and syntax checks.
+- Run the isolated browser fixture on the same commit being reported.
+- Capture actual PNG evidence and a machine-readable JSON report with model/fixture ID, command, input/output vertex and triangle counts, topology results, timings, warnings and errors.
+- Check browser console/page errors and export/import round-trip where applicable.
+- For visual tools, inspect the actual rendered result from multiple views; tests alone are not artistic acceptance.
+- Ensure all evidence, tests and deployment refer to the same commit SHA. If they do not, state the mismatch and do not claim a unified PASS.
+- Never claim completion if any required stage is skipped, mocked, blocked, or only documented.
+
+## Scope discipline
+- Make the smallest change that advances the highest-priority required capability.
+- Do not alter unrelated game projects, maps, runtime behavior, or user assets.
+- Keep the roadmap internal to the agent workflow: do not add it to the Modeler menus, panels, command palette, public end-user help, or project UI.
