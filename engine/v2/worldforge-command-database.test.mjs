@@ -281,3 +281,14 @@ test("AUTHORING.REFERENCES.LIST exposes saved reference IDs without leaking imag
  assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[command.op].mutates,false);
  assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===command.op));
 });
+
+
+test("MIRROR_APPLY validates a bounded symmetry operation",()=>{
+ const valid={op:"GEOMETRY.MIRROR_APPLY",target:"knife-half",axis:"x",offset:0,tolerance:0.00001,maxTriangles:80000,name:"knife symmetric"};
+ assert.equal(validateWorldForgeCommand(valid).ok,true);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["GEOMETRY.MIRROR_APPLY"].mutates,true);
+ assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command==="GEOMETRY.MIRROR_APPLY"));
+ assert.throws(()=>validateWorldForgeCommand({...valid,axis:"w"}),/axis must be x\|y\|z/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,tolerance:0}),/tolerance/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,extra:true}),/does not accept field/);
+});
