@@ -198,8 +198,7 @@ $('recordLearningFeedback').addEventListener('click',async()=>{
   const record=await store.addFeedback({modelId:$('learningModelId').value,category:$('learningCategory').value,observation:$('learningObservation').value,expected:$('learningExpected').value,severity:'high'});
   $('learningObservation').value='';$('learningExpected').value='';
   await refreshWorldForgeLearningPanel();
-  $('learningStatus').textContent+='\
-Урок сохранён: '+record.id+' · правила '+record.ruleIds.join(', ');
+  $('learningStatus').textContent+='\\nУрок сохранён: '+record.id+' · правила '+record.ruleIds.join(', ');
  }catch(error){$('learningStatus').textContent='Не удалось сохранить урок: '+error.message;}
  finally{button.disabled=false;}
 });
@@ -207,9 +206,7 @@ $('checkLearningRules').addEventListener('click',async()=>{
  try{
   if(!activeModelRoot)throw new Error('Сначала открой модель в синем модельере.');
   const report=await runWorldForgeVisualQA(activeModelRoot,{repair:false});
-  $('learningStatus').textContent='Проверка '+activeModelId+': '+report.learning.score+'/100 · '+(report.learning.passed?'структурные правила пройдены':'есть блокировки')+'\
-'+[...report.learning.blockers,...report.learning.warnings].join('\
-');
+  $('learningStatus').textContent='Проверка '+activeModelId+': '+report.learning.score+'/100 · '+(report.learning.passed?'структурные правила пройдены':'есть блокировки')+'\\n'+[...report.learning.blockers,...report.learning.warnings].join('\\n');
  }catch(error){$('learningStatus').textContent='Проверка не выполнена: '+error.message;}
 });
 refreshWorldForgeLearningPanel();
@@ -457,8 +454,7 @@ function paintModelMaterialAtEvent(event){
  $('modelMaterialStatus').textContent='Текстура изменена · UV '+uv.x.toFixed(3)+', '+uv.y.toFixed(3)+' · штрихов отмены '+modelPaintHistory.length;
 }
 $('modelMaterialPreset').addEventListener('change',()=>{const preset=WORLDFORGE_MATERIAL_PRESETS[$('modelMaterialPreset').value];if(preset){$('modelMaterialColor').value=preset.baseColor;$('modelMaterialRoughness').value=preset.roughness;$('modelMaterialMetallic').value=preset.metallic;$('modelMaterialNormalStrength').value=preset.normalStrength;$('modelMaterialName').value=preset.label;}});
-$('bakeModelUvAtlas').addEventListener('click',async()=>{const button=$('bakeModelUvAtlas');button.disabled=true;button.textContent='ЗАПЕКАНИЕ UV-АТЛАСА…';try{if(!activeModelRoot)throw Error('Для обратимого UV bake сначала открой модель с корневым узлом.');if(activeUvBake){restoreBakedReplacement(activeUvBake);activeUvBake=null;}const meshes=activeModelRoot.getChildMeshes(false).filter(mesh=>mesh&&!mesh.isDisposed?.()&&mesh.isVisible!==false&&mesh.isEnabled?.()!==false&&(mesh.getTotalVertices?.()||0)>0);const resolution=Number($('modelMaterialResolution').value)>=2048?2048:1024;const result=await bakeStaticMeshesToAtlas(B,scene,meshes,{resolution,name:'WorldForge · '+(activeModelId||'Asset')+' · UV Atlas'});if(!result.sources.length||!result.baked?.getTotalVertices?.())throw Error('UV bake не создал итоговую геометрию.');result.baked.parent=activeModelRoot;commitBakedReplacement(result);activeUvBake=result;$('restoreModelUvAtlas').disabled=false;$('uvBakeStatus').textContent='UV-атлас создан: '+result.triangles.toLocaleString('ru-RU')+' треугольников · '+result.resolution+'² · Base Color + ORM. Исходные меши сохранены скрытыми и могут быть восстановлены.'+(result.skipped.length?'
-Пропущено: '+result.skipped.map(item=>item.name+': '+item.reason).join('; '):'');status.textContent='UV bake завершён. Детализация исходных треугольников сохранена; текстуры запечены в единый атлас.';}catch(error){$('uvBakeStatus').textContent='UV bake не выполнен: '+error.message;}finally{button.disabled=false;button.textContent='ЗАПЕЧЬ UV-АТЛАС · BASE COLOR + ORM';}});
+$('bakeModelUvAtlas').addEventListener('click',async()=>{const button=$('bakeModelUvAtlas');button.disabled=true;button.textContent='ЗАПЕКАНИЕ UV-АТЛАСА…';try{if(!activeModelRoot)throw Error('Для обратимого UV bake сначала открой модель с корневым узлом.');if(activeUvBake){restoreBakedReplacement(activeUvBake);activeUvBake=null;}const meshes=activeModelRoot.getChildMeshes(false).filter(mesh=>mesh&&!mesh.isDisposed?.()&&mesh.isVisible!==false&&mesh.isEnabled?.()!==false&&(mesh.getTotalVertices?.()||0)>0);const resolution=Number($('modelMaterialResolution').value)>=2048?2048:1024;const result=await bakeStaticMeshesToAtlas(B,scene,meshes,{resolution,name:'WorldForge · '+(activeModelId||'Asset')+' · UV Atlas'});if(!result.sources.length||!result.baked?.getTotalVertices?.())throw Error('UV bake не создал итоговую геометрию.');result.baked.parent=activeModelRoot;commitBakedReplacement(result);activeUvBake=result;$('restoreModelUvAtlas').disabled=false;$('uvBakeStatus').textContent='UV-атлас создан: '+result.triangles.toLocaleString('ru-RU')+' треугольников · '+result.resolution+'² · Base Color + ORM. Исходные меши сохранены скрытыми и могут быть восстановлены.'+(result.skipped.length?'\nПропущено: '+result.skipped.map(item=>item.name+': '+item.reason).join('; '):'');status.textContent='UV bake завершён. Детализация исходных треугольников сохранена; текстуры запечены в единый атлас.';}catch(error){$('uvBakeStatus').textContent='UV bake не выполнен: '+error.message;}finally{button.disabled=false;button.textContent='ЗАПЕЧЬ UV-АТЛАС · BASE COLOR + ORM';}});
 $('restoreModelUvAtlas').addEventListener('click',()=>{if(!activeUvBake)return;const result=restoreBakedReplacement(activeUvBake);activeUvBake=null;$('restoreModelUvAtlas').disabled=true;$('uvBakeStatus').textContent='Исходные меши восстановлены: '+result.restored+'. Запечённая копия и её текстуры удалены.';status.textContent='Исходная геометрия восстановлена.';});
 $('createModelMaterial').addEventListener('click',()=>{
  try{
@@ -604,10 +600,7 @@ function openModel(modelId,{catGeometry=null}={}){
  const quality=evaluateModelMeshes(activeModelRoot?.getChildMeshes?.(false)||[],{maxComponents:['cottage','legacy-solo-cottage'].includes(modelId)?400:128});
  activeModelRoot.metadata={...(activeModelRoot.metadata||{}),worldForgeQuality:quality};
  $('assetLibraryStatus').textContent+=' · QA '+quality.score+'/100 · '+(quality.blockers.length?'БЛОКИРОВКА':'геометрия проверена');
- status.textContent+='\
-АВТООЦЕНКА WorldForge: '+quality.score+'/100. '+quality.summary+'\
-Автоочистка схлопнутых граней: '+geometryRepair.removedTriangles+' в '+geometryRepair.meshesRepaired+' мешах.\
-'+(quality.blockers.length?'ЭКСПОРТ ЗАБЛОКИРОВАН: '+quality.blockers.join('; '):'Структурные проверки пройдены. Визуальная оценка сходства остаётся отдельной проверкой по ракурсам.');
+ status.textContent+='\\nАВТООЦЕНКА WorldForge: '+quality.score+'/100. '+quality.summary+'\\nАвтоочистка схлопнутых граней: '+geometryRepair.removedTriangles+' в '+geometryRepair.meshesRepaired+' мешах.\\n'+(quality.blockers.length?'ЭКСПОРТ ЗАБЛОКИРОВАН: '+quality.blockers.join('; '):'Структурные проверки пройдены. Визуальная оценка сходства остаётся отдельной проверкой по ракурсам.');
  applyAdaptiveBackground(activeModelRoot);
  stopInspectionTour();setInspectionView(0);
 }
@@ -727,8 +720,7 @@ async function publishCurrentModelToCartographer(){
  const name=(activeModelId||query||activeReference?.title||'WorldForge model').slice(0,120);
  const result=await publishGeneratedAsset({blob,name,metadata:{source:'WorldForge Reference Modeler',category:authoredCategory||'other',request:query,reference:activeReference?.title||null,license:activeReference?.license||null,author:activeReference?.author||null,quality:{scope:'structural-only',artisticSimilarity:'not-evaluated',score:qa.score,vertices:qa.vertices,triangles:qa.triangles,components:qa.components,warnings:qa.warnings,visualViews:visual.viewCount,materialCount:visual.materialReport.materialCount,visualWarnings:visual.warnings,visualSimilarity:'pixel-diagnostics-only',referenceSimilarity:visual.referenceSimilarity||null},learning:visual.learning,roundTrip}});
  result.roundTrip=roundTrip;
- status.textContent+='\
-✓ Модель передана картографу: '+result.name+' · '+Math.round(result.byteLength/1024)+' КБ · структурный QA '+qa.score+'/100.';
+ status.textContent+='\\n✓ Модель передана картографу: '+result.name+' · '+Math.round(result.byteLength/1024)+' КБ · структурный QA '+qa.score+'/100.';
  $('sendToCartographer').textContent='✓ ПЕРЕДАНО КАРТОГРАФУ';
  return result;
 }
@@ -884,8 +876,7 @@ async function runWorldForgeProductionAgent(){
   window.__WORLDFORGE_PRODUCTION_AGENT__.result=result;
   if(result.status!=='completed')throw Error(result.message);
   const accepted=result.tool_results.find(item=>item.tool==='accept_artifact')?.result;
-  label.textContent='✓ ТЕХНИЧЕСКАЯ ПРИЁМКА ПРОЙДЕНА · '+accepted.modelId+'
-'+accepted.components+' компонентов · '+accepted.triangles.toLocaleString('ru-RU')+' треугольников · '+accepted.visualViews+'/'+(state.visual.requiredViewCount)+' ракурсов · GLB '+Math.round(accepted.glbBytes/1024)+' КБ · round-trip PASS. Художественное сходство требует отдельной визуальной оценки.';
+  label.textContent='✓ ТЕХНИЧЕСКАЯ ПРИЁМКА ПРОЙДЕНА · '+accepted.modelId+'\n'+accepted.components+' компонентов · '+accepted.triangles.toLocaleString('ru-RU')+' треугольников · '+accepted.visualViews+'/'+(state.visual.requiredViewCount)+' ракурсов · GLB '+Math.round(accepted.glbBytes/1024)+' КБ · round-trip PASS. Художественное сходство требует отдельной визуальной оценки.';
   $('assetLibraryStatus').textContent='Production Agent: '+accepted.modelId+' · technical QA PASS · GLB передан в общую библиотеку.';
   button.textContent='✓ PRODUCTION AGENT ЗАВЕРШИЛ РАБОТУ';
  }catch(error){
@@ -1880,9 +1871,7 @@ window.worldForgeCommandCenter=Object.freeze({
 });
 $('worldForgeCommandCapabilities').textContent='База '+WORLDFORGE_COMMAND_DB_VERSION+' · '+WORLDFORGE_COMMAND_TEMPLATES.length+' шаблонов · реализовано '+Object.values(WORLDFORGE_COMMAND_CAPABILITIES).filter(item=>item.status==='implemented').length+' команд · заблокированные операции не имитируются.';
 $('worldForgeExecuteCommand').addEventListener('click',async()=>{
- const output=$('worldForgeCommandOutput');try{const command=JSON.parse($('worldForgeCommandInput').value);const result=await executeWorldForgeCommand(command);output.textContent=JSON.stringify(result,null,2);if(result.ok===false)output.textContent='ЧАСТИЧНО ВЫПОЛНЕНО
-'+output.textContent;}catch(error){output.textContent='КОМАНДА ОТКЛОНЕНА
-'+(error?.message||String(error));}
+ const output=$('worldForgeCommandOutput');try{const command=JSON.parse($('worldForgeCommandInput').value);const result=await executeWorldForgeCommand(command);output.textContent=JSON.stringify(result,null,2);if(result.ok===false)output.textContent='ЧАСТИЧНО ВЫПОЛНЕНО\n'+output.textContent;}catch(error){output.textContent='КОМАНДА ОТКЛОНЕНА\n'+(error?.message||String(error));}
 });
 $('worldForgeShowTemplates').addEventListener('click',()=>{$('worldForgeCommandOutput').textContent=JSON.stringify(WORLDFORGE_COMMAND_TEMPLATES,null,2);});
 $('worldForgeShowParts').addEventListener('click',()=>{$('worldForgeCommandOutput').textContent=JSON.stringify(WORLDFORGE_PART_CATALOG.tec9,null,2);});
@@ -1962,10 +1951,7 @@ async function runAutonomousCatProduction(){
   }});
   if(result.status!=='completed')throw Error(result.message);
   const accepted=result.tool_results.find(item=>item.tool==='accept_artifact')?.result;
-  status.textContent='✓ АВТОНОМНЫЙ ЦИКЛ КОШКИ ЗАВЕРШЁН\
-'+accepted.geometryParts+' компонентов · '+accepted.triangles.toLocaleString('ru-RU')+' треугольников · GLB '+Math.round(accepted.glbBytes/1024)+' КБ\
-Повторный импорт: '+accepted.roundTrip.meshCount+' мешей · '+accepted.roundTrip.triangles.toLocaleString('ru-RU')+' треугольников\
-Проверка видимости/материалов: '+accepted.visualViews+'/14 ракурсов · '+accepted.materialCount+' материалов. Передача картографу подтверждена; пиксельные метрики не заменяют экспертную оценку сходства.';
+  status.textContent='✓ АВТОНОМНЫЙ ЦИКЛ КОШКИ ЗАВЕРШЁН\\n'+accepted.geometryParts+' компонентов · '+accepted.triangles.toLocaleString('ru-RU')+' треугольников · GLB '+Math.round(accepted.glbBytes/1024)+' КБ\\nПовторный импорт: '+accepted.roundTrip.meshCount+' мешей · '+accepted.roundTrip.triangles.toLocaleString('ru-RU')+' треугольников\\nПроверка видимости/материалов: '+accepted.visualViews+'/14 ракурсов · '+accepted.materialCount+' материалов. Передача картографу подтверждена; пиксельные метрики не заменяют экспертную оценку сходства.';
   $('assetLibraryStatus').textContent='Автономный цикл пройден · технический QA PASS · GLB передан картографу.';
   button.textContent='✓ КОШКА СОЗДАНА И ПЕРЕДАНА';
  }catch(error){
@@ -2040,10 +2026,7 @@ async function runAutonomousCottageProduction(){
   }});
   if(result.status!=='completed')throw Error(result.message);
   const accepted=result.tool_results.find(item=>item.tool==='accept_artifact')?.result;
-  status.textContent='✓ КОТТЕДЖ СОЗДАН ШТАТНЫМ WORLDFORGE
-'+accepted.geometryParts+' компонентов · '+accepted.triangles.toLocaleString('ru-RU')+' треугольников · GLB '+Math.round(accepted.glbBytes/1024)+' КБ
-Повторный импорт: '+accepted.roundTrip.meshCount+' мешей · '+accepted.roundTrip.triangles.toLocaleString('ru-RU')+' треугольников
-Проверка видимости/материалов: '+accepted.visualViews+'/14 ракурсов · '+accepted.materialCount+' материалов. Художественное сходство требует экспертного просмотра.';
+  status.textContent='✓ КОТТЕДЖ СОЗДАН ШТАТНЫМ WORLDFORGE\n'+accepted.geometryParts+' компонентов · '+accepted.triangles.toLocaleString('ru-RU')+' треугольников · GLB '+Math.round(accepted.glbBytes/1024)+' КБ\nПовторный импорт: '+accepted.roundTrip.meshCount+' мешей · '+accepted.roundTrip.triangles.toLocaleString('ru-RU')+' треугольников\nПроверка видимости/материалов: '+accepted.visualViews+'/14 ракурсов · '+accepted.materialCount+' материалов. Художественное сходство требует экспертного просмотра.';
   $('assetLibraryStatus').textContent='Коттедж WorldForge создан · топология PASS · GLB передан картографу.';
   button.textContent='✓ КОТТЕДЖ СОЗДАН И ПЕРЕДАН';setDrawerOpen(false);
  }catch(error){
@@ -2115,10 +2098,7 @@ async function runBatchModelQA(){
   const failed=results.filter(x=>x.geometry.blockers.length||!x.visual.passed);
   const summary='ПАКЕТНЫЙ QA завершён: '+results.length+' моделей · '+results.reduce((n,x)=>n+x.visual.viewCount,0)+' кадров. Блокировок: '+failed.length+'.';
   $('assetLibraryStatus').textContent=summary;
-  status.textContent=summary+'\
-'+results.map(x=>x.id+': геометрия '+x.geometry.score+'/100 · '+(x.visual.passed?'14/14 кадров':'БЛОКИРОВКА')+' · прозрачные пересечения '+x.visual.transparentOverlapCount).join('\
-')+'\
-Полный отчёт: window.__WORLDFORGE_BATCH_MODEL_QA__. Пиксельные метрики не заменяют художественную оценку.';
+  status.textContent=summary+'\\n'+results.map(x=>x.id+': геометрия '+x.geometry.score+'/100 · '+(x.visual.passed?'14/14 кадров':'БЛОКИРОВКА')+' · прозрачные пересечения '+x.visual.transparentOverlapCount).join('\\n')+'\\nПолный отчёт: window.__WORLDFORGE_BATCH_MODEL_QA__. Пиксельные метрики не заменяют художественную оценку.';
   return window.__WORLDFORGE_BATCH_MODEL_QA__;
  }catch(error){window.__WORLDFORGE_BATCH_MODEL_QA__={createdAt:new Date().toISOString(),models:results.slice(),completed:results.length,total:ids.length,complete:false,passed:false,error:error.message};status.textContent='ПАКЕТНЫЙ QA ПРЕРВАН: '+error.message;throw error}
  finally{button.disabled=false;button.textContent='ПАКЕТНЫЙ QA · ВСЕ МОДЕЛИ';}
@@ -2138,11 +2118,7 @@ $('offlineAudit').onclick=async()=>{
   await queue.enqueue(createOfflineTask({id:'wf-audit-'+crypto.randomUUID(),action:'audit-batch',params:{meshes}}));
   const completed=await queue.runNext();if(!completed||completed.status!=='completed')throw Error(completed?.lastError||'Локальная задача не завершилась.');
   const report=completed.result,summary='ОФЛАЙН QA: '+report.meshCount+' мешей · '+report.triangleCount.toLocaleString('ru-RU')+' треугольников · некорректных: '+report.invalidMeshes+' · открытых: '+report.openMeshes;
-  status.textContent=summary+'\
-Проверка видимости/материалов: '+visual.viewCount+'/'+visual.requiredViewCount+' кадров · материалы '+visual.materialReport.materialCount+' · прозрачные слои '+visual.materialReport.transparentCount+' · пересечения слоёв '+visual.transparentOverlap.count+'.\
-'+visual.warnings.join('\
-')+'\
-Пиксельные метрики — не экспертная оценка реализма.';
+  status.textContent=summary+'\\nПроверка видимости/материалов: '+visual.viewCount+'/'+visual.requiredViewCount+' кадров · материалы '+visual.materialReport.materialCount+' · прозрачные слои '+visual.materialReport.transparentCount+' · пересечения слоёв '+visual.transparentOverlap.count+'.\\n'+visual.warnings.join('\\n')+'\\nПиксельные метрики — не экспертная оценка реализма.';
   $('assetLibraryStatus').textContent=summary;
  }catch(error){status.textContent='ОФЛАЙН QA НЕ ВЫПОЛНЕН: '+(error?.message||error);}
  finally{store?.close?.();button.disabled=false;button.textContent='АВТОНОМНЫЙ QA · ОФЛАЙН';}
@@ -2503,13 +2479,8 @@ refreshWorldForgeSharedProjects().catch(error=>{const status=$("worldForgeShared
 
 const modelParams=new URLSearchParams(location.search);const requestedAsset=modelParams.get('asset')||modelParams.get('model');if(['legacy-solo-cottage','cottage','ballpoint-pen','mp5a3-r4','diamond-fork','tarrhun-bottle','gaming-monitor','car-wheel','cat-figurine'].includes(requestedAsset))queueMicrotask(()=>{try{openModel(requestedAsset)}catch(error){$('metrics').textContent='Ошибка модели';$('status').textContent='Не удалось открыть модель: '+error.message;$('assetLibraryStatus').textContent='Ошибка загрузки модели.'}});else if(requestedAsset?.startsWith('legacy-'))queueMicrotask(()=>openLegacyModel(requestedAsset).catch(error=>{$('metrics').textContent='Ошибка модели';$('status').textContent='Не удалось открыть модель: '+error.message;$('assetLibraryStatus').textContent='Ошибка загрузки модели.'}));
 const incomingTask=new URLSearchParams(location.search).get('task');if(incomingTask){$('searchStatus').textContent='Задание модельеру: '+incomingTask+'. Подбираю референсы и строю модель по выбранной фотографии.'}
-$('webSearch').onclick=async()=>{const q=$('webQuery').value.trim(),box=$('searchResults'),label=$('searchStatus');box.replaceChildren();label.textContent='Ищу открытые фотографии…';$('webSearch').disabled=true;try{let results=await searchCommonsImages(q);if(/mp5/i.test(q)){try{const preferred=await lookupCommonsImageByTitle('Heckler & Koch MP5-1 (cropped).jpg');if(preferred)results=[preferred,...results.filter(item=>item.sourceUrl!==preferred.sourceUrl)]}catch{}}if(!results.length){label.textContent='Подходящих изображений с разрешённой лицензией не найдено. Попробуй другой запрос.';return}label.textContent='Найдено изображений с подходящими лицензиями: '+results.length+'. Выбери ракурс для подложки.';for(const item of results){const card=document.createElement('div');card.className='ref-card';const img=document.createElement('img');img.loading='lazy';img.alt=item.title;img.src=item.thumbnailUrl;const title=document.createElement('small');title.textContent=item.title;const details=document.createElement('small');details.textContent=item.license+' · '+item.author;const use=document.createElement('button');use.textContent='ВЫБРАТЬ И СОЗДАТЬ 3D';use.onclick=()=>loadReference(item.thumbnailUrl,item,{autoBuild:true});const source=document.createElement('a');source.href=item.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.textContent='Источник и условия';source.style.cssText='display:block;color:#d9bd89;font-size:10px;margin-top:5px';card.append(img,title,details,use,source);box.append(card)}label.textContent='Нашёл '+results.length+' фотографий. Автоматически обрабатываю первый подходящий результат; остальные оставил для смены ракурса.';loadReference(results[0].thumbnailUrl,results[0],{autoBuild:true})}catch(error){label.textContent='Поиск не удался: '+error.message+'\
-Проверь подключение к интернету и повтори.'}finally{$('webSearch').disabled=false}};
-function loadReference(url,meta=null,options={}){referenceCriticSourceCanvas=null;const next=new Image();next.crossOrigin='anonymous';next.onload=()=>{if(options.revokeUrl)URL.revokeObjectURL(url);image=next;activeReference=meta;const scale=Math.min(1,512/Math.max(next.naturalWidth,next.naturalHeight));sourceCanvas=document.createElement('canvas');sourceCanvas.width=Math.max(1,Math.round(next.naturalWidth*scale));sourceCanvas.height=Math.max(1,Math.round(next.naturalHeight*scale));sourceCtx=sourceCanvas.getContext('2d',{willReadFrequently:true});sourceCtx.drawImage(next,0,0,sourceCanvas.width,sourceCanvas.height);cutoutCanvas=null;backgroundSeeds=[];foregroundSeeds=[];alphaMask=null;drawTrace();status.textContent='Референс загружен: '+(meta?.title||'локальный файл')+(meta?'\
-Лицензия: '+meta.license+'\
-Автор: '+meta.author+'\
-Источник: '+meta.sourceUrl:'')+'\
-Размер обработки: '+sourceCanvas.width+' × '+sourceCanvas.height;if(options.autoBuild)autoCreateModel()};next.onerror=()=>{if(options.revokeUrl)URL.revokeObjectURL(url);status.textContent='Не удалось загрузить изображение или прочитать его из-за ограничений источника. Для локального выделения попробуй скачать фото и открыть файлом.'};next.src=url;}
+$('webSearch').onclick=async()=>{const q=$('webQuery').value.trim(),box=$('searchResults'),label=$('searchStatus');box.replaceChildren();label.textContent='Ищу открытые фотографии…';$('webSearch').disabled=true;try{let results=await searchCommonsImages(q);if(/mp5/i.test(q)){try{const preferred=await lookupCommonsImageByTitle('Heckler & Koch MP5-1 (cropped).jpg');if(preferred)results=[preferred,...results.filter(item=>item.sourceUrl!==preferred.sourceUrl)]}catch{}}if(!results.length){label.textContent='Подходящих изображений с разрешённой лицензией не найдено. Попробуй другой запрос.';return}label.textContent='Найдено изображений с подходящими лицензиями: '+results.length+'. Выбери ракурс для подложки.';for(const item of results){const card=document.createElement('div');card.className='ref-card';const img=document.createElement('img');img.loading='lazy';img.alt=item.title;img.src=item.thumbnailUrl;const title=document.createElement('small');title.textContent=item.title;const details=document.createElement('small');details.textContent=item.license+' · '+item.author;const use=document.createElement('button');use.textContent='ВЫБРАТЬ И СОЗДАТЬ 3D';use.onclick=()=>loadReference(item.thumbnailUrl,item,{autoBuild:true});const source=document.createElement('a');source.href=item.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.textContent='Источник и условия';source.style.cssText='display:block;color:#d9bd89;font-size:10px;margin-top:5px';card.append(img,title,details,use,source);box.append(card)}label.textContent='Нашёл '+results.length+' фотографий. Автоматически обрабатываю первый подходящий результат; остальные оставил для смены ракурса.';loadReference(results[0].thumbnailUrl,results[0],{autoBuild:true})}catch(error){label.textContent='Поиск не удался: '+error.message+'\\nПроверь подключение к интернету и повтори.'}finally{$('webSearch').disabled=false}};
+function loadReference(url,meta=null,options={}){referenceCriticSourceCanvas=null;const next=new Image();next.crossOrigin='anonymous';next.onload=()=>{if(options.revokeUrl)URL.revokeObjectURL(url);image=next;activeReference=meta;const scale=Math.min(1,512/Math.max(next.naturalWidth,next.naturalHeight));sourceCanvas=document.createElement('canvas');sourceCanvas.width=Math.max(1,Math.round(next.naturalWidth*scale));sourceCanvas.height=Math.max(1,Math.round(next.naturalHeight*scale));sourceCtx=sourceCanvas.getContext('2d',{willReadFrequently:true});sourceCtx.drawImage(next,0,0,sourceCanvas.width,sourceCanvas.height);cutoutCanvas=null;backgroundSeeds=[];foregroundSeeds=[];alphaMask=null;drawTrace();status.textContent='Референс загружен: '+(meta?.title||'локальный файл')+(meta?'\\nЛицензия: '+meta.license+'\\nАвтор: '+meta.author+'\\nИсточник: '+meta.sourceUrl:'')+'\\nРазмер обработки: '+sourceCanvas.width+' × '+sourceCanvas.height;if(options.autoBuild)autoCreateModel()};next.onerror=()=>{if(options.revokeUrl)URL.revokeObjectURL(url);status.textContent='Не удалось загрузить изображение или прочитать его из-за ограничений источника. Для локального выделения попробуй скачать фото и открыть файлом.'};next.src=url;}
 let autoTransferPending=!!new URLSearchParams(location.search).get('q');
 function autoCreateModel(){
  try{
@@ -2560,20 +2531,10 @@ function autoCreateModel(){
    });
   });
   const qa=evaluateModelMeshes(objects);assertModelExportable(qa);camera.target.set(0,0,0);camera.radius=5.2;applyAdaptiveBackground(objects);$('metrics').textContent=totalVertices.toLocaleString()+' verts · '+totalTriangles.toLocaleString()+' tris · GEO QA '+qa.score+'/100';drawTrace();
-  const removed=alphaMask.reduce((n,a)=>n+(a===0),0);status.textContent='АВТОСОЗДАНИЕ ЗАВЕРШЕНО\
-Фон удалён: '+removed.toLocaleString()+' пикс.\
-Отдельных силуэтов: '+components.length+'; цветовых частей: '+partCount+'; связей частей: '+relationshipCount+'; отверстий контура: '+holes.length+'\
-Ячеек объёма: '+totalCells+'; лимит 50 000 ячеек на компонент.\
-Контур сглажен; обратная сторона зеркальная; боковины заполнены усреднённым цветом среза.\
-Геометрия: '+totalVertices+' вершин, '+totalTriangles+' треугольников.\
-Прозрачные области маски сохранены как сквозные отверстия. Передняя поверхность получила неглубокий рельеф по яркости фото (эвристическая оценка, не истинная глубина). Тонкие детали могут теряться; форма каждой части оценена по контуру (округлая/вытянутая/блочная/сложная), для каждой части подобрана геометрическая аппроксимация (эллипс/капсула/ориентированный блок) с IoU-оценкой; исходная маска остаётся основой сетки, аппроксимация не подменяет её; примитивы с IoU не ниже 0.86 дополнительно создают отдельные каркасные 3D-опоры позади фото-рельефа; это геометрические опоры, не распознанные детали предмета; это не семантическое распознавание; скрытые стороны не реконструируются.';
+  const removed=alphaMask.reduce((n,a)=>n+(a===0),0);status.textContent='АВТОСОЗДАНИЕ ЗАВЕРШЕНО\\nФон удалён: '+removed.toLocaleString()+' пикс.\\nОтдельных силуэтов: '+components.length+'; цветовых частей: '+partCount+'; связей частей: '+relationshipCount+'; отверстий контура: '+holes.length+'\\nЯчеек объёма: '+totalCells+'; лимит 50 000 ячеек на компонент.\\nКонтур сглажен; обратная сторона зеркальная; боковины заполнены усреднённым цветом среза.\\nГеометрия: '+totalVertices+' вершин, '+totalTriangles+' треугольников.\\nПрозрачные области маски сохранены как сквозные отверстия. Передняя поверхность получила неглубокий рельеф по яркости фото (эвристическая оценка, не истинная глубина). Тонкие детали могут теряться; форма каждой части оценена по контуру (округлая/вытянутая/блочная/сложная), для каждой части подобрана геометрическая аппроксимация (эллипс/капсула/ориентированный блок) с IoU-оценкой; исходная маска остаётся основой сетки, аппроксимация не подменяет её; примитивы с IoU не ниже 0.86 дополнительно создают отдельные каркасные 3D-опоры позади фото-рельефа; это геометрические опоры, не распознанные детали предмета; это не семантическое распознавание; скрытые стороны не реконструируются.';
   $('maskHint').textContent='Автоматическое выделение по цветам рамки изображения. На сложном или текстурном фоне возможна ручная коррекция.';
-  status.textContent+='\
-Структурный QA (не оценка реализма): '+qa.score+'/100 · '+qa.summary+'\
-'+qa.warnings.join(' · ')+'\
-Модель построена в синей среде и готова к осмотру.';
-  if(autoTransferPending){autoTransferPending=false;publishCurrentModelToCartographer().catch(error=>{status.textContent+='\
-Передача картографу не выполнена: '+error.message;});}
+  status.textContent+='\\nСтруктурный QA (не оценка реализма): '+qa.score+'/100 · '+qa.summary+'\\n'+qa.warnings.join(' · ')+'\\nМодель построена в синей среде и готова к осмотру.';
+  if(autoTransferPending){autoTransferPending=false;publishCurrentModelToCartographer().catch(error=>{status.textContent+='\\nПередача картографу не выполнена: '+error.message;});}
  }catch(e){status.textContent='Автосоздание: '+e.message}
 }
 function drawTrace(){ctx.clearRect(0,0,trace.width,trace.height);ctx.fillStyle='#17272d';ctx.fillRect(0,0,trace.width,trace.height);if(image){const source=cutoutCanvas||sourceCanvas||image,s=Math.min(trace.width/source.width,trace.height/source.height),w=source.width*s,h=source.height*s;ctx.drawImage(source,(trace.width-w)/2,(trace.height-h)/2,w,h)}ctx.lineWidth=2;ctx.strokeStyle='#e2b56c';ctx.fillStyle='#fff';for(const line of [...strokes.map(s=>s.points),current]){if(!line.length)continue;ctx.beginPath();line.forEach((p,i)=>{const x=p.x*trace.width,y=p.y*trace.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();for(const p of line){ctx.beginPath();ctx.arc(p.x*trace.width,p.y*trace.height,3,0,Math.PI*2);ctx.fill()}}}
@@ -2599,14 +2560,9 @@ $('buildLathe').onclick=()=>{try{
  const qa=evaluateModelMeshes(objects);assertModelExportable(qa);
  camera.target.set(0,profile.reduce((n,p)=>n+p.height,0)/profile.length,0);camera.radius=5;applyAdaptiveBackground(objects);
  $('metrics').textContent=result.geometry.vertexCount.toLocaleString()+' verts · '+result.geometry.triangleCount.toLocaleString()+' tris · '+objects.length+' деталей';
- status.textContent='Параметрическая деталь создана из '+profile.length+' станций профиля · структурный QA '+qa.score+'/100.
-'+result.geometry.segments+' сегментов окружности · '+result.geometry.triangleCount+' треугольников.
-Геометрия замкнута торцевыми крышками; профиль можно менять и создавать отдельные детали.';
+ status.textContent='Параметрическая деталь создана из '+profile.length+' станций профиля · структурный QA '+qa.score+'/100.\n'+result.geometry.segments+' сегментов окружности · '+result.geometry.triangleCount+' треугольников.\nГеометрия замкнута торцевыми крышками; профиль можно менять и создавать отдельные детали.';
 }catch(error){status.textContent='Параметрическая геометрия: '+error.message}};
-$('build').onclick=()=>{try{if(current.length)strokes.push({mode:$('mode').value,points:current}),current=[];if(!strokes.length)throw Error('Сначала обведи хотя бы один контур.');for(const o of objects)o.dispose();objects=[];let vertices=0,triangles=0;for(let i=0;i<strokes.length;i++){const stroke=strokes[i],s=stroke.points,pts=s.map(p=>({x:(p.x-.5)*4,y:(.5-p.y)*4,z:0}));let result;if(stroke.mode==='outline'){result=createExtrudedPolygonMesh(B,scene,{name:'Reference surface '+i,points:pts,depth:Number($('thickness').value)});}else{result=createSweepMesh(B,scene,{name:'Reference curve '+i,points:pts,radius:Number($('thickness').value)/2,radialSegments:Number($('sides').value),curveSegments:Number($('smooth').value),maxTriangles:12000,curveMethod:$('curveMethod').value,degree:Number($('nurbsDegree').value),weights:$('nurbsWeights').value.trim()?JSON.parse($('nurbsWeights').value):null});}const mat=new B.PBRMaterial('authored-'+i,scene);mat.albedoColor=new B.Color3(.68,.48,.25);mat.roughness=.72;result.mesh.material=mat;objects.push(result.mesh);vertices+=result.geometry.vertexCount;triangles+=result.geometry.triangleCount;}const qa=evaluateModelMeshes(objects);assertModelExportable(qa);camera.target.set(0,0,0);camera.radius=5;applyAdaptiveBackground(objects);$('metrics').textContent=vertices.toLocaleString()+' verts · '+triangles.toLocaleString()+' tris · GEO QA '+qa.score+'/100';status.textContent='Создано объектов: '+objects.length+'
-Вершин: '+vertices+'
-Треугольников: '+triangles+'
-Геометрия построена из ваших контуров.';drawTrace()}catch(e){status.textContent='Ошибка: '+e.message}};
+$('build').onclick=()=>{try{if(current.length)strokes.push({mode:$('mode').value,points:current}),current=[];if(!strokes.length)throw Error('Сначала обведи хотя бы один контур.');for(const o of objects)o.dispose();objects=[];let vertices=0,triangles=0;for(let i=0;i<strokes.length;i++){const stroke=strokes[i],s=stroke.points,pts=s.map(p=>({x:(p.x-.5)*4,y:(.5-p.y)*4,z:0}));let result;if(stroke.mode==='outline'){result=createExtrudedPolygonMesh(B,scene,{name:'Reference surface '+i,points:pts,depth:Number($('thickness').value)});}else{result=createSweepMesh(B,scene,{name:'Reference curve '+i,points:pts,radius:Number($('thickness').value)/2,radialSegments:Number($('sides').value),curveSegments:Number($('smooth').value),maxTriangles:12000,curveMethod:$('curveMethod').value,degree:Number($('nurbsDegree').value),weights:$('nurbsWeights').value.trim()?JSON.parse($('nurbsWeights').value):null});}const mat=new B.PBRMaterial('authored-'+i,scene);mat.albedoColor=new B.Color3(.68,.48,.25);mat.roughness=.72;result.mesh.material=mat;objects.push(result.mesh);vertices+=result.geometry.vertexCount;triangles+=result.geometry.triangleCount;}const qa=evaluateModelMeshes(objects);assertModelExportable(qa);camera.target.set(0,0,0);camera.radius=5;applyAdaptiveBackground(objects);$('metrics').textContent=vertices.toLocaleString()+' verts · '+triangles.toLocaleString()+' tris · GEO QA '+qa.score+'/100';status.textContent='Создано объектов: '+objects.length+'\nВершин: '+vertices+'\nТреугольников: '+triangles+'\nГеометрия построена из ваших контуров.';drawTrace()}catch(e){status.textContent='Ошибка: '+e.message}};
 $('export').onclick=async()=>{try{if(!objects.length)throw Error('Сначала создай геометрию.');const qa=evaluateModelMeshes(objects);assertModelExportable(qa);if(!B.GLTF2Export?.GLBAsync)throw Error('GLB exporter не загружен.');const result=await B.GLTF2Export.GLBAsync(scene,'worldforge-reference-model');result.downloadFiles();status.textContent='GLB экспортирован.'}catch(e){status.textContent='Экспорт: '+e.message}};
 const startupModel=new URLSearchParams(location.search).get('model');
 if(startupModel==='tec9'){const drawer=$('toolDrawer');drawer.classList.add('open');$('drawerHeader').setAttribute('aria-expanded','true');}
