@@ -54,9 +54,9 @@
     {
       "id": "extrude-inset",
       "priority": "P1",
-      "status": "IMPLEMENTED_PENDING_VERIFICATION",
+      "status": "LIMITED",
       "name": "Face Extrude and Inset",
-      "acceptance": "Face operations kernel and typed GEOMETRY.EXTRUDE/GEOMETRY.INSET added. Extrude supports faceIndices region, averaged selected vertex normals, cap duplication and boundary walls. Inset currently accepts exactly one triangle and computes parallel in-plane offsets with inradius clamp. Both require closed two-manifold input and verify closed output. UV0 intentionally not transferred. Unit and isolated browser evidence pending."
+      "acceptance": "PASS with known limitations: typed GEOMETRY.EXTRUDE accepts one or more triangle faceIndices, averages selected-region vertex normals, creates cap and boundary side walls; typed GEOMETRY.INSET computes parallel in-plane offsets for exactly one triangle per command, clamps width to 90% of inradius. Both require closed two-manifold input, verify closed output, preserve source as hidden original, and do not transfer UV0. 343/343 tests pass. Isolated browser fixture: each generated 18 triangles / 11 vertices; Extrude 3 boundary edges, distance 0.15; Inset width 0.05, unclamped; no page errors, R4 unchanged."
     },
     {
       "id": "bridge-loops",
