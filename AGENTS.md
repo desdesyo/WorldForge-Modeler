@@ -4,10 +4,12 @@ These instructions are mandatory for every coding/modeling agent working in this
 
 ## First action on every task
 1. Read `.worldforge/agent/TOOL_ROADMAP.md` and `.worldforge/agent/TOOL_ROADMAP.json`.
-2. Inspect the current `main` branch and the relevant implementation before proposing or changing anything.
-3. Select the highest-priority incomplete capability that directly blocks the requested task. Update the roadmap only when evidence changes; never mark a tool complete from a stub, UI label, template, mocked response, or metadata flag.
-4. Use the existing WorldForge command database/command bridge for model operations. Do not manually edit model geometry, GLB buffers, generated model files, or checkpoints as a substitute for a modeler command.
-5. For geometry-tool development, use a dedicated disposable fixture model. Never use a user's accepted production asset as a test fixture.
+2. Recheck the normative upstream specifications in `desdesyo/CSS-Bot-Community`: `docs/MODELER_CARTOGRAPHER_UNIFIED_WORKSHOP_TZ.md`, `docs/WORLDFORGE_REMASTER_TZ.md`, and `docs/WORLDFORGE_ULTIMATE_TZ.md`; use `docs/WORLDFORGE_REMASTER_PROGRESS.md` and `docs/WORLDFORGE_MODEL_REWORK_TRACKER.md` as evidence, not as proof that a feature exists in this repository.
+3. Keep the two source programs distinct: Remaster is the architecture/production pipeline; Unified Workshop is the shared technology program. ULTIMATE maps their requirements but does not merge the specialized Modeler and Cartographer interfaces.
+4. Inspect the current `main` branch and the relevant implementation before proposing or changing anything.
+5. Select the highest-priority incomplete capability that directly blocks the requested task. Update the roadmap only when evidence changes; never mark a tool complete from a stub, UI label, template, mocked response, or metadata flag. Extend an existing roadmap item when requirements overlap; do not add duplicate tasks.
+6. Use the existing WorldForge command database/command bridge for model operations. Do not manually edit model geometry, GLB buffers, generated model files, or checkpoints as a substitute for a modeler command.
+7. For geometry-tool development, use a dedicated disposable fixture model. Never use a user's accepted production asset as a test fixture.
 
 ## Permanent protected-asset rules
 - The accepted TEC-9 R4 master and its history/assets are immutable reference data. Do not modify, replace, rename, delete, regenerate over, or use them as a destructive test target.
