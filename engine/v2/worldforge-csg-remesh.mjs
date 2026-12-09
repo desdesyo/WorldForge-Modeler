@@ -104,12 +104,12 @@ export function buildUniformRemeshGeometry(positions,indices,{targetEdgeLength=.
  return {positions:p,indices:ix,uvs:uv,vertexCount:p.length/3,triangleCount:ix.length/3,operation:"uniform-surface-remesh",targetEdgeLength,splitPasses,smoothing};
 }
 
-export function createMfgGeometryResult(B,scene,source,data,{name,operation,materialSource=source}={}){
+export function createMfgGeometryResult(B,scene,source,data,{name,operation,materialSource=source,parent=source?.parent||null,copyTransform=true}={}){
  if(!B?.Mesh||!B?.VertexData||!scene)throw new TypeError("Babylon scene is required.");
  const mesh=new B.Mesh(name||((source?.name||"mesh")+" · "+operation),scene),vd=new B.VertexData();vd.positions=data.positions;vd.indices=data.indices;
  const normals=[];B.VertexData.ComputeNormals(data.positions,data.indices,normals);vd.normals=normals;if(data.uvs)vd.uvs=data.uvs;vd.applyToMesh(mesh,true);
- mesh.material=materialSource?.material||null;mesh.parent=source?.parent||null;
- if(source){for(const key of ["position","rotation","scaling"])if(mesh[key]?.copyFrom&&source[key])mesh[key].copyFrom(source[key]);mesh.isPickable=source.isPickable;}
+ mesh.material=materialSource?.material||null;mesh.parent=parent;
+ if(source&&copyTransform){for(const key of ["position","rotation","scaling"])if(mesh[key]?.copyFrom&&source[key])mesh[key].copyFrom(source[key]);mesh.isPickable=source.isPickable;}
  mesh.isVisible=true;mesh.metadata={...(source?.metadata||{}),worldForgeMfg:{operation,sourceMesh:source?.name||null,nonDestructive:true,vertexCount:data.vertexCount,triangleCount:data.triangleCount,backend:data.backend||"worldforge-surface-remesh"}};
  return mesh;
 }
