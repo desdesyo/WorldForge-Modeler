@@ -96,7 +96,7 @@ html.picker-only #inspectionPanel{display:flex!important}
 <script type="module">
 import {evaluateSpatialAssembly,validateAnchor,validateJoint,evaluateTriangleMeshIntersection} from "./worldforge-spatial-system.mjs?v=2";
 import {createBallpointPen} from "./worldforge-pen-model.mjs?v=20261204-profile-rings";
-import {createCommandOnlyWorkspaceFacade} from "./worldforge-command-only-policy.mjs?v=1";
+import {createCommandOnlyWorkspaceFacade,worldForgeCommandOnlyError} from "./worldforge-command-only-policy.mjs?v=1";
 import {uploadReportFile} from "./worldforge-upload-pipeline.mjs";
 import {createMP5A3R4Meshes} from "./worldforge-mp5a3-r4.mjs?v=20261204-rounded-stock";
 import {createAK74Model} from "./worldforge-ak74.mjs?v=20261205-solid-stock-opaque-r3";
@@ -2041,6 +2041,18 @@ async function runAutonomousCottageProduction(){
 }
 $('runAutonomousCottage').onclick=runAutonomousCottageProduction;
 
+// Legacy autonomous generators bypass the typed command bridge; keep them visible
+// but fail closed until equivalent command sequences are implemented.
+for(const id of ['runAutonomousCat','runAutonomousCottage']){
+ const button=$(id);
+ button.onclick=()=>{
+  const error=worldForgeCommandOnlyError('Автономный генератор '+id);
+  status.textContent=error.message;
+  $('assetLibraryStatus').textContent='Генератор заблокирован: требуется последовательность типизированных команд WorldForge.';
+  return false;
+ };
+ button.title='Заблокировано командной политикой. Требуется полноценный workflow через typed command bridge.';
+}
 
 async function captureWorldForgeScreenshot(){
  const source=engine.getRenderingCanvas?.();
