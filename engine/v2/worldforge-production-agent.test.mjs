@@ -17,15 +17,17 @@ test("new authored asset requests are blocked unless a typed command plan exists
   }
 });
 
-test("existing supported geometry operations still route through typed modeling commands", () => {
+test("geometry-operation shortcuts are blocked until the agent emits typed bridge commands", () => {
   const plan = planWorldForgeProduction({ prompt: "Сделай mirror для P90", activeModelId: "p90" });
-  assert.equal(plan.status, "ready");
-  assert.equal(plan.route, "mfg-geometry-operation");
-  assert.ok(plan.plan.some(step => step.tool === "create_mfg_geometry_variant"));
+  assert.equal(plan.status, "blocked");
+  assert.equal(plan.route, "command-only-required");
+  assert.equal(plan.plan.length, 0);
+  assert.match(plan.reason, /WORLD_FORGE_COMMAND_ONLY/);
 });
 
-test("opening an existing authored preset is not treated as an edit request", () => {
+test("opening an existing model never invokes an authored generator", () => {
   const plan = planWorldForgeProduction({ prompt: "Открой коттедж", referenceCount: 0 });
-  assert.equal(plan.status, "ready");
-  assert.equal(plan.route, "open-existing-specialist");
+  assert.equal(plan.status, "needs_input");
+  assert.equal(plan.route, "open-existing-project");
+  assert.equal(plan.plan.length, 0);
 });
