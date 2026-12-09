@@ -216,6 +216,14 @@ A capability moves to `IMPLEMENTED` only after:
 6. All verification refers to one commit SHA.
 7. Documentation describes both supported behavior and known limitations.
 
+## Reference-driven authoring plan — IMPLEMENTED_PARTIAL
+- Typed commands: AUTHORING.PLAN.CREATE / INSPECT / STAGE.COMPLETE.
+- A plan links 2–20 saved reference images to the active model; every image receives SHA-256, source URL/title where available, MIME/size, intended use and explicit license=unspecified when no license metadata exists.
+- Ordered append-only stage receipts: references (explicit human confirmation) → blockout (geometry fingerprint) → primary forms (new fingerprint) → details/materials (new fingerprint) → technical review (live finite-position/index audit) → visual review (explicit human confirmation).
+- Stage skipping/replay is rejected. Geometry fingerprints include mesh names, positions, indices and world transforms. Geometry/material edits after technical review invalidate technical and visual approval.
+- Verified implementation is not yet a complete production reference reconstruction system: automatic license/EXIF, calibrated image planes/landmarks, camera and scale registration, segmentation, SfM/MVS, self-intersection/manifold/thickness/UV/PBR/bake/runtime gates, and visual similarity scoring remain open.
+- Next acceptance: full six-stage command execution on a disposable browser fixture with two saved reference records, same-SHA PNG/JSON evidence and no page errors.
+
 ## Immediate next work item
 
 **Next core geometry item:** Separate / Join / Split Components is now implemented with documented limits and same-SHA evidence (`e576a9fa`): 356/356 tests, 17 real browser commands, PNG + JSON + 14-view contact sheet, `pageErrors: []`, R4 unchanged and main checkpoint untouched. The 14-view visual audit still returns `passed:false` with three structural blockers on Quad Remesh, live Bevel and Extrude; no artistic similarity reference was supplied. Human visual acceptance remains open. Next P1 item: Loop Cut / Edge Slide. Continue one tool at a time and keep every roadmap status synchronized.
