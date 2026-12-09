@@ -34,7 +34,7 @@ The command database schema is `solo.worldforge.command/v1`. Per-model semantic 
 | Semantic parts | `PART.CATALOG`, `PART.LIST`, `PART.BIND`, `PART.SELECT` | Stable names and aliases independent of transient UI selection |
 | Groups | `GROUP.BIND`, `GROUP.SELECT` | Named assemblies and multi-part targeting |
 | Transform | `TRANSFORM.APPLY` | Exact position, rotation and scale |
-| Geometry | `GEOMETRY.VOXEL_REMESH`, `GEOMETRY.REMESH`, `GEOMETRY.BOOLEAN`, `GEOMETRY.BEVEL`, `GEOMETRY.SUBDIVIDE`, `GEOMETRY.MIRROR`, `GEOMETRY.ARRAY`, `GEOMETRY.DEFORM`, `GEOMETRY.STACK.*` | Reversible live geometry operations, inspect/apply/discard/refresh |
+| Geometry | `GEOMETRY.SDF_REMESH`, `GEOMETRY.VOXEL_REMESH`, `GEOMETRY.REMESH`, `GEOMETRY.BOOLEAN`, `GEOMETRY.BEVEL`, `GEOMETRY.SUBDIVIDE`, `GEOMETRY.MIRROR`, `GEOMETRY.ARRAY`, `GEOMETRY.DEFORM`, `GEOMETRY.STACK.*` | Reversible live geometry operations, inspect/apply/discard/refresh |
 | Materials | `MATERIAL.ASSIGN` | PBR Base Color, Roughness and Metallic |
 | Inspection | `INSPECT.COMPONENT`, `INSPECT.GROUP`, `VIEW.FRAME`, `AUDIT.GEOMETRY` | Measure, frame and audit the target |
 | Batch | `BATCH.RUN` | Ordered group of prevalidated commands; stops on first error |
