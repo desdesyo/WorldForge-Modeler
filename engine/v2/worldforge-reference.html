@@ -1132,7 +1132,7 @@ function mfgRenderLiveModifierStack(){
 function mfgAddLiveModifierOperation(args={}){
  assertWorldForgeCommandGeometryStage();
  const stack=mfgEnsureLiveModifierStack(),type=args.operation||$('mfgLiveModifierType').value;
- const id=stack.add(type,{axis:args.axis||$('mfgGeometryAxis').value,offset:Number(args.offset??$('mfgLiveOffset').value),levels:Number(args.levels??$('mfgLiveLevels').value),width:Number(args.width??$('mfgLiveWidth').value),count:Number(args.count??$('mfgGeometryArrayCount').value),spacing:Number(args.spacing??$('mfgGeometrySpacing').value),deformMode:args.deformMode,region:args.region,vector:args.vector,pivot:args.pivot,falloff:args.falloff});
+ const id=stack.add(type,{axis:args.axis||$('mfgGeometryAxis').value,offset:Number(args.offset??$('mfgLiveOffset').value),levels:Number(args.levels??$('mfgLiveLevels').value),width:Number(args.width??$('mfgLiveWidth').value),segments:Number(args.segments??1),profile:Number(args.profile??.5),selectedEdges:args.selectedEdges??null,clampOverlap:args.clampOverlap??true,count:Number(args.count??$('mfgGeometryArrayCount').value),spacing:Number(args.spacing??$('mfgGeometrySpacing').value),deformMode:args.deformMode,region:args.region,vector:args.vector,pivot:args.pivot,falloff:args.falloff});
  activeMfgSelectedModifier=id;mfgRenderLiveModifierStack();return {ok:true,live:true,id,type,source:activeMfgLiveSource.name,modifiers:stack.modifiers.length,triangles:Math.floor(stack.preview.getTotalIndices()/3)};
 }
 function mfgUpdateSelectedLiveModifier(){
