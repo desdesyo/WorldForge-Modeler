@@ -161,78 +161,11 @@
       "name": "Material Inspector"
     },
     {
-      "id": "segmentation",
-      "priority": "P2",
-      "status": "PARTIAL",
-      "name": "Image Segmentation and Contour Editing",
-      "acceptance": "Improve multi-region masks, preserve holes/disconnected components, edge decontamination, confidence and editable corrections; current background segmentation is not general semantic segmentation."
-    },
-    {
-      "id": "sfm-mvs",
-      "priority": "P2",
-      "status": "PARTIAL",
-      "name": "COLMAP SfM + Dense MVS Worker",
-      "acceptance": "Implement true COLMAP SfM + dense MVS worker contract, camera calibration/poses, registration and reprojection reports, dense fusion, texture projection and resumable intermediate outputs; visual hull is not photogrammetry."
-    },
-    {
       "id": "reference-alignment",
-      "priority": "P2",
+      "priority": "P1",
       "status": "PARTIAL",
       "name": "Blueprint Engine and Reference Alignment",
-      "acceptance": "General versioned BlueprintDocument with multi-sheet source intake, calibrated scale/axes/landmarks, provenance/confidence, explicit conflicts and approval/revision history; preserve existing reference alignment/silhouette tools. Never invent unknown dimensions."
-    },
-    {
-      "id": "asset-library",
-      "priority": "P2",
-      "status": "PARTIAL",
-      "name": "Asset Library and Dependency Graph",
-      "acceptance": "Extend existing IndexedDB material/reference/project stores into one shared model/material/texture/brush/mask/preset library with preview, hashes, provenance/license, immutable versions, dependency graph, pinned versions, safe replace and orphan detection."
-    },
-    {
-      "id": "rig-validation",
-      "priority": "P2",
-      "status": "AUDIT_REQUIRED",
-      "name": "Rig/Skin/Animation Validation"
-    },
-    {
-      "id": "visual-qa",
-      "priority": "P2",
-      "status": "PARTIAL",
-      "name": "Multi-view Render and Visual QA",
-      "acceptance": "Repeatable multi-view/contact-sheet/silhouette/image-diff QA plus human visual approval tied to active geometry fingerprint; invalidate approval after geometry changes and separate technical, visual and runtime acceptance."
-    },
-    {
-      "id": "glb-roundtrip",
-      "priority": "P2",
-      "status": "PARTIAL",
-      "name": "GLB Validator and Round-trip",
-      "acceptance": "Validate hierarchy, transforms, indices, normals, UVs, materials, textures, animations, bounds and file integrity; extend to full RuntimePackage/collision/dependency/coordinate conversion and target-runtime round-trip."
-    },
-    {
-      "id": "lod-profiler",
-      "priority": "P2",
-      "status": "PARTIAL",
-      "name": "LOD Generator and Performance Profiler",
-      "acceptance": "Controlled LODs, triangle/texture budgets, draw calls and measured frame time; add spatial chunking, instancing, culling-friendly layout, texture cache/compression, async workers, memory budgets, cancellation/recovery and explicit quality profiles. Measure physical target mobile separately."
-    },
-    {
-      "id": "agent-diagnostics",
-      "priority": "P2",
-      "status": "PARTIAL",
-      "name": "Agent Capability Discovery and Diagnostics",
-      "acceptance": "Expose callable command capabilities, schemas, preconditions, side effects, undo/evidence and unsupported reasons, including sculpting, terrain, Blueprint, artifact contracts, assembly and runtime handoff; do not expose UI-only helpers as commands."
-    },
-    {
-      "id": "task-runner",
-      "priority": "P2",
-      "status": "PARTIAL",
-      "name": "Resumable Task Runner"
-    },
-    {
-      "id": "snapshots-diff",
-      "priority": "P2",
-      "status": "AUDIT_REQUIRED",
-      "name": "Project Snapshots and Version Diff"
+      "acceptance": "General versioned BlueprintDocument with source intake/provenance (URL, author, license, hash and available EXIF), exact object-variant identity, multi-sheet registration, calibrated scale/axes/landmarks, orthographic constraints, confidence, explicit conflicts and approval/revision history; distinguish single-view 2.5D, visual hull and true SfM/MVS. Never invent unknown dimensions."
     },
     {
       "id": "sculpting-commands",
@@ -270,18 +203,86 @@
       "acceptance": "Convert authoring coordinates at one explicit boundary and package geometry, transforms, normals, UVs, PBR materials/textures, collisions and dependencies; deterministic export plus target-runtime round-trip."
     },
     {
-      "id": "natural-scatter",
-      "priority": "P2",
-      "status": "LIMITED",
-      "name": "Natural Environment Scatter Editor",
-      "acceptance": "Seeded placement/distribution using existing natural generators; density/scale/rotation variation, slope/height/material masks, exclusion zones, clustering, instancing, manual placement/erase/paint correction and editable saved scatter layers."
-    },
-    {
       "id": "mfg-stage-runner",
       "priority": "P1",
       "status": "PARTIAL",
       "name": "MFG Stage Orchestration and Acceptance",
       "acceptance": "Enforce reference → blockout → high-poly → low-poly → UV → bake → PBR → final multi-view → runtime handoff; immutable stage snapshots, evidence fingerprints, blockers, safe reopen/rollback and downstream evidence invalidation; separate technical and human visual approval."
+    },
+    {
+      "id": "segmentation",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "Image Segmentation and Contour Editing",
+      "acceptance": "Improve multi-region masks, preserve holes/disconnected components, edge decontamination, confidence and editable corrections; current background segmentation is not general semantic segmentation."
+    },
+    {
+      "id": "sfm-mvs",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "COLMAP SfM + Dense MVS Worker",
+      "acceptance": "Implement true COLMAP SfM + dense MVS worker contract, camera calibration/poses, registration and reprojection reports, dense fusion, texture projection and resumable intermediate outputs; visual hull is not photogrammetry."
+    },
+    {
+      "id": "asset-library",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "Asset Library and Dependency Graph",
+      "acceptance": "Extend existing IndexedDB material/reference/project stores into one shared model/material/texture/brush/mask/preset library with preview, hashes, provenance/license, immutable versions, dependency graph, pinned versions, safe replace and orphan detection."
+    },
+    {
+      "id": "rig-validation",
+      "priority": "P2",
+      "status": "AUDIT_REQUIRED",
+      "name": "Rig/Skin/Animation Validation",
+      "acceptance": "Validate bone hierarchy, weights, deformation, animation clips and GLB round-trip; support paired world-model/viewmodel variants from one geometry source with separate scale/pivot/orientation/forward-up metadata, hand-rig attachment checks, animation compatibility and no hand clipping/offsets. A GLB alone is not runtime integration."
+    },
+    {
+      "id": "visual-qa",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "Multi-view Render and Visual QA",
+      "acceptance": "Repeatable front/rear/left/right/top/bottom/underside/oblique/close-up renders and 14-view contact sheets; silhouette/image diff and material/transparency checks; human visual approval tied to active geometry fingerprint and invalidated by geometry changes."
+    },
+    {
+      "id": "glb-roundtrip",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "GLB Validator and Round-trip",
+      "acceptance": "Validate hierarchy, transforms, indices, normals, UVs, materials, textures, animations, bounds and file integrity; extend to full RuntimePackage/collision/dependency/coordinate conversion and target-runtime round-trip."
+    },
+    {
+      "id": "lod-profiler",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "LOD Generator and Performance Profiler",
+      "acceptance": "Controlled LODs, triangle/texture budgets, draw calls and measured frame time; add spatial chunking, instancing, culling-friendly layout, texture cache/compression, async workers, memory budgets, cancellation/recovery and explicit quality profiles. Measure physical target mobile separately."
+    },
+    {
+      "id": "agent-diagnostics",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "Agent Capability Discovery and Diagnostics",
+      "acceptance": "Expose callable command capabilities, schemas, preconditions, side effects, undo/evidence and unsupported reasons, including sculpting, terrain, Blueprint, artifact contracts, assembly and runtime handoff; do not expose UI-only helpers as commands."
+    },
+    {
+      "id": "task-runner",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "Resumable Task Runner"
+    },
+    {
+      "id": "snapshots-diff",
+      "priority": "P2",
+      "status": "AUDIT_REQUIRED",
+      "name": "Project Snapshots and Version Diff"
+    },
+    {
+      "id": "natural-scatter",
+      "priority": "P2",
+      "status": "LIMITED",
+      "name": "Natural Environment Scatter Editor",
+      "acceptance": "Seeded placement/distribution using existing natural generators; density/scale/rotation variation, slope/height/material masks, exclusion zones, clustering, instancing, manual placement/erase/paint correction and editable saved scatter layers."
     }
   ],
   "done_definition": [
@@ -308,6 +309,21 @@
       "repository": "desdesyo/CSS-Bot-Community",
       "path": "docs/WORLDFORGE_ULTIMATE_TZ.md",
       "scope": "deduplicated stage mapping for Remaster and Unified Workshop"
+    },
+    {
+      "repository": "desdesyo/WorldForge-Modeler",
+      "path": "docs/WORLDFORGE_TEC9_MODELING_TZ.md",
+      "scope": "world/viewmodel variants, pivot/orientation, hand-rig compatibility, model topology/materials and runtime acceptance"
+    },
+    {
+      "repository": "desdesyo/WorldForge-Modeler",
+      "path": "engine/v2/worldforge-modeling-standard.md",
+      "scope": "truthful reconstruction, source provenance, topology, materials, SfM/MVS, immutable candidates and human visual QA"
+    },
+    {
+      "repository": "desdesyo/WorldForge-Modeler",
+      "path": "docs/WORLDFORGE_PRODUCTION_AGENT.md",
+      "scope": "specialist routing and MFG evidence-gated production workflow"
     }
   ]
 }
