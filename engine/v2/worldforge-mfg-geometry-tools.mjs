@@ -62,7 +62,7 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
   for(let i=0;i<ring.length;i++)tri(centerPoint,ring[i],ring[(i+1)%ring.length]);
  }
  const edgeUses=new Map();for(let i=0;i<out.indices.length;i+=3){const [a,b,c]=out.indices.slice(i,i+3);for(const [u,v] of [[a,b],[b,c],[c,a]]){const k=key(u,v);edgeUses.set(k,(edgeUses.get(k)||0)+1);}}
- const bad=[...edgeUses.entries()].filter(([,n])=>n!==2).length;if(bad)throw new Error("Bevel output is not closed-manifold ("+bad+" open/non-manifold edges); reduce width or adjust selected edges.");
+ const bad=[...edgeUses.entries()].filter(([,n])=>n!==2).length;if(bad)throw new Error("Bevel output is not closed-manifold ("+bad+" edges): "+JSON.stringify([...edgeUses.entries()].filter(([,n])=>n!==2).slice(0,30).map(([k,n])=>{const [a,b]=k.split(":").map(Number);return {k,n,a:out.positions.slice(a*3,a*3+3),b:out.positions.slice(b*3,b*3+3)};}))+".");
  return {...out,uvs:null,vertexCount:out.positions.length/3,triangleCount:out.indices.length/3,bevelWidth:width,clampedEdges,selectedEdgeCount,segments,profile,operation:"bevel"};
 }
 
