@@ -24,9 +24,9 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
 |---|---|---|
 | Typed persistent command database and bridge | IMPLEMENTED_BASELINE | `worldforge-command-database.mjs`, `WORLDFORGE_BRIDGE.md`; audit command coverage before extending |
 | Solid-mesh BSP Boolean (union/subtract/intersect) | IMPLEMENTED_BASELINE | `worldforge-csg-remesh.mjs`; requires distinct closed two-manifold meshes; UV seams are not preserved |
-| Uniform surface-refinement Remesh | IMPLEMENTED_LIMITED | Splits long edges and optionally smooths; does not collapse short edges, SDF-remesh or decimate |\n| Binary Voxel Remesh | IMPLEMENTED_PENDING_VERIFICATION | Real binary occupancy sampling and exposed-voxel boundary extraction are implemented through a typed command; blocky output drops UV0; isolated browser evidence is pending |
+| Uniform surface-refinement Remesh | IMPLEMENTED_LIMITED | Splits long edges and optionally smooths; does not collapse short edges, SDF-remesh or decimate |\n| Binary Voxel Remesh | IMPLEMENTED | `GEOMETRY.VOXEL_REMESH`; deterministic 2×2×2 occupancy and exposed-voxel boundary extraction; closed manifold verified on isolated browser fixture; UV0 intentionally dropped |
 | Material authoring and texture command | IMPLEMENTED_PARTIAL | worldforge-material-authoring.mjs provides procedural material presets, ORM/Normal texture generation, UV painting, layer/mask stack and IndexedDB material persistence; command bridge exposes UV-point painting. Full 3D projection workflow, broad brush/stamp system, seamless-texture validation and complete per-channel layer workflow remain incomplete |
-| Inspect Render / PNG fixture | IMPLEMENTED_BASELINE | Four-command browser fixture captures a 360-ish render; expand coverage and evidence metadata |
+| Inspect Render / PNG fixture | IMPLEMENTED_BASELINE | Five-command browser fixture captures a 360-ish render; expand coverage and evidence metadata |
 | Geometry topology audit / repair | IMPLEMENTED_PARTIAL | worldforge-quality-gate.mjs, worldforge-mfg-topology.mjs and worldforge-unified-editing.mjs provide mesh inspection/repair foundations; full winding, shell thickness, boundary classification and safe repair coverage remain incomplete |
 | MFG Low Poly simplification | IMPLEMENTED_LIMITED | Babylon Quadratic simplification exists in the ordered MFG workflow; it is not yet a general-purpose typed Decimate command with configurable seam/boundary/feature constraints and measured error |
 | UV inspection | IMPLEMENTED_LIMITED | UV0 array/range/degenerate checks exist; island overlap, seam layout, packing and texel density are incomplete |
@@ -62,7 +62,7 @@ These are separate source specifications: Remaster is the architecture/productio
 
 ### P0 — Complete core mesh operations
 
-1. **Voxel Remesh — IMPLEMENTED_PENDING_VERIFICATION**
+1. **Voxel Remesh — IMPLEMENTED**
    - Real volumetric voxelization and surface extraction (not edge splitting).
    - Controls: voxel size/adaptive resolution, preserve-volume option, smoothing, triangle budget.
    - Must preserve silhouette and intended holes within measurable tolerances; report lost small features.
