@@ -9,6 +9,7 @@ These instructions are mandatory for every coding/modeling agent working in this
 4. Inspect the current `main` branch and the relevant implementation before proposing or changing anything.
 5. Select the highest-priority incomplete capability that directly blocks the requested task. Update the roadmap only when evidence changes; never mark a tool complete from a stub, UI label, template, mocked response, or metadata flag. Extend an existing roadmap item when requirements overlap; do not add duplicate tasks.
 6. Use the existing WorldForge command database/command bridge for model operations. Do not manually edit model geometry, GLB buffers, generated model files, or checkpoints as a substitute for a modeler command.
+8. Runtime command-only enforcement is mandatory for every project: external agents may mutate a model only through `run_modeler_command` → `window.worldForgeCommandCenter.execute` → typed validation/handler. Direct workspace mutation methods, raw scene access, primitive/mesh creation, transforms, modifiers, material edits, and checkpoint rewrites must fail with `WORLD_FORGE_COMMAND_ONLY`. If no suitable typed command exists, stop and report the missing capability; never fall back to Babylon.js or a custom generator.
 7. For geometry-tool development, use a dedicated disposable fixture model. Never use a user's accepted production asset as a test fixture.
 
 ## Permanent protected-asset rules
