@@ -209,5 +209,5 @@ test("generic reference-driven authoring plan is wired to the typed command brid
  assert.ok(planModule.includes("WORLD_FORGE_AUTHORING_STAGES"));
  assert.ok(githubRunner.includes("fixture-reference-plan"));
  assert.ok(githubRunner.includes("Both reference views inspected and provenance checked."));
- assert.ok(githubRunner.includes("disposable browser fixture visual acceptance gate"));
+ assert.ok(githubRunner.includes("Disposable browser fixture visual acceptance gate"));
 });
