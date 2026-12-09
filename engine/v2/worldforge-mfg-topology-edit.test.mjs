@@ -30,7 +30,8 @@ test("Fill Holes caps an explicitly selected planar boundary and closes a tetrah
  assert.equal(inspectMfgTopology(out).isClosedManifold,true);
 });
 test("Fill Holes refuses unknown and non-planar loops",()=>{
- const p=[0,0,0,1,0,0,1,1,0,0,1,.2,.5,.5,1],ix=[0,1,4,1,2,4,2,3,4,3,0,4];
+ const p=[0,0,0,1,0,0,1,1,0,0,1,0,.5,.5,1],ix=[0,1,4,1,2,4,2,3,4,3,0,4];
  assert.throws(()=>buildFillBoundaryHoleGeometry(p,ix,{boundaryLoop:[0,1,2]}),/exactly match/i);
- assert.throws(()=>buildFillBoundaryHoleGeometry(p,ix,{boundaryLoop:[0,1,2,3],planarityTolerance:0}),/non-planar/i);
+ const warped=[0,0,0,1,0,0,1,1,0,0,1,.2,.5,.5,1];
+ assert.throws(()=>buildFillBoundaryHoleGeometry(warped,ix,{boundaryLoop:[0,1,2,3],planarityTolerance:0}),/non-planar/i);
 });
