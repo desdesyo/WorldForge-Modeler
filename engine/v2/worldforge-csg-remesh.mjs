@@ -43,7 +43,7 @@ class BSPNode{
  clipPolygons(polys){if(!this.plane)return polys;let f=[],b=[];for(const p of polys)splitPolygon(this.plane,p,f,b,f,b);if(this.front)f=this.front.clipPolygons(f);if(this.back)b=this.back.clipPolygons(b);else b=[];return f.concat(b);}
  clipTo(node){this.polygons=node.clipPolygons(this.polygons);this.front?.clipTo(node);this.back?.clipTo(node);}
  allPolygons(){return this.polygons.concat(this.front?.allPolygons()||[],this.back?.allPolygons()||[]);}
- build(polys){if(!polys.length)return;if(!this.plane)this.plane=polys[0].plane;const f=[],b=[];for(const p of polys)splitPolygon(this.plane,p,this.polygons,this.polygons,f,b);if(f.length){if(!this.front)this.front=new BSPNode();this.front.build(f);}if(b.length){if(!this.back)this.back=new BSPNode();this.back.build(b);}}
+ build(polys){if(!polys.length)return;if(!this.plane)this.plane={normal:polys[0].plane.normal.slice(),w:polys[0].plane.w};const f=[],b=[];for(const p of polys)splitPolygon(this.plane,p,this.polygons,this.polygons,f,b);if(f.length){if(!this.front)this.front=new BSPNode();this.front.build(f);}if(b.length){if(!this.back)this.back=new BSPNode();this.back.build(b);}}
 }
 function toPolygons(positions,indices,uvs){
  const out=[];for(let i=0;i<indices.length;i+=3){const ids=[indices[i],indices[i+1],indices[i+2]],vs=ids.map(id=>vertex(vec(positions,id),uvs?[Number(uvs[id*2]),Number(uvs[id*2+1])]:[0,0]));if(length(cross(sub(vs[1].pos,vs[0].pos),sub(vs[2].pos,vs[0].pos)))>EPS)out.push(polygon(vs));}return out;
