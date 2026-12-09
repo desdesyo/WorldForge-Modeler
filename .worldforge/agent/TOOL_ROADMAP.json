@@ -14,7 +14,7 @@
     "Do not claim a tool exists from UI labels, templates, mocks, or docs alone",
     "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA"
   ],
-  "next": "extrude-inset",
+  "next": "bridge-loops",
   "priorities": [
     {
       "id": "voxel-remesh",
@@ -54,8 +54,9 @@
     {
       "id": "extrude-inset",
       "priority": "P1",
-      "status": "AUDIT_REQUIRED",
-      "name": "Face Extrude and Inset"
+      "status": "IMPLEMENTED_PENDING_VERIFICATION",
+      "name": "Face Extrude and Inset",
+      "acceptance": "Face operations kernel and typed GEOMETRY.EXTRUDE/GEOMETRY.INSET added. Extrude supports faceIndices region, averaged selected vertex normals, cap duplication and boundary walls. Inset currently accepts exactly one triangle and computes parallel in-plane offsets with inradius clamp. Both require closed two-manifold input and verify closed output. UV0 intentionally not transferred. Unit and isolated browser evidence pending."
     },
     {
       "id": "bridge-loops",
