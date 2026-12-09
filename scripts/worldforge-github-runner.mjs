@@ -159,6 +159,21 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     create("WF_TEST_BEVEL", {x:1.6,y:1.6,z:0});
     create("WF_TEST_EXTRUDE", {x:-1.6,y:1.6,z:0});
     create("WF_TEST_INSET", {x:0,y:-1.6,z:0});
+    const createCustom = (name, p, ix, position) => {
+      const mesh = new B.Mesh(name, scene), data = new B.VertexData();
+      data.positions = p.slice(); data.indices = ix.slice();
+      const normals = []; B.VertexData.ComputeNormals(data.positions, data.indices, normals); data.normals = normals;
+      data.applyToMesh(mesh, true); mesh.parent = root; mesh.position.set(position.x, position.y, position.z); mesh.isPickable = true;
+      return mesh;
+    };
+    createCustom("WF_TEST_WELD",
+      [0,0,0, 1,0,0, 0,1,0, 0,0,1, 0,0,0],
+      [4,2,1, 0,1,3, 0,3,2, 1,2,3],
+      {x:-1.6,y:-1.6,z:0});
+    createCustom("WF_TEST_FILL",
+      [0,0,0, 1,0,0, 1,1,0, 0,1,0, .5,.5,1],
+      [0,1,4, 1,2,4, 2,3,4, 3,0,4],
+      {x:-1.6,y:-1.6,z:1.6});
     const bridgePositions=[],bridgeIndices=[];
     const addOpenTube=(n,z0,z1,outerZ,outerBottom)=>{const base=bridgePositions.length/3;for(const z of [z0,z1])for(let i=0;i<n;i++){const angle=2*Math.PI*i/n;bridgePositions.push(Math.cos(angle)*.35,Math.sin(angle)*.35,z);}for(let i=0;i<n;i++){const a=base+i,b=base+(i+1)%n,c=base+n+(i+1)%n,d=base+n+i;bridgeIndices.push(a,b,c,a,c,d);}const center=bridgePositions.length/3;bridgePositions.push(0,0,outerZ);const ring=outerBottom?base:base+n;for(let i=0;i<n;i++){const a=ring+i,b=ring+(i+1)%n;if(outerBottom)bridgeIndices.push(center,b,a);else bridgeIndices.push(center,a,b);}};
     addOpenTube(8,-.8,0,-.8,true);addOpenTube(6,1,1.8,1.8,false);
@@ -178,7 +193,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
   if (active?.id !== "worldforge-geometry-test-fixture") throw new Error("Isolated geometry fixture did not become the active model.");
   const names = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspect().meshes.map(mesh => mesh.name));
-  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE","WF_TEST_QUAD","WF_TEST_BEVEL","WF_TEST_EXTRUDE","WF_TEST_INSET","WF_TEST_BRIDGE"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
+  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE","WF_TEST_QUAD","WF_TEST_BEVEL","WF_TEST_EXTRUDE","WF_TEST_INSET","WF_TEST_BRIDGE","WF_TEST_WELD","WF_TEST_FILL"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
 
   await page.evaluate(() => { const panel=document.getElementById("modelMaterialPanel"); if(panel)panel.open=true; document.getElementById("createModelMaterial")?.click(); });
   await page.waitForFunction(() => /Можно рисовать|Материал не создан/.test(document.getElementById("modelMaterialStatus")?.textContent || ""), null, { timeout: 60000 });
@@ -190,6 +205,11 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     if (!result || result.ok === false) throw new Error(command.op + " returned a failed result: " + JSON.stringify(result));
     return result;
   };
+  await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
+  const weld = await execute({ op:"GEOMETRY.WELD", target:"WF_TEST_WELD", tolerance:.0001, preserveUVSeams:true, preserveMaterialSeams:true, maxTriangles:50000 });
+  if (weld.weldedVertices !== 1 || !weld.topology?.isClosedManifold) throw new Error("Weld fixture failed vertex/topology checks: " + JSON.stringify(weld));
+  const fillHoles = await execute({ op:"GEOMETRY.FILL_HOLES", target:"WF_TEST_FILL", boundaryLoop:[0,1,2,3], planarityTolerance:.001, maxTriangles:50000 });
+  if (!fillHoles.topology?.isClosedManifold || fillHoles.addedTriangles !== 2 || fillHoles.remainingBoundaryLoops !== 0) throw new Error("Fill Holes fixture failed cap/manifold checks: " + JSON.stringify(fillHoles));
   const boolean = await execute({ op:"GEOMETRY.BOOLEAN", target:"WF_TEST_A", tool:"WF_TEST_B", operation:"union" });
   if (!boolean.topology?.isClosedManifold || boolean.triangles < 1) throw new Error("Boolean fixture result is not a closed manifold: " + JSON.stringify(boolean.topology));
   const remesh = await execute({ op:"GEOMETRY.REMESH", target:"WF_TEST_REMESH", targetEdgeLength:.45, iterations:3, smoothing:.08 });
@@ -202,7 +222,6 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   if (decimate.triangles >= decimate.sourceTriangles || !decimate.collapses || !decimate.topology?.isClosedManifold) throw new Error("Decimate fixture failed reduction/topology checks: " + JSON.stringify(decimate));
   const quad = await execute({ op:"GEOMETRY.QUAD_REMESH", target:"WF_TEST_QUAD", cellSize:.2, bandWidth:4, maxSamples:5000, maxQuads:10000, maxDistanceTests:100000, maxRayTests:100000, preserveSharpFeatures:true, featureAngleDeg:45 });
   if (!quad.topology?.isClosedManifold || !quad.quads || quad.triangles !== quad.quads*2 || quad.quadRatio < .99) throw new Error("Quad Remesh fixture failed quad/manifold checks: " + JSON.stringify(quad));
-  await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
   const bevel = await execute({ op:"GEOMETRY.BEVEL", target:"WF_TEST_BEVEL", width:.02, segments:3, profile:.5, clampOverlap:true, angleThresholdDeg:1 });
   if (!bevel.ok || !bevel.live || bevel.triangles <= 12) throw new Error("Bevel fixture failed geometry/segment checks: " + JSON.stringify(bevel));
   const extrude = await execute({ op:"GEOMETRY.EXTRUDE", target:"WF_TEST_EXTRUDE", faceIndices:[0], distance:.15, maxTriangles:50000 });
@@ -238,8 +257,8 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   };
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
-  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twelve-command isolated geometry fixture"},commandResult:report},pageErrors});
-  console.log("Isolated twelve-command geometry fixture passed; no R4 checkpoint was written.");
+  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"fourteen-command isolated geometry fixture"},commandResult:report},pageErrors});
+  console.log("Isolated fourteen-command geometry fixture passed; no R4 checkpoint was written.");
 }
 
 async function runDirectModelerCommand({ page, before, profile, pageErrors, commandJson }) {
