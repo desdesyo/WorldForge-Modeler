@@ -33,9 +33,9 @@
     {
       "id": "decimate",
       "priority": "P0",
-      "status": "NOT_IMPLEMENTED",
+      "status": "IMPLEMENTED_PENDING_VERIFICATION",
       "name": "General Decimate command",
-      "acceptance": "Quadric edge-collapse with target ratio/count, feature/UV/material preservation and measured error."
+      "acceptance": "QEM edge-collapse implementation added with target ratio/count, boundary/UV seam/material seam/sharp-edge preservation controls, face-flip/link checks, interpolated UVs, per-face material groups, measured error and typed GEOMETRY.DECIMATE. Await unit and isolated browser evidence."
     },
     {
       "id": "quad-remesh",
