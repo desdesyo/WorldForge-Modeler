@@ -202,8 +202,10 @@ export function buildSdfRemeshGeometry(positions,indices,{cellSize=.05,bandWidth
    let distance=Math.sqrt(nearest);if(distance<epsilon)distance=epsilon;sdf[at(x,y,z)]=inside?-distance:distance;
   }
  }
- const out={positions:[],indices:[]},edgeVertices=new Map(),nodePosition=id=>{const x=id%dims[0],y=Math.floor(id/dims[0])%dims[1],z=Math.floor(id/(dims[0]*dims[1]));return [origin[0]+x*cellSize,origin[1]+y*cellSize,origin[2]+z*cellSize];};
- const isoVertex=(a,b)=>{const key=a<b?a+":"+b:b+":"+a;if(edgeVertices.has(key))return edgeVertices.get(key);const va=sdf[a],vb=sdf[b],den=va-vb,t=Math.max(0,Math.min(1,Math.abs(den)>1e-20?va/den:.5)),pa=nodePosition(a),pb=nodePosition(b),id=out.positions.length/3;out.positions.push(pa[0]+(pb[0]-pa[0])*t,pa[1]+(pb[1]-pa[1])*t,pa[2]+(pb[2]-pa[2])*t);edgeVertices.set(key,id);return id;};
+ const out={positions:[],indices:[]},edgeVertices=new Map(),nodeVertices=new Map(),nodePosition=id=>{const x=id%dims[0],y=Math.floor(id/dims[0])%dims[1],z=Math.floor(id/(dims[0]*dims[1]));return [origin[0]+x*cellSize,origin[1]+y*cellSize,origin[2]+z*cellSize];};
+ const addPosition=p=>{const id=out.positions.length/3;out.positions.push(...p);return id;};
+ const nodeVertex=id=>{if(nodeVertices.has(id))return nodeVertices.get(id);const v=addPosition(nodePosition(id));nodeVertices.set(id,v);return v;};
+ const isoVertex=(a,b)=>{const va=sdf[a],vb=sdf[b];if(Math.abs(va)<=epsilon*2)return nodeVertex(a);if(Math.abs(vb)<=epsilon*2)return nodeVertex(b);const key=a<b?a+":"+b:b+":"+a;if(edgeVertices.has(key))return edgeVertices.get(key);const den=va-vb,t=Math.max(0,Math.min(1,Math.abs(den)>1e-20?va/den:.5)),pa=nodePosition(a),pb=nodePosition(b),id=addPosition([pa[0]+(pb[0]-pa[0])*t,pa[1]+(pb[1]-pa[1])*t,pa[2]+(pb[2]-pa[2])*t]);edgeVertices.set(key,id);return id;};
  const addTriangle=(a,b,c)=>{out.indices.push(a,b,c);if(out.indices.length/3>maxTriangles)throw new RangeError("SDF Remesh output exceeds maxTriangles ("+maxTriangles+").");};
  for(let z=0;z<dims[2]-1;z++)for(let y=0;y<dims[1]-1;y++)for(let x=0;x<dims[0]-1;x++){
   const cubeIds=SDF_CUBE_CORNERS.map(c=>at(x+c[0],y+c[1],z+c[2]));
