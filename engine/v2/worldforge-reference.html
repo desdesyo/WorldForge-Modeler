@@ -126,13 +126,14 @@ import {planWorldForgeProduction,getWorldForgeSpecialists} from './worldforge-pr
 import {createWorldForgeBackendRegistry,createWorldForgeExecutionTask,WORLDFORGE_EXECUTION_SCHEMA,WORLDFORGE_CAPABILITIES} from './worldforge-execution-contract.mjs?v=1-provider-neutral';
 import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,createMfgLowPolyVariant,unwrapMfgTriangleAtlas,captureMfgSnapshot,persistMfgSnapshot,listMfgSnapshots} from './worldforge-mfg-workflow.mjs?v=4-inplace-restore';
 import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=1';
+import {buildQuadricDecimateGeometry} from './worldforge-mfg-decimate.mjs?v=1-qem';
 import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry,buildSdfRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=3-binary-voxel-sdf-remesh';
 import {inspectMfgTopology as inspectMfgGeometryTopology,assertMfgClosedManifold} from './worldforge-mfg-topology.mjs?v=1';
 import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=2-region-deform';
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
-import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=21-command-bridge-1-9-0";
+import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=22-command-bridge-2-0-0";
 
 const $=id=>document.getElementById(id),trace=$('trace'),ctx=trace.getContext('2d'),status=$('status'),B=window.BABYLON;
 let worldForgeLearningStorePromise=null,worldForgeFeedbackCache=[];
@@ -1669,6 +1670,21 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   source.metadata={...(source.metadata||{}),worldForgeSdfRemeshHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;
   resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('SDF remesh');
   return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,cellSize:data.cellSize,bandWidth:data.bandWidth,samples:data.samples,distanceTests:data.distanceTests,rayTests:data.rayTests,grid:data.grid,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
+ }
+ if(op==='GEOMETRY.DECIMATE'){
+  assertWorldForgeCommandGeometryStage();
+  const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length!==1)throw new Error('DECIMATE применяется к одному mesh за команду.');
+  const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices(),uvs=source.getVerticesData(B.VertexBuffer.UVKind);
+  if(indices.length/3>(command.maxTriangles??250000))throw new RangeError('DECIMATE source exceeds maxTriangles budget.');
+  const faceMaterials=new Array(indices.length/3).fill(0);
+  for(const sub of source.subMeshes||[])for(let i=Math.floor(sub.indexStart/3);i<Math.floor((sub.indexStart+sub.indexCount)/3);i++)faceMaterials[i]=sub.materialIndex||0;
+  const data=buildQuadricDecimateGeometry(positions,indices,{targetRatio:command.targetTriangles!==undefined?null:(command.targetRatio??.5),targetTriangles:command.targetTriangles??null,maxTriangles:indices.length/3,maxCollapses:command.maxCollapses??500000,maxError:command.maxError??Infinity,uvs:uvs?Array.from(uvs):null,faceMaterials,preserveBoundaries:command.preserveBoundaries??true,preserveUVSeams:command.preserveUVSeams??true,preserveMaterialSeams:command.preserveMaterialSeams??true,preserveSharpEdges:command.preserveSharpEdges??false,sharpAngleDeg:command.sharpAngleDeg??45});
+  if(!data.collapses)throw new Error('DECIMATE blocked: no legal edge collapse under the selected preservation constraints.');
+  const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · DECIMATE',operation:'quadric-edge-collapse-decimate'});
+  if(data.materialGroups?.length>1&&B.SubMesh?.AddToMesh){resultMesh.subMeshes=[];for(const group of data.materialGroups)B.SubMesh.AddToMesh(group.materialIndex,0,data.vertexCount,group.indexStart,group.indexCount,resultMesh);}
+  source.metadata={...(source.metadata||{}),worldForgeDecimateHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;
+  resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('QEM decimate');
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,sourceTriangles:data.sourceTriangles,targetTriangles:data.targetTriangles,targetReached:data.targetReached,collapses:data.collapses,maxError:data.maxError,stopReason:data.stopReason,preserved:data.preserved,uvPreserved:!!data.uvs,materialGroups:data.materialGroups,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
  }
  if(op==='GEOMETRY.STACK.INSPECT')return {ok:true,active:!!activeMfgLiveStack,source:activeMfgLiveSource?.name||null,modifiers:activeMfgLiveStack?.modifiers||[],previewTriangles:activeMfgLiveStack?.preview?Math.floor(activeMfgLiveStack.preview.getTotalIndices()/3):0};
  if(op==='GEOMETRY.STACK.APPLY'){assertWorldForgeCommandGeometryStage();return {ok:true,...mfgApplyLiveModifierStack()};}
