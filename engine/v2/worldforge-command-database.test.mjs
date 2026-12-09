@@ -215,3 +215,17 @@ test("Boolean and remesh are first-class implemented typed commands",()=>{
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.REMESH",target:"A",targetEdgeLength:0}),/positive/);
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.REMESH",target:"A",targetEdgeLength:.1,iterations:7}),/1..6/);
 });
+
+test("Weld and Fill Holes are first-class validated geometry commands",()=>{
+ for(const op of ["GEOMETRY.WELD","GEOMETRY.FILL_HOLES"]){
+  assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[op].status,"implemented");
+  assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[op].mutates,true);
+  assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===op));
+ }
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.WELD",target:"A",tolerance:.001,preserveUVSeams:true,preserveMaterialSeams:true}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.FILL_HOLES",target:"A",boundaryLoop:[0,1,2],planarityTolerance:.001}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.WELD",target:"A",tolerance:0}),/positive/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.WELD",target:"A",tolerance:.001,preserveUVSeams:"yes"}),/must be boolean/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.FILL_HOLES",target:"A",boundaryLoop:[0,1]}),/at least three/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.FILL_HOLES",target:"A",boundaryLoop:[0,1,2],planarityTolerance:-1}),/non-negative/);
+});
