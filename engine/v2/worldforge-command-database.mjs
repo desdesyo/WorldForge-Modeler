@@ -86,6 +86,8 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"group.bind",command:"GROUP.BIND",label:"Создать группу деталей",category:"structure",template:{op:"GROUP.BIND",groupId:"upper-assembly",label:"Верхняя сборка",parts:["receiver","bolt","barrel"]},description:"Создать именованную группу из уже размеченных деталей."},
  {id:"group.select",command:"GROUP.SELECT",label:"Выбрать группу",category:"selection",template:{op:"GROUP.SELECT",target:"upper-assembly"},description:"Выбрать набор деталей для общей операции."},
  {id:"transform.apply",command:"TRANSFORM.APPLY",label:"Точное положение и размер",category:"transform",template:{op:"TRANSFORM.APPLY",target:"barrel",space:"model",position:{x:0,y:0,z:0},rotationDeg:{x:0,y:0,z:0},scale:{x:1,y:1,z:1},mode:"absolute"},description:"Переместить, повернуть и масштабировать деталь в локальной или мировой системе координат."},
+ {id:"geometry.weld",command:"GEOMETRY.WELD",label:"Сварить вершины",category:"geometry",template:{op:"GEOMETRY.WELD",target:"mesh_A",tolerance:0.0001,preserveUVSeams:true,preserveMaterialSeams:true},description:"Объединяет совпадающие вершины в заданном допуске; UV- и material-швы защищаются отдельными ограничениями."},
+ {id:"geometry.fill-holes",command:"GEOMETRY.FILL_HOLES",label:"Закрыть отверстие",category:"geometry",template:{op:"GEOMETRY.FILL_HOLES",target:"mesh_A",boundaryLoop:[0,1,2],planarityTolerance:0.001},description:"Явно закрывает выбранный граничный контур; поддерживается простой планарный контур с проверкой отклонения от плоскости."},
  {id:"geometry.bevel",command:"GEOMETRY.BEVEL",label:"Скруглить рёбра геометрией",category:"geometry",template:{op:"GEOMETRY.BEVEL",target:"receiver",width:0.02,segments:3,profile:0.5,clampOverlap:true,angleThresholdDeg:1},description:"Не разрушительный Bevel в стеке. Ширина в единицах модели; ограничения топологии проверяются исполнителем."},
  {id:"geometry.deform",command:"GEOMETRY.DEFORM",label:"Точная локальная деформация",category:"geometry",template:{op:"GEOMETRY.DEFORM",target:"receiver",space:"model",deformMode:"translate",region:{shape:"box",min:{x:-0.2,y:0,z:-0.1},max:{x:0.2,y:0.4,z:0.1}},vector:{x:0,y:0.02,z:0},falloff:0.03},description:"Деформация только вершин внутри заданного box/sphere региона, с точным вектором и плавным falloff."},
  {id:"geometry.subdivide",command:"GEOMETRY.SUBDIVIDE",label:"Увеличить плотность сетки",category:"geometry",template:{op:"GEOMETRY.SUBDIVIDE",target:"grip",levels:1},description:"Loop subdivision, 1–3 уровня; не заменяет контролируемую деформацию формы."},
@@ -135,6 +137,8 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "GROUP.BIND":{status:"implemented",mutates:true},
  "GROUP.SELECT":{status:"implemented",mutates:false},
  "TRANSFORM.APPLY":{status:"implemented",mutates:true},
+ "GEOMETRY.WELD":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.FILL_HOLES":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.BEVEL":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.EXTRUDE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.INSET":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
@@ -196,6 +200,8 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "GROUP.BIND":["groupId","label","parts","aliases"],
   "GROUP.SELECT":["target"],
   "TRANSFORM.APPLY":["target","space","position","rotationDeg","scale","mode"],
+  "GEOMETRY.WELD":["target","tolerance","preserveUVSeams","preserveMaterialSeams","maxTriangles"],
+  "GEOMETRY.FILL_HOLES":["target","boundaryLoop","planarityTolerance","maxTriangles"],
   "GEOMETRY.BEVEL":["target","width","segments","profile","selectedEdges","clampOverlap","angleThresholdDeg"],
   "GEOMETRY.EXTRUDE":["target","faceIndices","distance","maxTriangles"],
   "GEOMETRY.INSET":["target","faceIndices","width","clampOverlap","maxTriangles"],
@@ -269,7 +275,17 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(command.scale){finiteVector(command.scale,"scale");if(Object.values(command.scale).some(v=>v===0))throw new RangeError("Scale components cannot be zero.");}
   if(!["absolute","relative"].includes(command.mode||"absolute"))throw new TypeError("Transform mode must be absolute or relative.");
  }
- if(["GEOMETRY.BOOLEAN","GEOMETRY.REMESH","GEOMETRY.VOXEL_REMESH","GEOMETRY.SDF_REMESH","GEOMETRY.DECIMATE","GEOMETRY.QUAD_REMESH","GEOMETRY.EXTRUDE","GEOMETRY.INSET","GEOMETRY.BRIDGE_LOOPS"].includes(op)&&!(typeof command.target==="string"&&command.target.trim()))throw new TypeError(op+" requires target.");
+ if(["GEOMETRY.WELD","GEOMETRY.FILL_HOLES","GEOMETRY.BOOLEAN","GEOMETRY.REMESH","GEOMETRY.VOXEL_REMESH","GEOMETRY.SDF_REMESH","GEOMETRY.DECIMATE","GEOMETRY.QUAD_REMESH","GEOMETRY.EXTRUDE","GEOMETRY.INSET","GEOMETRY.BRIDGE_LOOPS"].includes(op)&&!(typeof command.target==="string"&&command.target.trim()))throw new TypeError(op+" requires target.");
+ if(op==="GEOMETRY.WELD"){
+  if(command.tolerance!==undefined&&(!Number.isFinite(command.tolerance)||command.tolerance<=0))throw new RangeError("WELD tolerance must be positive.");
+  if(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<1||command.maxTriangles>1000000))throw new RangeError("WELD maxTriangles must be 1..1000000.");
+  for(const key of ["preserveUVSeams","preserveMaterialSeams"])if(command[key]!==undefined&&typeof command[key]!=="boolean")throw new TypeError("WELD "+key+" must be boolean.");
+ }
+ if(op==="GEOMETRY.FILL_HOLES"){
+  if(!Array.isArray(command.boundaryLoop)||command.boundaryLoop.length<3||!command.boundaryLoop.every(Number.isInteger))throw new TypeError("FILL_HOLES requires an explicit boundaryLoop with at least three vertex indices.");
+  if(command.planarityTolerance!==undefined&&(!Number.isFinite(command.planarityTolerance)||command.planarityTolerance<0))throw new RangeError("FILL_HOLES planarityTolerance must be non-negative.");
+  if(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<1||command.maxTriangles>1000000))throw new RangeError("FILL_HOLES maxTriangles must be 1..1000000.");
+ }
  if(op==="GEOMETRY.BOOLEAN"){
   if(!(typeof command.tool==="string"&&command.tool.trim())||command.tool===command.target)throw new TypeError("GEOMETRY.BOOLEAN requires a distinct tool mesh.");
   if(!["union","subtract","intersect"].includes(command.operation))throw new TypeError("GEOMETRY.BOOLEAN operation must be union|subtract|intersect.");
