@@ -99,7 +99,8 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"geometry.bevel",command:"GEOMETRY.BEVEL",label:"Скруглить рёбра геометрией",category:"geometry",template:{op:"GEOMETRY.BEVEL",target:"receiver",width:0.02,segments:3,profile:0.5,clampOverlap:true,angleThresholdDeg:1},description:"Не разрушительный Bevel в стеке. Ширина в единицах модели; ограничения топологии проверяются исполнителем."},
  {id:"geometry.deform",command:"GEOMETRY.DEFORM",label:"Точная локальная деформация",category:"geometry",template:{op:"GEOMETRY.DEFORM",target:"receiver",space:"model",deformMode:"translate",region:{shape:"box",min:{x:-0.2,y:0,z:-0.1},max:{x:0.2,y:0.4,z:0.1}},vector:{x:0,y:0.02,z:0},falloff:0.03},description:"Деформация только вершин внутри заданного box/sphere региона, с точным вектором и плавным falloff."},
  {id:"geometry.subdivide",command:"GEOMETRY.SUBDIVIDE",label:"Увеличить плотность сетки",category:"geometry",template:{op:"GEOMETRY.SUBDIVIDE",target:"grip",levels:1},description:"Loop subdivision, 1–3 уровня; не заменяет контролируемую деформацию формы."},
- {id:"geometry.mirror",command:"GEOMETRY.MIRROR",label:"Отразить деталь",category:"geometry",template:{op:"GEOMETRY.MIRROR",target:"receiver",axis:"x",offset:0},description:"Отражение относительно указанной локальной оси и координаты."},
+ {id:"geometry.mirror",command:"GEOMETRY.MIRROR",label:"Отразить деталь (live)",category:"geometry",template:{op:"GEOMETRY.MIRROR",target:"receiver",axis:"x",offset:0},description:"Неразрушающее live-отражение через стек модификаторов."},
+ {id:"geometry.mirror-apply",command:"GEOMETRY.MIRROR_APPLY",label:"Симметрично собрать обе стороны",category:"geometry",template:{op:"GEOMETRY.MIRROR_APPLY",target:"knife-half",axis:"x",offset:0,tolerance:0.00001,maxTriangles:80000},description:"Создаёт единую индексированную геометрию из исходной половины и зеркальной стороны; вершины на плоскости симметрии общие, winding отражённых треугольников развёрнут, UV0/vertex colors сохраняются."},
  {id:"geometry.array",command:"GEOMETRY.ARRAY",label:"Массив повторов",category:"geometry",template:{op:"GEOMETRY.ARRAY",target:"sights",axis:"x",count:2,spacing:0.1},description:"Повторить выбранные детали с точным шагом."},
  {id:"geometry.stack.inspect",command:"GEOMETRY.STACK.INSPECT",label:"Осмотреть стек",category:"geometry",template:{op:"GEOMETRY.STACK.INSPECT"},description:"Состояние живого стека, порядок модификаторов, источник и число треугольников."},
  {id:"geometry.stack.apply",command:"GEOMETRY.STACK.APPLY",label:"Применить стек",category:"geometry",template:{op:"GEOMETRY.STACK.APPLY"},description:"Подтвердить все изменения стека и записать их в исходный mesh."},
@@ -162,6 +163,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "GEOMETRY.BRIDGE_LOOPS":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.SUBDIVIDE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.MIRROR":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.MIRROR_APPLY":{status:"implemented",mutates:true,stage:["blockout","primary-forms","details"]},
  "GEOMETRY.ARRAY":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.STACK.INSPECT":{status:"implemented",mutates:false},
  "GEOMETRY.STACK.APPLY":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
@@ -234,6 +236,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "GEOMETRY.BRIDGE_LOOPS":["target","loopA","loopB","segments","twist","maxTriangles","maxVertices"],
   "GEOMETRY.SUBDIVIDE":["target","levels"],
   "GEOMETRY.MIRROR":["target","axis","offset"],
+  "GEOMETRY.MIRROR_APPLY":["target","axis","offset","tolerance","maxTriangles","name"],
   "GEOMETRY.ARRAY":["target","axis","count","spacing"],
   "GEOMETRY.STACK.INSPECT":[],
   "GEOMETRY.STACK.APPLY":[],
@@ -328,6 +331,14 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(!Array.isArray(command.boundaryLoop)||command.boundaryLoop.length<3||!command.boundaryLoop.every(Number.isInteger))throw new TypeError("FILL_HOLES requires an explicit boundaryLoop with at least three vertex indices.");
   if(command.planarityTolerance!==undefined&&(!Number.isFinite(command.planarityTolerance)||command.planarityTolerance<0))throw new RangeError("FILL_HOLES planarityTolerance must be non-negative.");
   if(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<1||command.maxTriangles>1000000))throw new RangeError("FILL_HOLES maxTriangles must be 1..1000000.");
+ }
+ if(op==="GEOMETRY.MIRROR_APPLY"){
+  if(typeof command.target!=="string"||!command.target.trim())throw new TypeError("MIRROR_APPLY requires a target mesh.");
+  if(!["x","y","z"].includes(command.axis||"x"))throw new TypeError("MIRROR_APPLY axis must be x|y|z.");
+  if(command.offset!==undefined&&!Number.isFinite(command.offset))throw new TypeError("MIRROR_APPLY offset must be finite.");
+  if(command.tolerance!==undefined&&(!Number.isFinite(command.tolerance)||command.tolerance<=0||command.tolerance>0.01))throw new RangeError("MIRROR_APPLY tolerance must be in (0, 0.01].");
+  if(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<1||command.maxTriangles>80000))throw new RangeError("MIRROR_APPLY maxTriangles must be 1..80000.");
+  if(command.name!==undefined&&(typeof command.name!=="string"||!command.name.trim()||command.name.length>120))throw new TypeError("MIRROR_APPLY name must be 1..120 characters.");
  }
  if(op==="GEOMETRY.CREATE_MESH"){
   if(typeof command.name!=="string"||!command.name.trim()||command.name.length>120)throw new TypeError("CREATE_MESH requires a non-empty name up to 120 characters.");
