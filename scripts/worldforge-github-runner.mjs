@@ -242,6 +242,9 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   if (!inset.topology?.isClosedManifold || inset.triangles <= 12) throw new Error("Inset fixture failed manifold/offset checks: " + JSON.stringify(inset));
   const bridge = await execute({ op:"GEOMETRY.BRIDGE_LOOPS", target:"WF_TEST_BRIDGE", segments:2, twist:1, maxTriangles:50000, maxVertices:50000 });
   if (!bridge.topology?.isClosedManifold || bridge.sourceBoundaryLoops !== 2 || bridge.resultBoundaryLoops !== 0 || bridge.quads !== 16) throw new Error("Bridge Loops fixture failed resample/manifold checks: " + JSON.stringify(bridge));
+  const loopSeed = await page.evaluate(() => { const mesh=window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_LOOP_CUT"); const ix=mesh?.getIndices(); if(!ix||ix.length<2)throw new Error("Loop Cut fixture seed edge is unavailable."); return [ix[0],ix[1]]; });
+  const loopCut = await execute({ op:"GEOMETRY.LOOP_CUT", target:"WF_TEST_LOOP_CUT", seedEdge:loopSeed, slide:.1, maxTriangles:50000 });
+  if (!loopCut.automaticLoop || !loopCut.sourcesPreserved || !loopCut.topology?.isClosedManifold || loopCut.cutEdgeCount<3 || loopCut.triangles<=4) throw new Error("Automatic Loop Cut fixture failed traversal/manifold/source checks: " + JSON.stringify(loopCut));
   const texture = await execute({ op:"MATERIAL.TEXTURE", uv:{x:.5,y:.5}, channel:"albedo", color:"#d09030", radius:18, opacity:.9, softness:.6 });
   if (texture.channel !== "albedo" || !texture.result) throw new Error("Texture paint did not return a paint result.");
   const render = await execute({ op:"INSPECT.RENDER" });
