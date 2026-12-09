@@ -176,3 +176,8 @@ The catalog deliberately reports three expected-but-unbound components: a separa
 - `GEOMETRY.WELD` merges vertices within a positive model-space tolerance using a spatial hash and deterministic union-find. UV seams and material seams are protected by default. Degenerate faces created by welding are removed and counted; duplicate triangles are removed. Source mesh remains preserved/hidden and a separate result is created.
 - `GEOMETRY.FILL_HOLES` requires an explicit detected boundary loop. The current cap strategy is planar polygon ear clipping; a scale-relative planarity tolerance rejects warped boundaries instead of creating a misleading flat cap. Only the selected loop is filled; other open loops remain reported.
 - Both commands enforce triangle budgets, validate arguments through the typed database, create a separate result mesh, and report topology. They do not silently repair unselected holes.
+
+
+## Acceptance evidence
+
+The isolated browser fixture exercises fourteen typed operations on a disposable GLB, writes a JSON command report and a PNG render, and captures a fourteen-view contact sheet. Technical command success is reported separately from visual QA: the current contact sheet is generated, but structural blockers on Quad Remesh, live Bevel and Extrude remain open for review. The fixture never edits TEC-9 R4 or writes the main checkpoint.
