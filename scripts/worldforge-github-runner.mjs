@@ -252,6 +252,33 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   if (!loopCut.automaticLoop || !loopCut.sourcesPreserved || !loopCut.topology?.isClosedManifold || loopCut.cutEdgeCount<3 || loopCut.triangles<=4) throw new Error("Automatic Loop Cut fixture failed traversal/manifold/source checks: " + JSON.stringify(loopCut));
   const texture = await execute({ op:"MATERIAL.TEXTURE", uv:{x:.5,y:.5}, channel:"albedo", color:"#d09030", radius:18, opacity:.9, softness:.6 });
   if (texture.channel !== "albedo" || !texture.result) throw new Error("Texture paint did not return a paint result.");
+  page.on("dialog", dialog => dialog.accept());
+  const savedReferences = await page.evaluate(async () => {
+    const {saveWorldForgeReferences} = await import("/engine/v2/worldforge-reference-store.mjs?v=2-mfg-reference-intake");
+    const png = Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1,8,6,0,0,0,31,21,196,137,0,0,0,11,73,68,65,84,120,156,99,96,0,2,0,0,5,0,1,167,90,58,77,0,0,0,0,73,69,78,68,174,66,96,130]);
+    return await saveWorldForgeReferences([
+      new File([png],"fixture-front.png",{type:"image/png"}),
+      new File([png],"fixture-side.png",{type:"image/png"})
+    ]);
+  });
+  const planCreated = await execute({op:"AUTHORING.PLAN.CREATE",planId:"fixture-reference-plan",objectName:"Fixture authored prop",objectType:"test-prop",referenceIds:savedReferences.map(item=>item.id),units:"metres",coordinateFrame:{right:"+X",up:"+Y",forward:"+Z"}});
+  if (planCreated.plan.currentStage !== "references" || planCreated.referenceProvenance.length !== 2 || planCreated.referenceProvenance.some(ref=>!ref.sha256 || ref.license!=="unspecified")) throw new Error("Authoring plan did not capture two hashed reference provenance records: "+JSON.stringify(planCreated));
+  const refsDone = await execute({op:"AUTHORING.STAGE.COMPLETE",stage:"references",note:"Both reference views inspected and provenance checked."});
+  if (refsDone.plan.currentStage !== "blockout") throw new Error("Reference stage did not advance: "+JSON.stringify(refsDone));
+  const blockoutDone = await execute({op:"AUTHORING.STAGE.COMPLETE",stage:"blockout",note:"Blockout proportions and primary silhouette established."});
+  if (blockoutDone.plan.currentStage !== "primary-forms" || !blockoutDone.receipt.geometry?.hash) throw new Error("Blockout receipt missing geometry fingerprint: "+JSON.stringify(blockoutDone));
+  await execute({op:"GEOMETRY.CREATE_MESH",name:"WF_AUTHORING_PRIMARY",positions:[0,0,0,.5,0,0,0,.4,0],indices:[0,1,2],material:{color:"#718090",roughness:.7,metallic:.1},position:{x:0,y:2,z:0}});
+  const primaryDone = await execute({op:"AUTHORING.STAGE.COMPLETE",stage:"primary-forms",note:"Primary forms added as a distinct command-created component."});
+  if (primaryDone.plan.currentStage !== "details") throw new Error("Primary-form stage did not advance: "+JSON.stringify(primaryDone));
+  await execute({op:"GEOMETRY.CREATE_MESH",name:"WF_AUTHORING_DETAILS",positions:[0,0,0,.15,0,0,0,.12,0],indices:[0,1,2],uvs:[0,0,1,0,0,1],colors:[1,.5,.1,1,.2,.8,.2,1,.1,.3,1,1],material:{color:"#d4a044",roughness:.4,metallic:.3},position:{x:0,y:2.5,z:0}});
+  const detailsDone = await execute({op:"AUTHORING.STAGE.COMPLETE",stage:"details",note:"Detail geometry and vertex material attributes were added through typed commands."});
+  if (detailsDone.plan.currentStage !== "technical-review") throw new Error("Detail stage did not advance: "+JSON.stringify(detailsDone));
+  const technicalDone = await execute({op:"AUTHORING.STAGE.COMPLETE",stage:"technical-review",note:"Live audit checked finite positions and valid triangle indices for every visible mesh."});
+  if (technicalDone.receipt.audit?.passed !== true || technicalDone.plan.currentStage !== "visual-review") throw new Error("Technical review did not pass live audit: "+JSON.stringify(technicalDone));
+  const visualDone = await execute({op:"AUTHORING.STAGE.COMPLETE",stage:"visual-review",note:"Disposable browser fixture visual acceptance gate confirmed by the test operator."});
+  if (visualDone.plan.status !== "complete") throw new Error("Authoring plan did not reach complete: "+JSON.stringify(visualDone));
+  const planInspection = await execute({op:"AUTHORING.PLAN.INSPECT"});
+  if (planInspection.plan.status !== "complete" || planInspection.plan.completedStages.length !== 6) throw new Error("Authoring plan inspect did not report all six receipts: "+JSON.stringify(planInspection));
   const render = await execute({ op:"INSPECT.RENDER" });
   if (typeof render.imageDataUrl !== "string" || !render.imageDataUrl.startsWith("data:image/png;base64,")) throw new Error("Render inspection did not return a PNG.");
   const png = Buffer.from(render.imageDataUrl.split(",")[1], "base64");
