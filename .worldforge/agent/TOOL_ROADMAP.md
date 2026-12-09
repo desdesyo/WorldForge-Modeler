@@ -68,8 +68,8 @@ These are separate source specifications: Remaster is the architecture/productio
    - Must preserve silhouette and intended holes within measurable tolerances; report lost small features.
    - Tests: intersecting shells, thin walls, holes, disconnected islands, scale extremes, budget abort.
 
-2. **SDF Remesh — NOT_IMPLEMENTED**
-   - Signed-distance-field construction and isosurface extraction, separate from voxel surface remesh.
+2. **SDF Remesh — IMPLEMENTED_PENDING_VERIFICATION**
+   - Signed-distance-field construction and marching-tetrahedra isosurface extraction, separate from binary voxel surface remesh; typed command and isolated browser fixture are implemented, awaiting regression/browser evidence.
    - Controls: voxel resolution, narrow-band width, smoothing, offset, budget.
    - Validate sign consistency, watertightness where expected, feature loss, and deterministic output.
    - Do not alias this to Voxel Remesh.
@@ -207,4 +207,4 @@ A capability moves to `IMPLEMENTED` only after:
 
 ## Immediate next work item
 
-**Implement Voxel Remesh as a distinct algorithm and command** on the isolated geometry fixture. Do not modify R4, do not rename the current surface-refinement Remesh, and do not begin SDF/Decimate until Voxel Remesh has passing algorithm tests and browser evidence.
+**P0 sequence:** Voxel Remesh is accepted and verified; next implement SDF Remesh, then general Decimate, then Quad Remesh. Keep each algorithm distinct and use only isolated disposable fixtures.
