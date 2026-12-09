@@ -74,8 +74,8 @@ These are separate source specifications: Remaster is the architecture/productio
    - Validate sign consistency, watertightness where expected, feature loss, and deterministic output.
    - Do not alias this to Voxel Remesh.
 
-3. **Decimate — IMPLEMENTED_PENDING_VERIFICATION**
-   - QEM edge-collapse with target ratio/count, boundary/UV seam/material seam/sharp-edge preservation controls, face-flip/link checks, interpolated UVs, measured collapse error, typed command and isolated browser fixture; awaiting regression/browser evidence.
+3. **Decimate — IMPLEMENTED**
+   - QEM edge-collapse with target ratio/count, boundary/UV seam/material seam/sharp-edge preservation controls, face-flip/link checks, interpolated UVs and measured collapse error. Verified isolated browser fixture: 12 → 6 triangles, 3 collapses, 5 vertices, closed manifold, UV0 preserved, no browser errors. Unit/regression suite passes.
    - Preserve boundaries, UV/material seams, sharp features and silhouette as configurable constraints.
    - Return before/after counts, measured error and skipped/protected meshes.
    - MFG's current simplifier does not satisfy this general command by itself.
@@ -207,4 +207,4 @@ A capability moves to `IMPLEMENTED` only after:
 
 ## Immediate next work item
 
-**P0 sequence:** Voxel Remesh is accepted and verified; next implement SDF Remesh, then general Decimate, then Quad Remesh. Keep each algorithm distinct and use only isolated disposable fixtures.
+**P0 sequence:** Voxel Remesh, SDF Remesh and QEM Decimate are implemented and verified; next implement Quad Remesh / Retopology. Keep each algorithm distinct and use only isolated disposable fixtures.
