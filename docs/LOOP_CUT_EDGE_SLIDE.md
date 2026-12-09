@@ -14,7 +14,7 @@ await window.worldForgeCommandCenter.execute({
 });
 ```
 
-- `loopEdges` is one connected closed cycle of existing mesh edges. Every cycle vertex must have degree two.
+- `loopEdges` is one connected closed cycle of existing mesh edges. Every cycle vertex must have degree two. Edge pairs must be ordered head-to-tail and close back to the first vertex.
 - Each crossed source triangle must be intersected by exactly two selected edges. This prevents ambiguous cuts through triangle interiors.
 - The source must be a closed two-manifold triangle mesh.
 - `slide` is a signed offset from each selected edge midpoint, in the range `-0.49..0.49`. A value of `0` places the cut at edge midpoints.
