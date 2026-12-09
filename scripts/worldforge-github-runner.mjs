@@ -261,7 +261,9 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
       new File([png],"fixture-side.png",{type:"image/png"})
     ]);
   });
-  const planCreated = await execute({op:"AUTHORING.PLAN.CREATE",planId:"fixture-reference-plan",objectName:"Fixture authored prop",objectType:"test-prop",referenceIds:savedReferences.map(item=>item.id),units:"metres",coordinateFrame:{right:"+X",up:"+Y",forward:"+Z"}});
+  const listedReferences = await execute({op:"AUTHORING.REFERENCES.LIST"});
+  if (listedReferences.count < 2 || savedReferences.some(item=>!listedReferences.references.some(ref=>ref.id===item.id))) throw new Error("Typed reference listing did not expose the saved fixture IDs.");
+  const planCreated = await execute({op:"AUTHORING.PLAN.CREATE",planId:"fixture-reference-plan",objectName:"Fixture authored prop",objectType:"test-prop",referenceIds:listedReferences.references.filter(ref=>savedReferences.some(item=>item.id===ref.id)).map(ref=>ref.id),units:"metres",coordinateFrame:{right:"+X",up:"+Y",forward:"+Z"}});
   if (planCreated.plan.currentStage !== "references" || planCreated.referenceProvenance.length !== 2 || planCreated.referenceProvenance.some(ref=>!ref.sha256 || ref.license!=="unspecified")) throw new Error("Authoring plan did not capture two hashed reference provenance records: "+JSON.stringify(planCreated));
   const refsDone = await execute({op:"AUTHORING.STAGE.COMPLETE",stage:"references",note:"Both reference views inspected and provenance checked."});
   if (refsDone.plan.currentStage !== "blockout") throw new Error("Reference stage did not advance: "+JSON.stringify(refsDone));
