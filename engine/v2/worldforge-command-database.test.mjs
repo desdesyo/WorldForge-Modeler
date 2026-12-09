@@ -245,3 +245,19 @@ test("Weld and Fill Holes are first-class validated geometry commands",()=>{
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.FILL_HOLES",target:"A",boundaryLoop:[0,1]}),/at least three/);
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.FILL_HOLES",target:"A",boundaryLoop:[0,1,2],planarityTolerance:-1}),/non-negative/);
 });
+
+ 
+test("CREATE_MESH is a typed, bounded component authoring command",()=>{
+ const valid={op:"GEOMETRY.CREATE_MESH",name:"knife blade test",positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],uvs:[0,0,1,0,0,1],colors:[1,0,0,1,0,1,0,1,0,0,1,1],material:{color:"#778899",roughness:.4,metallic:.7},position:{x:0,y:0,z:0},rotationDeg:{x:0,y:0,z:0}};
+ assert.equal(validateWorldForgeCommand(valid).ok,true);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["GEOMETRY.CREATE_MESH"].mutates,true);
+ assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command==="GEOMETRY.CREATE_MESH"));
+ assert.throws(()=>validateWorldForgeCommand({...valid,positions:[0,0,0,NaN,0,0,0,1,0]}),/finite xyz/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,indices:[0,1,9]}),/valid triangle indices/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,uvs:[0,0]}),/two finite values per vertex/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,colors:[2,0,0,1,0,1,0,1,0,0,1,1]}),/RGBA values in 0..1/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,maxVertices:2}),/vertex budget/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,maxTriangles:0}),/triangle budget/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,material:{color:"red"}}),/#RRGGBB/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,extra:true}),/does not accept field/);
+});
