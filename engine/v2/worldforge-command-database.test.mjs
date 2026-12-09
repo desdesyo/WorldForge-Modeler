@@ -184,3 +184,5 @@ test("automatic TEC-9 silhouette check is a typed two-profile stage command",()=
  assert.deepEqual(WORLDFORGE_COMMAND_CAPABILITIES["REFERENCE.SILHOUETTE.CHECK"].stage,["blockout","high-poly","visual-review"]);
  assert.throws(()=>validateWorldForgeCommand({op:"REFERENCE.SILHOUETTE.CHECK",scope:"draft"}),/scope must be blockout/);
 });
+
+test("root-scale command validates positive axis values and an explicit mode",()=>{assert.equal(validateWorldForgeCommand({op:"MODEL.ROOT.SCALE",scale:{x:.67,y:.67,z:.67},mode:"relative"}).ok,true);assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MODEL.ROOT.SCALE"].stage[0],"blockout");assert.throws(()=>validateWorldForgeCommand({op:"MODEL.ROOT.SCALE",scale:{x:0,y:1,z:1}}),/positive finite/);assert.throws(()=>validateWorldForgeCommand({op:"MODEL.ROOT.SCALE",scale:{x:1,y:1,z:1},mode:"world"}),/mode must be/);});
