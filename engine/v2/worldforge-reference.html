@@ -126,11 +126,12 @@ import {planWorldForgeProduction,getWorldForgeSpecialists} from './worldforge-pr
 import {createWorldForgeBackendRegistry,createWorldForgeExecutionTask,WORLDFORGE_EXECUTION_SCHEMA,WORLDFORGE_CAPABILITIES} from './worldforge-execution-contract.mjs?v=1-provider-neutral';
 import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,createMfgLowPolyVariant,unwrapMfgTriangleAtlas,captureMfgSnapshot,persistMfgSnapshot,listMfgSnapshots} from './worldforge-mfg-workflow.mjs?v=4-inplace-restore';
 import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=1';
+import {buildBooleanGeometry,buildUniformRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=1-bsp-uniform-remesh';
 import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=2-region-deform';
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
-import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=18-command-bridge-1-6-0";
+import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=19-command-bridge-1-7-0";
 
 const $=id=>document.getElementById(id),trace=$('trace'),ctx=trace.getContext('2d'),status=$('status'),B=window.BABYLON;
 let worldForgeLearningStorePromise=null,worldForgeFeedbackCache=[];
@@ -1616,6 +1617,35 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   }
   const args={operation:({ 'GEOMETRY.BEVEL':'rounding','GEOMETRY.SUBDIVIDE':'subdivision','GEOMETRY.MIRROR':'mirror','GEOMETRY.ARRAY':'array','GEOMETRY.DEFORM':'deform'})[op],...modifierCommand};
   const result=mfgAddLiveModifierOperation(args);return {...result,command:op,target:targets[0].name};
+ }
+ if(op==='GEOMETRY.BOOLEAN'){
+  assertWorldForgeCommandGeometryStage();
+  const targets=resolveWorldForgeCommandTargets(command.target),tools=resolveWorldForgeCommandTargets(command.tool);
+  if(targets.length!==1||tools.length!==1||targets[0]===tools[0])throw new Error('BOOLEAN требует ровно два разных mesh.');
+  const [target,tool]=[targets[0],tools[0]],root=activeModelRoot;
+  root.computeWorldMatrix(true);const inverseRoot=root.getWorldMatrix().clone();inverseRoot.invert();
+  const toRootGeometry=mesh=>{
+   mesh.computeWorldMatrix(true);const world=mesh.getWorldMatrix(),raw=mesh.getVerticesData(B.VertexBuffer.PositionKind),indices=mesh.getIndices(),uv=mesh.getVerticesData(B.VertexBuffer.UVKind);
+   if(!raw?.length||!indices?.length)throw new Error('BOOLEAN: '+mesh.name+' не содержит индексированной геометрии.');
+   const positions=[];for(let i=0;i<raw.length;i+=3){const w=B.Vector3.TransformCoordinates(new B.Vector3(raw[i],raw[i+1],raw[i+2]),world),local=B.Vector3.TransformCoordinates(w,inverseRoot);positions.push(local.x,local.y,local.z);}
+   return {positions,indices:Array.from(indices),uvs:uv?Array.from(uv):null};
+  };
+  const resultData=buildBooleanGeometry(toRootGeometry(target),toRootGeometry(tool),{operation:command.operation,maxTriangles:command.maxTriangles||250000});
+  const resultMesh=createMfgGeometryResult(B,scene,null,resultData,{name:target.name+' · BOOLEAN '+command.operation.toUpperCase(),operation:'boolean-'+command.operation,materialSource:target,parent:root,copyTransform:false});
+  resultMesh.isPickable=true;resultMesh.metadata={...(resultMesh.metadata||{}),worldForgeMfg:{...(resultMesh.metadata?.worldForgeMfg||{}),boolean:{operation:command.operation,sources:[target.name,tool.name],sourceVisibility:[target.isVisible!==false,tool.isVisible!==false]}}};
+  target.metadata={...(target.metadata||{}),worldForgeBooleanHidden:{result:resultMesh.name,wasVisible:target.isVisible!==false}};tool.metadata={...(tool.metadata||{}),worldForgeBooleanHidden:{result:resultMesh.name,wasVisible:tool.isVisible!==false}};
+  target.isVisible=false;tool.isVisible=false;resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('Boolean '+command.operation);
+  return {ok:true,modelId:activeModelId,operation:command.operation,resultMesh:resultMesh.name,vertices:resultData.vertexCount,triangles:resultData.triangleCount,backend:resultData.backend,sourcesPreserved:true,topology:inspectMfgTopology(resultData)};
+ }
+ if(op==='GEOMETRY.REMESH'){
+  assertWorldForgeCommandGeometryStage();
+  const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length!==1)throw new Error('REMESH применяется к одному mesh за команду.');
+  const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices(),uvs=source.getVerticesData(B.VertexBuffer.UVKind);
+  const data=buildUniformRemeshGeometry(positions,indices,{targetEdgeLength:command.targetEdgeLength,iterations:command.iterations??3,smoothing:command.smoothing??0,maxTriangles:command.maxTriangles||250000,uvs:uvs?Array.from(uvs):null});
+  const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · REMESH',operation:'uniform-surface-remesh'});
+  source.metadata={...(source.metadata||{}),worldForgeRemeshHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;
+  resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('uniform surface remesh');
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,targetEdgeLength:data.targetEdgeLength,splitPasses:data.splitPasses,smoothing:data.smoothing,topology:inspectMfgTopology(data),sourcesPreserved:true};
  }
  if(op==='GEOMETRY.STACK.INSPECT')return {ok:true,active:!!activeMfgLiveStack,source:activeMfgLiveSource?.name||null,modifiers:activeMfgLiveStack?.modifiers||[],previewTriangles:activeMfgLiveStack?.preview?Math.floor(activeMfgLiveStack.preview.getTotalIndices()/3):0};
  if(op==='GEOMETRY.STACK.APPLY'){assertWorldForgeCommandGeometryStage();return {ok:true,...mfgApplyLiveModifierStack()};}
