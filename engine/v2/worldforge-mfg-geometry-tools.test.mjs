@@ -92,5 +92,5 @@ test("Bevel supports selected edges and segmented profile while preserving close
  const full=buildBeveledGeometry(solid.positions,solid.indices,{width:5,segments:2,clampOverlap:true,maxTriangles:1000});
  assert.ok(full.clampedEdges>0);assert.equal(inspectMfgTopology(full).isClosedManifold,true);
  assert.throws(()=>buildBeveledGeometry(solid.positions,solid.indices,{width:.02,segments:9}),/segments/i);
- assert.throws(()=>buildBeveledGeometry(solid.positions,solid.indices,{width:.02,selectedEdges:[[0,99]]}),/does not exist/i);
+ assert.throws(()=>buildBeveledGeometry(solid.positions,solid.indices,{width:.02,selectedEdges:[[0,99]]}),/vertex-index pairs/i);
 });
