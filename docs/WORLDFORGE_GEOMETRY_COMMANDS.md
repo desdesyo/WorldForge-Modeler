@@ -39,7 +39,7 @@ Example:
 
 **Scope:** this backend is a refinement-based uniform surface remesher. It increases local tessellation where edges are too long; it does not currently collapse short edges, decimate polygons, or perform a voxel/SDF remesh. Use the term “uniform surface refinement remesh” when describing its current behavior.
 
-## Four-command isolated browser fixture
+## Five-command isolated browser fixture
 
 Workflow: .github/workflows/worldforge-geometry-fixture.yml
 
