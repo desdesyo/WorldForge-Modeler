@@ -25,14 +25,37 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
 | Typed persistent command database and bridge | IMPLEMENTED_BASELINE | `worldforge-command-database.mjs`, `WORLDFORGE_BRIDGE.md`; audit command coverage before extending |
 | Solid-mesh BSP Boolean (union/subtract/intersect) | IMPLEMENTED_BASELINE | `worldforge-csg-remesh.mjs`; requires distinct closed two-manifold meshes; UV seams are not preserved |
 | Uniform surface-refinement Remesh | IMPLEMENTED_LIMITED | Splits long edges and optionally smooths; does not collapse short edges, voxelize, SDF-remesh or decimate |
-| Material texture command fixture | IMPLEMENTED_BASELINE | Isolated fixture currently applies an Albedo brush; broader painting/baking remains incomplete |
+| Material authoring and texture command | IMPLEMENTED_PARTIAL | worldforge-material-authoring.mjs provides procedural material presets, ORM/Normal texture generation, UV painting, layer/mask stack and IndexedDB material persistence; command bridge exposes UV-point painting. Full 3D projection workflow, broad brush/stamp system, seamless-texture validation and complete per-channel layer workflow remain incomplete |
 | Inspect Render / PNG fixture | IMPLEMENTED_BASELINE | Four-command browser fixture captures a 360-ish render; expand coverage and evidence metadata |
-| Geometry topology audit / repair | IMPLEMENTED_PARTIAL | Existing auditor checks manifold/boundary/degenerate/duplicate faces and optional self-intersections; repair coverage is limited and must be audited |
-| MFG Low Poly simplification | IMPLEMENTED_LIMITED | Babylon Quadratic simplification exists in MFG workflow; not yet a general-purpose Decimate command |
+| Geometry topology audit / repair | IMPLEMENTED_PARTIAL | worldforge-quality-gate.mjs, worldforge-mfg-topology.mjs and worldforge-unified-editing.mjs provide mesh inspection/repair foundations; full winding, shell thickness, boundary classification and safe repair coverage remain incomplete |
+| MFG Low Poly simplification | IMPLEMENTED_LIMITED | Babylon Quadratic simplification exists in the ordered MFG workflow; it is not yet a general-purpose typed Decimate command with configurable seam/boundary/feature constraints and measured error |
 | UV inspection | IMPLEMENTED_LIMITED | UV0 array/range/degenerate checks exist; island overlap, seam layout, packing and texel density are incomplete |
 | MFG texture bake | IMPLEMENTED_LIMITED | Base Color + ORM exist; true tangent-space Normal and geometric AO baking are missing |
-| Multi-view / reference workflows | IMPLEMENTED_PARTIAL | Reference workbench and visual-hull/constraint paths exist; these are not full SfM/MVS |
+| Multi-view / reference workflows | IMPLEMENTED_PARTIAL | Reference workbench, calibrated reference alignment, contour reconstruction and visual-hull/constraint paths exist; no general provenance-aware Blueprint engine or full SfM/MVS worker is present |
 | R4 protection and separate fixture | IMPLEMENTED_BASELINE | Existing policy and isolated geometry fixture; retain and strengthen |
+| Sculpting brushes | IMPLEMENTED_PARTIAL | worldforge-unified-editing.mjs implements surface brush modes and a terrain height brush with geometry snapshots; typed stroke commands, full stroke lifecycle, symmetry/masks and integrated undo history are not exposed as a complete command tool |
+| Terrain / continuous geometry | IMPLEMENTED_LIMITED | Terrain height-brush and solidify primitives exist; a general editable heightfield/volume authoring system, chunked terrain surfaces and cave/overhang workflow are not present |
+| Natural asset generation | IMPLEMENTED_LIMITED | worldforge-natural-assets.mjs generates individual stones, grass, litter, tubes, patches and trails; a full scatter/distribution editor with editable rules and instancing is not present |
+| Spatial assembly checks | IMPLEMENTED_PARTIAL | worldforge-spatial-system.mjs validates anchors, joints, bounds and triangle intersections; it is not a full Blueprint-driven Scene Assembler |
+| Project and material persistence | IMPLEMENTED_PARTIAL | Project store and IndexedDB material/reference stores exist; a cross-editor versioned asset library with provenance, dependency graph and safe pinned updates is incomplete |
+| MFG production workflow | IMPLEMENTED_PARTIAL | Blockout/High Poly snapshots, Low Poly generation, UV unwrap/inspection and bake/PBR gates exist; the complete stage chain and final evidence/visual-approval gates need end-to-end verification |
+
+## Source specifications reviewed (deduplicated)
+
+The following normative documents were checked against this repository's actual source and tests on 2026-12-09:
+
+- [Modeler–Cartographer Unified Workshop TZ](https://github.com/desdesyo/CSS-Bot-Community/blob/main/docs/MODELER_CARTOGRAPHER_UNIFIED_WORKSHOP_TZ.md) — shared geometry/sculpting, terrain, materials, texture authoring, surface painting, natural environment, shared resource library, performance and export.
+- [WorldForge Remaster TZ](https://github.com/desdesyo/CSS-Bot-Community/blob/main/docs/WORLDFORGE_REMASTER_TZ.md) — Blueprint source-of-truth, provenance/conflicts, specialized Model Author, artifact contracts, Scene Assembler, Runtime Adapter and layered QA.
+- [WorldForge ULTIMATE TZ](https://github.com/desdesyo/CSS-Bot-Community/blob/main/docs/WORLDFORGE_ULTIMATE_TZ.md) — canonical mapping of the two programs into Remaster stages 0–6.
+- [Remaster progress log](https://github.com/desdesyo/CSS-Bot-Community/blob/main/docs/WORLDFORGE_REMASTER_PROGRESS.md) and [model rework tracker](https://github.com/desdesyo/CSS-Bot-Community/blob/main/docs/WORLDFORGE_MODEL_REWORK_TRACKER.md) — implementation evidence and remaining blockers.
+
+These are separate source specifications: Remaster is the architecture/production pipeline; Unified Workshop is the shared technology program. ULTIMATE maps their requirements without merging the two specialized user interfaces. Do not create duplicate tasks for the same capability: extensions below are folded into existing roadmap entries where an equivalent task already exists.
+
+### Requirement-to-implementation findings
+
+- **Already present, but limited:** surface sculpting functions, terrain height brush, authored natural-asset geometry, procedural PBR presets, UV painting/layers, material persistence, bevel, live modifiers, MFG snapshots/Low Poly/UV workflow, spatial anchor/joint checks and reference tools.
+- **Not equivalent to full requirements:** a brush helper is not a complete command-driven sculpting workflow; natural-asset generators are not a scatter editor; material presets are not a full texture workshop; spatial checks are not a Scene Assembler; GLB import/export checks are not a Runtime Adapter; a map-specific blueprint contract is not a general Blueprint engine.
+- **No new duplicate entries:** full UV unwrap/packing, PBR painting/baking, topology/repair, visual QA, GLB round-trip, LOD profiling, asset library and reference alignment remain in their existing roadmap entries and receive expanded acceptance criteria below.
 
 ## Priority queue — required tools
 
@@ -63,8 +86,8 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
 
 ### P1 — Essential editable mesh modeling
 
-5. **Bevel — AUDIT_REQUIRED**
-   - Actual edge geometry bevel with width/segments/profile, clamp-overlap and preserve-sharp controls.
+5. **Bevel — IMPLEMENTED_LIMITED**
+   - Existing GEOMETRY.BEVEL and live rounding generate actual bevel geometry, but currently have restrictive closed-manifold assumptions and UV/feature-preservation limitations. Audit selected-edge behavior, segment/profile controls, overlap clamping, UV/material preservation and command-level browser evidence before calling production-complete.
 6. **Extrude / Inset — AUDIT_REQUIRED**
    - Face/region extrusion and inset with normals, offset, boundary and self-intersection handling.
 7. **Bridge Edge Loops — NOT_IMPLEMENTED unless source audit proves otherwise**
@@ -77,8 +100,8 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
     - By loose parts, selected faces, material, or connected component; preserve transforms and assignments.
 11. **Loop Cut / Edge Slide — NOT_IMPLEMENTED unless source audit proves otherwise**
     - Insert support loops and slide them with topology validation.
-12. **Non-destructive modifier stack — NOT_IMPLEMENTED**
-    - Ordered, editable modifiers (bevel, mirror, array, solidify, weighted normals, subdivision, decimate); deterministic apply/reorder/disable and serialized parameters.
+12. **Non-destructive modifier stack — IMPLEMENTED_PARTIAL**
+    - A live stack already supports rounding, mirror, array, subdivision and region deformation with preview/apply/discard/reorder. Add missing solidify/weighted normals/decimate and richer bevel controls; persist modifier parameters in project data and prove deterministic reload, per-modifier disable and rollback.
 13. **Undo / Redo and operation history — AUDIT_REQUIRED**
     - Transactional command history with before/after state, rollback on failure, redo invalidation after divergent edits.
 
@@ -95,10 +118,10 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
 
 ### P1 — UV and material production
 
-18. **UV unwrap — NOT_IMPLEMENTED as a full production tool**
-    - Seams, angle-based/conformal unwrap, islands, overlap detection, packing, padding and texel-density controls.
+18. **UV unwrap — IMPLEMENTED_LIMITED, not production-complete**
+    - A six-chart triangle atlas exists. Add production seams, angle-based/conformal unwrap with editable charts, distortion metrics, overlap detection, packing, padding and texel-density controls; do not describe the current atlas as a full unwrap.
 19. **UV pack / validation — IMPLEMENTED_PARTIAL**
-    - Complete island overlap, padding, orientation, texel-density and multi-tile validation.
+    - Complete island-level overlap, padding, orientation, texel-density, multi-tile validation and deterministic packing; current UV0 range/degenerate checks are insufficient.
 20. **PBR paint / texture layers — IMPLEMENTED_PARTIAL**
     - Layered Base Color, Roughness, Metallic, Normal and AO painting; brush masks, projection modes, decals, non-destructive layers.
 21. **Bake suite — IMPLEMENTED_PARTIAL**
@@ -109,9 +132,9 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
 ### P2 — Reference reconstruction and asset workflow
 
 23. **Image segmentation and contour editor — IMPLEMENTED_PARTIAL**
-    - Improve multi-region masks, holes/components preservation, edge decontamination, confidence and editable corrections.
+    - Improve multi-region masks, preserve holes/disconnected components, edge decontamination, confidence and editable corrections; current background segmentation is not general semantic segmentation.
 24. **Multi-view reconstruction — IMPLEMENTED_PARTIAL**
-    - True COLMAP SfM + dense MVS worker contract, camera calibration/poses, registration report, dense fusion, texture projection; never call visual hull/SVG extrusion photogrammetry.
+    - True COLMAP SfM + dense MVS worker contract, camera calibration/poses, registration report, dense fusion, texture projection and resumable intermediate outputs; never call visual hull/SVG extrusion photogrammetry.
 25. **Reference alignment / measurement — NOT_IMPLEMENTED as complete suite**
     - Calibrated scale, landmarks, orthographic planes, symmetry constraints and silhouette overlays.
 26. **Asset library / dependency graph — NOT_IMPLEMENTED**
@@ -133,6 +156,29 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
     - Durable task states, leases, cancellation, retry policy, step evidence and safe recovery after reload.
 33. **Project snapshots / version diff — AUDIT_REQUIRED**
     - Non-destructive snapshots, geometry/material diff, provenance and restore without touching protected masters.
+
+### P1 — Sculpting, terrain and production contracts
+
+34. **Command-driven Sculpting — IMPLEMENTED_PARTIAL**
+   - Existing applySurfaceBrush supports raise/lower/inflate/deflate/smooth/flatten and snapshots; applyTerrainHeightBrush edits heightfield-like surfaces. Add typed bridge commands and a full stroke lifecycle (begin/move/commit/cancel), pressure/strength/falloff, brush profiles, symmetry, masks, protected boundaries, deterministic interpolation, per-stroke undo/redo and topology-safe rollback. The agent must invoke it without UI-only/manual geometry edits.
+
+35. **Terrain / continuous-volume authoring — IMPLEMENTED_LIMITED**
+   - Build a real editable heightfield/terrain authoring subsystem with chunked continuous surfaces, local sculpting, slope/height constraints, cliffs, ravines and erosion-ready forms. Define a volumetric representation for caves/overhangs where required; preserve coordinate contracts and neighboring chunks. A height brush or a generated patch alone does not satisfy this task.
+
+36. **Versioned author artifact contracts — NOT_IMPLEMENTED**
+   - Define validated, versioned ModelAsset and MaterialAsset contracts (and compatible Terrain/Structure artifacts where the shared workflow needs them): source/provenance, units, coordinate frame, bounds, dimensions, pivot, orientation, collision metadata, material/texture dependencies, geometry metrics and QA status. Add adapters that preserve legacy projects and prove serialization round-trip.
+
+37. **Blueprint-driven Scene Assembler — NOT_IMPLEMENTED**
+   - Compose validated Terrain/Structure/Model/Material artifacts at exact Blueprint coordinates; validate anchors, joints, contacts, clearances, overlaps, collisions and seams; retain provenance and author/version IDs; rebuild only changed components and dependencies. Existing worldforge-spatial-system.mjs is a spatial validator, not a scene assembler.
+
+38. **Babylon Runtime Adapter / RuntimePackage — NOT_IMPLEMENTED**
+   - Convert the approved authoring coordinate frame to Babylon/runtime coordinates at one explicit boundary; package geometry, transforms, normals, UV, PBR textures/materials, collisions and dependencies without loss. Require deterministic export, import round-trip and compatibility smoke in the actual target runtime. Do not treat a GLB file or navigation JSON alone as a complete runtime package.
+
+39. **Natural environment scatter editor — IMPLEMENTED_LIMITED**
+   - Reuse existing stone/grass/litter/vegetation/trail generators. Add seeded distribution rules, density/scale/rotation variation, slope/height/material masks, exclusion zones, clustering, instancing, manual placement/erase/paint correction and editable saved scatter layers. Report placement count, draw calls and memory; avoid repetitive identical instances.
+
+40. **MFG stage orchestration and acceptance gate — IMPLEMENTED_PARTIAL**
+   - Enforce the complete ordered chain: reference intake → blockout → high-poly forms/detail → low-poly retopology/optimization → UV → bake → PBR → final multi-view render → GLB/runtime handoff. Each stage needs an independent immutable snapshot, evidence fingerprint, explicit blocker list, safe reopen/rollback and invalidation of downstream evidence after upstream geometry changes. Final technical acceptance and human visual approval remain separate gates.
 
 ## Mandatory test matrix for every geometry algorithm
 
