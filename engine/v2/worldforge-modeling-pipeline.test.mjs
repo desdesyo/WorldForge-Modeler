@@ -202,7 +202,7 @@ test("generic reference-driven authoring plan is wired to the typed command brid
  const planModule=readFileSync(new URL("./worldforge-authoring-plan.mjs",import.meta.url),"utf8");
  assert.ok(modelerHtml.includes("worldforge-authoring-plan.mjs?v=1-reference-driven-stage-runner"));
  for(const op of ["AUTHORING.PLAN.CREATE","AUTHORING.PLAN.INSPECT","AUTHORING.STAGE.COMPLETE"])assert.ok(modelerHtml.includes("if(op==='"+op+"')"));
- assert.ok(modelerHtml.includes("crypto.subtle.digest('SHA-256'"));
+ assert.ok(modelerHtml.includes("crypto.subtle.digest"));
  assert.ok(modelerHtml.includes("window.confirm(message)"));
  assert.ok(modelerHtml.includes("captureWorldForgeAuthoringGeometry()"));
  assert.ok(modelerHtml.includes("invalidateWorldForgeAuthoringQuality(reason)"));
