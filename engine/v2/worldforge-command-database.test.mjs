@@ -216,6 +216,20 @@ test("Boolean and remesh are first-class implemented typed commands",()=>{
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.REMESH",target:"A",targetEdgeLength:.1,iterations:7}),/1..6/);
 });
 
+test("Separate, Split and Join are registered typed geometry operations with strict inputs",()=>{
+ for(const op of ["GEOMETRY.SEPARATE","GEOMETRY.SPLIT","GEOMETRY.JOIN"]){
+  assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[op].status,"implemented");
+  assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[op].mutates,true);
+  assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===op));
+ }
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.SEPARATE",target:"mesh_A",maxComponents:32,maxTriangles:1000}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.SPLIT",target:"mesh_A",faceIndices:[0,2]}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.JOIN",target:"assembly"}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.SEPARATE",target:"mesh_A",maxComponents:0}),/maxComponents/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.SPLIT",target:"mesh_A",faceIndices:[]}),/faceIndices/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.SPLIT",target:"mesh_A",faceIndices:[0],unsafe:true}),/does not accept field/);
+});
+
 test("Weld and Fill Holes are first-class validated geometry commands",()=>{
  for(const op of ["GEOMETRY.WELD","GEOMETRY.FILL_HOLES"]){
   assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[op].status,"implemented");
