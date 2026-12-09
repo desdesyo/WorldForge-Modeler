@@ -1342,9 +1342,9 @@ function resolveWorldForgeCommandTargets(reference){
 }
 function inspectWorldForgeCommandMeshes(meshes){
  const reports=meshes.map(mesh=>{
-  const box=mesh.getBoundingInfo?.()?.boundingBox,minimum=box?.minimumWorld,maximum=box?.maximumWorld;
+  const box=mesh.getBoundingInfo?.()?.boundingBox,minimum=box?.minimumWorld,maximum=box?.maximumWorld,localMinimum=box?.minimum,localMaximum=box?.maximum;
   const dimensions=minimum&&maximum?{x:maximum.x-minimum.x,y:maximum.y-minimum.y,z:maximum.z-minimum.z}:null;
-  return {name:mesh.name,semantic:mesh.metadata?.worldForgeSemantic||null,position:{x:mesh.position.x,y:mesh.position.y,z:mesh.position.z},rotationDeg:{x:mesh.rotation.x*180/Math.PI,y:mesh.rotation.y*180/Math.PI,z:mesh.rotation.z*180/Math.PI},scale:{x:mesh.scaling.x,y:mesh.scaling.y,z:mesh.scaling.z},worldBounds:minimum&&maximum?{min:{x:minimum.x,y:minimum.y,z:minimum.z},max:{x:maximum.x,y:maximum.y,z:maximum.z}}:null,dimensions,vertices:mesh.getTotalVertices?.()||0,triangles:Math.floor((mesh.getTotalIndices?.()||0)/3),material:mesh.material?.name||null,visible:mesh.isVisible!==false};
+  return {name:mesh.name,semantic:mesh.metadata?.worldForgeSemantic||null,position:{x:mesh.position.x,y:mesh.position.y,z:mesh.position.z},rotationDeg:{x:mesh.rotation.x*180/Math.PI,y:mesh.rotation.y*180/Math.PI,z:mesh.rotation.z*180/Math.PI},scale:{x:mesh.scaling.x,y:mesh.scaling.y,z:mesh.scaling.z},localBounds:localMinimum&&localMaximum?{min:{x:localMinimum.x,y:localMinimum.y,z:localMinimum.z},max:{x:localMaximum.x,y:localMaximum.y,z:localMaximum.z}}:null,worldBounds:minimum&&maximum?{min:{x:minimum.x,y:minimum.y,z:minimum.z},max:{x:maximum.x,y:maximum.y,z:maximum.z}}:null,dimensions,vertices:mesh.getTotalVertices?.()||0,triangles:Math.floor((mesh.getTotalIndices?.()||0)/3),material:mesh.material?.name||null,visible:mesh.isVisible!==false};
  });
  return reports;
 }
