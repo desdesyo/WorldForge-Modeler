@@ -46,21 +46,31 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  const tri=(a,b,c)=>{const ia=vertex(a),ib=vertex(b),ic=vertex(c);if(ia===ib||ib===ic||ic===ia)return;const pa=out.positions.slice(ia*3,ia*3+3),pb=out.positions.slice(ib*3,ib*3+3),pc=out.positions.slice(ic*3,ic*3+3);if(length(cross(sub(pb,pa),sub(pc,pa)))<epsilon*epsilon)return;out.indices.push(ia,ib,ic);if(out.indices.length/3>maxTriangles)throw new RangeError("Bevel exceeds the triangle budget.");};
  // Inset polygon for each face.
  for(const face of faces){const ring=[];for(let i=0;i<3;i++){ring.push(face.edgePoints[i].start,face.edgePoints[i].end);}const unique=[];for(const p of ring)if(!unique.length||length(sub(p,unique[unique.length-1]))>epsilon)unique.push(p);if(unique.length>1&&length(sub(unique[0],unique[unique.length-1]))<=epsilon)unique.pop();if(unique.length<3)throw new Error("Bevel face inset collapsed; reduce width or enable overlap clamping.");const center=mul(unique.reduce((sum,p)=>add(sum,p),[0,0,0]),1/unique.length);for(let i=0;i<unique.length;i++)tri(center,unique[i],unique[(i+1)%unique.length]);}
- const vertexRings=Array.from({length:count},()=>[]);
- // The vertex-cap boundary includes each face-corner segment between its two inset edge sides.
- for(const face of faces)for(let i=0;i<3;i++){const id=face.ids[i],prevEdge=face.edgePoints[(i+2)%3],nextEdge=face.edgePoints[i];if(edges.get(key(face.ids[(i+2)%3],id)).width>0||edges.get(key(id,face.ids[(i+1)%3])).width>0)vertexRings[id].push(prevEdge.end,nextEdge.start);}
+ const vertexBoundary=Array.from({length:count},()=>[]);
+ const addBoundary=(id,a,b)=>{if(length(sub(a,b))>epsilon)vertexBoundary[id].push([a,b]);};
+ // Each face corner contributes one cap-boundary segment; each edge strip contributes its segmented endpoint chain.
+ for(const face of faces)for(let i=0;i<3;i++){const id=face.ids[i],prevEdge=face.edgePoints[(i+2)%3],nextEdge=face.edgePoints[i];if(edges.get(key(face.ids[(i+2)%3],id)).width>0||edges.get(key(id,face.ids[(i+1)%3])).width>0)addBoundary(id,prevEdge.end,nextEdge.start);}
  // Segmented edge bevel strips with an adjustable convex profile.
  for(const edge of edges.values()){
   if(edge.width<=epsilon)continue;
   const [a,b]=edge.sides,normal=norm(add(faces[a.face].normal,faces[b.face].normal)),rowsA=[],rowsB=[];
-  for(let j=0;j<=segments;j++){const t=j/segments,bulge=profile*edge.width*.2*Math.sin(Math.PI*t),offset=mul(normal,bulge),pa=add(add(a.a,mul(sub(b.a,a.a),t)),offset),pb=add(add(a.b,mul(sub(b.b,a.b),t)),offset);rowsA.push(pa);rowsB.push(pb);if(j>0&&j<segments){vertexRings[edge.a].push(pa);vertexRings[edge.b].push(pb);}}
-  for(let j=0;j<segments;j++){tri(rowsA[j],rowsB[j],rowsB[j+1]);tri(rowsA[j],rowsB[j+1],rowsA[j+1]);}
+  for(let j=0;j<=segments;j++){const t=j/segments,bulge=profile*edge.width*.2*Math.sin(Math.PI*t),offset=mul(normal,bulge),pa=add(add(a.a,mul(sub(b.a,a.a),t)),offset),pb=add(add(a.b,mul(sub(b.b,a.b),t)),offset);rowsA.push(pa);rowsB.push(pb);}
+  for(let j=0;j<segments;j++){tri(rowsA[j],rowsB[j],rowsB[j+1]);tri(rowsA[j],rowsB[j+1],rowsA[j+1]);addBoundary(edge.a,rowsA[j],rowsA[j+1]);addBoundary(edge.b,rowsB[j],rowsB[j+1]);}
  }
- // Close each bevel endpoint with a vertex fan.
+ // Assemble each vertex cap from its explicit boundary-edge graph, not angularly sorted loose points.
+ const pointKey=p=>p.map(v=>Math.round(v/epsilon)).join(",");
  for(let id=0;id<count;id++){
-  const raw=vertexRings[id];if(!raw.length)continue;const ring=[];for(const p of raw)if(!ring.some(q=>length(sub(p,q))<=epsilon))ring.push(p);if(ring.length<2)throw new Error("Bevel vertex cap has fewer than two boundary points.");
-  const average=norm(vertexNormals[id].reduce((sum,n)=>add(sum,n),[0,0,0])),ref=Math.abs(average[0])<.8?[1,0,0]:[0,1,0],u=norm(cross(average,ref)),v=cross(average,u),centerPoint=mul(ring.reduce((sum,p)=>add(sum,p),[0,0,0]),1/ring.length);
-  ring.sort((a,b)=>{const pa=sub(a,centerPoint),pb=sub(b,centerPoint);return Math.atan2(dot(pa,v),dot(pa,u))-Math.atan2(dot(pb,v),dot(pb,u));});
+  const boundary=vertexBoundary[id];if(!boundary.length)continue;
+  const adjacency=new Map(),pointByKey=new Map(),seenEdges=new Set();
+  for(const [a,b] of boundary){const ka=pointKey(a),kb=pointKey(b);if(ka===kb)continue;const ek=ka<kb?ka+"|"+kb:kb+"|"+ka;if(seenEdges.has(ek))continue;seenEdges.add(ek);pointByKey.set(ka,a);pointByKey.set(kb,b);if(!adjacency.has(ka))adjacency.set(ka,[]);if(!adjacency.has(kb))adjacency.set(kb,[]);adjacency.get(ka).push(kb);adjacency.get(kb).push(ka);}
+  if(adjacency.size<3)throw new Error("Bevel vertex cap has fewer than three boundary points.");
+  for(const [k,neighbors] of adjacency)if(neighbors.length!==2)throw new Error("Bevel vertex cap boundary is not a single closed loop at vertex "+id+".");
+  const start=adjacency.keys().next().value,ringKeys=[start];let previous=null,current=start;
+  for(let step=0;step<=adjacency.size;step++){const neighbors=adjacency.get(current),nextKey=neighbors[0]===previous?neighbors[1]:neighbors[0];if(nextKey===start)break;if(ringKeys.includes(nextKey))throw new Error("Bevel vertex cap boundary self-intersects at vertex "+id+".");ringKeys.push(nextKey);previous=current;current=nextKey;}
+  if(ringKeys.length!==adjacency.size)throw new Error("Bevel vertex cap boundary is disconnected at vertex "+id+".");
+  const ring=ringKeys.map(k=>pointByKey.get(k)),centerPoint=mul(ring.reduce((sum,p)=>add(sum,p),[0,0,0]),1/ring.length),average=norm(vertexNormals[id].reduce((sum,n)=>add(sum,n),[0,0,0]);
+  let polygonNormal=[0,0,0];for(let i=0;i<ring.length;i++){const a=sub(ring[i],centerPoint),b=sub(ring[(i+1)%ring.length],centerPoint),n=cross(a,b);polygonNormal=add(polygonNormal,n);}
+  if(dot(polygonNormal,average)<0)ring.reverse();
   for(let i=0;i<ring.length;i++)tri(centerPoint,ring[i],ring[(i+1)%ring.length]);
  }
  const edgeUses=new Map();for(let i=0;i<out.indices.length;i+=3){const [a,b,c]=out.indices.slice(i,i+3);for(const [u,v] of [[a,b],[b,c],[c,a]]){const k=key(u,v);edgeUses.set(k,(edgeUses.get(k)||0)+1);}}
