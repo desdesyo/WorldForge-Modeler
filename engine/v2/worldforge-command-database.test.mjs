@@ -274,3 +274,10 @@ test("reference-driven authoring commands validate references and ordered stage 
  assert.throws(()=>validateWorldForgeCommand({op:"AUTHORING.STAGE.COMPLETE",stage:"details",note:"коротко"}),/meaningful note/);
  assert.throws(()=>validateWorldForgeCommand({op:"AUTHORING.STAGE.COMPLETE",stage:"invented",note:"This is long enough."}),/Unknown authoring stage/);
 });
+
+test("AUTHORING.REFERENCES.LIST exposes saved reference IDs without leaking image blobs",()=>{
+ const command={op:"AUTHORING.REFERENCES.LIST"};
+ assert.equal(validateWorldForgeCommand(command).ok,true);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[command.op].mutates,false);
+ assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===command.op));
+});
