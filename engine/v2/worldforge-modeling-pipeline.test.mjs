@@ -123,6 +123,13 @@ test("AUTOPILOT.RUN_CURRENT_STAGE executes exactly one allowed stage without the
  assert.doesNotMatch(handler,/runWorldForgePlan/);
 });
 
+test("browser fixture exercises typed applied mirror command",()=>{
+ const runner=readFileSync(new URL("../../scripts/worldforge-github-runner.mjs",import.meta.url),"utf8");
+ assert.ok(runner.includes("GEOMETRY.MIRROR_APPLY"));
+ assert.ok(runner.includes("WF_TEST_MIRROR_HALF"));
+ assert.ok(runner.includes("seamVertices!==3"));
+});
+
 test("persistent typed command center is mounted in the independent modeler",()=>{
  assert.ok(modelerHtml.includes("worldforge-command-database.mjs?v=33-mirror-apply"));
  assert.ok(modelerHtml.includes("window.worldForgeCommandCenter"));
