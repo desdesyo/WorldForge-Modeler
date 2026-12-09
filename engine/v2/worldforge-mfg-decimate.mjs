@@ -61,8 +61,8 @@ export function buildQuadricDecimateGeometry(positions,indices,{targetRatio=.5,t
   return true;
  };
  buildState(); // Validate manifold edge use even when the requested target is already reached or impossible.
- let collapses=0,worstError=0,stopReason=null;
- while(faces.length>target&&collapses<maxCollapses){
+ let collapses=0,worstError=0,stopReason=null,blocked=false;
+ while(faces.length>target&&collapses<maxCollapses&&!blocked){
   const state=buildState(),locked=new Set(),cosSharp=Math.cos(sharpAngleDeg*Math.PI/180);
   for(const edge of state.edges.values()){
    const boundary=edge.faces.length===1,materialSeam=edge.materials.size>1,sharp=edge.faces.length===2&&state.normals[edge.faces[0]].reduce((s,v,i)=>s+v*state.normals[edge.faces[1]][i],0)<cosSharp;
@@ -77,7 +77,7 @@ export function buildQuadricDecimateGeometry(positions,indices,{targetRatio=.5,t
    if(!candidate||cost>maxError*maxError||!canCollapse(edge,candidate,state))continue;
    if(!best||cost<best.cost)best={...edge,position:candidate,cost};
   }
-  if(!best){stopReason="feature-preservation or topology constraints";collapses=maxCollapses;}
+  if(!best){stopReason="feature-preservation or topology constraints";blocked=true;}
   else {
    const a=best.a,b=best.b,pa=verts[a].p,pb=verts[b].p,edge=pb.map((v,i)=>v-pa[i]),den=edge.reduce((s,v)=>s+v*v,0),t=den>1e-20?Math.max(0,Math.min(1,best.position.reduce((s,v,i)=>s+(v-pa[i])*edge[i],0)/den)):.5;
    verts[a].p=best.position.slice();if(verts[a].uv&&verts[b].uv)verts[a].uv=verts[a].uv.map((v,i)=>v*(1-t)+verts[b].uv[i]*t);
