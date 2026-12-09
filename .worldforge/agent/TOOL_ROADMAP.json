@@ -14,7 +14,7 @@
     "Do not claim a tool exists from UI labels, templates, mocks, or docs alone",
     "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA"
   ],
-  "next": "loop-cut-browser-qa",
+  "next": "loop-cut-interactive-picking",
   "priorities": [
     {
       "id": "voxel-remesh",
@@ -91,7 +91,7 @@
       "priority": "P1",
       "status": "PARTIAL",
       "name": "Loop Cut / Edge Slide",
-      "acceptance": "Kernel and typed GEOMETRY.LOOP_CUT command implemented: inserts a continuous closed cut through an explicitly supplied ordered closed edge cycle on closed two-manifold triangle meshes; Edge Slide moves cut points along each selected edge in the range -0.49..0.49. Source mesh is preserved/hidden by command bridge; UV0 is intentionally not transferred. Regression tests cover deterministic output, closed-manifold topology, source immutability, malformed/disconnected paths and parameter budgets. Remaining before full acceptance: automatic loop traversal from a seed edge, UI edge picking/preview, UV/material/normal transfer, and same-SHA isolated browser PNG/JSON evidence."
+      "acceptance": "Kernel and typed GEOMETRY.LOOP_CUT command implemented: inserts a continuous closed cut through an explicitly supplied ordered closed edge cycle on closed two-manifold triangle meshes; Edge Slide moves cut points along each selected edge in the range -0.49..0.49. Source mesh is preserved/hidden by command bridge; UV0 is intentionally not transferred. Regression tests cover deterministic output, closed-manifold topology, source immutability, malformed/disconnected paths and parameter budgets. Automatic traversal from seedEdge is now implemented with deterministic bounded cycle search and rejection of cycles that cross all three edges of a triangle. Regression tests cover seed-edge discovery and traversal budgets. Remaining: interactive viewport edge picking/live Edge Slide preview, UV/material/normal transfer, and same-SHA isolated browser PNG/JSON evidence."
     },
     {
       "id": "modifier-stack",
