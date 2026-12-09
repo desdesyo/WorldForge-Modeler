@@ -83,8 +83,11 @@ export function traceClosedEdgeLoop(positions,indices,seedEdge,{maxLoopEdges=409
  return answer;
 }
 
-export function buildLoopCutGeometry(positions,indices,{loopEdges,slide=0,maxTriangles=250000}={}){
- const edgeUses=validate(positions,indices,maxTriangles),cutKeys=validateLoop(loopEdges,edgeUses);
+export function buildLoopCutGeometry(positions,indices,{loopEdges,seedEdge,slide=0,maxTriangles=250000,maxLoopEdges=4096,maxSearchStates=200000}={}){
+ const edgeUses=validate(positions,indices,maxTriangles);
+ if((loopEdges===undefined)===(seedEdge===undefined))throw new TypeError("Provide exactly one of loopEdges or seedEdge.");
+ const resolvedLoopEdges=loopEdges??traceClosedEdgeLoop(positions,indices,seedEdge,{maxLoopEdges,maxSearchStates});
+ const cutKeys=validateLoop(resolvedLoopEdges,edgeUses);
  if(!finite(slide)||slide<-.49||slide>.49)throw new RangeError("Edge Slide must be between -0.49 and 0.49.");
  const t=.5+slide,outPositions=Array.from(positions,Number),cutPoints=new Map();
  for(const pair of resolvedLoopEdges){const [a,b]=pair,id=outPositions.length/3;outPositions.push(...lerp(point(positions,a),point(positions,b),t));cutPoints.set(edgeKey(a,b),id);}
