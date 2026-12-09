@@ -33,3 +33,8 @@ If geometry or material changes after technical review, the technical and visual
 - Final runtime export/round-trip and artistic similarity scoring remain separate workflow tasks.
 
 The command plan is a real orchestration gate, not a geometry generator. If a required modeling operation has no typed command handler, the agent must stop rather than edit Babylon.js geometry directly.
+
+## Applied symmetry command
+
+- `GEOMETRY.MIRROR_APPLY` builds one indexed result from a half-mesh and its reflection across local X/Y/Z. Vertices within the seam tolerance are shared; reflected triangle winding is reversed; UV0 and vertex colors are copied; normals are recomputed. The original source is preserved but hidden. The operation rejects inputs without at least two seam vertices and enforces a triangle budget.
+- This is appropriate for a symmetric knife body/blade assembled as a half-mesh. It does not infer a seam from arbitrary open geometry or automatically repair mismatched seam loops. The source must already have matching boundary vertices on the mirror plane.
