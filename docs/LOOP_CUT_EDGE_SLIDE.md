@@ -5,7 +5,7 @@ The modeler exposes this operation through the typed command bridge as `GEOMETRY
 ## Command
 
 ```js
-await commandCenter.execute({
+await window.worldForgeCommandCenter.execute({
   op: "GEOMETRY.LOOP_CUT",
   target: "mesh_A",
   loopEdges: [[0, 1], [1, 3], [3, 2], [2, 0]],
