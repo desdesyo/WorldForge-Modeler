@@ -1481,7 +1481,7 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
    for(const viewId of ['tec9-original-left','tec9-original-right']){
     const reference=remoteRefs.find(item=>item.id===viewId);if(!reference)throw new Error('Не найден референс '+viewId+'.');const referenceImage=await loadTec9ReferenceImageData(reference,viewId);
     const renderImage=await captureTec9ProfileImageData(viewId);
-    const comparisonOptions=viewId==='tec9-original-left'?{threshold:26,size:192,ignoreStartFraction:.18}:{threshold:26,size:192,flipReferenceX:true};
+    const comparisonOptions=viewId==='tec9-original-left'?{threshold:26,size:192,ignoreEndFraction:.18}:{threshold:26,size:192,flipReferenceX:true};
     const comparison=compareReferenceFrames(referenceImage,renderImage,comparisonOptions);
     results.push({viewId,...comparison,comparisonOptions});
    }
