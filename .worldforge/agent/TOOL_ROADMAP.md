@@ -13,6 +13,7 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
 - TEC-9 R4 and all accepted reference versions/assets remain untouched. Tests use disposable fixture models only.
 - Model edits go through WorldForge commands/bridge; no hand-editing generated GLB/model buffers or checkpoint files.
 - Runtime guard is fail-closed across every project: external agents can mutate only through `run_modeler_command` and the typed command bridge. Direct scene access, workspace mutators, raw mesh/primitive creation, transforms, modifiers, material changes and checkpoint rewrites are rejected with `WORLD_FORGE_COMMAND_ONLY`.
+- Exception is restricted to the trusted Playwright QA harness: its explicit page-init flag permits pinned-checkpoint restoration and raw scene access solely to construct a disposable fixture root; never enable this in production.
 - If a required operation has no typed command handler, stop and report the missing capability. Do not bypass the guard with Babylon.js, custom geometry modules, or authored generators.
 - Keep operations deterministic, typed, budgeted, cancellable, and reversible where practical.
 - Preserve component identity, object transforms, materials, UVs, intended holes, sharp edges and disconnected parts unless the command explicitly documents a change.
