@@ -1,7 +1,7 @@
 // Persistent, typed command language for the WorldForge modeler.
 // Commands describe intent and parameters; the modeler owns the meaning and execution.
 export const WORLDFORGE_COMMAND_SCHEMA = "solo.worldforge.command/v1";
-export const WORLDFORGE_COMMAND_DB_VERSION = "2.9.0";
+export const WORLDFORGE_COMMAND_DB_VERSION = "3.0.0";
 
 const clone=value=>structuredClone(value);
 const plain=value=>!!value&&typeof value==="object"&&!Array.isArray(value);
@@ -109,6 +109,7 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"batch.run",command:"BATCH.RUN",label:"Групповая последовательность",category:"batch",template:{op:"BATCH.RUN",commands:[{op:"PART.SELECT",target:"receiver"},{op:"INSPECT.COMPONENT",target:"receiver"}]},description:"Выполнить заранее валидированный список команд по порядку; остановиться на первой ошибке."},
  {id:"material.texture",command:"MATERIAL.TEXTURE",label:"Нанести текстуру по UV",category:"materials",template:{op:"MATERIAL.TEXTURE",uv:{x:0.5,y:0.5},channel:"albedo",color:"#ffffff",radius:12,opacity:0.85,softness:0.7},description:"Нанести мазок на активный материал по UV-координатам: albedo, AO, roughness, metallic или маска слоя."},
  {id:"inspect.render",command:"INSPECT.RENDER",label:"Снять контрольный кадр",category:"inspection",template:{op:"INSPECT.RENDER"},description:"Получить PNG контрольного кадра текущего viewport с размерами и данными активной камеры."},
+ {id:"geometry.create-mesh",command:"GEOMETRY.CREATE_MESH",label:"Создать авторский компонент из проверенной геометрии",category:"geometry",template:{op:"GEOMETRY.CREATE_MESH",name:"Authored component",positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],material:{color:"#777777",roughness:0.65,metallic:0.2}},description:"Создаёт отдельный компонент только по явной проверенной геометрии, переданной в типизированной команде; лимиты вершин/треугольников и атрибутов проверяются до изменения сцены."},
  {id:"geometry.boolean",command:"GEOMETRY.BOOLEAN",label:"Булева операция над мешами",category:"geometry",template:{op:"GEOMETRY.BOOLEAN",target:"mesh_A",tool:"mesh_B",operation:"subtract"},description:"BSP CSG: union, subtract или intersect. Создаёт отдельный результат, исходники сохраняет."},
  {id:"geometry.remesh",command:"GEOMETRY.REMESH",label:"Равномерная перестройка сетки",category:"geometry",template:{op:"GEOMETRY.REMESH",target:"mesh_A",targetEdgeLength:0.08,iterations:3,smoothing:0.12},description:"Перестраивает триангуляцию через согласованное разбиение общих рёбер и опциональное сглаживание, сохраняя исходный меш."},
  {id:"geometry.voxel-remesh",command:"GEOMETRY.VOXEL_REMESH",label:"Voxel Remesh",category:"geometry",template:{op:"GEOMETRY.VOXEL_REMESH",target:"mesh_A",voxelSize:0.05,maxVoxels:250000,maxTriangles:250000},description:"Бинарная вокселизация замкнутого меша и извлечение границы занятых вокселей; блочный результат без UV0, исходник сохраняется."},
@@ -165,6 +166,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "AUDIT.GEOMETRY":{status:"implemented",mutates:false},
  "BATCH.RUN":{status:"implemented",mutates:true},
  "GEOMETRY.DEFORM":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.CREATE_MESH":{status:"implemented",mutates:true,stage:["blockout","primary-forms","details"]},
  "GEOMETRY.BOOLEAN":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.VOXEL_REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
@@ -226,6 +228,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "GEOMETRY.STACK.DISCARD":[],
   "GEOMETRY.STACK.REFRESH":[],
   "GEOMETRY.DEFORM":["target","space","deformMode","region","vector","pivot","falloff"],
+  "GEOMETRY.CREATE_MESH":["name","positions","indices","uvs","colors","material","position","rotationDeg","groupId","maxVertices","maxTriangles"],
   "GEOMETRY.BOOLEAN":["target","tool","operation","maxTriangles"],
   "GEOMETRY.REMESH":["target","targetEdgeLength","iterations","smoothing","maxTriangles"],
   "GEOMETRY.VOXEL_REMESH":["target","voxelSize","maxVoxels","maxTriangles","maxRayTests"],
@@ -301,6 +304,21 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(!Array.isArray(command.boundaryLoop)||command.boundaryLoop.length<3||!command.boundaryLoop.every(Number.isInteger))throw new TypeError("FILL_HOLES requires an explicit boundaryLoop with at least three vertex indices.");
   if(command.planarityTolerance!==undefined&&(!Number.isFinite(command.planarityTolerance)||command.planarityTolerance<0))throw new RangeError("FILL_HOLES planarityTolerance must be non-negative.");
   if(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<1||command.maxTriangles>1000000))throw new RangeError("FILL_HOLES maxTriangles must be 1..1000000.");
+ }
+ if(op==="GEOMETRY.CREATE_MESH"){
+  if(typeof command.name!=="string"||!command.name.trim()||command.name.length>120)throw new TypeError("CREATE_MESH requires a non-empty name up to 120 characters.");
+  if(!Array.isArray(command.positions)||command.positions.length<9||command.positions.length%3||!command.positions.every(Number.isFinite))throw new TypeError("CREATE_MESH positions must be a finite xyz array with at least three vertices.");
+  const vertexCount=command.positions.length/3;
+  if(vertexCount>20000||(command.maxVertices!==undefined&&(!Number.isInteger(command.maxVertices)||command.maxVertices<3||command.maxVertices>20000||vertexCount>command.maxVertices)))throw new RangeError("CREATE_MESH vertex budget exceeded (maximum 20000).");
+  if(!Array.isArray(command.indices)||command.indices.length<3||command.indices.length%3||!command.indices.every(index=>Number.isInteger(index)&&index>=0&&index<vertexCount))throw new TypeError("CREATE_MESH indices must be valid triangle indices.");
+  const triangleCount=command.indices.length/3;
+  if(triangleCount>40000||(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<1||command.maxTriangles>40000||triangleCount>command.maxTriangles)))throw new RangeError("CREATE_MESH triangle budget exceeded (maximum 40000).");
+  if(command.uvs!==undefined&&(!Array.isArray(command.uvs)||command.uvs.length!==vertexCount*2||!command.uvs.every(Number.isFinite)))throw new TypeError("CREATE_MESH UV0 must contain two finite values per vertex.");
+  if(command.colors!==undefined&&(!Array.isArray(command.colors)||command.colors.length!==vertexCount*4||!command.colors.every(value=>Number.isFinite(value)&&value>=0&&value<=1)))throw new TypeError("CREATE_MESH colors must contain RGBA values in 0..1 per vertex.");
+  if(command.material!==undefined){if(!plain(command.material))throw new TypeError("CREATE_MESH material must be an object.");if(command.material.color!==undefined&&!/^#[0-9a-f]{6}$/i.test(command.material.color))throw new TypeError("CREATE_MESH material color must be #RRGGBB.");for(const key of ["roughness","metallic"])if(command.material[key]!==undefined&&(!Number.isFinite(command.material[key])||command.material[key]<0||command.material[key]>1))throw new RangeError("CREATE_MESH material "+key+" must be 0..1.");}
+  if(command.position!==undefined)finiteVector(command.position,"position");
+  if(command.rotationDeg!==undefined)finiteVector(command.rotationDeg,"rotationDeg");
+  if(command.groupId!==undefined&&(typeof command.groupId!=="string"||!command.groupId.trim()))throw new TypeError("CREATE_MESH groupId must be a non-empty string.");
  }
  if(op==="GEOMETRY.BOOLEAN"){
   if(!(typeof command.tool==="string"&&command.tool.trim())||command.tool===command.target)throw new TypeError("GEOMETRY.BOOLEAN requires a distinct tool mesh.");
