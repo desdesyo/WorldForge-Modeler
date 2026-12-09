@@ -132,6 +132,7 @@ import {buildFaceExtrudeGeometry,buildFaceInsetGeometry} from './worldforge-mfg-
 import {buildBridgeEdgeLoopsGeometry} from './worldforge-mfg-bridge-loops.mjs?v=1-resampled-bridge';
 import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry,buildSdfRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=3-binary-voxel-sdf-remesh';
 import {inspectMfgTopology as inspectMfgGeometryTopology,assertMfgClosedManifold} from './worldforge-mfg-topology.mjs?v=1';
+import {buildWeldVerticesGeometry,buildFillBoundaryHoleGeometry} from './worldforge-mfg-topology-edit.mjs?v=1-weld-fill-holes';
 import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=2-region-deform';
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
@@ -1729,6 +1730,29 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   source.metadata={...(source.metadata||{}),worldForgeBridgeLoopsHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;resultMesh.isVisible=true;
   refreshMfgMethodPanel();invalidateMfgDerivedEvidence('bridge edge loops');
   return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,loopACount:data.loopACount,loopBCount:data.loopBCount,resampledCount:data.resampledCount,segments:data.segments,twist:data.twist,alignmentOffset:data.alignmentOffset,quads:data.quads,sourceBoundaryLoops:data.sourceBoundaryLoops,resultBoundaryLoops:data.resultBoundaryLoops,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
+ }
+ if(op==='GEOMETRY.WELD'){
+  assertWorldForgeCommandGeometryStage();
+  const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length!==1)throw new Error('WELD применяется к одному mesh за команду.');
+  const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices(),uvs=source.getVerticesData(B.VertexBuffer.UVKind);
+  if(indices.length/3>(command.maxTriangles??250000))throw new RangeError('WELD source exceeds maxTriangles budget.');
+  const faceMaterials=new Array(indices.length/3).fill(0);
+  for(const sub of source.subMeshes||[])for(let i=Math.floor(sub.indexStart/3);i<Math.floor((sub.indexStart+sub.indexCount)/3);i++)faceMaterials[i]=sub.materialIndex||0;
+  const data=buildWeldVerticesGeometry(positions,indices,{tolerance:command.tolerance??.0001,uvs:uvs?Array.from(uvs):null,faceMaterials,preserveUVSeams:command.preserveUVSeams??true,preserveMaterialSeams:command.preserveMaterialSeams??true,maxTriangles:command.maxTriangles??250000});
+  const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · WELD',operation:'weld-by-distance'});
+  source.metadata={...(source.metadata||{}),worldForgeWeldHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;
+  resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('weld by distance');
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,sourceVertices:data.sourceVertexCount,weldedVertices:data.weldedVertices,removedDegenerateFaces:data.removedDegenerateFaces,removedDuplicateFaces:data.removedDuplicateFaces,uvPreserved:!!data.uvs,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
+ }
+ if(op==='GEOMETRY.FILL_HOLES'){
+  assertWorldForgeCommandGeometryStage();
+  const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length!==1)throw new Error('FILL_HOLES применяется к одному mesh за команду.');
+  const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices();
+  const data=buildFillBoundaryHoleGeometry(positions,indices,{boundaryLoop:command.boundaryLoop,maxTriangles:command.maxTriangles??250000,planarityTolerance:command.planarityTolerance??.001});
+  const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · FILL HOLES',operation:'fill-boundary-hole'});
+  source.metadata={...(source.metadata||{}),worldForgeFillHolesHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;
+  resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('fill boundary hole');
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,addedTriangles:data.addedTriangles,filledLoopVertices:data.filledLoopVertices,remainingBoundaryLoops:data.remainingBoundaryLoops,planarityError:data.planarityError,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
  }
  if(op==='GEOMETRY.STACK.INSPECT')return {ok:true,active:!!activeMfgLiveStack,source:activeMfgLiveSource?.name||null,modifiers:activeMfgLiveStack?.modifiers||[],previewTriangles:activeMfgLiveStack?.preview?Math.floor(activeMfgLiveStack.preview.getTotalIndices()/3):0};
  if(op==='GEOMETRY.STACK.APPLY'){assertWorldForgeCommandGeometryStage();return {ok:true,...mfgApplyLiveModifierStack()};}
