@@ -2,6 +2,12 @@ name: WorldForge GitHub Runner
 
 on:
   workflow_dispatch:
+    inputs:
+      command_json:
+        description: "Optional typed WorldForge command as JSON. Leave empty to run the existing one-stage autopilot."
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -38,4 +44,5 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
+          WORLDFORGE_COMMAND_JSON: ${{ inputs.command_json }}
         run: node scripts/worldforge-github-runner.mjs
