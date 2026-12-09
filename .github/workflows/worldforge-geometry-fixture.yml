@@ -10,6 +10,7 @@ on:
       - "engine/v2/worldforge-mfg-bridge-loops.mjs"
       - "engine/v2/worldforge-mfg-loop-cut.mjs"
       - "engine/v2/worldforge-mfg-loop-cut.test.mjs"
+      - "engine/v2/worldforge-modeling-pipeline.test.mjs"
       - "engine/v2/worldforge-mfg-topology-edit.mjs"
       - "engine/v2/worldforge-mfg-topology-edit.test.mjs"
       - "engine/v2/worldforge-mfg-components.mjs"
