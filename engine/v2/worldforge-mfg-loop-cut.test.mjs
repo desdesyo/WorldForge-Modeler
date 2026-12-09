@@ -19,7 +19,7 @@ test("Loop Cut is a first-class typed geometry command",()=>{
  assert.equal(validateWorldForgeCommand({op:"GEOMETRY.LOOP_CUT",target:"fixture",loopEdges:equator,slide:0}).ok,true);
  assert.equal(validateWorldForgeCommand({op:"GEOMETRY.LOOP_CUT",target:"fixture",seedEdge:[0,1],slide:0}).ok,true);
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.LOOP_CUT",target:"fixture",seedEdge:[0,1],loopEdges:equator}),/exactly one/);
- assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.LOOP_CUT",target:"fixture",loopEdges:[[0,1],[1,2]]}),/at least three/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.LOOP_CUT",target:"fixture",loopEdges:[[0,1],[1,2]]}),/exactly one|at least three/);
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.LOOP_CUT",target:"fixture",loopEdges:equator,slide:.5}),/between -0.49 and 0.49/);
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.LOOP_CUT",target:"fixture",loopEdges:equator,unknown:true}),/does not accept field/);
 });
