@@ -17,7 +17,7 @@ export function fingerprintAuthoringGeometry(meshes){
  for(const mesh of [...meshes].sort((x,y)=>String(x.name).localeCompare(String(y.name)))){
   if(!mesh||typeof mesh.name!=="string"||!Array.isArray(mesh.positions)||!Array.isArray(mesh.indices))throw new TypeError("Mesh fingerprint input requires name, positions and indices arrays.");
   if(mesh.positions.length%3||!mesh.positions.every(Number.isFinite)||mesh.indices.length%3||!mesh.indices.every(i=>Number.isInteger(i)&&i>=0&&i<mesh.positions.length/3))throw new TypeError("Mesh fingerprint input contains invalid geometry.");
-  vertices+=mesh.positions.length/3;triangles+=mesh.indices.length/3;feed(mesh.name);feed(mesh.positions.join(","));feed(mesh.indices.join(","));
+  vertices+=mesh.positions.length/3;triangles+=mesh.indices.length/3;feed(mesh.name);feed(mesh.positions.join(","));feed(mesh.indices.join(","));if(mesh.transform!==undefined)feed(Array.isArray(mesh.transform)?mesh.transform.join(","):JSON.stringify(mesh.transform));
  }
  return {hash:(a>>>0).toString(16).padStart(8,"0")+(b>>>0).toString(16).padStart(8,"0"),meshCount:meshes.length,vertices,triangles};
 }
