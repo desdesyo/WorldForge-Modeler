@@ -77,10 +77,12 @@ export function buildQuadricDecimateGeometry(positions,indices,{targetRatio=.5,t
    if(!candidate||cost>maxError*maxError||!canCollapse(edge,candidate,state))continue;
    if(!best||cost<best.cost)best={...edge,position:candidate,cost};
   }
-  if(!best){stopReason="feature-preservation or topology constraints";break;}
-  const a=best.a,b=best.b,pa=verts[a].p,pb=verts[b].p,edge=pb.map((v,i)=>v-pa[i]),den=edge.reduce((s,v)=>s+v*v,0),t=den>1e-20?Math.max(0,Math.min(1,best.position.reduce((s,v,i)=>s+(v-pa[i])*edge[i],0)/den)):.5;
-  verts[a].p=best.position.slice();if(verts[a].uv&&verts[b].uv)verts[a].uv=verts[a].uv.map((v,i)=>v*(1-t)+verts[b].uv[i]*t);
-  const next=[];for(const face of faces){const mapped=face.v.map(id=>id===b?a:id);if(new Set(mapped).size===3)next.push({...face,v:mapped});}faces=next;collapses++;worstError=Math.max(worstError,Math.sqrt(best.cost));
+  if(!best){stopReason="feature-preservation or topology constraints";collapses=maxCollapses;}
+  else {
+   const a=best.a,b=best.b,pa=verts[a].p,pb=verts[b].p,edge=pb.map((v,i)=>v-pa[i]),den=edge.reduce((s,v)=>s+v*v,0),t=den>1e-20?Math.max(0,Math.min(1,best.position.reduce((s,v,i)=>s+(v-pa[i])*edge[i],0)/den)):.5;
+   verts[a].p=best.position.slice();if(verts[a].uv&&verts[b].uv)verts[a].uv=verts[a].uv.map((v,i)=>v*(1-t)+verts[b].uv[i]*t);
+   const next=[];for(const face of faces){const mapped=face.v.map(id=>id===b?a:id);if(new Set(mapped).size===3)next.push({...face,v:mapped});}faces=next;collapses++;worstError=Math.max(worstError,Math.sqrt(best.cost));
+  }
  }
  const used=new Set(faces.flatMap(face=>face.v)),remap=new Map(),outPositions=[],outUvs=[];
  for(const old of [...used].sort((a,b)=>a-b)){const id=outPositions.length/3;remap.set(old,id);outPositions.push(...verts[old].p);if(uvs)outUvs.push(...verts[old].uv);}
