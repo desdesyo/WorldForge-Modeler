@@ -74,8 +74,8 @@ These are separate source specifications: Remaster is the architecture/productio
    - Validate sign consistency, watertightness where expected, feature loss, and deterministic output.
    - Do not alias this to Voxel Remesh.
 
-3. **Decimate — NOT_IMPLEMENTED as a general Modeler command**
-   - Real edge-collapse / quadric-error simplification with target triangle count or ratio.
+3. **Decimate — IMPLEMENTED_PENDING_VERIFICATION**
+   - QEM edge-collapse with target ratio/count, boundary/UV seam/material seam/sharp-edge preservation controls, face-flip/link checks, interpolated UVs, measured collapse error, typed command and isolated browser fixture; awaiting regression/browser evidence.
    - Preserve boundaries, UV/material seams, sharp features and silhouette as configurable constraints.
    - Return before/after counts, measured error and skipped/protected meshes.
    - MFG's current simplifier does not satisfy this general command by itself.
