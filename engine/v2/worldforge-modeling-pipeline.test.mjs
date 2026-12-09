@@ -197,3 +197,17 @@ test("TEC-9 reference-copy runner opens the explicit editor route, never the pic
 test("TEC-9 reference-copy runner uses the audit viewport and captures before/after profile frames",()=>{assert.ok(githubRunner.includes("width: 1600, height: 1100"));assert.ok(githubRunner.includes("&debugSilhouette=1"));assert.ok(githubRunner.includes("silhouette-before-"));assert.ok(githubRunner.includes("silhouette-after-"));});
 
 test("TEC-9 silhouette refinements preserve attachment edges with top and rear pivots",()=>{assert.ok(githubRunner.includes('pivotMode: "top"'));assert.ok(githubRunner.includes('pivotMode: "rear"'));assert.ok(githubRunner.includes("y: max.y"));assert.ok(githubRunner.includes("x: min.x"));});
+
+test("generic reference-driven authoring plan is wired to the typed command bridge and invalidated after post-QA edits",()=>{
+ const planModule=readFileSync(new URL("./worldforge-authoring-plan.mjs",import.meta.url),"utf8");
+ assert.ok(modelerHtml.includes("worldforge-authoring-plan.mjs?v=1-reference-driven-stage-runner"));
+ for(const op of ["AUTHORING.PLAN.CREATE","AUTHORING.PLAN.INSPECT","AUTHORING.STAGE.COMPLETE"])assert.ok(modelerHtml.includes("if(op==='"+op+"')"));
+ assert.ok(modelerHtml.includes("crypto.subtle.digest('SHA-256'"));
+ assert.ok(modelerHtml.includes("window.confirm(message)"));
+ assert.ok(modelerHtml.includes("captureWorldForgeAuthoringGeometry()"));
+ assert.ok(modelerHtml.includes("invalidateWorldForgeAuthoringQuality(reason)"));
+ assert.ok(planModule.includes("WORLD_FORGE_AUTHORING_STAGES"));
+ assert.ok(githubRunner.includes("fixture-reference-plan"));
+ assert.ok(githubRunner.includes("Both reference views inspected and provenance checked."));
+ assert.ok(githubRunner.includes("disposable browser fixture visual acceptance gate"));
+});
