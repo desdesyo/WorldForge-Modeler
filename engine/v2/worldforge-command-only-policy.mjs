@@ -6,6 +6,7 @@ export const WORLD_FORGE_COMMAND_ONLY_POLICY = Object.freeze({
   mutationEntryPoint: "window.worldForgeCommandCenter.execute",
   workspaceEnvelope: "run_modeler_command",
   rejectDirectSceneAccess: true,
+  qaFixtureException: "trusted-playwright-init-flag-only",
   failClosed: true
 });
 
