@@ -47,6 +47,7 @@ The following normative documents were checked against this repository's actual 
 - [Modeler–Cartographer Unified Workshop TZ](https://github.com/desdesyo/CSS-Bot-Community/blob/main/docs/MODELER_CARTOGRAPHER_UNIFIED_WORKSHOP_TZ.md) — shared geometry/sculpting, terrain, materials, texture authoring, surface painting, natural environment, shared resource library, performance and export.
 - [WorldForge Remaster TZ](https://github.com/desdesyo/CSS-Bot-Community/blob/main/docs/WORLDFORGE_REMASTER_TZ.md) — Blueprint source-of-truth, provenance/conflicts, specialized Model Author, artifact contracts, Scene Assembler, Runtime Adapter and layered QA.
 - [WorldForge ULTIMATE TZ](https://github.com/desdesyo/CSS-Bot-Community/blob/main/docs/WORLDFORGE_ULTIMATE_TZ.md) — canonical mapping of the two programs into Remaster stages 0–6.
+- [TEC-9 Modeler TZ](docs/WORLDFORGE_TEC9_MODELING_TZ.md) and [WorldForge Modeling Standard](../engine/v2/worldforge-modeling-standard.md) — world/viewmodel variants, pivots, hand-rig compatibility, topology/material fidelity, source provenance, truthful reconstruction methods and human visual acceptance.
 - [Remaster progress log](https://github.com/desdesyo/CSS-Bot-Community/blob/main/docs/WORLDFORGE_REMASTER_PROGRESS.md) and [model rework tracker](https://github.com/desdesyo/CSS-Bot-Community/blob/main/docs/WORLDFORGE_MODEL_REWORK_TRACKER.md) — implementation evidence and remaining blockers.
 
 These are separate source specifications: Remaster is the architecture/production pipeline; Unified Workshop is the shared technology program. ULTIMATE maps their requirements without merging the two specialized user interfaces. Do not create duplicate tasks for the same capability: extensions below are folded into existing roadmap entries where an equivalent task already exists.
@@ -129,34 +130,6 @@ These are separate source specifications: Remaster is the architecture/productio
 22. **Material inspector — AUDIT_REQUIRED**
     - Validate real PBR material instances, texture dimensions/color space, channel packing, missing maps and render response under neutral lighting.
 
-### P2 — Reference reconstruction and asset workflow
-
-23. **Image segmentation and contour editor — IMPLEMENTED_PARTIAL**
-    - Improve multi-region masks, preserve holes/disconnected components, edge decontamination, confidence and editable corrections; current background segmentation is not general semantic segmentation.
-24. **Multi-view reconstruction — IMPLEMENTED_PARTIAL**
-    - True COLMAP SfM + dense MVS worker contract, camera calibration/poses, registration report, dense fusion, texture projection and resumable intermediate outputs; never call visual hull/SVG extrusion photogrammetry.
-25. **Reference alignment / measurement — NOT_IMPLEMENTED as complete suite**
-    - Calibrated scale, landmarks, orthographic planes, symmetry constraints and silhouette overlays.
-26. **Asset library / dependency graph — NOT_IMPLEMENTED**
-    - Preview, content hashes, provenance/license, versions, references/dependencies, safe replace and orphan detection.
-27. **Rig / skin / animation validation — AUDIT_REQUIRED**
-    - Bone hierarchy, weights, deform checks, animation clips and GLB round-trip for skeletal assets.
-
-### P2 — Rendering, export, and automation
-
-28. **Render/visual QA suite — IMPLEMENTED_PARTIAL**
-    - Repeatable front/rear/left/right/top/bottom/oblique views, contact sheet, silhouette overlays, neutral material turntable and image-diff baselines.
-29. **GLB validator and round-trip — IMPLEMENTED_PARTIAL**
-    - Verify node hierarchy, transforms, indices, normals, UVs, materials, textures, animations, bounds and file integrity after re-import.
-30. **LOD generator and performance profiler — IMPLEMENTED_PARTIAL**
-    - Generate controlled LODs, report triangle/texture budgets, draw calls and measured frame time; profile target mobile device separately.
-31. **Command planner / agent diagnostics — IMPLEMENTED_PARTIAL**
-    - Expose available command capabilities, schema, preconditions, expected side effects, undo support, evidence requirements and explicit unsupported reasons to the agent.
-32. **Task runner / resumable execution — IMPLEMENTED_PARTIAL**
-    - Durable task states, leases, cancellation, retry policy, step evidence and safe recovery after reload.
-33. **Project snapshots / version diff — AUDIT_REQUIRED**
-    - Non-destructive snapshots, geometry/material diff, provenance and restore without touching protected masters.
-
 ### P1 — Sculpting, terrain and production contracts
 
 34. **Command-driven Sculpting — IMPLEMENTED_PARTIAL**
@@ -174,11 +147,41 @@ These are separate source specifications: Remaster is the architecture/productio
 38. **Babylon Runtime Adapter / RuntimePackage — NOT_IMPLEMENTED**
    - Convert the approved authoring coordinate frame to Babylon/runtime coordinates at one explicit boundary; package geometry, transforms, normals, UV, PBR textures/materials, collisions and dependencies without loss. Require deterministic export, import round-trip and compatibility smoke in the actual target runtime. Do not treat a GLB file or navigation JSON alone as a complete runtime package.
 
-39. **Natural environment scatter editor — IMPLEMENTED_LIMITED**
-   - Reuse existing stone/grass/litter/vegetation/trail generators. Add seeded distribution rules, density/scale/rotation variation, slope/height/material masks, exclusion zones, clustering, instancing, manual placement/erase/paint correction and editable saved scatter layers. Report placement count, draw calls and memory; avoid repetitive identical instances.
-
-40. **MFG stage orchestration and acceptance gate — IMPLEMENTED_PARTIAL**
+39. **MFG stage orchestration and acceptance gate — IMPLEMENTED_PARTIAL**
    - Enforce the complete ordered chain: reference intake → blockout → high-poly forms/detail → low-poly retopology/optimization → UV → bake → PBR → final multi-view render → GLB/runtime handoff. Each stage needs an independent immutable snapshot, evidence fingerprint, explicit blocker list, safe reopen/rollback and invalidation of downstream evidence after upstream geometry changes. Final technical acceptance and human visual approval remain separate gates.
+
+### P2 — Reference reconstruction and asset workflow
+
+23. **Image segmentation and contour editor — IMPLEMENTED_PARTIAL**
+    - Improve multi-region masks, preserve holes/disconnected components, edge decontamination, confidence and editable corrections; current background segmentation is not general semantic segmentation.
+24. **Multi-view reconstruction — IMPLEMENTED_PARTIAL**
+    - True COLMAP SfM + dense MVS worker contract, camera calibration/poses, registration report, dense fusion, texture projection and resumable intermediate outputs; never call visual hull/SVG extrusion photogrammetry.
+25. **Reference alignment / measurement — NOT_IMPLEMENTED as complete suite**
+    - Calibrated scale, landmarks, orthographic planes, symmetry constraints and silhouette overlays.
+26. **Asset library / dependency graph — NOT_IMPLEMENTED**
+    - Preview, content hashes, provenance/license, versions, references/dependencies, safe replace and orphan detection.
+27. **Rig / skin / animation validation — AUDIT_REQUIRED**
+    - Bone hierarchy, weights, deform checks, animation clips and GLB round-trip. Support paired world-model/viewmodel variants from one geometry source, with separate scale/pivot/orientation/forward-up metadata, hand-rig attachment checks, animation compatibility and no hand clipping or offsets; do not claim runtime integration when only a GLB exists.
+
+### P2 — Rendering, export, and automation
+
+28. **Render/visual QA suite — IMPLEMENTED_PARTIAL**
+    - Repeatable front/rear/left/right/top/bottom/oblique views, contact sheet, silhouette overlays, neutral material turntable and image-diff baselines.
+29. **GLB validator and round-trip — IMPLEMENTED_PARTIAL**
+    - Verify node hierarchy, transforms, indices, normals, UVs, materials, textures, animations, bounds and file integrity after re-import.
+30. **LOD generator and performance profiler — IMPLEMENTED_PARTIAL**
+    - Generate controlled LODs, report triangle/texture budgets, draw calls and measured frame time; profile target mobile device separately.
+31. **Command planner / agent diagnostics — IMPLEMENTED_PARTIAL**
+    - Expose available command capabilities, schema, preconditions, expected side effects, undo support, evidence requirements and explicit unsupported reasons to the agent.
+32. **Task runner / resumable execution — IMPLEMENTED_PARTIAL**
+    - Durable task states, leases, cancellation, retry policy, step evidence and safe recovery after reload.
+33. **Project snapshots / version diff — AUDIT_REQUIRED**
+    - Non-destructive snapshots, geometry/material diff, provenance and restore without touching protected masters.
+
+### P2 — Natural environment authoring
+
+40. **Natural environment scatter editor — IMPLEMENTED_LIMITED**
+   - Reuse existing stone/grass/litter/vegetation/trail generators. Add seeded distribution rules, density/scale/rotation variation, slope/height/material masks, exclusion zones, clustering, instancing, manual placement/erase/paint correction and editable saved scatter layers. Report placement count, draw calls and memory; avoid repetitive identical instances.
 
 ## Mandatory test matrix for every geometry algorithm
 
