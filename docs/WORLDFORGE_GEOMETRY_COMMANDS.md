@@ -66,7 +66,7 @@ Uses a sampled signed distance field and marching-tetrahedra zero-isosurface ext
 - Both incident faces use one shared clamped edge width; overlap clamping is enabled by default.
 - `segments` accepts 1–8; `profile` controls the convex strip bulge.
 - Face inset patches, segmented edge strips and explicit vertex-cap boundary loops are welded and checked for closed-manifold topology.
-- Requires a closed two-manifold source. UV0 is not transferred. The operation runs as a live, non-destructive modifier; apply or discard the stack separately.
+- Requires a closed two-manifold source. UV0 and material-submesh transfer are not implemented. The source must be a closed two-manifold. The operation runs as a live, non-destructive modifier; apply or discard the stack separately.
 
 ## GEOMETRY.DECIMATE
 
