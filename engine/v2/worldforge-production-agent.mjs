@@ -15,7 +15,8 @@ const SPECIALISTS = Object.freeze([
   { id: "gaming-monitor", label: "Игровой монитор", patterns: [/монитор|monitor|display/i] },
   { id: "car-wheel", label: "Автомобильное колесо", patterns: [/колес[оа]|wheel|шина|tire/i] },
   { id: "diamond-fork", label: "Алмазная вилка", patterns: [/вилк[а-яё]*|fork/i] },
-  { id: "ballpoint-pen", label: "Шариковая ручка", patterns: [/ручк[а-яё]*|pen/i] }
+  { id: "ballpoint-pen", label: "Шариковая ручка", patterns: [/ручк[а-яё]*|pen/i] },
+  { id: "hunting-knife", label: "Охотничий нож", patterns: [/охотнич[а-яё]*\s+нож|hunting\s+knife/i] }
 ]);
 
 const REVIEW_INTENT = /проверь|аудит|qa|качество|передай|экспорт|опубликуй|publish|audit/i;
