@@ -115,6 +115,50 @@ export function buildUniformRemeshGeometry(positions,indices,{targetEdgeLength=.
  return {positions:p,indices:ix,uvs:uv,vertexCount:p.length/3,triangleCount:ix.length/3,operation:"uniform-surface-remesh",targetEdgeLength,splitPasses,smoothing};
 }
 
+
+function assertVoxelClosedManifold(indices){
+ const edges=new Map();
+ for(let i=0;i<indices.length;i+=3){const a=indices[i],b=indices[i+1],c=indices[i+2];if(a===b||b===c||c===a)throw new Error("Voxel Remesh refuses degenerate triangles.");for(const [u,v] of [[a,b],[b,c],[c,a]]){const k=u<v?u+":"+v:v+":"+u;edges.set(k,(edges.get(k)||0)+1);}}
+ for(const uses of edges.values())if(uses!==2)throw new Error("Voxel Remesh requires a closed two-manifold source mesh.");
+}
+function voxelRayHits(y,z,tris,epsilon){
+ const hits=[];
+ for(const t of tris){const [a,b,c]=t,v0=b[1]-a[1],v1=c[1]-a[1],v2=y-a[1],v3=b[2]-a[2],v4=c[2]-a[2],v5=z-a[2],den=v0*v4-v1*v3;if(Math.abs(den)<=epsilon)continue;const u=(v2*v4-v5*v1)/den,v=(v0*v5-v2*v3)/den,w=1-u-v;if(u>=-epsilon&&v>=-epsilon&&w>=-epsilon){const x=w*a[0]+u*b[0]+v*c[0];if(Number.isFinite(x))hits.push(x);}}
+ hits.sort((a,b)=>a-b);const unique=[];for(const x of hits)if(!unique.length||Math.abs(x-unique[unique.length-1])>epsilon*8)unique.push(x);return unique;
+}
+const VOXEL_FACES=[
+ {n:[-1,0,0],c:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]},{n:[1,0,0],c:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]},
+ {n:[0,-1,0],c:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]},{n:[0,1,0],c:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]]},
+ {n:[0,0,-1],c:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]},{n:[0,0,1],c:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]}
+];
+/** Binary occupancy remesh. Blocky voxel boundary extraction, not SDF/marching cubes. UV0 is lost. */
+export function buildVoxelRemeshGeometry(positions,indices,{voxelSize=.05,maxVoxels=250000,maxTriangles=250000,maxRayTests=25000000}={}){
+ validate(positions,indices);
+ if(!finite(voxelSize)||voxelSize<=0)throw new RangeError("voxelSize must be a positive finite distance.");
+ if(!Number.isInteger(maxVoxels)||maxVoxels<8||maxVoxels>2000000)throw new RangeError("maxVoxels must be 8..2000000.");
+ if(!Number.isInteger(maxTriangles)||maxTriangles<12||maxTriangles>1000000)throw new RangeError("maxTriangles must be 12..1000000.");
+ if(!Number.isInteger(maxRayTests)||maxRayTests<1||maxRayTests>100000000)throw new RangeError("maxRayTests must be 1..100000000.");
+ assertVoxelClosedManifold(indices);
+ const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity],tris=[];
+ for(let i=0;i<positions.length;i+=3)for(let k=0;k<3;k++){const v=Number(positions[i+k]);min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v);}
+ for(let i=0;i<indices.length;i+=3){const t=[indices[i],indices[i+1],indices[i+2]].map(id=>[Number(positions[id*3]),Number(positions[id*3+1]),Number(positions[id*3+2])]);const ab=t[1].map((v,k)=>v-t[0][k]),ac=t[2].map((v,k)=>v-t[0][k]),n=[ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]];if(Math.hypot(...n)<1e-12)throw new Error("Voxel Remesh refuses degenerate triangles.");tris.push(t);}
+ const origin=min.map(v=>v-voxelSize),dims=min.map((v,k)=>Math.max(1,Math.ceil((max[k]-v)/voxelSize)+2)),cellCount=dims[0]*dims[1]*dims[2];
+ if(!Number.isSafeInteger(cellCount)||cellCount>maxVoxels)throw new RangeError("Voxel Remesh grid exceeds maxVoxels ("+cellCount+" > "+maxVoxels+"). Increase voxelSize or budget.");
+ const rayTests=dims[1]*dims[2]*4*tris.length;if(!Number.isSafeInteger(rayTests)||rayTests>maxRayTests)throw new RangeError("Voxel Remesh ray-test budget exceeded ("+rayTests+" > "+maxRayTests+"). Increase voxelSize or maxRayTests.");
+ const counts=new Uint8Array(cellCount),at=(x,y,z)=>(z*dims[1]+y)*dims[0]+x,epsilon=voxelSize*1e-8;
+ // Four offset scanlines per voxel row; each ray contributes inside samples to 2x2x2 occupancy.
+ for(let z=0;z<dims[2];z++)for(let y=0;y<dims[1];y++)for(let sy=0;sy<2;sy++)for(let sz=0;sz<2;sz++){
+  const hits=voxelRayHits(origin[1]+(y+(sy+.5)/2)*voxelSize,origin[2]+(z+(sz+.5)/2)*voxelSize,tris,epsilon);
+  for(let h=0;h+1<hits.length;h+=2){const left=hits[h],right=hits[h+1];if(right-left<=epsilon)continue;for(let x=0;x<dims[0];x++)for(let sx=0;sx<2;sx++){const px=origin[0]+(x+(sx+.5)/2)*voxelSize;if(px>left+epsilon&&px<right-epsilon){const id=at(x,y,z);if(counts[id]<8)counts[id]++;}}}
+ }
+ const occupied=new Uint8Array(cellCount);let occupiedVoxels=0;for(let i=0;i<cellCount;i++)if(counts[i]>=4){occupied[i]=1;occupiedVoxels++;}
+ if(!occupiedVoxels)throw new Error("Voxel Remesh produced an empty occupancy grid; source may be open, too thin or below voxel resolution.");
+ const out={positions:[],indices:[]},vertexMap=new Map(),vertex=(x,y,z)=>{const k=x+","+y+","+z;if(vertexMap.has(k))return vertexMap.get(k);const id=out.positions.length/3;out.positions.push(origin[0]+x*voxelSize,origin[1]+y*voxelSize,origin[2]+z*voxelSize);vertexMap.set(k,id);return id;};
+ const has=(x,y,z)=>x>=0&&y>=0&&z>=0&&x<dims[0]&&y<dims[1]&&z<dims[2]&&occupied[at(x,y,z)]===1;
+ for(let z=0;z<dims[2];z++)for(let y=0;y<dims[1];y++)for(let x=0;x<dims[0];x++){if(!has(x,y,z))continue;for(const face of VOXEL_FACES){const n=face.n;if(has(x+n[0],y+n[1],z+n[2]))continue;const q=face.c.map(c=>vertex(x+c[0],y+c[1],z+c[2]));out.indices.push(q[0],q[1],q[2],q[0],q[2],q[3]);if(out.indices.length/3>maxTriangles)throw new RangeError("Voxel Remesh output exceeds maxTriangles ("+maxTriangles+").");}}
+ const vertexCount=out.positions.length/3,triangleCount=out.indices.length/3;
+ return {...out,uvs:null,vertexCount,triangleCount,operation:"voxel-remesh",voxelSize,occupiedVoxels,grid:{x:dims[0],y:dims[1],z:dims[2]},sampling:"2x2x2-majority",backend:"worldforge-binary-voxel-boundary"};
+}
 export function createMfgGeometryResult(B,scene,source,data,{name,operation,materialSource=source,parent=source?.parent||null,copyTransform=true}={}){
  if(!B?.Mesh||!B?.VertexData||!scene)throw new TypeError("Babylon scene is required.");
  const mesh=new B.Mesh(name||((source?.name||"mesh")+" · "+operation),scene),vd=new B.VertexData();vd.positions=data.positions;vd.indices=data.indices;
