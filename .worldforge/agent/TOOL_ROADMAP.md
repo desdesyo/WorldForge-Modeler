@@ -88,8 +88,8 @@ These are separate source specifications: Remaster is the architecture/productio
 
 ### P1 — Essential editable mesh modeling
 
-5. **Bevel — IMPLEMENTED_PENDING_VERIFICATION**
-   - Rebuilt bevel offsets each selected edge into both incident face planes with one shared overlap-clamped width; supports selected vertex-index edge pairs, 1–8 segments, profile bulge, explicit vertex-cap boundary loops and closed-manifold output checks. UV0 is not transferred. Unit tests pass 339/339; isolated browser command evidence is pending.
+5. **Bevel — IMPLEMENTED_LIMITED**
+   - Shared-edge offset bevel with auto hard-feature selection (skips coplanar triangulation diagonals), explicit selected vertex-index edge pairs, 1–8 segments, profile bulge and overlap clamping. Face patches, segmented edge strips and vertex caps are welded and closed-manifold checked. Verified in isolated browser as a live modifier: 108 triangles at 3 segments, no page errors; 340/340 tests pass. Remaining limitation: UV0/material-submesh transfer is not implemented; source must be closed two-manifold.
 6. **Extrude / Inset — AUDIT_REQUIRED**
    - Face/region extrusion and inset with normals, offset, boundary and self-intersection handling.
 7. **Bridge Edge Loops — NOT_IMPLEMENTED unless source audit proves otherwise**
@@ -103,7 +103,7 @@ These are separate source specifications: Remaster is the architecture/productio
 11. **Loop Cut / Edge Slide — NOT_IMPLEMENTED unless source audit proves otherwise**
     - Insert support loops and slide them with topology validation.
 12. **Non-destructive modifier stack — IMPLEMENTED_PARTIAL**
-    - A live stack already supports rounding, mirror, array, subdivision and region deformation with preview/apply/discard/reorder. Add missing solidify/weighted normals/decimate and richer bevel controls; persist modifier parameters in project data and prove deterministic reload, per-modifier disable and rollback.
+    - A live stack already supports rounding, mirror, array, subdivision and region deformation with preview/apply/discard/reorder. Add missing solidify/weighted normals/Decimate integration; preserve UV/material submeshes for Bevel and other modifiers; persist modifier parameters in project data and prove deterministic reload, per-modifier disable and rollback.
 13. **Undo / Redo and operation history — AUDIT_REQUIRED**
     - Transactional command history with before/after state, rollback on failure, redo invalidation after divergent edits.
 
