@@ -47,9 +47,9 @@
     {
       "id": "bevel",
       "priority": "P1",
-      "status": "IMPLEMENTED_LIMITED",
+      "status": "IMPLEMENTED_PENDING_VERIFICATION",
       "name": "Geometric Bevel",
-      "acceptance": "Existing GEOMETRY.BEVEL/live rounding creates real bevel geometry, but production acceptance still requires selected-edge behavior, overlap clamping, segment/profile controls, UV/material preservation and isolated browser evidence."
+      "acceptance": "Rebuilt bevel kernel offsets selected edge strips into both incident face planes with a shared clamped width; supports selected vertex-index edge pairs, 1..8 segments, profile bulge and explicit vertex-cap boundary loops. Live modifier command now passes these parameters. Unit topology tests and isolated browser fixture pending."
     },
     {
       "id": "extrude-inset",
