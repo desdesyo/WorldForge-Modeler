@@ -64,6 +64,7 @@ export const WORLDFORGE_PART_CATALOG=Object.freeze({
 
 export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"model.inspect",command:"MODEL.INSPECT",label:"Осмотреть модель",category:"inspection",template:{op:"MODEL.INSPECT"},description:"Сводка сцены, мешей, размеров, компонентов и материалов."},
+ {id:"model.root.scale",command:"MODEL.ROOT.SCALE",label:"Масштабировать модель целиком",category:"transform",template:{op:"MODEL.ROOT.SCALE",scale:{x:1,y:1,z:1},mode:"absolute"},description:"Равномерно или по осям масштабировать корневой узел целиком, сохраняя взаимное расположение и локальную геометрию всех деталей."},
  {id:"autopilot.inspect",command:"AUTOPILOT.INSPECT",label:"Проверить автопилот",category:"workflow",template:{op:"AUTOPILOT.INSPECT"},description:"Прочитать текущий этап MFG, подтверждённые проверки, оставшиеся этапы и разрешённое действие без изменения модели."},
  {id:"autopilot.run-current-stage",command:"AUTOPILOT.RUN_CURRENT_STAGE",label:"Выполнить текущий этап",category:"workflow",template:{op:"AUTOPILOT.RUN_CURRENT_STAGE"},description:"Выполнить только действие текущего разрешённого этапа и подтвердить его свидетельство; остановиться при ошибке или отсутствии подтверждения."},
  {id:"mfg.reference.import",command:"MFG.REFERENCE.IMPORT",label:"Добавить фото в MFG Workbench",category:"references",template:{op:"MFG.REFERENCE.IMPORT",viewId:"tec9-original-left"},description:"Импортировать один из двух проверенных фоторакурсов TEC-9 в локальную библиотеку MFG Workbench; принимает только фиксированные источники."},
@@ -104,6 +105,7 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
 
 export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "MODEL.INSPECT":{status:"implemented",mutates:false},
+ "MODEL.ROOT.SCALE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "AUTOPILOT.INSPECT":{status:"implemented",mutates:false},
  "AUTOPILOT.RUN_CURRENT_STAGE":{status:"implemented",mutates:true,stage:"current-only"},
  "MFG.REFERENCE.IMPORT":{status:"implemented",mutates:true,stage:"references"},
@@ -157,6 +159,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(!cap)throw new RangeError("Неизвестная команда "+op+". Получи список из commandCenter.help().");
  const fields={
   "MODEL.INSPECT":[],
+  "MODEL.ROOT.SCALE":["scale","mode"],
   "AUTOPILOT.INSPECT":[],
   "AUTOPILOT.RUN_CURRENT_STAGE":[],
   "MFG.REFERENCE.IMPORT":["viewId"],
@@ -198,6 +201,10 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(unknown.length)throw new TypeError(op+" does not accept field(s): "+unknown.join(", ")+".");
 
  if(cap.status!=="implemented")throw new Error(op+" заблокирована: "+cap.reason);
+ if(op==="MODEL.ROOT.SCALE"){
+  if(!plain(command.scale)||!["x","y","z"].every(axis=>finite(command.scale[axis])&&command.scale[axis]>0))throw new TypeError("MODEL.ROOT.SCALE requires positive finite x/y/z scale values.");
+  if(command.mode!==undefined&&!["absolute","relative"].includes(command.mode))throw new TypeError("MODEL.ROOT.SCALE mode must be absolute or relative.");
+ }
  if(op==="MFG.REFERENCE.IMPORT"&&!["tec9-original-left","tec9-original-right"].includes(command.viewId))throw new RangeError("MFG.REFERENCE.IMPORT accepts only the two verified TEC-9 reference views.");
  if(op==="REFERENCE.ANALYZE"){
   const required=["tec9-original-left","tec9-original-right"];
