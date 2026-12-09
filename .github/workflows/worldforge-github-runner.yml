@@ -46,3 +46,11 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
           WORLDFORGE_COMMAND_JSON: ${{ inputs.command_json }}
         run: node scripts/worldforge-github-runner.mjs
+      - name: Upload command render capture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldforge-command-render
+          path: artifacts/worldforge-command/
+          if-no-files-found: ignore
+          retention-days: 7
