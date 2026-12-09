@@ -140,7 +140,7 @@ import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
-import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=29-seed-edge-loop-cut";
+import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=30-typed-create-mesh";
 
 const $=id=>document.getElementById(id),trace=$('trace'),ctx=trace.getContext('2d'),status=$('status'),B=window.BABYLON;
 let worldForgeLearningStorePromise=null,worldForgeFeedbackCache=[];
@@ -1630,6 +1630,28 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   }
   const args={operation:({ 'GEOMETRY.BEVEL':'rounding','GEOMETRY.SUBDIVIDE':'subdivision','GEOMETRY.MIRROR':'mirror','GEOMETRY.ARRAY':'array','GEOMETRY.DEFORM':'deform'})[op],...modifierCommand};
   const result=mfgAddLiveModifierOperation(args);return {...result,command:op,target:targets[0].name};
+ }
+ if(op==='GEOMETRY.CREATE_MESH'){
+  assertWorldForgeCommandGeometryStage();
+  const vertexCount=command.positions.length/3,triangleCount=command.indices.length/3;
+  const parent=command.groupId?(scene.getTransformNodeByName("WF_GROUP:"+command.groupId)||(()=>{throw new Error("Spatial group not found: "+command.groupId)})()):activeModelRoot;
+  const mesh=new B.Mesh(command.name,scene),data=new B.VertexData();
+  data.positions=command.positions.slice();data.indices=command.indices.slice();
+  const normals=[];B.VertexData.ComputeNormals(data.positions,data.indices,normals);data.normals=normals;
+  if(command.uvs)data.uvs=command.uvs.slice();
+  if(command.colors)data.colors=command.colors.slice();
+  data.applyToMesh(mesh,true);mesh.parent=parent;
+  const pbr=new B.PBRMaterial(command.name+" · authored PBR",scene),material=command.material||{};
+  if(material.color)pbr.albedoColor=B.Color3.FromHexString(material.color);
+  pbr.roughness=Number.isFinite(material.roughness)?material.roughness:.65;
+  pbr.metallic=Number.isFinite(material.metallic)?material.metallic:.2;
+  mesh.material=pbr;mesh.isPickable=true;
+  const position=command.position||{x:0,y:0,z:0},rotation=command.rotationDeg||{x:0,y:0,z:0};
+  mesh.position.set(position.x,position.y,position.z);
+  mesh.rotation.set(rotation.x*Math.PI/180,rotation.y*Math.PI/180,rotation.z*Math.PI/180);
+  mesh.metadata={...(mesh.metadata||{}),worldForge:{role:"authored-geometry",stage:"primary-forms",createdBy:"typed-command-center",groupId:command.groupId||"root",command:"GEOMETRY.CREATE_MESH"}};
+  refreshMfgMethodPanel();invalidateMfgDerivedEvidence("typed mesh creation");
+  return {ok:true,modelId:activeModelId,command:op,name:mesh.name,meshId:mesh.uniqueId,vertices:vertexCount,triangles:triangleCount,uv0:!!command.uvs,vertexColors:!!command.colors,parent:parent.name,createdThrough:"typed-command-center"};
  }
  if(op==='GEOMETRY.BOOLEAN'){
   assertWorldForgeCommandGeometryStage();
