@@ -1,0 +1,41 @@
+name: WorldForge Geometry Fixture
+on:
+  push:
+    branches: [main]
+    paths:
+      - "engine/v2/worldforge-csg-remesh.mjs"
+      - "engine/v2/worldforge-reference.html"
+      - "engine/v2/worldforge-command-database.mjs"
+      - "scripts/worldforge-github-runner.mjs"
+      - ".github/workflows/worldforge-geometry-fixture.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  geometry-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser automation
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run four real commands on isolated test model
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          WORLDFORGE_TEST_FIXTURE: "true"
+        run: node scripts/worldforge-github-runner.mjs
+      - name: Upload fixture report and render
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldforge-geometry-fixture
+          path: artifacts/worldforge-geometry-fixture/
+          if-no-files-found: warn
+          retention-days: 14
