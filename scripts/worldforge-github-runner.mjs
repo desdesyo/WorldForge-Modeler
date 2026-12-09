@@ -175,7 +175,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
       [0,1,4, 1,2,4, 2,3,4, 3,0,4],
       {x:-1.6,y:-1.6,z:1.6});
     const tetraPositions=[0,0,0, 1,0,0, 0,1,0, 0,0,1],tetraIndices=[0,2,1,0,1,3,0,3,2,1,2,3];
-    createCustom("WF_TEST_COMPONENTS",[...tetraPositions,...tetraPositions.map((v,i)=>v+(i%3===0?3:0))],[...tetraIndices,...tetraIndices.map(i=>i+4)],{x:0,y:0,z:0});
+    createCustom("WF_TEST_COMPONENTS",[...tetraPositions,...tetraPositions.map((v,i)=>v+(i%3===0?3:0))],[...tetraIndices,...tetraIndices.map(i=>i+4)],{x:0,y:0,z:0});\n    createCustom("WF_TEST_LOOP_CUT",tetraPositions,tetraIndices,{x:0,y:1.6,z:1.6});
     create("WF_TEST_SPLIT",{x:1.6,y:1.6,z:1.6});
     createCustom("WF_TEST_JOIN_A",tetraPositions,tetraIndices,{x:0,y:0,z:0});
     createCustom("WF_TEST_JOIN_B",tetraPositions.map((v,i)=>v+(i%3===0?2:0)),tetraIndices,{x:0,y:0,z:0});
@@ -198,7 +198,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
   if (active?.id !== "worldforge-geometry-test-fixture") throw new Error("Isolated geometry fixture did not become the active model.");
   const names = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspect().meshes.map(mesh => mesh.name));
-  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE","WF_TEST_QUAD","WF_TEST_BEVEL","WF_TEST_EXTRUDE","WF_TEST_INSET","WF_TEST_BRIDGE","WF_TEST_WELD","WF_TEST_FILL","WF_TEST_COMPONENTS","WF_TEST_SPLIT","WF_TEST_JOIN_A","WF_TEST_JOIN_B"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
+  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE","WF_TEST_QUAD","WF_TEST_BEVEL","WF_TEST_EXTRUDE","WF_TEST_INSET","WF_TEST_BRIDGE","WF_TEST_WELD","WF_TEST_FILL","WF_TEST_COMPONENTS","WF_TEST_LOOP_CUT","WF_TEST_SPLIT","WF_TEST_JOIN_A","WF_TEST_JOIN_B"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
 
   await page.evaluate(() => { const panel=document.getElementById("modelMaterialPanel"); if(panel)panel.open=true; document.getElementById("createModelMaterial")?.click(); });
   await page.waitForFunction(() => /Можно рисовать|Материал не создан/.test(document.getElementById("modelMaterialStatus")?.textContent || ""), null, { timeout: 60000 });
@@ -273,7 +273,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
       {op:"GEOMETRY.BEVEL",passed:true,target:bevel.target,modifierId:bevel.id,segments:3,profile:.5,triangles:bevel.triangles,live:true},
       {op:"GEOMETRY.EXTRUDE",passed:true,source:extrude.source,resultMesh:extrude.resultMesh,vertices:extrude.vertices,triangles:extrude.triangles,selectedFaces:extrude.selectedFaces,boundaryEdges:extrude.boundaryEdges,distance:extrude.distance,closedManifold:extrude.topology.isClosedManifold},
       {op:"GEOMETRY.INSET",passed:true,source:inset.source,resultMesh:inset.resultMesh,vertices:inset.vertices,triangles:inset.triangles,faceIndex:inset.faceIndex,width:inset.width,requestedWidth:inset.requestedWidth,clamped:inset.clamped,closedManifold:inset.topology.isClosedManifold},
-      {op:"GEOMETRY.BRIDGE_LOOPS",passed:true,source:bridge.source,resultMesh:bridge.resultMesh,vertices:bridge.vertices,triangles:bridge.triangles,loopACount:bridge.loopACount,loopBCount:bridge.loopBCount,resampledCount:bridge.resampledCount,segments:bridge.segments,twist:bridge.twist,alignmentOffset:bridge.alignmentOffset,quads:bridge.quads,sourceBoundaryLoops:bridge.sourceBoundaryLoops,resultBoundaryLoops:bridge.resultBoundaryLoops,closedManifold:bridge.topology.isClosedManifold},
+      {op:"GEOMETRY.BRIDGE_LOOPS",passed:true,source:bridge.source,resultMesh:bridge.resultMesh,vertices:bridge.vertices,triangles:bridge.triangles,loopACount:bridge.loopACount,loopBCount:bridge.loopBCount,resampledCount:bridge.resampledCount,segments:bridge.segments,twist:bridge.twist,alignmentOffset:bridge.alignmentOffset,quads:bridge.quads,sourceBoundaryLoops:bridge.sourceBoundaryLoops,resultBoundaryLoops:bridge.resultBoundaryLoops,closedManifold:bridge.topology.isClosedManifold},\n      {op:"GEOMETRY.LOOP_CUT",passed:true,source:loopCut.source,resultMesh:loopCut.resultMesh,vertices:loopCut.vertices,triangles:loopCut.triangles,seedEdge:loopSeed,cutEdgeCount:loopCut.cutEdgeCount,automaticLoop:loopCut.automaticLoop,slide:loopCut.slide,closedManifold:loopCut.topology.isClosedManifold,sourcesPreserved:loopCut.sourcesPreserved},
       {op:"MATERIAL.TEXTURE",passed:true,channel:texture.channel,uv:texture.uv,material:texture.material},
       {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount}
     ],
@@ -281,11 +281,11 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     pageErrors:[...pageErrors],r4Modified:false,mainCheckpointWritten:false
   };
   if (visualQA.viewCount !== 14) throw new Error("Visual QA must capture all fourteen required views.");
-  if (report.commands.length !== 17) throw new Error("Geometry fixture evidence must contain all seventeen executed commands.");
+  if (report.commands.length !== 18) throw new Error("Geometry fixture evidence must contain all eighteen executed commands.");
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
-  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"seventeen-command isolated geometry fixture"},commandResult:report},pageErrors});
-  console.log("Isolated seventeen-command geometry fixture passed; no R4 checkpoint was written.");
+  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"eighteen-command isolated geometry fixture"},commandResult:report},pageErrors});
+  console.log("Isolated eighteen-command geometry fixture passed; no R4 checkpoint was written.");
 }
 
 async function runDirectModelerCommand({ page, before, profile, pageErrors, commandJson }) {
