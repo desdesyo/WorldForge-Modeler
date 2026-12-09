@@ -14,7 +14,7 @@
     "Do not claim a tool exists from UI labels, templates, mocks, or docs alone",
     "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA"
   ],
-  "next": "components",
+  "next": "loop-cut",
   "priorities": [
     {
       "id": "voxel-remesh",
@@ -82,8 +82,9 @@
     {
       "id": "components",
       "priority": "P1",
-      "status": "AUDIT_REQUIRED",
-      "name": "Separate / Join / Split Components"
+      "status": "IMPLEMENTED_LIMITED",
+      "name": "Separate / Join / Split Components",
+      "acceptance": "PASS at same SHA e576a9fa: typed GEOMETRY.SEPARATE extracts index-connected components; GEOMETRY.SPLIT separates explicit triangle faceIndices and retains remainder; GEOMETRY.JOIN accepts an explicit targets array or named group and merges meshes with identical parent/transform. UV0/normals/colors and material-group indices are preserved where present; source meshes remain hidden. Isolated browser fixture: 2 connected components (4 triangles each), selected/remainder split 1/11 faces, 2-mesh join (8 triangles); 356/356 regression tests; 17-command browser fixture, no page errors, R4 unchanged and main checkpoint untouched. Limits: index connectivity only (unwelded coincident vertices remain separate), identical transforms required for Join, triangle mesh only."
     },
     {
       "id": "loop-cut",
