@@ -84,7 +84,10 @@ try {
   const before = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
   console.log("Pinned WorldForge automation profile:", JSON.stringify(profile));
   console.log("Autopilot before:", JSON.stringify({ currentStage: before.currentStage, completed: before.completed, total: before.total, pendingChecks: before.pendingChecks?.map(x => x.id) }));
-  if (process.env.WORLDFORGE_RUN_MODE === "tec9-reference-copy") {
+  const commandJson = (process.env.WORLDFORGE_COMMAND_JSON || "").trim();
+  if (commandJson) {
+    await runDirectModelerCommand({ page, before, profile, pageErrors, commandJson });
+  } else if (process.env.WORLDFORGE_RUN_MODE === "tec9-reference-copy") {
     await runTec9ReferenceCopy({ page, context, pageErrors, before, profile });
   } else {
     const cycle = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.runAutomationStage());
@@ -125,6 +128,60 @@ try {
   await new Promise(resolve => server.close(resolve));
 }
 
+
+async function runDirectModelerCommand({ page, before, profile, pageErrors, commandJson }) {
+  if (commandJson.length > 32768) throw new Error("Command JSON exceeds the 32 KB safety limit.");
+  let command;
+  try { command = JSON.parse(commandJson); }
+  catch (error) { throw new Error("WORLDFORGE_COMMAND_JSON is not valid JSON: " + error.message); }
+  if (!command || typeof command !== "object" || Array.isArray(command) || typeof command.op !== "string") {
+    throw new Error("A command must be a JSON object with a string op.");
+  }
+  const audit = await page.evaluate(value => {
+    const center = window.worldForgeCommandCenter;
+    if (!center?.execute || !center?.help) throw new Error("WorldForge Command Center is unavailable.");
+    const capabilities = center.help().capabilities || {};
+    const inspect = item => {
+      if (!item || typeof item !== "object" || Array.isArray(item) || typeof item.op !== "string") {
+        throw new Error("Every command must be a typed command object with op.");
+      }
+      const capability = capabilities[item.op];
+      if (!capability || capability.status !== "implemented") {
+        throw new Error("Command is not marked implemented by the modeler: " + item.op);
+      }
+      if (item.op === "BATCH.RUN") {
+        if (!Array.isArray(item.commands) || !item.commands.length || item.commands.length > 50) {
+          throw new Error("BATCH.RUN requires 1–50 validated child commands.");
+        }
+        return item.commands.some(inspect);
+      }
+      return capability.mutates === true;
+    };
+    return { mutates: inspect(value), schema: center.schema, version: center.version };
+  }, command);
+  console.log("Direct modeler command:", JSON.stringify({ op: command.op, mutates: audit.mutates, schema: audit.schema, version: audit.version }));
+  const result = await page.evaluate(async value => window.worldForgeCommandCenter.execute(value), command);
+  if (result?.ok === false) throw new Error("Modeler rejected command: " + JSON.stringify(result));
+  if (!audit.mutates) {
+    await writeSummary({ status: "command-readonly-passed", before, result: { completedStage: { action: command.op }, payload: result }, command, pageErrors });
+    console.log("Read-only command completed; no model files were changed.");
+    return;
+  }
+  const model = await page.evaluate(async () => {
+    const workspace = window.__WORLDFORGE_WORKSPACE__;
+    const glb = await workspace.exportGLBBase64();
+    const checkpoint = await workspace.exportMfgCheckpoint();
+    return { glb, checkpoint, metadata: workspace.getRemoteStateMetadata() };
+  });
+  if (model.checkpoint.modelId !== profile.projectId || !model.glb?.base64) {
+    throw new Error("Command export does not match the protected TEC-9 R4 project; checkpoint was not saved.");
+  }
+  const after = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
+  const wrappedResult = { completedStage: { action: "COMMAND:" + command.op }, commandResult: result };
+  await persistMainCheckpoint({ model, before, after, result: wrappedResult, pageErrors });
+  await writeSummary({ status: "command-saved-to-main", before, after, result: wrappedResult, command, pageErrors });
+  console.log("Verified modeler command saved as a new protected R4 checkpoint on MAIN.");
+}
 
 async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile }) {
   await mkdir(artifactDir, { recursive: true });
