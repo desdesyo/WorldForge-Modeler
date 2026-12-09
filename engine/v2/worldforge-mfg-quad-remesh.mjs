@@ -41,8 +41,9 @@ function edgeCrossing(a,b,values,positions,gradients){
 }
 function solveCellQef(intersections,min,max,cellSize,preserveSharpFeatures,featureAngleDeg){
  const mass=[0,0,0];for(const h of intersections)for(let k=0;k<3;k++)mass[k]+=h.p[k]/intersections.length;
+ const threshold=Math.cos(featureAngleDeg*Math.PI/180);let hasFeature=false;for(let i=0;i<intersections.length;i++)for(let j=i+1;j<intersections.length;j++)if(dot(intersections[i].n,intersections[j].n)<threshold)hasFeature=true;
  let planes=intersections;
- if(!preserveSharpFeatures&&intersections.length>1){const avg=[0,0,0];for(const h of intersections)for(let k=0;k<3;k++)avg[k]+=h.n[k]/intersections.length;const l=Math.hypot(...avg);if(l>1e-12){for(let k=0;k<3;k++)avg[k]/=l;planes=intersections.map(h=>({p:h.p,n:avg}));}}
+ if(!preserveSharpFeatures||!hasFeature){const avg=[0,0,0];for(const h of intersections)for(let k=0;k<3;k++)avg[k]+=h.n[k]/intersections.length;const l=Math.hypot(...avg);if(l>1e-12){for(let k=0;k<3;k++)avg[k]/=l;planes=[{p:mass,n:avg}];}}
  const A=[[0,0,0],[0,0,0],[0,0,0]],b=[0,0,0],lambda=1e-6;
  for(const h of planes){const d=dot(h.n,h.p);for(let r=0;r<3;r++){b[r]+=h.n[r]*d;for(let c=0;c<3;c++)A[r][c]+=h.n[r]*h.n[c];}}
  for(let k=0;k<3;k++){A[k][k]+=lambda;b[k]+=lambda*mass[k];}
