@@ -214,6 +214,8 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     return result;
   };
   await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
+  const created = await execute({ op:"GEOMETRY.CREATE_MESH", name:"WF_TEST_TYPED_CREATE", positions:[0,0,0, .4,0,0, 0,.3,0], indices:[0,1,2], uvs:[0,0,1,0,0,1], colors:[.2,.8,.1,1, 1,.4,.05,1, .2,.8,.1,1], material:{color:"#d4d7dc",roughness:.5,metallic:.3}, position:{x:0,y:.6,z:0} });
+  if (created.vertices !== 3 || created.triangles !== 1 || !created.uv0 || !created.vertexColors || created.createdThrough !== "typed-command-center") throw new Error("Typed mesh creation fixture failed: " + JSON.stringify(created));
   const weld = await execute({ op:"GEOMETRY.WELD", target:"WF_TEST_WELD", tolerance:.0001, preserveUVSeams:true, preserveMaterialSeams:true, maxTriangles:50000 });
   if (weld.weldedVertices !== 1 || !weld.topology?.isClosedManifold) throw new Error("Weld fixture failed vertex/topology checks: " + JSON.stringify(weld));
   const fillHoles = await execute({ op:"GEOMETRY.FILL_HOLES", target:"WF_TEST_FILL", boundaryLoop:[0,1,2,3], planarityTolerance:.001, maxTriangles:50000 });
