@@ -20,6 +20,8 @@ const SPECIALISTS = Object.freeze([
 
 const REVIEW_INTENT = /проверь|аудит|qa|качество|передай|экспорт|опубликуй|publish|audit/i;
 const IMAGE_INTENT = /фото|фотограф|изображен|референс|картинк|photo|image|reference/i;
+const CREATE_INTENT = /создай|сделай|смоделируй|построй|изготовь|моделируй|create|make|model|build/i;
+const COMMAND_ONLY_BLOCK_REASON = "WORLD_FORGE_COMMAND_ONLY: создание через авторский генератор заблокировано. Нужен пошаговый план из типизированных команд WorldForge; если нужной команды нет, остановись и сообщи о неподдерживаемой операции. Запрещено подменять командный мост прямым Babylon.js, процедурным генератором или ручной геометрией.";
 function requestedMfgGeometryOperation(prompt) {
   const text = String(prompt || "");
   if (/clear.*variant|очисти.*вариант|отмени.*вариант/i.test(text)) return { operation: "clear" };
@@ -61,6 +63,9 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, activeMod
     return { status: "ready", route: "mfg-geometry-operation", method: "reversible-" + geometryOperation.operation, specialist: { id: targetModelId, label: targetModelId }, plan };
   }
   if (p90Request) {
+    if (CREATE_INTENT.test(request)) {
+      return { status: "blocked", route: "command-only-required", method: "none", reason: COMMAND_ONLY_BLOCK_REASON, specialist: { id: "p90", label: "P90" }, plan: [] };
+    }
     return {
       status: "ready",
       route: "create-authored-specialist",
@@ -134,23 +139,14 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, activeMod
   }
 
   const specialist = matches[0];
-  const CREATE_INTENT = /создай|сделай|смоделируй|построй|изготовь|моделируй|create|make|model|build/i;
   if (CREATE_INTENT.test(request)) {
     return {
-      status: "ready",
-      route: "create-authored-specialist",
-      method: "authored-generator-with-mfg-gates",
+      status: "blocked",
+      route: "command-only-required",
+      method: "none",
+      reason: COMMAND_ONLY_BLOCK_REASON,
       specialist: { id: specialist.id, label: specialist.label },
-      plan: [
-        { tool: "inspect_workspace", arguments: {} },
-        { tool: "select_authored_specialist", arguments: { modelId: specialist.id } },
-        { tool: "audit_current_model", arguments: {} },
-        ...mfgExecutionSteps(specialist.id),
-        { tool: "audit_mfg_pipeline", arguments: {} },
-        { tool: "publish_current_model", arguments: {} },
-        { tool: "audit_mfg_final", arguments: {} },
-        { tool: "accept_artifact", arguments: {} }
-      ]
+      plan: []
     };
   }
   const OPEN_PRESET_INTENT = /открой|покажи|загрузи|выбери|отобрази|open|show|load|preview/i;
