@@ -186,3 +186,18 @@ test("automatic TEC-9 silhouette check is a typed two-profile stage command",()=
 });
 
 test("root-scale command validates positive axis values and an explicit mode",()=>{assert.equal(validateWorldForgeCommand({op:"MODEL.ROOT.SCALE",scale:{x:.67,y:.67,z:.67},mode:"relative"}).ok,true);assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MODEL.ROOT.SCALE"].stage[0],"blockout");assert.throws(()=>validateWorldForgeCommand({op:"MODEL.ROOT.SCALE",scale:{x:0,y:1,z:1}}),/positive finite/);assert.throws(()=>validateWorldForgeCommand({op:"MODEL.ROOT.SCALE",scale:{x:1,y:1,z:1},mode:"world"}),/mode must be/);});
+
+test("texture painting and render inspection are exposed as implemented command capabilities",()=>{
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MATERIAL.TEXTURE"].status,"implemented");
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["MATERIAL.TEXTURE"].mutates,true);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["INSPECT.RENDER"].status,"implemented");
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["INSPECT.RENDER"].mutates,false);
+ assert.equal(validateWorldForgeCommand({op:"INSPECT.RENDER"}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"MATERIAL.TEXTURE",uv:{x:.5,y:.5},channel:"albedo",color:"#aabbcc",radius:16,opacity:.8}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"MATERIAL.TEXTURE",uv:{x:.2,y:.8},channel:"roughness",value:.6}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"MATERIAL.TEXTURE",uv:{x:.5,y:.5},channel:"mask",hide:true}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"MATERIAL.TEXTURE",uv:{x:1.2,y:.5}}),/uv.*0..1/);
+ assert.throws(()=>validateWorldForgeCommand({op:"MATERIAL.TEXTURE",uv:{x:.5,y:.5},channel:"emissive"}),/channel must be/);
+ assert.throws(()=>validateWorldForgeCommand({op:"MATERIAL.TEXTURE",uv:{x:.5,y:.5},channel:"metallic",value:2}),/value must be 0..1/);
+ assert.throws(()=>validateWorldForgeCommand({op:"MATERIAL.TEXTURE",uv:{x:.5,y:.5},radius:300}),/radius must be/);
+});
