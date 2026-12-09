@@ -39,7 +39,23 @@ Example:
 
 **Scope:** this backend is a refinement-based uniform surface remesher. It increases local tessellation where edges are too long; it does not currently collapse short edges, decimate polygons, or perform a voxel/SDF remesh. Use the term “uniform surface refinement remesh” when describing its current behavior.
 
-## Five-command isolated browser fixture
+
+## GEOMETRY.SDF_REMESH
+
+Uses a sampled signed distance field and marching-tetrahedra zero-isosurface extraction. This is a separate algorithm from binary Voxel Remesh.
+
+```json
+{"op":"GEOMETRY.SDF_REMESH","target":"closed-solid","cellSize":0.05,"bandWidth":4,"maxSamples":250000,"maxTriangles":250000}
+```
+
+- Requires a closed two-manifold indexed triangle mesh; open/non-manifold input is rejected.
+- Distance magnitude is the nearest point-to-triangle distance; sign is determined by closed-solid scanline parity.
+- The narrow band is clamped by `bandWidth × cellSize`; `maxSamples`, `maxDistanceTests`, `maxRayTests` and `maxTriangles` bound work and output.
+- Marching tetrahedra extracts a zero isosurface with shared edge vertices; output is smoother than binary voxel boundary extraction but remains resolution-dependent.
+- Creates a separate result and hides (does not delete) the source. UV0 is not preserved; source material and transform are inherited.
+- This command must not be reported as Voxel Remesh or the reverse.
+
+## Six-command isolated browser fixture
 
 Workflow: .github/workflows/worldforge-geometry-fixture.yml
 
