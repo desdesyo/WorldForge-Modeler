@@ -17,7 +17,6 @@
     "Enforce runtime command-only guard on every project: all external model mutations must use run_modeler_command and typed command validation; direct workspace/scene/generator mutations fail with WORLD_FORGE_COMMAND_ONLY",
     "If a required modeling operation has no typed command handler, stop and report the missing command; never substitute direct Babylon.js geometry or a custom generator"
   ],
-  "next": "loop-cut-interactive-picking",
   "priorities": [
     {
       "id": "voxel-remesh",
@@ -89,12 +88,12 @@
       "name": "Separate / Join / Split Components",
       "acceptance": "PASS at same SHA e576a9fa: typed GEOMETRY.SEPARATE extracts index-connected components; GEOMETRY.SPLIT separates explicit triangle faceIndices and retains remainder; GEOMETRY.JOIN accepts an explicit targets array or named group and merges meshes with identical parent/transform. UV0/normals/colors and material-group indices are preserved where present; source meshes remain hidden. Isolated browser fixture: 2 connected components (4 triangles each), selected/remainder split 1/11 faces, 2-mesh join (8 triangles); 356/356 regression tests; 17-command browser fixture, no page errors, R4 unchanged and main checkpoint untouched. Limits: index connectivity only (unwelded coincident vertices remain separate), identical transforms required for Join, triangle mesh only."
     },
-{
-        "id": "typed-mesh-creation",
-        "priority": "P1",
-        "status": "IMPLEMENTED_LIMITED",
-        "name": "Typed Authored Mesh Creation",
-        "acceptance": "Typed GEOMETRY.CREATE_MESH command validates finite xyz/index buffers, triangle indices, optional UV0/RGBA vertex colors, PBR material and transforms; strict 20,000-vertex / 40,000-triangle budgets; creates a separately named component only inside the command-center handler. Regression tests cover valid payloads, malformed indices/UV/colors/materials, unknown fields and budgets. Remaining: command-plan receipts, reference provenance and staged authoring orchestration are not implemented."
+    {
+      "id": "typed-mesh-creation",
+      "priority": "P1",
+      "status": "IMPLEMENTED_LIMITED",
+      "name": "Typed Authored Mesh Creation",
+      "acceptance": "Typed GEOMETRY.CREATE_MESH command validates finite xyz/index buffers, triangle indices, optional UV0/RGBA vertex colors, PBR material and transforms; strict 20,000-vertex / 40,000-triangle budgets; creates a separately named component only inside the command-center handler. Regression tests cover valid payloads, malformed indices/UV/colors/materials, unknown fields and budgets. Remaining: command-plan receipts, reference provenance and staged authoring orchestration are not implemented."
     },
     {
       "id": "loop-cut",
