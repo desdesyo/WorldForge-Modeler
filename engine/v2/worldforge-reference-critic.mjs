@@ -27,20 +27,17 @@ export function flipImageDataHorizontal(imageData){
   }
   return {width,height,data:flipped};
 }
-function cropForegroundMask(source,{ignoreStartFraction=0,ignoreEndFraction=0}={}){
-  if(!source?.bounds||(!ignoreStartFraction&&!ignoreEndFraction))return source;
+function cropNormalizedMask(mask,size,{ignoreStartFraction=0,ignoreEndFraction=0}={}){
   const startFraction=clamp(ignoreStartFraction,0,.8),endFraction=clamp(ignoreEndFraction,0,.8);
   if(startFraction+endFraction>=.9)throw new RangeError("Слишком большая исключённая область силуэта.");
-  const {width,height,bounds}=source,mask=new Uint8Array(source.mask);
-  const minX=bounds.minX,maxX=bounds.maxX,span=maxX-minX;
-  const keepStart=minX+Math.floor(span*startFraction),keepEnd=maxX-Math.floor(span*endFraction);
-  let left=width,top=height,right=-1,bottom=-1,count=0;
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const index=y*width+x;
-    if(x<keepStart||x>=keepEnd){mask[index]=0;continue;}
-    if(mask[index]){count++;left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}
-  }
-  return {...source,mask,foregroundPixels:count,bounds:count?{minX:left,minY:top,maxX:right+1,maxY:bottom+1}:null};
+  if(!startFraction&&!endFraction)return mask;
+  let minX=size,minY=size,maxX=-1,maxY=-1;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(mask[y*size+x]){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+  if(maxX<0)return mask;
+  const keepStart=minX+Math.floor((maxX-minX+1)*startFraction),keepEnd=maxX+1-Math.floor((maxX-minX+1)*endFraction);
+  const cropped=new Uint8Array(mask);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(x<keepStart||x>=keepEnd)cropped[y*size+x]=0;
+  return cropped;
 }
 export function normalizeMask(source,size=192){
   if(!source?.bounds) throw new Error("На изображении не найден объект на контрастном фоне.");
@@ -56,12 +53,12 @@ export function normalizeMask(source,size=192){
 }
 export function compareReferenceFrames(referenceImageData,renderImageData,{size=192,threshold=34,flipReferenceX=false,ignoreStartFraction=0,ignoreEndFraction=0}={}){
   const orientedReference=flipReferenceX?flipImageDataHorizontal(referenceImageData):referenceImageData;
-  const referenceForeground=cropForegroundMask(extractForegroundMask(orientedReference,{threshold}),{ignoreStartFraction,ignoreEndFraction});
+  const referenceForeground=extractForegroundMask(orientedReference,{threshold});
   if(!referenceForeground.bounds)throw new Error("Референс: объект не найден на контрастном фоне ("+referenceImageData.width+"×"+referenceImageData.height+", foreground "+referenceForeground.foregroundPixels+").");
-  const renderForeground=cropForegroundMask(extractForegroundMask(renderImageData,{threshold}),{ignoreStartFraction,ignoreEndFraction});
+  const renderForeground=extractForegroundMask(renderImageData,{threshold});
   if(!renderForeground.bounds)throw new Error("Кадр модели: объект не найден на контрастном фоне ("+renderImageData.width+"×"+renderImageData.height+", foreground "+renderForeground.foregroundPixels+").");
-  const a=normalizeMask(referenceForeground,size);
-  const b=normalizeMask(renderForeground,size);
+  const a=cropNormalizedMask(normalizeMask(referenceForeground,size),size,{ignoreStartFraction,ignoreEndFraction});
+  const b=cropNormalizedMask(normalizeMask(renderForeground,size),size,{ignoreStartFraction,ignoreEndFraction});
   let intersection=0,union=0,refOnly=0,renderOnly=0;
   for(let i=0;i<a.length;i++){const av=a[i]>0,bv=b[i]>0;if(av&&bv)intersection++;if(av||bv)union++;if(av&&!bv)refOnly++;if(bv&&!av)renderOnly++;}
   const iou=union?intersection/union:0;
