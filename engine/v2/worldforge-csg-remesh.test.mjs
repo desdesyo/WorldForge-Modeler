@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildBooleanGeometry,buildUniformRemeshGeometry} from "./worldforge-csg-remesh.mjs";
+import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry} from "./worldforge-csg-remesh.mjs";
 import {inspectMfgTopology} from "./worldforge-mfg-topology.mjs";
 
 function box(x0=0,x1=1,y0=0,y1=1,z0=0,z1=1){
@@ -35,4 +35,19 @@ test("uniform remesh validates quality and triangle budgets",()=>{
  assert.throws(()=>buildUniformRemeshGeometry(source.positions,source.indices,{targetEdgeLength:0}),/positive/);
  assert.throws(()=>buildUniformRemeshGeometry(source.positions,source.indices,{targetEdgeLength:.1,iterations:7}),/1..6/);
  assert.throws(()=>buildUniformRemeshGeometry(source.positions,source.indices,{targetEdgeLength:.1,iterations:6,maxTriangles:20}),/triangle budget/);
+});
+
+test("Voxel Remesh voxelizes a closed solid and extracts a closed blocky boundary",()=>{
+ const source=box(),out=buildVoxelRemeshGeometry(source.positions,source.indices,{voxelSize:.2,maxVoxels:10000});
+ const topology=inspectMfgTopology(out),volume=signedVolume(out);
+ assert.ok(out.occupiedVoxels>0);assert.ok(out.triangleCount>12);assert.equal(topology.isClosedManifold,true,JSON.stringify(topology));
+ assert.ok(Math.abs(volume-1)<.25,"voxel volume="+volume);assert.equal(out.uvs,null);assert.equal(out.operation,"voxel-remesh");
+});
+test("Voxel Remesh is deterministic and refuses open, invalid and over-budget sources",()=>{
+ const source=box(),a=buildVoxelRemeshGeometry(source.positions,source.indices,{voxelSize:.25}),b=buildVoxelRemeshGeometry(source.positions,source.indices,{voxelSize:.25});
+ assert.deepEqual(a.positions,b.positions);assert.deepEqual(a.indices,b.indices);
+ assert.throws(()=>buildVoxelRemeshGeometry([0,0,0,1,0,0,0,1,0],[0,1,2]),/closed two-manifold/i);
+ assert.throws(()=>buildVoxelRemeshGeometry(source.positions,source.indices,{voxelSize:0}),/positive/i);
+ assert.throws(()=>buildVoxelRemeshGeometry(source.positions,source.indices,{voxelSize:.001,maxVoxels:100}),/maxVoxels/i);
+ assert.throws(()=>buildVoxelRemeshGeometry(source.positions,source.indices,{voxelSize:.1,maxRayTests:1}),/ray-test budget/i);
 });
