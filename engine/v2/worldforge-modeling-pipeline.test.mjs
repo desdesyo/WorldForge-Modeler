@@ -201,7 +201,7 @@ test("TEC-9 silhouette refinements preserve attachment edges with top and rear p
 test("generic reference-driven authoring plan is wired to the typed command bridge and invalidated after post-QA edits",()=>{
  const planModule=readFileSync(new URL("./worldforge-authoring-plan.mjs",import.meta.url),"utf8");
  assert.ok(modelerHtml.includes("worldforge-authoring-plan.mjs?v=1-reference-driven-stage-runner"));
- for(const op of ["AUTHORING.PLAN.CREATE","AUTHORING.PLAN.INSPECT","AUTHORING.STAGE.COMPLETE"])assert.ok(modelerHtml.includes("if(op==='"+op+"')"));
+ for(const op of ["AUTHORING.REFERENCES.LIST","AUTHORING.PLAN.CREATE","AUTHORING.PLAN.INSPECT","AUTHORING.STAGE.COMPLETE"])assert.ok(modelerHtml.includes("if(op==='"+op+"')"));
  assert.ok(modelerHtml.includes("crypto.subtle.digest"));
  assert.ok(modelerHtml.includes("window.confirm(message)"));
  assert.ok(modelerHtml.includes("captureWorldForgeAuthoringGeometry()"));
