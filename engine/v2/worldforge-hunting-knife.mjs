@@ -18,9 +18,11 @@ export function buildHuntingKnifeBladeGeometry() {
 }
 export function buildHuntingKnifeWrapGeometry({turns=7.25,steps=520,width=.092,radius=.067,yMin=-.43,yMax=.225}={}) {
   if(!finite(turns)||turns<2||turns>16||!Number.isInteger(steps)||steps<80||steps>2000||!finite(width)||width<=0||!finite(radius)||radius<=0||!finite(yMin)||!finite(yMax)||yMax<=yMin)throw new RangeError("Hunting knife wrap parameters are invalid.");
-  const across=8,positions=[],colors=[],uvs=[],indices=[];
+  const across=12,positions=[],colors=[],uvs=[],indices=[];
+  const handleProfile=[[-.53,.038],[-.49,.052],[-.40,.061],[-.25,.064],[-.08,.071],[.08,.067],[.19,.057],[.25,.049]];
+  const radiusAt=y=>{for(let k=1;k<handleProfile.length;k++){const p=handleProfile[k-1],q=handleProfile[k];if(y<=q[0]){const t=clamp((y-p[0])/(q[0]-p[0]),0,1);return p[1]+(q[1]-p[1])*t;}}return handleProfile.at(-1)[1];};
   for(let i=0;i<=steps;i++){const t=i/steps,angle=t*turns*Math.PI*2,y=yMin+(yMax-yMin)*t,taper=.94+.06*Math.sin(Math.PI*t);
-    for(let j=0;j<=across;j++){const u=j/across,side=(u-.5)*width*taper,a=angle+side/(radius*taper),r=radius+Math.cos(a*turns*.11)*.0018;
+    for(let j=0;j<=across;j++){const u=j/across,side=(u-.5)*width*taper,baseRadius=radiusAt(y)+.006,a=angle+side/(baseRadius*taper),r=baseRadius+Math.cos(a*turns*.11)*.0012;
       positions.push(Math.cos(a)*r,y+Math.sin(a)*.0015,Math.sin(a)*r);
       const weave=(i%4===0?-.035:0)+(j%2===0?.018:-.018),lime=[.57,.79,.19],orange=[1,.31,.075];
       colors.push(clamp(lime[0]*(1-t)+orange[0]*t+weave,0,1),clamp(lime[1]*(1-t)+orange[1]*t+weave*.45,0,1),clamp(lime[2]*(1-t)+orange[2]*t+weave*.22,0,1),1);
