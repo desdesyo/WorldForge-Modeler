@@ -47,8 +47,9 @@
     {
       "id": "bevel",
       "priority": "P1",
-      "status": "AUDIT_REQUIRED",
-      "name": "Geometric Bevel"
+      "status": "IMPLEMENTED_LIMITED",
+      "name": "Geometric Bevel",
+      "acceptance": "Existing GEOMETRY.BEVEL/live rounding creates real bevel geometry, but production acceptance still requires selected-edge behavior, overlap clamping, segment/profile controls, UV/material preservation and isolated browser evidence."
     },
     {
       "id": "extrude-inset",
@@ -89,8 +90,9 @@
     {
       "id": "modifier-stack",
       "priority": "P1",
-      "status": "NOT_IMPLEMENTED",
-      "name": "Non-destructive Modifier Stack"
+      "status": "PARTIAL",
+      "name": "Non-destructive Modifier Stack",
+      "acceptance": "Live stack currently supports rounding, mirror, array, subdivision and region deformation with preview/apply/discard/reorder. Add solidify, weighted normals and decimate; persist parameters and prove deterministic reload, disable and rollback."
     },
     {
       "id": "undo-redo",
@@ -102,7 +104,8 @@
       "id": "topology-audit",
       "priority": "P1",
       "status": "PARTIAL",
-      "name": "Full Topology Inspector"
+      "name": "Full Topology Inspector",
+      "acceptance": "Extend current topology audit to winding consistency, boundary-loop classification, shell thickness, connected components, coincident vertices, self-intersections and per-component diagnostics."
     },
     {
       "id": "normals",
@@ -114,7 +117,8 @@
       "id": "mesh-repair",
       "priority": "P1",
       "status": "PARTIAL",
-      "name": "Safe Mesh Repair"
+      "name": "Safe Mesh Repair",
+      "acceptance": "Repair only explicitly selected defects with preview diff, source preservation, rebuilt/removed-face report and failure atomicity; include repair provenance and rollback."
     },
     {
       "id": "collision-thickness",
@@ -125,26 +129,30 @@
     {
       "id": "uv-unwrap",
       "priority": "P1",
-      "status": "NOT_IMPLEMENTED",
-      "name": "Production UV Unwrap"
+      "status": "IMPLEMENTED_LIMITED",
+      "name": "Production UV Unwrap",
+      "acceptance": "A six-chart triangle atlas exists. Add production seams, angle-based/conformal unwrap with editable charts, distortion metrics, overlap detection, packing, padding and texel-density controls; current atlas is not a full production unwrap."
     },
     {
       "id": "uv-pack",
       "priority": "P1",
       "status": "PARTIAL",
-      "name": "UV Pack and Validation"
+      "name": "UV Pack and Validation",
+      "acceptance": "Complete island-level overlap, padding, orientation, texel-density, multi-tile validation and deterministic packing; current UV0 range/degenerate checks are insufficient."
     },
     {
       "id": "pbr-paint",
       "priority": "P1",
       "status": "PARTIAL",
-      "name": "Layered PBR Texture Painting"
+      "name": "PBR Paint and Texture Workshop",
+      "acceptance": "Build on existing procedural presets, ORM/Normal generation, UV painting, layer/mask stack and material persistence. Complete true 3D projection, independent channel layers, brush/stamp/procedural tools, seamless texture generation/validation, tiling, preview and persistent undo/redo."
     },
     {
       "id": "bake-suite",
       "priority": "P1",
       "status": "PARTIAL",
-      "name": "Normal/AO and Extended Bake Suite"
+      "name": "Normal/AO and Extended Bake Suite",
+      "acceptance": "Real tangent-space Normal and geometric AO plus Base Color/ORM/curvature/thickness where supported; cage/ray-distance controls, pixel-level validation, provenance and target-renderer preview."
     },
     {
       "id": "material-inspector",
@@ -156,25 +164,29 @@
       "id": "segmentation",
       "priority": "P2",
       "status": "PARTIAL",
-      "name": "Image Segmentation and Contour Editing"
+      "name": "Image Segmentation and Contour Editing",
+      "acceptance": "Improve multi-region masks, preserve holes/disconnected components, edge decontamination, confidence and editable corrections; current background segmentation is not general semantic segmentation."
     },
     {
       "id": "sfm-mvs",
       "priority": "P2",
       "status": "PARTIAL",
-      "name": "COLMAP SfM + Dense MVS Worker"
+      "name": "COLMAP SfM + Dense MVS Worker",
+      "acceptance": "Implement true COLMAP SfM + dense MVS worker contract, camera calibration/poses, registration and reprojection reports, dense fusion, texture projection and resumable intermediate outputs; visual hull is not photogrammetry."
     },
     {
       "id": "reference-alignment",
       "priority": "P2",
-      "status": "NOT_IMPLEMENTED",
-      "name": "Reference Alignment and Measurement"
+      "status": "PARTIAL",
+      "name": "Blueprint Engine and Reference Alignment",
+      "acceptance": "General versioned BlueprintDocument with multi-sheet source intake, calibrated scale/axes/landmarks, provenance/confidence, explicit conflicts and approval/revision history; preserve existing reference alignment/silhouette tools. Never invent unknown dimensions."
     },
     {
       "id": "asset-library",
       "priority": "P2",
-      "status": "NOT_IMPLEMENTED",
-      "name": "Asset Library and Dependency Graph"
+      "status": "PARTIAL",
+      "name": "Asset Library and Dependency Graph",
+      "acceptance": "Extend existing IndexedDB material/reference/project stores into one shared model/material/texture/brush/mask/preset library with preview, hashes, provenance/license, immutable versions, dependency graph, pinned versions, safe replace and orphan detection."
     },
     {
       "id": "rig-validation",
@@ -186,25 +198,29 @@
       "id": "visual-qa",
       "priority": "P2",
       "status": "PARTIAL",
-      "name": "Multi-view Render and Visual QA"
+      "name": "Multi-view Render and Visual QA",
+      "acceptance": "Repeatable multi-view/contact-sheet/silhouette/image-diff QA plus human visual approval tied to active geometry fingerprint; invalidate approval after geometry changes and separate technical, visual and runtime acceptance."
     },
     {
       "id": "glb-roundtrip",
       "priority": "P2",
       "status": "PARTIAL",
-      "name": "GLB Validator and Round-trip"
+      "name": "GLB Validator and Round-trip",
+      "acceptance": "Validate hierarchy, transforms, indices, normals, UVs, materials, textures, animations, bounds and file integrity; extend to full RuntimePackage/collision/dependency/coordinate conversion and target-runtime round-trip."
     },
     {
       "id": "lod-profiler",
       "priority": "P2",
       "status": "PARTIAL",
-      "name": "LOD Generator and Performance Profiler"
+      "name": "LOD Generator and Performance Profiler",
+      "acceptance": "Controlled LODs, triangle/texture budgets, draw calls and measured frame time; add spatial chunking, instancing, culling-friendly layout, texture cache/compression, async workers, memory budgets, cancellation/recovery and explicit quality profiles. Measure physical target mobile separately."
     },
     {
       "id": "agent-diagnostics",
       "priority": "P2",
       "status": "PARTIAL",
-      "name": "Agent Capability Discovery and Diagnostics"
+      "name": "Agent Capability Discovery and Diagnostics",
+      "acceptance": "Expose callable command capabilities, schemas, preconditions, side effects, undo/evidence and unsupported reasons, including sculpting, terrain, Blueprint, artifact contracts, assembly and runtime handoff; do not expose UI-only helpers as commands."
     },
     {
       "id": "task-runner",
@@ -217,6 +233,55 @@
       "priority": "P2",
       "status": "AUDIT_REQUIRED",
       "name": "Project Snapshots and Version Diff"
+    },
+    {
+      "id": "sculpting-commands",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "name": "Command-driven Sculpting",
+      "acceptance": "Expose existing surface/terrain brush algorithms through typed commands with begin/move/commit/cancel stroke lifecycle, brush modes/falloff, symmetry/masks, protected boundaries, deterministic interpolation, per-stroke undo/redo and topology-safe rollback."
+    },
+    {
+      "id": "terrain-authoring",
+      "priority": "P1",
+      "status": "LIMITED",
+      "name": "Terrain and Continuous-volume Authoring",
+      "acceptance": "Editable chunked heightfield and continuous terrain surfaces, local sculpting, slope/height constraints, cliffs/ravines and volumetric caves/overhangs where needed; preserve neighboring chunks and coordinate contracts."
+    },
+    {
+      "id": "artifact-contracts",
+      "priority": "P1",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Versioned Author Artifact Contracts",
+      "acceptance": "Validated ModelAsset/MaterialAsset and compatible Terrain/Structure artifacts with source/provenance, units, coordinate frame, bounds, dimensions, pivot, orientation, collision metadata, dependencies, metrics and QA status; legacy-compatible serialization round-trip."
+    },
+    {
+      "id": "scene-assembler",
+      "priority": "P1",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Blueprint-driven Scene Assembler",
+      "acceptance": "Compose validated artifacts at exact Blueprint coordinates; validate anchors, joints, contacts, clearances, overlaps, collisions and seams; retain provenance/version IDs and rebuild only changed dependencies. Spatial validation alone does not count."
+    },
+    {
+      "id": "runtime-adapter",
+      "priority": "P1",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Babylon Runtime Adapter and RuntimePackage",
+      "acceptance": "Convert authoring coordinates at one explicit boundary and package geometry, transforms, normals, UVs, PBR materials/textures, collisions and dependencies; deterministic export plus target-runtime round-trip."
+    },
+    {
+      "id": "natural-scatter",
+      "priority": "P2",
+      "status": "LIMITED",
+      "name": "Natural Environment Scatter Editor",
+      "acceptance": "Seeded placement/distribution using existing natural generators; density/scale/rotation variation, slope/height/material masks, exclusion zones, clustering, instancing, manual placement/erase/paint correction and editable saved scatter layers."
+    },
+    {
+      "id": "mfg-stage-runner",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "name": "MFG Stage Orchestration and Acceptance",
+      "acceptance": "Enforce reference → blockout → high-poly → low-poly → UV → bake → PBR → final multi-view → runtime handoff; immutable stage snapshots, evidence fingerprints, blockers, safe reopen/rollback and downstream evidence invalidation; separate technical and human visual approval."
     }
   ],
   "done_definition": [
@@ -227,5 +292,22 @@
     "PNG and JSON evidence carrying the fixture/model ID",
     "All checks on the same commit SHA",
     "Documentation of behavior and limitations"
+  ],
+  "sources": [
+    {
+      "repository": "desdesyo/CSS-Bot-Community",
+      "path": "docs/MODELER_CARTOGRAPHER_UNIFIED_WORKSHOP_TZ.md",
+      "scope": "shared geometry/sculpting, terrain, materials, texture workshop, surface painting, natural environment, shared library, performance and export"
+    },
+    {
+      "repository": "desdesyo/CSS-Bot-Community",
+      "path": "docs/WORLDFORGE_REMASTER_TZ.md",
+      "scope": "Blueprint, provenance, Model Author, artifact contracts, Scene Assembler, Runtime Adapter and layered QA"
+    },
+    {
+      "repository": "desdesyo/CSS-Bot-Community",
+      "path": "docs/WORLDFORGE_ULTIMATE_TZ.md",
+      "scope": "deduplicated stage mapping for Remaster and Unified Workshop"
+    }
   ]
 }
