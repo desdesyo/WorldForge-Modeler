@@ -28,7 +28,7 @@ test("Fill Holes caps an explicitly selected planar boundary and closes a tetrah
  assert.equal(out.addedTriangles,1);
  assert.equal(out.remainingBoundaryLoops,0);
  assert.equal(inspectMfgTopology(out).isClosedManifold,true);
- const rotated=buildFillBoundaryHoleGeometry(p,ix,{boundaryLoop:[2,3,0,1]});
+ const rotated=buildFillBoundaryHoleGeometry(p,ix,{boundaryLoop:[2,3,0]});
  assert.equal(inspectMfgTopology(rotated).isClosedManifold,true);
 });
 test("Fill Holes refuses unknown, non-planar and non-manifold loops",()=>{
