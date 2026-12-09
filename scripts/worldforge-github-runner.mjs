@@ -204,12 +204,12 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   await page.locator("#view").screenshot({ path: path.join(artifactDir, "model-before.png") });
 
   const operations = [
-    { target: "tec9.magazine", vector: { x: .82, y: .68, z: .90 } },
-    { target: "tec9.magazine-floorplate", vector: { x: .82, y: .90, z: .90 } },
-    { target: "tec9.grip", vector: { x: .82, y: .80, z: .90 } },
-    { target: "tec9.lower", vector: { x: .98, y: .90, z: .95 } },
-    { target: "tec9.receiver", vector: { x: 1, y: .90, z: .95 } },
-    { target: "tec9.shroud", vector: { x: .98, y: .90, z: .90 } }
+    { target: "tec9.magazine", vector: { x: .90, y: .68, z: .90 }, pivotMode: "top" },
+    { target: "tec9.magazine-floorplate", vector: { x: .90, y: .90, z: .90 }, pivotMode: "top" },
+    { target: "tec9.grip", vector: { x: .90, y: .80, z: .90 }, pivotMode: "top" },
+    { target: "tec9.lower", vector: { x: .98, y: .90, z: .95 }, pivotMode: "top" },
+    { target: "tec9.receiver", vector: { x: 1, y: .90, z: .95 }, pivotMode: "top" },
+    { target: "tec9.shroud", vector: { x: .98, y: .90, z: .90 }, pivotMode: "rear" }
   ];
 
   const applied = [], bevelWarnings = [];
@@ -218,7 +218,7 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
     if (!component?.localBounds) throw new Error("Reference-copy target has no local geometry bounds: " + operation.target);
     const modelBounds = component.localBounds, min = modelBounds.min, max = modelBounds.max, pad = .001;
     const region = { shape: "box", min: { x: min.x - pad, y: min.y - pad, z: min.z - pad }, max: { x: max.x + pad, y: max.y + pad, z: max.z + pad } };
-    const pivot = { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 };
+    const pivot = operation.pivotMode === "top" ? { x: (min.x + max.x) / 2, y: max.y, z: (min.z + max.z) / 2 } : operation.pivotMode === "rear" ? { x: min.x, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 } : { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 };
     const deform = await execute({ op: "GEOMETRY.DEFORM", target: operation.target, space: "local", deformMode: "scale", region, vector: operation.vector, pivot, falloff: 0 });
     let bevel = null;
     if (operation.bevel) {
