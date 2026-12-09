@@ -169,3 +169,10 @@ Add a capability only when its operation, parameter validation, rollback behavio
 The preserved project `tec9-r4-authored-independent-v2` was opened through the direct bridge in read-only mode. The command system resolved 26 existing semantic components and 8 named assembly groups. The bindings and aliases are stored in that project's metadata; the GLB geometry was not rewritten during this setup.
 
 The catalog deliberately reports three expected-but-unbound components: a separate barrel mesh, a separate bolt mesh and a separate magazine-well mesh. They are not falsely aliased to the front shroud, receiver or magazine. `PART.CATALOG` returns the active model coordinate frame, bound part count and `missingExpectedParts` list.
+
+
+## Weld and Fill Holes
+
+- `GEOMETRY.WELD` merges vertices within a positive model-space tolerance using a spatial hash and deterministic union-find. UV seams and material seams are protected by default. Degenerate faces created by welding are removed and counted; duplicate triangles are removed. Source mesh remains preserved/hidden and a separate result is created.
+- `GEOMETRY.FILL_HOLES` requires an explicit detected boundary loop. The current cap strategy is planar polygon ear clipping; a scale-relative planarity tolerance rejects warped boundaries instead of creating a misleading flat cap. Only the selected loop is filled; other open loops remain reported.
+- Both commands enforce triangle budgets, validate arguments through the typed database, create a separate result mesh, and report topology. They do not silently repair unselected holes.
