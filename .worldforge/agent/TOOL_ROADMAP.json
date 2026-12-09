@@ -1,0 +1,231 @@
+{
+  "schema": "worldforge.agent-tool-roadmap/v1",
+  "visibility": "agent-internal-not-in-modeler-ui",
+  "updated": "2026-12-09",
+  "protected": [
+    "TEC-9 R4 master",
+    "accepted R4 history and assets"
+  ],
+  "execution_rules": [
+    "Read this roadmap at the start of every task",
+    "Use WorldForge command bridge for model edits",
+    "Never edit generated model files or GLB buffers directly",
+    "Use disposable fixture models for tool tests",
+    "Do not claim a tool exists from UI labels, templates, mocks, or docs alone",
+    "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA"
+  ],
+  "next": "voxel-remesh",
+  "priorities": [
+    {
+      "id": "voxel-remesh",
+      "priority": "P0",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Voxel Remesh",
+      "acceptance": "Real voxelization and surface extraction; distinct from edge refinement; isolated browser fixture."
+    },
+    {
+      "id": "sdf-remesh",
+      "priority": "P0",
+      "status": "NOT_IMPLEMENTED",
+      "name": "SDF Remesh",
+      "acceptance": "Signed distance field plus isosurface extraction; independent algorithm and tests."
+    },
+    {
+      "id": "decimate",
+      "priority": "P0",
+      "status": "NOT_IMPLEMENTED",
+      "name": "General Decimate command",
+      "acceptance": "Quadric edge-collapse with target ratio/count, feature/UV/material preservation and measured error."
+    },
+    {
+      "id": "quad-remesh",
+      "priority": "P0",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Quad Remesh / Retopology",
+      "acceptance": "Quad-dominant topology with density and feature controls."
+    },
+    {
+      "id": "bevel",
+      "priority": "P1",
+      "status": "AUDIT_REQUIRED",
+      "name": "Geometric Bevel"
+    },
+    {
+      "id": "extrude-inset",
+      "priority": "P1",
+      "status": "AUDIT_REQUIRED",
+      "name": "Face Extrude and Inset"
+    },
+    {
+      "id": "bridge-loops",
+      "priority": "P1",
+      "status": "AUDIT_REQUIRED",
+      "name": "Bridge Edge Loops"
+    },
+    {
+      "id": "weld-merge",
+      "priority": "P1",
+      "status": "AUDIT_REQUIRED",
+      "name": "Weld / Merge by Distance"
+    },
+    {
+      "id": "fill-holes",
+      "priority": "P1",
+      "status": "AUDIT_REQUIRED",
+      "name": "Fill Holes / Cap"
+    },
+    {
+      "id": "components",
+      "priority": "P1",
+      "status": "AUDIT_REQUIRED",
+      "name": "Separate / Join / Split Components"
+    },
+    {
+      "id": "loop-cut",
+      "priority": "P1",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Loop Cut / Edge Slide"
+    },
+    {
+      "id": "modifier-stack",
+      "priority": "P1",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Non-destructive Modifier Stack"
+    },
+    {
+      "id": "undo-redo",
+      "priority": "P1",
+      "status": "AUDIT_REQUIRED",
+      "name": "Transactional Undo / Redo"
+    },
+    {
+      "id": "topology-audit",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "name": "Full Topology Inspector"
+    },
+    {
+      "id": "normals",
+      "priority": "P1",
+      "status": "AUDIT_REQUIRED",
+      "name": "Normals and Sharp Edge Tools"
+    },
+    {
+      "id": "mesh-repair",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "name": "Safe Mesh Repair"
+    },
+    {
+      "id": "collision-thickness",
+      "priority": "P1",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Collision and Thickness Validation"
+    },
+    {
+      "id": "uv-unwrap",
+      "priority": "P1",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Production UV Unwrap"
+    },
+    {
+      "id": "uv-pack",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "name": "UV Pack and Validation"
+    },
+    {
+      "id": "pbr-paint",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "name": "Layered PBR Texture Painting"
+    },
+    {
+      "id": "bake-suite",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "name": "Normal/AO and Extended Bake Suite"
+    },
+    {
+      "id": "material-inspector",
+      "priority": "P1",
+      "status": "AUDIT_REQUIRED",
+      "name": "Material Inspector"
+    },
+    {
+      "id": "segmentation",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "Image Segmentation and Contour Editing"
+    },
+    {
+      "id": "sfm-mvs",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "COLMAP SfM + Dense MVS Worker"
+    },
+    {
+      "id": "reference-alignment",
+      "priority": "P2",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Reference Alignment and Measurement"
+    },
+    {
+      "id": "asset-library",
+      "priority": "P2",
+      "status": "NOT_IMPLEMENTED",
+      "name": "Asset Library and Dependency Graph"
+    },
+    {
+      "id": "rig-validation",
+      "priority": "P2",
+      "status": "AUDIT_REQUIRED",
+      "name": "Rig/Skin/Animation Validation"
+    },
+    {
+      "id": "visual-qa",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "Multi-view Render and Visual QA"
+    },
+    {
+      "id": "glb-roundtrip",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "GLB Validator and Round-trip"
+    },
+    {
+      "id": "lod-profiler",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "LOD Generator and Performance Profiler"
+    },
+    {
+      "id": "agent-diagnostics",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "Agent Capability Discovery and Diagnostics"
+    },
+    {
+      "id": "task-runner",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "name": "Resumable Task Runner"
+    },
+    {
+      "id": "snapshots-diff",
+      "priority": "P2",
+      "status": "AUDIT_REQUIRED",
+      "name": "Project Snapshots and Version Diff"
+    }
+  ],
+  "done_definition": [
+    "Real algorithm and typed command",
+    "Validated preconditions, parameters and errors",
+    "Regression coverage for success, edge cases, preservation and atomic failure",
+    "Isolated browser fixture with actual changed output",
+    "PNG and JSON evidence carrying the fixture/model ID",
+    "All checks on the same commit SHA",
+    "Documentation of behavior and limitations"
+  ]
+}
