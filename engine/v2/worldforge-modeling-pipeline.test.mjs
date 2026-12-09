@@ -191,3 +191,5 @@ test("TEC-9 reference profiles use matching camera orientation on each side",()=
  assert.ok(modelerHtml.includes("flipReferenceX:true"));
  assert.match(modelerHtml,/viewId==='tec9-original-left'\?\{threshold:26,size:192,ignoreStartFraction:\.18\}:\{threshold:26,size:192,flipReferenceX:true\}/);
 });
+
+test("TEC-9 reference-copy runner opens the explicit editor route, never the picker viewer",()=>{assert.ok(githubRunner.includes("?view=editor&wfui=1.0&editProject="));assert.ok(githubRunner.includes("document.documentElement.classList.contains(\"editor-mode\")"));});
