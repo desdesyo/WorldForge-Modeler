@@ -293,6 +293,8 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   await writeFile(path.join(artifact,"visual-contact-sheet.png"), contactSheet);
   const report = {
     status:"passed", fixtureModelId:active.id, fixtureGLBBytes:fixture.bytes,
+    authoringPlan:{...planInspection.plan,referenceProvenance:planInspection.referenceProvenance},
+    authoringPlanStageReceipts:planInspection.plan.receipts,
     commands:[
       {op:"GEOMETRY.WELD",passed:true,source:weld.source,resultMesh:weld.resultMesh,vertices:weld.vertices,triangles:weld.triangles,sourceVertices:weld.sourceVertices,weldedVertices:weld.weldedVertices,removedDegenerateFaces:weld.removedDegenerateFaces,closedManifold:weld.topology.isClosedManifold,uvPreserved:weld.uvPreserved},
       {op:"GEOMETRY.FILL_HOLES",passed:true,source:fillHoles.source,resultMesh:fillHoles.resultMesh,vertices:fillHoles.vertices,triangles:fillHoles.triangles,addedTriangles:fillHoles.addedTriangles,filledLoopVertices:fillHoles.filledLoopVertices,remainingBoundaryLoops:fillHoles.remainingBoundaryLoops,closedManifold:fillHoles.topology.isClosedManifold},
