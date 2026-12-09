@@ -1,4 +1,4 @@
-# WorldForge Command Database v1
+# WorldForge Command Database v2.7
 
 The modeler exposes a stable typed command API. Agents send structured commands; they do not improvise UI clicks, button coordinates, or undocumented parameters.
 
@@ -34,7 +34,7 @@ The command database schema is `solo.worldforge.command/v1`. Per-model semantic 
 | Semantic parts | `PART.CATALOG`, `PART.LIST`, `PART.BIND`, `PART.SELECT` | Stable names and aliases independent of transient UI selection |
 | Groups | `GROUP.BIND`, `GROUP.SELECT` | Named assemblies and multi-part targeting |
 | Transform | `TRANSFORM.APPLY` | Exact position, rotation and scale |
-| Geometry | `GEOMETRY.SDF_REMESH`, `GEOMETRY.VOXEL_REMESH`, `GEOMETRY.REMESH`, `GEOMETRY.BOOLEAN`, `GEOMETRY.BRIDGE_LOOPS`, `GEOMETRY.EXTRUDE`, `GEOMETRY.INSET`, `GEOMETRY.BEVEL`, `GEOMETRY.DECIMATE`, `GEOMETRY.SDF_REMESH`, `GEOMETRY.VOXEL_REMESH`, `GEOMETRY.BEVEL`, `GEOMETRY.SUBDIVIDE`, `GEOMETRY.MIRROR`, `GEOMETRY.ARRAY`, `GEOMETRY.DEFORM`, `GEOMETRY.STACK.*` | Reversible live geometry operations, inspect/apply/discard/refresh |
+| Geometry | `GEOMETRY.SDF_REMESH`, `GEOMETRY.VOXEL_REMESH`, `GEOMETRY.REMESH`, `GEOMETRY.BOOLEAN`, `GEOMETRY.SEPARATE`, `GEOMETRY.SPLIT`, `GEOMETRY.JOIN`, `GEOMETRY.BRIDGE_LOOPS`, `GEOMETRY.EXTRUDE`, `GEOMETRY.INSET`, `GEOMETRY.BEVEL`, `GEOMETRY.DECIMATE`, `GEOMETRY.SDF_REMESH`, `GEOMETRY.VOXEL_REMESH`, `GEOMETRY.BEVEL`, `GEOMETRY.SUBDIVIDE`, `GEOMETRY.MIRROR`, `GEOMETRY.ARRAY`, `GEOMETRY.DEFORM`, `GEOMETRY.STACK.*` | Reversible live geometry operations, inspect/apply/discard/refresh |
 | Materials | `MATERIAL.ASSIGN` | PBR Base Color, Roughness and Metallic |
 | Inspection | `INSPECT.COMPONENT`, `INSPECT.GROUP`, `VIEW.FRAME`, `AUDIT.GEOMETRY` | Measure, frame and audit the target |
 | Batch | `BATCH.RUN` | Ordered group of prevalidated commands; stops on first error |
@@ -170,6 +170,32 @@ The preserved project `tec9-r4-authored-independent-v2` was opened through the d
 
 The catalog deliberately reports three expected-but-unbound components: a separate barrel mesh, a separate bolt mesh and a separate magazine-well mesh. They are not falsely aliased to the front shroud, receiver or magazine. `PART.CATALOG` returns the active model coordinate frame, bound part count and `missingExpectedParts` list.
 
+
+## Separate, Split and Join
+
+- `GEOMETRY.SEPARATE` extracts all vertex-connected face components from one indexed triangle mesh into separate result meshes. It uses shared vertex indices as connectivity, compacts each component's vertex buffers, and preserves UV0, normals, vertex colors and source material-group indices where present. It refuses a single-component input and enforces component/triangle budgets.
+- `GEOMETRY.SPLIT` requires explicit triangle `faceIndices`. It creates a selected-faces mesh and a remainder mesh; it refuses an empty selection, out-of-range indices or a selection that consumes every face. Both outputs are compacted and retain available vertex attributes.
+- `GEOMETRY.JOIN` accepts either a named group or an explicit `targets` array with at least two mesh names. The current implementation requires all source meshes to share the same parent and exact position/rotation/scale; it refuses incompatible transforms rather than silently misaligning geometry. It concatenates indexed geometry, preserves UV0/normals/colors when every source has the attribute, and remaps material assignments into output submeshes.
+- All three operations keep original meshes in the scene as hidden source records and create new visible result meshes. They invalidate derived MFG evidence. They are geometry-stage gated and run only on Blockout/High Poly.
+- Connectivity is currently index-based: coincident but unwelded vertices do not connect until `GEOMETRY.WELD` is run. Operations are triangle-mesh based; polygon/ngon topology is not represented by this command API.
+
+Example:
+```js
+await worldForgeCommandCenter.execute({
+  op: "GEOMETRY.SEPARATE",
+  target: "combined_mesh",
+  maxComponents: 256
+});
+await worldForgeCommandCenter.execute({
+  op: "GEOMETRY.SPLIT",
+  target: "combined_mesh",
+  faceIndices: [0, 3, 7]
+});
+await worldForgeCommandCenter.execute({
+  op: "GEOMETRY.JOIN",
+  targets: ["receiver_shell", "receiver_cover"]
+});
+```
 
 ## Weld and Fill Holes
 
