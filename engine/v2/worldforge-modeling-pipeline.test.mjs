@@ -157,6 +157,9 @@ test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
  assert.ok(modelerHtml.includes("scene.activeCameras=null"));
  assert.ok(modelerHtml.includes("camera.layerMask=0x0FFFFFFF"));
  assert.ok(modelerHtml.includes("scene.onAfterRenderObservable.addOnce"));
+ assert.ok(modelerHtml.includes("const savedSpin=modelSpinEnabled"));
+ assert.ok(modelerHtml.includes("modelSpinEnabled=false;stopInspectionTour()"));
+ assert.ok(modelerHtml.includes("modelSpinEnabled=savedSpin"));
  assert.ok(modelerHtml.includes("try{scene.render();}catch(error)"));
  assert.ok(modelerHtml.includes("canvas.toDataURL('image/png')"));
  assert.ok(modelerHtml.includes("mesh.isVisible=false;mesh.visibility=0"));
