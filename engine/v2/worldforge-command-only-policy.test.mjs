@@ -60,4 +60,5 @@ test("policy explicitly applies to every project and fails closed", () => {
   assert.equal(WORLD_FORGE_COMMAND_ONLY_POLICY.scope, "all-projects-all-modeling-methods");
   assert.equal(WORLD_FORGE_COMMAND_ONLY_POLICY.failClosed, true);
   assert.equal(WORLD_FORGE_COMMAND_ONLY_POLICY.workspaceEnvelope, "run_modeler_command");
+  assert.equal(WORLD_FORGE_COMMAND_ONLY_POLICY.qaFixtureException, "trusted-playwright-init-flag-only");
 });
