@@ -71,7 +71,23 @@ Uses quadric-error-metric edge collapse to reduce triangle count.
 - Creates a separate result and hides the source. If no legal collapse exists under the chosen constraints, the command fails without hiding the source.
 - Open boundaries are retained when `preserveBoundaries` is enabled. Non-manifold edges are rejected.
 
-## Seven-command isolated browser fixture
+
+## GEOMETRY.QUAD_REMESH
+
+Uses dual contouring with a quadratic error function (QEF): one output vertex per active grid cell and one quad around each sign-changing grid edge. Quads are triangulated only for Babylon.js runtime rendering; `quadFaces` and `quadCount` retain the actual quad topology.
+
+```json
+{"op":"GEOMETRY.QUAD_REMESH","target":"closed-solid","cellSize":0.05,"bandWidth":4,"preserveSharpFeatures":true,"featureAngleDeg":45}
+```
+
+- Requires a closed two-manifold indexed triangle source.
+- `cellSize` controls output density; signed-distance field sampling is bounded by `maxSamples`, `maxDistanceTests` and `maxRayTests`.
+- QEF placement uses local surface normals; feature preservation is configurable with `preserveSharpFeatures` and `featureAngleDeg`.
+- Every quad is stored in `quadFaces` and emitted as two triangles for Babylon. A 1.0 quad ratio means every output triangle belongs to a quad.
+- UV0 is not transferred; source material and transform are inherited. Source is retained and hidden.
+- The result is not a simple triangle refinement or a rename of either Remesh algorithm.
+
+## Eight-command isolated browser fixture
 
 Workflow: .github/workflows/worldforge-geometry-fixture.yml
 
