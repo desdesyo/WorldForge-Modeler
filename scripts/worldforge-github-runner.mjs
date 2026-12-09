@@ -155,6 +155,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     create("WF_TEST_VOXEL", {x:0,y:-1.6,z:0});
     create("WF_TEST_SDF", {x:1.6,y:0,z:0});
     create("WF_TEST_DECIMATE", {x:-1.6,y:0,z:0});
+    create("WF_TEST_QUAD", {x:0,y:0,z:1.6});
     const exported = await B.GLTF2Export.GLBAsync(scene, "worldforge-geometry-fixture", {
       shouldExportNode: node => node === root || node.parent === root
     });
@@ -170,7 +171,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
   if (active?.id !== "worldforge-geometry-test-fixture") throw new Error("Isolated geometry fixture did not become the active model.");
   const names = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspect().meshes.map(mesh => mesh.name));
-  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
+  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE","WF_TEST_QUAD"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
 
   await page.evaluate(() => { const panel=document.getElementById("modelMaterialPanel"); if(panel)panel.open=true; document.getElementById("createModelMaterial")?.click(); });
   await page.waitForFunction(() => /Можно рисовать|Материал не создан/.test(document.getElementById("modelMaterialStatus")?.textContent || ""), null, { timeout: 60000 });
@@ -192,6 +193,8 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   if (!sdf.topology?.isClosedManifold || sdf.triangles <= 12 || !sdf.distanceTests || !sdf.samples) throw new Error("SDF Remesh fixture failed topology/distance-field checks: " + JSON.stringify(sdf));
   const decimate = await execute({ op:"GEOMETRY.DECIMATE", target:"WF_TEST_DECIMATE", targetRatio:.5, maxTriangles:50000, preserveBoundaries:true, preserveUVSeams:true, preserveMaterialSeams:true, preserveSharpEdges:false });
   if (decimate.triangles >= decimate.sourceTriangles || !decimate.collapses || !decimate.topology?.isClosedManifold) throw new Error("Decimate fixture failed reduction/topology checks: " + JSON.stringify(decimate));
+  const quad = await execute({ op:"GEOMETRY.QUAD_REMESH", target:"WF_TEST_QUAD", cellSize:.2, bandWidth:4, maxSamples:5000, maxQuads:10000, maxDistanceTests:100000, maxRayTests:100000, preserveSharpFeatures:true, featureAngleDeg:45 });
+  if (!quad.topology?.isClosedManifold || !quad.quads || quad.triangles !== quad.quads*2 || quad.quadRatio < .99) throw new Error("Quad Remesh fixture failed quad/manifold checks: " + JSON.stringify(quad));
   const texture = await execute({ op:"MATERIAL.TEXTURE", uv:{x:.5,y:.5}, channel:"albedo", color:"#d09030", radius:18, opacity:.9, softness:.6 });
   if (texture.channel !== "albedo" || !texture.result) throw new Error("Texture paint did not return a paint result.");
   const render = await execute({ op:"INSPECT.RENDER" });
@@ -207,6 +210,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
       {op:"GEOMETRY.VOXEL_REMESH",passed:true,source:voxel.source,resultMesh:voxel.resultMesh,vertices:voxel.vertices,triangles:voxel.triangles,voxelSize:voxel.voxelSize,occupiedVoxels:voxel.occupiedVoxels,grid:voxel.grid,closedManifold:voxel.topology.isClosedManifold,uvPreserved:voxel.uvPreserved},
       {op:"GEOMETRY.SDF_REMESH",passed:true,source:sdf.source,resultMesh:sdf.resultMesh,vertices:sdf.vertices,triangles:sdf.triangles,cellSize:sdf.cellSize,bandWidth:sdf.bandWidth,samples:sdf.samples,distanceTests:sdf.distanceTests,closedManifold:sdf.topology.isClosedManifold,uvPreserved:sdf.uvPreserved},
       {op:"GEOMETRY.DECIMATE",passed:true,source:decimate.source,resultMesh:decimate.resultMesh,vertices:decimate.vertices,triangles:decimate.triangles,sourceTriangles:decimate.sourceTriangles,targetTriangles:decimate.targetTriangles,targetReached:decimate.targetReached,collapses:decimate.collapses,maxError:decimate.maxError,closedManifold:decimate.topology.isClosedManifold,uvPreserved:decimate.uvPreserved},
+      {op:"GEOMETRY.QUAD_REMESH",passed:true,source:quad.source,resultMesh:quad.resultMesh,vertices:quad.vertices,triangles:quad.triangles,quads:quad.quads,quadRatio:quad.quadRatio,cellSize:quad.cellSize,featureAngleDeg:quad.featureAngleDeg,closedManifold:quad.topology.isClosedManifold,uvPreserved:quad.uvPreserved},
       {op:"MATERIAL.TEXTURE",passed:true,channel:texture.channel,uv:texture.uv,material:texture.material},
       {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount}
     ],
@@ -214,8 +218,8 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   };
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
-  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"seven-command isolated geometry fixture"},commandResult:report},pageErrors});
-  console.log("Isolated seven-command geometry fixture passed; no R4 checkpoint was written.");
+  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"eight-command isolated geometry fixture"},commandResult:report},pageErrors});
+  console.log("Isolated eight-command geometry fixture passed; no R4 checkpoint was written.");
 }
 
 async function runDirectModelerCommand({ page, before, profile, pageErrors, commandJson }) {
