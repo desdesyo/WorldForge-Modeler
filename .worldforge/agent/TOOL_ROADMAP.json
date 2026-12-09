@@ -14,7 +14,7 @@
     "Do not claim a tool exists from UI labels, templates, mocks, or docs alone",
     "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA"
   ],
-  "next": "decimate",
+  "next": "quad-remesh",
   "priorities": [
     {
       "id": "voxel-remesh",
@@ -33,9 +33,9 @@
     {
       "id": "decimate",
       "priority": "P0",
-      "status": "IMPLEMENTED_PENDING_VERIFICATION",
+      "status": "IMPLEMENTED",
       "name": "General Decimate command",
-      "acceptance": "QEM edge-collapse implementation added with target ratio/count, boundary/UV seam/material seam/sharp-edge preservation controls, face-flip/link checks, interpolated UVs, per-face material groups, measured error and typed GEOMETRY.DECIMATE. Await unit and isolated browser evidence."
+      "acceptance": "PASS: typed GEOMETRY.DECIMATE QEM edge collapse; target ratio/count, boundary/UV seam/material seam/sharp-edge constraints, link-condition and face-flip checks, interpolated UVs, material groups and measured collapse error. Unit tests pass (336 total). Isolated browser fixture reduced 12 to 6 triangles in 3 collapses (5 vertices), closed manifold, UV0 preserved, no page errors. Source preserved/hidden."
     },
     {
       "id": "quad-remesh",
