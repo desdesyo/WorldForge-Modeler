@@ -26,23 +26,23 @@
     {
       "id": "sdf-remesh",
       "priority": "P0",
-      "status": "IMPLEMENTED_PENDING_VERIFICATION",
+      "status": "IMPLEMENTED",
       "name": "SDF Remesh",
-      "acceptance": "Implemented independent signed-distance sampling, exact point-to-triangle distance magnitude, scanline parity sign, narrow-band clamp and marching-tetrahedra zero-isosurface extraction via GEOMETRY.SDF_REMESH. Pending unit and isolated browser evidence for manifold, volume, determinism and budget rejection."
+      "acceptance": "PASS on disposable browser fixture at SHA 2c4b6f87: signed-distance magnitude + scanline-parity sign + marching tetrahedra, 122 vertices / 240 triangles, 1,000 samples, 12,000 distance tests, closed manifold, UV0 intentionally dropped, no page errors. Separate from binary Voxel Remesh."
     },
     {
       "id": "decimate",
       "priority": "P0",
       "status": "IMPLEMENTED",
       "name": "General Decimate command",
-      "acceptance": "PASS: typed GEOMETRY.DECIMATE QEM edge collapse; target ratio/count, boundary/UV seam/material seam/sharp-edge constraints, link-condition and face-flip checks, interpolated UVs, material groups and measured collapse error. Unit tests pass (336 total). Isolated browser fixture reduced 12 to 6 triangles in 3 collapses (5 vertices), closed manifold, UV0 preserved, no page errors. Source preserved/hidden."
+      "acceptance": "PASS: typed GEOMETRY.DECIMATE QEM edge collapse; target ratio/count, boundary/UV seam/material seam/sharp-edge constraints, link-condition and face-flip checks, interpolated UVs, material groups and measured collapse error. Latest same-SHA regression suite passes 345/345. Isolated browser fixture reduced 12 to 6 triangles in 3 collapses (5 vertices), closed manifold, UV0 preserved, no page errors. Source preserved/hidden."
     },
     {
       "id": "quad-remesh",
       "priority": "P0",
       "status": "IMPLEMENTED",
       "name": "Quad Remesh / Retopology",
-      "acceptance": "PASS: typed GEOMETRY.QUAD_REMESH uses signed-distance sampling, dual contouring, one QEF vertex per active cell and one quad around each sign-changing grid edge; featureAngleDeg controls sharp-feature plane preservation; cellSize controls density. 338/338 unit tests pass. Isolated browser fixture: 130 quads, 260 triangulated runtime faces, quadRatio 1.0, 132 vertices, closed manifold, no page errors. UV0 intentionally not transferred; source retained/hidden."
+      "acceptance": "PASS: typed GEOMETRY.QUAD_REMESH uses signed-distance sampling, dual contouring, one QEF vertex per active cell and one quad around each sign-changing grid edge; featureAngleDeg controls sharp-feature plane preservation; cellSize controls density. Latest same-SHA regression suite passes 345/345. Isolated browser fixture: 130 quads, 260 triangulated runtime faces, quadRatio 1.0, 132 vertices, closed manifold, no page errors. UV0 intentionally not transferred; source retained/hidden."
     },
     {
       "id": "bevel",
@@ -61,9 +61,9 @@
     {
       "id": "bridge-loops",
       "priority": "P1",
-      "status": "IMPLEMENTED_PENDING_VERIFICATION",
+      "status": "IMPLEMENTED",
       "name": "Bridge Edge Loops",
-      "acceptance": "Bridge Edge Loops kernel and typed command added. Detect exactly two simple directed boundary loops, resample unequal counts by splitting boundary edges and re-tessellating adjacent faces, auto-align correspondence, support integer twist and 1..16 segments, and verify closed-manifold result. UV0 not transferred. Unit and isolated browser evidence pending."
+      "acceptance": "PASS on disposable browser fixture at SHA 2c4b6f87: detects two directed loops (6 and 8 vertices), resamples to 8, bridges with 2 segments and twist 1, produces 16 quads / 42 vertices / 80 runtime triangles, zero remaining boundary loops, closed manifold, no page errors. UV0 intentionally not transferred."
     },
     {
       "id": "weld-merge",
