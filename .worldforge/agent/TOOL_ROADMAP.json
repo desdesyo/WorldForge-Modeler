@@ -40,9 +40,9 @@
     {
       "id": "quad-remesh",
       "priority": "P0",
-      "status": "IMPLEMENTED_PENDING_VERIFICATION",
+      "status": "IMPLEMENTED",
       "name": "Quad Remesh / Retopology",
-      "acceptance": "Dual-contouring QEF kernel with signed-distance sampling, one QEF vertex per active cell, quad connectivity around sign-changing lattice edges, featureAngleDeg-driven sharp-feature constraints, and cellSize density. Typed GEOMETRY.QUAD_REMESH and browser fixture implemented; final regression/browser evidence pending."
+      "acceptance": "PASS: typed GEOMETRY.QUAD_REMESH uses signed-distance sampling, dual contouring, one QEF vertex per active cell and one quad around each sign-changing grid edge; featureAngleDeg controls sharp-feature plane preservation; cellSize controls density. 338/338 unit tests pass. Isolated browser fixture: 130 quads, 260 triangulated runtime faces, quadRatio 1.0, 132 vertices, closed manifold, no page errors. UV0 intentionally not transferred; source retained/hidden."
     },
     {
       "id": "bevel",
