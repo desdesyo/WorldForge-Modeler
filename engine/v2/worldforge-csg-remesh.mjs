@@ -159,6 +159,74 @@ export function buildVoxelRemeshGeometry(positions,indices,{voxelSize=.05,maxVox
  const vertexCount=out.positions.length/3,triangleCount=out.indices.length/3;
  return {...out,uvs:null,vertexCount,triangleCount,operation:"voxel-remesh",voxelSize,occupiedVoxels,grid:{x:dims[0],y:dims[1],z:dims[2]},sampling:"2x2x2-majority",backend:"worldforge-binary-voxel-boundary"};
 }
+
+function pointTriangleDistanceSquared(p,t){
+ const [a,b,c]=t,sub=(x,y)=>x.map((v,i)=>v-y[i]),dot=(x,y)=>x.reduce((s,v,i)=>s+v*y[i],0),ab=sub(b,a),ac=sub(c,a),ap=sub(p,a),d1=dot(ab,ap),d2=dot(ac,ap);
+ if(d1<=0&&d2<=0)return dot(ap,ap);
+ const bp=sub(p,b),d3=dot(ab,bp),d4=dot(ac,bp);if(d3>=0&&d4<=d3)return dot(bp,bp);
+ const vc=d1*d4-d3*d2;if(vc<=0&&d1>=0&&d3<=0){const v=d1/(d1-d3),q=a.map((x,i)=>x+v*ab[i]),d=sub(p,q);return dot(d,d);}
+ const cp=sub(p,c),d5=dot(ab,cp),d6=dot(ac,cp);if(d6>=0&&d5<=d6)return dot(cp,cp);
+ const vb=d5*d2-d1*d6;if(vb<=0&&d2>=0&&d6<=0){const w=d2/(d2-d6),q=a.map((x,i)=>x+w*ac[i]),d=sub(p,q);return dot(d,d);}
+ const va=d3*d6-d5*d4;if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0){const w=(d4-d3)/((d4-d3)+(d5-d6)),q=b.map((x,i)=>x+w*(c[i]-x)),d=sub(p,q);return dot(d,d);}
+ const denom=1/(va+vb+vc),v=vb*denom,w=vc*denom,q=a.map((x,i)=>x+ab[i]*v+ac[i]*w),d=sub(p,q);return dot(d,d);
+}
+const SDF_TETRAHEDRA=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
+const SDF_CUBE_CORNERS=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+/** Signed-distance-field sampling plus tetrahedral isosurface extraction; independent of binary Voxel Remesh. */
+export function buildSdfRemeshGeometry(positions,indices,{cellSize=.05,bandWidth=4,maxSamples=250000,maxTriangles=250000,maxDistanceTests=25000000,maxRayTests=25000000}={}){
+ validate(positions,indices);
+ if(!finite(cellSize)||cellSize<=0)throw new RangeError("cellSize must be a positive finite distance.");
+ if(!Number.isInteger(bandWidth)||bandWidth<1||bandWidth>16)throw new RangeError("bandWidth must be 1..16 cells.");
+ if(!Number.isInteger(maxSamples)||maxSamples<8||maxSamples>2000000)throw new RangeError("maxSamples must be 8..2000000.");
+ if(!Number.isInteger(maxTriangles)||maxTriangles<12||maxTriangles>1000000)throw new RangeError("maxTriangles must be 12..1000000.");
+ if(!Number.isInteger(maxDistanceTests)||maxDistanceTests<1||maxDistanceTests>100000000)throw new RangeError("maxDistanceTests must be 1..100000000.");
+ if(!Number.isInteger(maxRayTests)||maxRayTests<1||maxRayTests>100000000)throw new RangeError("maxRayTests must be 1..100000000.");
+ assertVoxelClosedManifold(indices);
+ const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity],tris=[];
+ for(let i=0;i<positions.length;i+=3)for(let k=0;k<3;k++){const v=Number(positions[i+k]);min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v);}
+ for(let i=0;i<indices.length;i+=3)tris.push([indices[i],indices[i+1],indices[i+2]].map(id=>[Number(positions[id*3]),Number(positions[id*3+1]),Number(positions[id*3+2])])); 
+ const origin=min.map(v=>v-2*cellSize),dims=min.map((v,k)=>Math.max(3,Math.ceil((max[k]-v)/cellSize)+5)),sampleCount=dims[0]*dims[1]*dims[2];
+ if(!Number.isSafeInteger(sampleCount)||sampleCount>maxSamples)throw new RangeError("SDF Remesh grid exceeds maxSamples ("+sampleCount+" > "+maxSamples+"). Increase cellSize or budget.");
+ const distanceTests=sampleCount*tris.length,rayTests=dims[1]*dims[2]*tris.length;
+ if(!Number.isSafeInteger(distanceTests)||distanceTests>maxDistanceTests)throw new RangeError("SDF Remesh distance-test budget exceeded ("+distanceTests+" > "+maxDistanceTests+"). Increase cellSize or maxDistanceTests.");
+ if(!Number.isSafeInteger(rayTests)||rayTests>maxRayTests)throw new RangeError("SDF Remesh ray-test budget exceeded ("+rayTests+" > "+maxRayTests+"). Increase cellSize or maxRayTests.");
+ const sdf=new Float32Array(sampleCount),at=(x,y,z)=>(z*dims[1]+y)*dims[0]+x,epsilon=cellSize*1e-8,maxDistance=cellSize*bandWidth;
+ // Build a narrow-band signed distance field. Scanline parity supplies sign; exact point/triangle distance supplies magnitude.
+ for(let z=0;z<dims[2];z++)for(let y=0;y<dims[1];y++){
+  const py=origin[1]+y*cellSize,pz=origin[2]+z*cellSize,hits=voxelRayHits(py+cellSize*1e-7,pz+cellSize*1.3e-7,tris,epsilon);
+  let span=0;
+  for(let x=0;x<dims[0];x++){
+   const px=origin[0]+x*cellSize;while(span+1<hits.length&&px>=hits[span+1]-epsilon)span+=2;
+   const inside=span+1<hits.length&&px>hits[span]+epsilon&&px<hits[span+1]-epsilon,p=[px,py,pz];let nearest=maxDistance*maxDistance;
+   for(const tri of tris){const d=pointTriangleDistanceSquared(p,tri);if(d<nearest)nearest=d;}
+   let distance=Math.sqrt(nearest);if(distance<epsilon)distance=epsilon;sdf[at(x,y,z)]=inside?-distance:distance;
+  }
+ }
+ const out={positions:[],indices:[]},edgeVertices=new Map(),nodePosition=id=>{const x=id%dims[0],y=Math.floor(id/dims[0])%dims[1],z=Math.floor(id/(dims[0]*dims[1]));return [origin[0]+x*cellSize,origin[1]+y*cellSize,origin[2]+z*cellSize];};
+ const isoVertex=(a,b)=>{const key=a<b?a+":"+b:b+":"+a;if(edgeVertices.has(key))return edgeVertices.get(key);const va=sdf[a],vb=sdf[b],den=va-vb,t=Math.max(0,Math.min(1,Math.abs(den)>1e-20?va/den:.5)),pa=nodePosition(a),pb=nodePosition(b),id=out.positions.length/3;out.positions.push(pa[0]+(pb[0]-pa[0])*t,pa[1]+(pb[1]-pa[1])*t,pa[2]+(pb[2]-pa[2])*t);edgeVertices.set(key,id);return id;};
+ const addTriangle=(a,b,c)=>{out.indices.push(a,b,c);if(out.indices.length/3>maxTriangles)throw new RangeError("SDF Remesh output exceeds maxTriangles ("+maxTriangles+").");};
+ for(let z=0;z<dims[2]-1;z++)for(let y=0;y<dims[1]-1;y++)for(let x=0;x<dims[0]-1;x++){
+  const cubeIds=SDF_CUBE_CORNERS.map(c=>at(x+c[0],y+c[1],z+c[2]));
+  for(const tet of SDF_TETRAHEDRA){
+   const inside=tet.filter(i=>sdf[cubeIds[i]]<0),outside=tet.filter(i=>sdf[cubeIds[i]]>=0);if(!inside.length||!outside.length)continue;
+   const polygonIds=[],seen=new Set();
+   for(const i of inside)for(const o of outside){const id=isoVertex(cubeIds[i],cubeIds[o]);if(!seen.has(id)){seen.add(id);polygonIds.push(id);}}
+   if(polygonIds.length<3)continue;
+   const center=[0,0,0];for(const id of polygonIds)for(let k=0;k<3;k++)center[k]+=out.positions[id*3+k]/polygonIds.length;
+   const centroid=(list)=>{const q=[0,0,0];for(const i of list){const p=nodePosition(cubeIds[i]);for(let k=0;k<3;k++)q[k]+=p[k]/list.length;}return q;};
+   const pi=centroid(inside),po=centroid(outside),normal=po.map((v,k)=>v-pi[k]),nl=Math.hypot(...normal);if(nl<1e-12)continue;for(let k=0;k<3;k++)normal[k]/=nl;
+   const ref=Math.abs(normal[0])<.8?[1,0,0]:[0,1,0],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],u0=cross(normal,ref),ul=Math.hypot(...u0),u=u0.map(v=>v/ul),v=cross(normal,u);
+   polygonIds.sort((a,b)=>{const pa=[out.positions[a*3]-center[0],out.positions[a*3+1]-center[1],out.positions[a*3+2]-center[2]],pb=[out.positions[b*3]-center[0],out.positions[b*3+1]-center[1],out.positions[b*3+2]-center[2]];return Math.atan2(dot(pa,v),dot(pa,u))-Math.atan2(dot(pb,v),dot(pb,u));});
+   const p0=polygonIds[0],p1=polygonIds[1],p2=polygonIds[2],a=[out.positions[p0*3],out.positions[p0*3+1],out.positions[p0*3+2]],b=[out.positions[p1*3],out.positions[p1*3+1],out.positions[p1*3+2]],c=[out.positions[p2*3],out.positions[p2*3+1],out.positions[p2*3+2]],face=cross(b.map((v,k)=>v-a[k]),c.map((v,k)=>v-a[k]));
+   if(dot(face,normal)<0)polygonIds.reverse();
+   for(let i=1;i<polygonIds.length-1;i++)addTriangle(polygonIds[0],polygonIds[i],polygonIds[i+1]);
+  }
+ }
+ if(!out.indices.length)throw new Error("SDF Remesh extracted an empty isosurface; increase grid resolution or inspect the source solid.");
+ const vertexCount=out.positions.length/3,triangleCount=out.indices.length/3;
+ assertVoxelClosedManifold(out.indices);
+ return {...out,uvs:null,vertexCount,triangleCount,operation:"sdf-remesh",cellSize,bandWidth,samples:sampleCount,distanceTests,rayTests,grid:{x:dims[0],y:dims[1],z:dims[2]},isoLevel:0,backend:"worldforge-signed-distance-marching-tetrahedra"};
+}
 export function createMfgGeometryResult(B,scene,source,data,{name,operation,materialSource=source,parent=source?.parent||null,copyTransform=true}={}){
  if(!B?.Mesh||!B?.VertexData||!scene)throw new TypeError("Babylon scene is required.");
  const mesh=new B.Mesh(name||((source?.name||"mesh")+" · "+operation),scene),vd=new B.VertexData();vd.positions=data.positions;vd.indices=data.indices;
