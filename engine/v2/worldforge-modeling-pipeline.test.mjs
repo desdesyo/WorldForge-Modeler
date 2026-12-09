@@ -9,6 +9,7 @@ import {
 
 const modelerHtml = readFileSync(new URL("./worldforge-reference.html", import.meta.url), "utf8");
 const mfgWorkflow = readFileSync(new URL("./worldforge-mfg-workflow.mjs", import.meta.url), "utf8");
+const githubRunner = readFileSync(new URL("../../scripts/worldforge-github-runner.mjs", import.meta.url), "utf8");
 
 test("workflow template is versioned and ordered from references to acceptance", () => {
   const pipeline = getMandatoryModelingPipeline("tec9");
@@ -178,3 +179,5 @@ assert.ok(!modelerHtml.includes("editorModeNotice"), "editor mode must not add a
  assert.ok(modelerHtml.includes('url.searchParams.set("editProject",select.value)'));
  assert.ok(modelerHtml.includes("openWorldForgeSharedProject(requestedSharedProjectId,requestedSharedVersion,!!sharedEditProjectId)"));
 });
+
+test("TEC-9 reference-copy runner deforms in mesh-local coordinates and measures length on the same axis",()=>{assert.ok(modelerHtml.includes("localBounds:localMinimum&&localMaximum"));assert.ok(githubRunner.includes("component.localBounds"));assert.ok(githubRunner.includes('space: "local"'));assert.ok(githubRunner.includes("const currentLength = localBounds.max.x - localBounds.min.x"));assert.ok(githubRunner.includes("const b=component.localBounds"));assert.doesNotMatch(githubRunner,/worldBoundsToModel|worldToModel\(/);});
