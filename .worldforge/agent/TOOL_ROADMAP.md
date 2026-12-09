@@ -90,8 +90,8 @@ These are separate source specifications: Remaster is the architecture/productio
 
 5. **Bevel — IMPLEMENTED_LIMITED**
    - Shared-edge offset bevel with auto hard-feature selection (skips coplanar triangulation diagonals), explicit selected vertex-index edge pairs, 1–8 segments, profile bulge and overlap clamping. Face patches, segmented edge strips and vertex caps are welded and closed-manifold checked. Verified in isolated browser as a live modifier: 108 triangles at 3 segments, no page errors; 340/340 tests pass. Remaining limitation: UV0/material-submesh transfer is not implemented; source must be closed two-manifold.
-6. **Extrude / Inset — IMPLEMENTED_PENDING_VERIFICATION**
-   - Extrude supports one or more selected triangles, averaged selected-region vertex normals, cap duplication and boundary side walls; Inset creates a uniform single-triangle in-plane offset with inradius overlap clamp. Both validate closed-manifold output and preserve source as a hidden original. UV0 is not transferred; unit and isolated browser evidence pending.
+6. **Extrude / Inset — IMPLEMENTED_LIMITED**
+   - Typed EXTRUDE supports one or more selected triangles, averaged selected-region vertex normals, duplicated cap and boundary side walls. INSET computes parallel in-plane offsets for one selected triangle per command and clamps to 90% of its inradius. Both require closed two-manifold input and verify closed output. Verified in isolated browser: each operation produced 18 triangles / 11 vertices, no page errors; 343/343 tests pass. UV0 is not transferred; Inset is currently single-triangle only.
 7. **Bridge Edge Loops — NOT_IMPLEMENTED unless source audit proves otherwise**
    - Pair compatible boundary loops, resample correspondence, bridge with segment/twist controls.
 8. **Weld / Merge by Distance — AUDIT_REQUIRED**
