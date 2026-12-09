@@ -241,6 +241,8 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   const report = {
     status:"passed", fixtureModelId:active.id, fixtureGLBBytes:fixture.bytes,
     commands:[
+      {op:"GEOMETRY.WELD",passed:true,source:weld.source,resultMesh:weld.resultMesh,vertices:weld.vertices,triangles:weld.triangles,sourceVertices:weld.sourceVertices,weldedVertices:weld.weldedVertices,removedDegenerateFaces:weld.removedDegenerateFaces,closedManifold:weld.topology.isClosedManifold,uvPreserved:weld.uvPreserved},
+      {op:"GEOMETRY.FILL_HOLES",passed:true,source:fillHoles.source,resultMesh:fillHoles.resultMesh,vertices:fillHoles.vertices,triangles:fillHoles.triangles,addedTriangles:fillHoles.addedTriangles,filledLoopVertices:fillHoles.filledLoopVertices,remainingBoundaryLoops:fillHoles.remainingBoundaryLoops,closedManifold:fillHoles.topology.isClosedManifold},
       {op:"GEOMETRY.BOOLEAN",passed:true,operation:boolean.operation,resultMesh:boolean.resultMesh,vertices:boolean.vertices,triangles:boolean.triangles,closedManifold:boolean.topology.isClosedManifold},
       {op:"GEOMETRY.REMESH",passed:true,source:remesh.source,resultMesh:remesh.resultMesh,vertices:remesh.vertices,triangles:remesh.triangles,splitPasses:remesh.splitPasses},
       {op:"GEOMETRY.VOXEL_REMESH",passed:true,source:voxel.source,resultMesh:voxel.resultMesh,vertices:voxel.vertices,triangles:voxel.triangles,voxelSize:voxel.voxelSize,occupiedVoxels:voxel.occupiedVoxels,grid:voxel.grid,closedManifold:voxel.topology.isClosedManifold,uvPreserved:voxel.uvPreserved},
@@ -256,6 +258,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     ],
     pageErrors:[...pageErrors],r4Modified:false,mainCheckpointWritten:false
   };
+  if (report.commands.length !== 14) throw new Error("Geometry fixture evidence must contain all fourteen executed commands.");
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
   await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"fourteen-command isolated geometry fixture"},commandResult:report},pageErrors});
