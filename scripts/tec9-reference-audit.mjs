@@ -142,6 +142,7 @@ try {
   console.log("Silhouette UI:",silhouetteUi.status);
   console.log("Reference capture freeze:",true);
   console.log("Reference orientation mapping:",{left:"native",right:"mirrored"});
+  console.log("Left variant crop:",{endFraction:.18});
   console.log("Captured silhouette frame views:",Object.keys(silhouetteFrames).join(",")||"none");
   await page.evaluate(()=>{
     const scene=window.__WORLDFORGE_WORKSPACE__.scene;
