@@ -22,46 +22,47 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  for(let f=0;f<indices.length;f+=3){
   const ids=[Number(indices[f]),Number(indices[f+1]),Number(indices[f+2])],p=ids.map(point),normal=norm(cross(sub(p[1],p[0]),sub(p[2],p[0])));
   if(length(normal)<.99)throw new Error("Bevel blocked: degenerate triangle.");
+  const center=mul(p.reduce((sum,v)=>add(sum,v),[0,0,0]),1/3);
   const safe=Math.min(...[0,1,2].map(i=>length(sub(p[(i+1)%3],p[i]))*.45),...[0,1,2].map(i=>{const a=p[(i+1)%3],b=p[(i+2)%3];return Math.abs(dot(sub(p[i],a),norm(cross(sub(b,a),normal))))*.45;}));
-  const face={ids,normal,safe,corners:[]},fi=faces.length;faces.push(face);
+  const face={ids,normal,center,safe,edgePoints:[]},fi=faces.length;faces.push(face);
   for(const id of ids)vertexNormals[id].push(normal);
-  for(let i=0;i<3;i++){const a=ids[i],b=ids[(i+1)%3],k=key(a,b),edge=edges.get(k)||{a:Math.min(a,b),b:Math.max(a,b),sides:[]};edge.sides.push({face:fi,start:a,end:b,startCorner:i,endCorner:(i+1)%3});edges.set(k,edge);}
+  for(let i=0;i<3;i++){const a=ids[i],b=ids[(i+1)%3],k=key(a,b),edge=edges.get(k)||{a:Math.min(a,b),b:Math.max(a,b),sides:[]};edge.sides.push({face:fi,start:a,end:b,corner:i,next:(i+1)%3});edges.set(k,edge);}
  }
  for(const edge of edges.values())if(edge.sides.length!==2)throw new Error("Bevel requires a closed two-manifold mesh; open or non-manifold edges must be repaired first.");
  let selected=null;
  if(selectedEdges!==null){if(!Array.isArray(selectedEdges)||!selectedEdges.length)throw new TypeError("Bevel selectedEdges must be a non-empty array of vertex-index pairs.");selected=new Set();for(const pair of selectedEdges){if(!Array.isArray(pair)||pair.length!==2||!pair.every(v=>Number.isInteger(v)&&v>=0&&v<count)||pair[0]===pair[1])throw new TypeError("Bevel selectedEdges entries must be distinct vertex-index pairs.");const k=key(pair[0],pair[1]);if(!edges.has(k))throw new RangeError("Bevel selected edge "+k+" does not exist.");selected.add(k);}}
  let clampedEdges=0,selectedEdgeCount=0;
  for(const [k,edge] of edges){const chosen=selected===null||selected.has(k);let w=chosen?width:0;if(chosen){selectedEdgeCount++;if(clampOverlap){const safe=Math.min(faces[edge.sides[0].face].safe,faces[edge.sides[1].face].safe);if(w>safe){w=safe;clampedEdges++;}}}edge.width=w;}
- for(const face of faces){
-  for(let i=0;i<3;i++){const id=face.ids[i],prev=face.ids[(i+2)%3],next=face.ids[(i+1)%3],wp=edges.get(key(prev,id)).width,wn=edges.get(key(id,next)).width,v=point(id);face.corners.push({id,prev:add(v,mul(norm(sub(point(prev),v)),wp)),next:add(v,mul(norm(sub(point(next),v)),wn))});}
- }
- for(const edge of edges.values()){
-  for(const side of edge.sides){const face=faces[side.face];side.a=side.start===edge.a?face.corners[side.startCorner].next:face.corners[side.endCorner].prev;side.b=side.end===edge.b?face.corners[side.endCorner].prev:face.corners[side.startCorner].next;}
+ // Offset each selected edge into its own face plane. Both incident faces use the same clamped width.
+ for(const edge of edges.values())for(const side of edge.sides){
+  const face=faces[side.face],a=point(side.start),b=point(side.end),dir=norm(sub(b,a)),toward=sub(face.center,a),inward=norm(sub(toward,mul(dir,dot(toward,dir)))),w=edge.width;
+  const start=add(a,mul(inward,w)),end=add(b,mul(inward,w));
+  face.edgePoints[side.corner]={start,end};
+  side.a=side.start===edge.a?start:end;side.b=side.end===edge.b?end:start;
  }
  const boundsMin=[Infinity,Infinity,Infinity],boundsMax=[-Infinity,-Infinity,-Infinity];for(let i=0;i<positions.length;i+=3)for(let k=0;k<3;k++){boundsMin[k]=Math.min(boundsMin[k],Number(positions[i+k]));boundsMax[k]=Math.max(boundsMax[k],Number(positions[i+k]));}
  const epsilon=Math.max(1e-10,length(sub(boundsMax,boundsMin))*1e-8),out={positions:[],indices:[]},vertexMap=new Map();
  const vertex=p=>{const k=p.map(v=>Math.round(v/epsilon)).join(",");if(vertexMap.has(k))return vertexMap.get(k);const id=out.positions.length/3;out.positions.push(...p);vertexMap.set(k,id);return id;};
  const tri=(a,b,c)=>{const ia=vertex(a),ib=vertex(b),ic=vertex(c);if(ia===ib||ib===ic||ic===ia)return;const pa=out.positions.slice(ia*3,ia*3+3),pb=out.positions.slice(ib*3,ib*3+3),pc=out.positions.slice(ic*3,ic*3+3);if(length(cross(sub(pb,pa),sub(pc,pa)))<epsilon*epsilon)return;out.indices.push(ia,ib,ic);if(out.indices.length/3>maxTriangles)throw new RangeError("Bevel exceeds the triangle budget.");};
- // Inset polygon for each original face.
- for(const face of faces){const ring=[];for(let i=0;i<3;i++){ring.push(face.corners[i].next,face.corners[(i+1)%3].prev);}const unique=[];for(const p of ring)if(!unique.some(q=>length(sub(p,q))<=epsilon))unique.push(p);if(unique.length<3)throw new Error("Bevel face inset collapsed; reduce width or enable overlap clamping.");const center=mul(unique.reduce((sum,p)=>add(sum,p),[0,0,0]),1/unique.length);for(let i=0;i<unique.length;i++)tri(center,unique[i],unique[(i+1)%unique.length]);}
+ // Inset polygon for each face.
+ for(const face of faces){const ring=[];for(let i=0;i<3;i++){ring.push(face.edgePoints[i].start,face.edgePoints[i].end);}const unique=[];for(const p of ring)if(!unique.length||length(sub(p,unique[unique.length-1]))>epsilon)unique.push(p);if(unique.length>1&&length(sub(unique[0],unique[unique.length-1]))<=epsilon)unique.pop();if(unique.length<3)throw new Error("Bevel face inset collapsed; reduce width or enable overlap clamping.");const center=mul(unique.reduce((sum,p)=>add(sum,p),[0,0,0]),1/unique.length);for(let i=0;i<unique.length;i++)tri(center,unique[i],unique[(i+1)%unique.length]);}
  const vertexRings=Array.from({length:count},()=>[]);
- // Segmented edge bevel strips, with a controllable convex profile.
+ // Segmented edge bevel strips with an adjustable convex profile.
  for(const edge of edges.values()){
   if(edge.width<=epsilon)continue;
   const [a,b]=edge.sides,normal=norm(add(faces[a.face].normal,faces[b.face].normal)),rowsA=[],rowsB=[];
   for(let j=0;j<=segments;j++){const t=j/segments,bulge=profile*edge.width*.2*Math.sin(Math.PI*t),offset=mul(normal,bulge),pa=add(add(a.a,mul(sub(b.a,a.a),t)),offset),pb=add(add(a.b,mul(sub(b.b,a.b),t)),offset);rowsA.push(pa);rowsB.push(pb);vertexRings[edge.a].push(pa);vertexRings[edge.b].push(pb);}
   for(let j=0;j<segments;j++){tri(rowsA[j],rowsB[j],rowsB[j+1]);tri(rowsA[j],rowsB[j+1],rowsA[j+1]);}
  }
- // Close the bevel fans at original vertices.
+ // Close each bevel endpoint with a vertex fan.
  for(let id=0;id<count;id++){
   const raw=vertexRings[id];if(!raw.length)continue;const ring=[];for(const p of raw)if(!ring.some(q=>length(sub(p,q))<=epsilon))ring.push(p);if(ring.length<2)throw new Error("Bevel vertex cap has fewer than two boundary points.");
   const average=norm(vertexNormals[id].reduce((sum,n)=>add(sum,n),[0,0,0])),ref=Math.abs(average[0])<.8?[1,0,0]:[0,1,0],u=norm(cross(average,ref)),v=cross(average,u),centerPoint=point(id);
   if(ring.length>segments+1)ring.sort((a,b)=>{const pa=sub(a,centerPoint),pb=sub(b,centerPoint);return Math.atan2(dot(pa,v),dot(pa,u))-Math.atan2(dot(pb,v),dot(pb,u));});
   for(let i=0;i<ring.length;i++)tri(centerPoint,ring[i],ring[(i+1)%ring.length]);
  }
- // The generated patches share positions; weld them and require a closed indexed manifold.
  const edgeUses=new Map();for(let i=0;i<out.indices.length;i+=3){const [a,b,c]=out.indices.slice(i,i+3);for(const [u,v] of [[a,b],[b,c],[c,a]]){const k=key(u,v);edgeUses.set(k,(edgeUses.get(k)||0)+1);}}
- const bad=[...edgeUses.values()].filter(n=>n!==2).length;if(bad)throw new Error("Bevel output is not closed-manifold ("+bad+" edges): "+JSON.stringify([...edgeUses.entries()].filter(([,n])=>n!==2).slice(0,20).map(([k,n])=>{const [a,b]=k.split(":").map(Number);return {edge:k,uses:n,a:out.positions.slice(a*3,a*3+3),b:out.positions.slice(b*3,b*3+3)};}))+".");
+ const bad=[...edgeUses.entries()].filter(([,n])=>n!==2).length;if(bad)throw new Error("Bevel output is not closed-manifold ("+bad+" open/non-manifold edges); reduce width or adjust selected edges.");
  return {...out,uvs:null,vertexCount:out.positions.length/3,triangleCount:out.indices.length/3,bevelWidth:width,clampedEdges,selectedEdgeCount,segments,profile,operation:"bevel"};
 }
 
