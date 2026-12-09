@@ -61,7 +61,7 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  }
  // The generated patches share positions; weld them and require a closed indexed manifold.
  const edgeUses=new Map();for(let i=0;i<out.indices.length;i+=3){const [a,b,c]=out.indices.slice(i,i+3);for(const [u,v] of [[a,b],[b,c],[c,a]]){const k=key(u,v);edgeUses.set(k,(edgeUses.get(k)||0)+1);}}
- const bad=[...edgeUses.values()].filter(n=>n!==2).length;if(bad)throw new Error("Bevel output is not closed-manifold ("+bad+" open/non-manifold edges); reduce width or adjust selected edges.");
+ const bad=[...edgeUses.values()].filter(n=>n!==2).length;if(bad)throw new Error("Bevel output is not closed-manifold ("+bad+" edges): "+JSON.stringify([...edgeUses.entries()].filter(([,n])=>n!==2).slice(0,20))+".");
  return {...out,uvs:null,vertexCount:out.positions.length/3,triangleCount:out.indices.length/3,bevelWidth:width,clampedEdges,selectedEdgeCount,segments,profile,operation:"bevel"};
 }
 
