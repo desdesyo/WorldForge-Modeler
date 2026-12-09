@@ -6,10 +6,10 @@ Planner: `engine/v2/worldforge-production-agent.mjs`
 
 ## What it does
 
-The Production Agent is a deterministic, bounded router inside the blue modeler. It reads the user's request and selects only an existing, explicitly allowlisted authoring specialist. It then executes a guarded tool plan:
+The Production Agent is a deterministic, bounded router inside the blue modeler. It reads the user's request and routes every model mutation through the typed WorldForge command bridge. A runtime guard rejects direct workspace mutations, raw scene access, and generator-based creation attempts with `WORLD_FORGE_COMMAND_ONLY`. If the required command does not exist, the request stops rather than falling back to custom geometry.
 
 1. Inspect Babylon.js, GLB exporter and importer availability.
-2. Instantiate the selected authored specialist.
+2. Execute only validated `run_modeler_command` operations; a missing command is a hard blocker.
 3. Run structural geometry QA and the 14-view visibility/material QA.
 4. Export GLB, re-import it for round-trip verification, and publish to the shared WorldForge asset bridge.
 5. Accept only when the same active model has fresh QA evidence and the GLB round-trip/handoff succeeds.
@@ -30,7 +30,7 @@ The plan executor rejects unknown tools, unexpected arguments, repeated identica
 - `diamond-fork` — authored diamond fork
 - `ballpoint-pen` — authored pen
 
-These are authored specialist generators, not one universal neural mesh generator. Creation requests for supported specialists now route to a fresh authoring run instead of being rejected by the legacy blanket `from-scratch-unavailable` rule. Unknown unsupported objects remain blocked with an explicit missing-capability reason.
+These are legacy authored presets/generators, not command-driven modeling tools. They may be opened for inspection, but new creation requests cannot invoke them. Such requests are blocked until a complete command-based, reference-driven stage plan exists. Unknown unsupported objects are also blocked.
 
 ## Reference routing
 
@@ -41,9 +41,9 @@ These are authored specialist generators, not one universal neural mesh generato
 
 ## MFG enforcement and P90
 
-P90 is the first MFG pipeline acceptance task. The blue modeler creates and opens the authored exterior candidate, then runs the MFG stage-evidence gate before publication. The current P90 first pass is in progress: high-poly exterior geometry and initial UV0 coordinates exist; low-poly, validated UVs, bake, final PBR texture validation and export acceptance remain incomplete. The gate intentionally blocks final publication and DONE status until those stages have actual evidence. This is a real acceptance barrier, not a claim that all MFG tools are already implemented.
+P90 is the first MFG pipeline acceptance task. The MFG stage-evidence gate remains required, but the Production Agent may not create a candidate through a specialist generator. It must build and edit through typed commands before entering MFG acceptance. The current P90 first pass is in progress: high-poly exterior geometry and initial UV0 coordinates exist; low-poly, validated UVs, bake, final PBR texture validation and export acceptance remain incomplete. The gate intentionally blocks final publication and DONE status until those stages have actual evidence. This is a real acceptance barrier, not a claim that all MFG tools are already implemented.
 
-The same stage gate applies to P90, TEC-9, AK-74 and MP5A3. A creation request may create an inspectable candidate; it may not bypass incomplete MFG stages to obtain final acceptance.
+The same stage gate applies to P90, TEC-9, AK-74 and MP5A3. A creation request cannot bypass the command-only guard or incomplete MFG stages to obtain an inspectable candidate or final acceptance.
 
 ## Acceptance boundaries
 
