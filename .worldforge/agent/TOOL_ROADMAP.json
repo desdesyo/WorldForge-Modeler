@@ -14,7 +14,7 @@
     "Do not claim a tool exists from UI labels, templates, mocks, or docs alone",
     "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA"
   ],
-  "next": "quad-remesh",
+  "next": "bevel",
   "priorities": [
     {
       "id": "voxel-remesh",
@@ -40,9 +40,9 @@
     {
       "id": "quad-remesh",
       "priority": "P0",
-      "status": "NOT_IMPLEMENTED",
+      "status": "IMPLEMENTED_PENDING_VERIFICATION",
       "name": "Quad Remesh / Retopology",
-      "acceptance": "Quad-dominant topology with density and feature controls."
+      "acceptance": "Dual-contouring QEF kernel added: signed-distance sampling, one QEF vertex per active cell, quad connectivity around sign-changing lattice edges, feature preservation controls and cellSize density. Typed GEOMETRY.QUAD_REMESH, isolated fixture and tests pending."
     },
     {
       "id": "bevel",
