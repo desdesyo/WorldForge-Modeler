@@ -45,11 +45,11 @@ await new Promise(resolve => server.listen(port, "127.0.0.1", resolve));
 let browser;
 try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({ viewport: { width: 1600, height: 1100 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}`;
+  const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}&debugSilhouette=1`;
   console.log("Opening the existing published TEC-9 R4 project in the WorldForge editor:", url);
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
   await page.waitForFunction(() => document.documentElement.classList.contains("editor-mode") && !!window.__WORLDFORGE_WORKSPACE__?.activeModel?.id, null, { timeout: 150000 });
@@ -177,6 +177,11 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   const componentMap = new Map((inventoryBefore.components || []).map(component => [component.semantic?.id, component]));
   const baseline = await execute({ op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   if (!Number.isFinite(baseline.minIoU)) throw new Error("Baseline reference silhouette check did not produce an IoU score.");
+  const baselineFrames = await page.evaluate(() => window.__TEC9_LAST_SILHOUETTE_DATA_URLS__ || {});
+  for (const [viewId, dataUrl] of Object.entries(baselineFrames)) {
+    const encoded = dataUrl.split(",")[1];
+    if (encoded) await writeFile(path.join(artifactDir, `silhouette-before-${viewId}.png`), Buffer.from(encoded, "base64"));
+  }
   const frameCamera = async inventory => {
     const components = inventory.components || [];
     const bounds = components.reduce((acc, component) => {
@@ -247,6 +252,11 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   }
 
   const improvement = afterCheck.minIoU - baseline.minIoU;
+  const afterFrames = await page.evaluate(() => window.__TEC9_LAST_SILHOUETTE_DATA_URLS__ || {});
+  for (const [viewId, dataUrl] of Object.entries(afterFrames)) {
+    const encoded = dataUrl.split(",")[1];
+    if (encoded) await writeFile(path.join(artifactDir, `silhouette-after-${viewId}.png`), Buffer.from(encoded, "base64"));
+  }
   const diagnosticDataUrl = await page.locator("#mfgSilhouetteDiagnostic").evaluate(canvas => canvas.toDataURL("image/png")).catch(() => null);
   if (diagnosticDataUrl?.startsWith("data:image/png;base64,")) await writeFile(path.join(artifactDir, "silhouette-diagnostic.png"), Buffer.from(diagnosticDataUrl.split(",")[1], "base64"));
   await writeFile(path.join(artifactDir, "model-inspection.json"), JSON.stringify({ before, baseline, afterCheck, improvement, rootScale, inventoryBefore, inventoryAfterLocal, inventoryAfter, operations: applied, pageErrors }, null, 2) + "\n");
