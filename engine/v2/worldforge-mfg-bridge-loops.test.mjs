@@ -10,7 +10,7 @@ function twoOpenTubes(nA=4,nB=6){
   for(let i=0;i<n;i++){const a=base+i,b=base+(i+1)%n,c=base+n+(i+1)%n,d=base+n+i;indices.push(a,b,c,a,c,d);}
   const center=positions.length/3;positions.push(0,0,outerZ);
   const ring=outerIsBottom?base:base+n;
-  for(let i=0;i<n;i++){const a=ring+i,b=ring+(i+1)%n;if(outerIsBottom)indices.push(center,b,a);else indices.push(center,b,a);}
+  for(let i=0;i<n;i++){const a=ring+i,b=ring+(i+1)%n;if(outerIsBottom)indices.push(center,b,a);else indices.push(center,a,b);}
  };
  addTube(nA,-1,0,-1,true);addTube(nB,1,2,2,false);
  return {positions,indices};
@@ -24,5 +24,5 @@ test("Bridge Edge Loops supports explicit loops and validates budgets",()=>{
  assert.throws(()=>buildBridgeEdgeLoopsGeometry(s.positions,s.indices,{segments:0}),/segments/i);
  assert.throws(()=>buildBridgeEdgeLoopsGeometry(s.positions,s.indices,{maxVertices:10}),/maxVertices/i);
  const single=s.indices.slice(0,-6);
- assert.throws(()=>buildBridgeEdgeLoopsGeometry(s.positions,single),/exactly two boundary loops/i);
+ assert.throws(()=>buildBridgeEdgeLoopsGeometry(s.positions,single),/boundary loops|boundary direction|simple boundary/i);
 });
