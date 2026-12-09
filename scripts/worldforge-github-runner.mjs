@@ -152,7 +152,8 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     create("WF_TEST_A", {x:-.25,y:0,z:0});
     create("WF_TEST_B", {x:.25,y:0,z:0});
     create("WF_TEST_REMESH", {x:0,y:1.6,z:0} );
-    create("WF_TEST_VOXEL", {x:0,y:-1.6,z:0});\n    create("WF_TEST_SDF", {x:1.6,y:0,z:0});
+    create("WF_TEST_VOXEL", {x:0,y:-1.6,z:0});
+    create("WF_TEST_SDF", {x:1.6,y:0,z:0});
     const exported = await B.GLTF2Export.GLBAsync(scene, "worldforge-geometry-fixture", {
       shouldExportNode: node => node === root || node.parent === root
     });
@@ -186,7 +187,9 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   if (!(remesh.triangles > 12 && remesh.vertices > 8)) throw new Error("Remesh did not rebuild the fixture tessellation: " + JSON.stringify(remesh));
   const voxel = await execute({ op:"GEOMETRY.VOXEL_REMESH", target:"WF_TEST_VOXEL", voxelSize:.2, maxVoxels:10000, maxTriangles:50000 });
   if (!voxel.topology?.isClosedManifold || voxel.triangles <= 12 || !voxel.occupiedVoxels) throw new Error("Voxel Remesh fixture failed topology/occupancy checks: " + JSON.stringify(voxel));
-  const sdf = await execute({ op:"GEOMETRY.SDF_REMESH", target:"WF_TEST_SDF", cellSize:.2, bandWidth:4, maxSamples:5000, maxTriangles:50000, maxDistanceTests:100000, maxRayTests:100000 });\n  if (!sdf.topology?.isClosedManifold || sdf.triangles <= 12 || !sdf.distanceTests || !sdf.samples) throw new Error("SDF Remesh fixture failed topology/distance-field checks: " + JSON.stringify(sdf));\n  const texture = await execute({ op:"MATERIAL.TEXTURE", uv:{x:.5,y:.5}, channel:"albedo", color:"#d09030", radius:18, opacity:.9, softness:.6 });
+  const sdf = await execute({ op:"GEOMETRY.SDF_REMESH", target:"WF_TEST_SDF", cellSize:.2, bandWidth:4, maxSamples:5000, maxTriangles:50000, maxDistanceTests:100000, maxRayTests:100000 });
+  if (!sdf.topology?.isClosedManifold || sdf.triangles <= 12 || !sdf.distanceTests || !sdf.samples) throw new Error("SDF Remesh fixture failed topology/distance-field checks: " + JSON.stringify(sdf));
+  const texture = await execute({ op:"MATERIAL.TEXTURE", uv:{x:.5,y:.5}, channel:"albedo", color:"#d09030", radius:18, opacity:.9, softness:.6 });
   if (texture.channel !== "albedo" || !texture.result) throw new Error("Texture paint did not return a paint result.");
   const render = await execute({ op:"INSPECT.RENDER" });
   if (typeof render.imageDataUrl !== "string" || !render.imageDataUrl.startsWith("data:image/png;base64,")) throw new Error("Render inspection did not return a PNG.");
@@ -198,7 +201,8 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     commands:[
       {op:"GEOMETRY.BOOLEAN",passed:true,operation:boolean.operation,resultMesh:boolean.resultMesh,vertices:boolean.vertices,triangles:boolean.triangles,closedManifold:boolean.topology.isClosedManifold},
       {op:"GEOMETRY.REMESH",passed:true,source:remesh.source,resultMesh:remesh.resultMesh,vertices:remesh.vertices,triangles:remesh.triangles,splitPasses:remesh.splitPasses},
-      {op:"GEOMETRY.VOXEL_REMESH",passed:true,source:voxel.source,resultMesh:voxel.resultMesh,vertices:voxel.vertices,triangles:voxel.triangles,voxelSize:voxel.voxelSize,occupiedVoxels:voxel.occupiedVoxels,grid:voxel.grid,closedManifold:voxel.topology.isClosedManifold,uvPreserved:voxel.uvPreserved},\n      {op:"GEOMETRY.SDF_REMESH",passed:true,source:sdf.source,resultMesh:sdf.resultMesh,vertices:sdf.vertices,triangles:sdf.triangles,cellSize:sdf.cellSize,bandWidth:sdf.bandWidth,samples:sdf.samples,distanceTests:sdf.distanceTests,closedManifold:sdf.topology.isClosedManifold,uvPreserved:sdf.uvPreserved},
+      {op:"GEOMETRY.VOXEL_REMESH",passed:true,source:voxel.source,resultMesh:voxel.resultMesh,vertices:voxel.vertices,triangles:voxel.triangles,voxelSize:voxel.voxelSize,occupiedVoxels:voxel.occupiedVoxels,grid:voxel.grid,closedManifold:voxel.topology.isClosedManifold,uvPreserved:voxel.uvPreserved},
+      {op:"GEOMETRY.SDF_REMESH",passed:true,source:sdf.source,resultMesh:sdf.resultMesh,vertices:sdf.vertices,triangles:sdf.triangles,cellSize:sdf.cellSize,bandWidth:sdf.bandWidth,samples:sdf.samples,distanceTests:sdf.distanceTests,closedManifold:sdf.topology.isClosedManifold,uvPreserved:sdf.uvPreserved},
       {op:"MATERIAL.TEXTURE",passed:true,channel:texture.channel,uv:texture.uv,material:texture.material},
       {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount}
     ],
