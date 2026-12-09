@@ -1,7 +1,7 @@
 // Persistent, typed command language for the WorldForge modeler.
 // Commands describe intent and parameters; the modeler owns the meaning and execution.
 export const WORLDFORGE_COMMAND_SCHEMA = "solo.worldforge.command/v1";
-export const WORLDFORGE_COMMAND_DB_VERSION = "3.0.0";
+export const WORLDFORGE_COMMAND_DB_VERSION = "3.1.0";
 
 const clone=value=>structuredClone(value);
 const plain=value=>!!value&&typeof value==="object"&&!Array.isArray(value);
@@ -63,6 +63,9 @@ export const WORLDFORGE_PART_CATALOG=Object.freeze({
 });
 
 export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
+ {id:"authoring.plan.create",command:"AUTHORING.PLAN.CREATE",label:"Создать план моделирования по референсам",category:"workflow",template:{op:"AUTHORING.PLAN.CREATE",planId:"knife-01",objectName:"Охотничий нож",objectType:"hand-authored-prop",referenceIds:["reference-id-1","reference-id-2"],units:"metres",coordinateFrame:{right:"+X",up:"+Y",forward:"+Z"}},description:"Создаёт план на основе двух и более уже сохранённых изображений. В provenance фиксируются SHA-256, источник, лицензия (unknown если не указана), размеры и назначение; фото не подменяются текстовыми описаниями."},
+ {id:"authoring.plan.inspect",command:"AUTHORING.PLAN.INSPECT",label:"Проверить план и текущий этап",category:"workflow",template:{op:"AUTHORING.PLAN.INSPECT"},description:"Показывает текущую стадию, сохранённые источники, отпечатки геометрии, аудиты и неизменяемые квитанции этапов."},
+ {id:"authoring.stage.complete",command:"AUTHORING.STAGE.COMPLETE",label:"Зафиксировать завершение этапа",category:"workflow",template:{op:"AUTHORING.STAGE.COMPLETE",stage:"blockout",note:"Пропорции проверены по сохранённым референсам."},description:"Закрывает только текущий этап по порядку. Геометрические этапы требуют нового реального fingerprint; технический этап запускает live audit; этапы референсов и визуальной приёмки требуют явного подтверждения в диалоге."},
  {id:"model.inspect",command:"MODEL.INSPECT",label:"Осмотреть модель",category:"inspection",template:{op:"MODEL.INSPECT"},description:"Сводка сцены, мешей, размеров, компонентов и материалов."},
  {id:"model.root.scale",command:"MODEL.ROOT.SCALE",label:"Масштабировать модель целиком",category:"transform",template:{op:"MODEL.ROOT.SCALE",scale:{x:1,y:1,z:1},mode:"absolute"},description:"Равномерно или по осям масштабировать корневой узел целиком, сохраняя взаимное расположение и локальную геометрию всех деталей."},
  {id:"autopilot.inspect",command:"AUTOPILOT.INSPECT",label:"Проверить автопилот",category:"workflow",template:{op:"AUTOPILOT.INSPECT"},description:"Прочитать текущий этап MFG, подтверждённые проверки, оставшиеся этапы и разрешённое действие без изменения модели."},
@@ -119,6 +122,9 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
 ]);
 
 export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
+ "AUTHORING.PLAN.CREATE":{status:"implemented",mutates:true},
+ "AUTHORING.PLAN.INSPECT":{status:"implemented",mutates:false},
+ "AUTHORING.STAGE.COMPLETE":{status:"implemented",mutates:true,stage:"current-only"},
  "MODEL.INSPECT":{status:"implemented",mutates:false},
  "MODEL.ROOT.SCALE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "AUTOPILOT.INSPECT":{status:"implemented",mutates:false},
@@ -187,6 +193,9 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  const op=command.op.toUpperCase(),cap=WORLDFORGE_COMMAND_CAPABILITIES[op];
  if(!cap)throw new RangeError("Неизвестная команда "+op+". Получи список из commandCenter.help().");
  const fields={
+  "AUTHORING.PLAN.CREATE":["planId","objectName","objectType","referenceIds","units","coordinateFrame"],
+  "AUTHORING.PLAN.INSPECT":[],
+  "AUTHORING.STAGE.COMPLETE":["stage","note"],
   "MODEL.INSPECT":[],
   "MODEL.ROOT.SCALE":["scale","mode"],
   "AUTOPILOT.INSPECT":[],
@@ -248,6 +257,18 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(unknown.length)throw new TypeError(op+" does not accept field(s): "+unknown.join(", ")+".");
 
  if(cap.status!=="implemented")throw new Error(op+" заблокирована: "+cap.reason);
+ if(op==="AUTHORING.PLAN.CREATE"){
+  if(typeof command.planId!=="string"||!command.planId.trim()||command.planId.length>100)throw new TypeError("AUTHORING.PLAN.CREATE requires planId.");
+  if(typeof command.objectName!=="string"||!command.objectName.trim()||command.objectName.length>120)throw new TypeError("AUTHORING.PLAN.CREATE requires objectName.");
+  if(typeof command.objectType!=="string"||!command.objectType.trim()||command.objectType.length>80)throw new TypeError("AUTHORING.PLAN.CREATE requires objectType.");
+  if(!ids(command.referenceIds)||command.referenceIds.length<2||command.referenceIds.length>20||new Set(command.referenceIds).size!==command.referenceIds.length)throw new TypeError("AUTHORING.PLAN.CREATE requires 2..20 unique saved reference IDs.");
+  if(command.units!==undefined&&!["metres","centimetres","millimetres"].includes(command.units))throw new TypeError("AUTHORING.PLAN.CREATE units must be metres|centimetres|millimetres.");
+  if(command.coordinateFrame!==undefined){const frame=command.coordinateFrame;if(!plain(frame))throw new TypeError("coordinateFrame must be an object.");coordinateFrameAxes(frame);}
+ }
+ if(op==="AUTHORING.STAGE.COMPLETE"){
+  if(!["references","blockout","primary-forms","details","technical-review","visual-review"].includes(command.stage))throw new TypeError("Unknown authoring stage.");
+  if(typeof command.note!=="string"||command.note.trim().length<12||command.note.length>1000)throw new TypeError("AUTHORING.STAGE.COMPLETE requires a meaningful note (12..1000 characters).");
+ }
  if(op==="MODEL.ROOT.SCALE"){
   if(!plain(command.scale)||!["x","y","z"].every(axis=>Number.isFinite(command.scale[axis])&&command.scale[axis]>0))throw new TypeError("MODEL.ROOT.SCALE requires positive finite x/y/z scale values.");
   if(command.mode!==undefined&&!["absolute","relative"].includes(command.mode))throw new TypeError("MODEL.ROOT.SCALE mode must be absolute or relative.");
