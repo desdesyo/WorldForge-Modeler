@@ -202,7 +202,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   };
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
-  await writeSummary({status:"geometry-fixture-passed",result:{completedStage:{action:"four-command isolated geometry fixture"},commandResult:report},pageErrors});
+  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"four-command isolated geometry fixture"},commandResult:report},pageErrors});
   console.log("Isolated geometry fixture passed; no R4 checkpoint was written.");
 }
 
@@ -527,7 +527,7 @@ async function writeSummary(data) {
   const lines = [
     "# WorldForge GitHub Runner",
     "",
-    `- Project: ${projectId}`,
+    `- Project: ${data.projectId || projectId}`,
     `- Status: ${data.status}`,
     data.before ? `- Stage before: ${data.before.currentStage} (${data.before.completed}/${data.before.total})` : "",
     data.after ? `- Stage after: ${data.after.currentStage} (${data.after.completed}/${data.after.total})` : "",
