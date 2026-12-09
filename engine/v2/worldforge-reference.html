@@ -130,7 +130,7 @@ import {buildQuadricDecimateGeometry} from './worldforge-mfg-decimate.mjs?v=1-qe
 import {buildDualContouringQuadRemeshGeometry} from './worldforge-mfg-quad-remesh.mjs?v=1-dual-contouring-qef';
 import {buildFaceExtrudeGeometry,buildFaceInsetGeometry} from './worldforge-mfg-face-operations.mjs?v=1-face-operations';
 import {buildBridgeEdgeLoopsGeometry} from './worldforge-mfg-bridge-loops.mjs?v=1-resampled-bridge';
-import {buildLoopCutGeometry} from './worldforge-mfg-loop-cut.mjs?v=1-closed-loop-slide';
+import {buildLoopCutGeometry} from './worldforge-mfg-loop-cut.mjs?v=2-auto-loop-traversal';
 import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry,buildSdfRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=3-binary-voxel-sdf-remesh';
 import {inspectMfgTopology as inspectMfgGeometryTopology,assertMfgClosedManifold} from './worldforge-mfg-topology.mjs?v=1';
 import {buildWeldVerticesGeometry,buildFillBoundaryHoleGeometry} from './worldforge-mfg-topology-edit.mjs?v=1-weld-fill-holes';
@@ -1737,11 +1737,11 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   assertWorldForgeCommandGeometryStage();
   const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length!==1)throw new Error('LOOP_CUT applies to exactly one mesh.');
   const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices();
-  const data=buildLoopCutGeometry(positions,indices,{loopEdges:command.loopEdges,slide:command.slide??0,maxTriangles:command.maxTriangles??250000});
+  const data=buildLoopCutGeometry(positions,indices,{loopEdges:command.loopEdges,seedEdge:command.seedEdge,slide:command.slide??0,maxTriangles:command.maxTriangles??250000,maxLoopEdges:command.maxLoopEdges??4096,maxSearchStates:command.maxSearchStates??200000});
   const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · LOOP CUT',operation:'loop-cut-edge-slide'});
   source.metadata={...(source.metadata||{}),worldForgeLoopCutHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;resultMesh.isVisible=true;
   refreshMfgMethodPanel();invalidateMfgDerivedEvidence('loop cut / edge slide');
-  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,cutEdgeCount:data.cutEdgeCount,splitTriangles:data.splitTriangles,slide:data.slide,edgePosition:data.edgePosition,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,cutEdgeCount:data.cutEdgeCount,loopEdges:data.loopEdges,automaticLoop:data.automaticLoop,splitTriangles:data.splitTriangles,slide:data.slide,edgePosition:data.edgePosition,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
  }
  if(op==='GEOMETRY.SEPARATE'){
   assertWorldForgeCommandGeometryStage();
