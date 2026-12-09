@@ -159,9 +159,9 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     create("WF_TEST_BEVEL", {x:1.6,y:1.6,z:0});
     create("WF_TEST_EXTRUDE", {x:-1.6,y:1.6,z:0});
     create("WF_TEST_INSET", {x:0,y:-1.6,z:0});
-    const bridgePositions=[],bridgeIndices=[],bridgeN=8;
-    const addOpenTube=(z0,z1,outerZ,outerBottom)=>{const base=bridgePositions.length/3;for(const z of [z0,z1])for(let i=0;i<bridgeN;i++){const angle=2*Math.PI*i/bridgeN;bridgePositions.push(Math.cos(angle)*.35,Math.sin(angle)*.35,z);}for(let i=0;i<bridgeN;i++){const a=base+i,b=base+(i+1)%bridgeN,c=base+bridgeN+(i+1)%bridgeN,d=base+bridgeN+i;bridgeIndices.push(a,b,c,a,c,d);}const center=bridgePositions.length/3;bridgePositions.push(0,0,outerZ);const ring=outerBottom?base:base+bridgeN;for(let i=0;i<bridgeN;i++){const a=ring+i,b=ring+(i+1)%bridgeN;if(outerBottom)bridgeIndices.push(center,b,a);else bridgeIndices.push(center,a,b);}};
-    addOpenTube(-.8,0,-.8,true);addOpenTube(1,1.8,1.8,false);
+    const bridgePositions=[],bridgeIndices=[];
+    const addOpenTube=(n,z0,z1,outerZ,outerBottom)=>{const base=bridgePositions.length/3;for(const z of [z0,z1])for(let i=0;i<n;i++){const angle=2*Math.PI*i/n;bridgePositions.push(Math.cos(angle)*.35,Math.sin(angle)*.35,z);}for(let i=0;i<n;i++){const a=base+i,b=base+(i+1)%n,c=base+n+(i+1)%n,d=base+n+i;bridgeIndices.push(a,b,c,a,c,d);}const center=bridgePositions.length/3;bridgePositions.push(0,0,outerZ);const ring=outerBottom?base:base+n;for(let i=0;i<n;i++){const a=ring+i,b=ring+(i+1)%n;if(outerBottom)bridgeIndices.push(center,b,a);else bridgeIndices.push(center,a,b);}};
+    addOpenTube(8,-.8,0,-.8,true);addOpenTube(6,1,1.8,1.8,false);
     const bridgeMesh=new B.Mesh("WF_TEST_BRIDGE",scene),bridgeData=new B.VertexData();bridgeData.positions=bridgePositions;bridgeData.indices=bridgeIndices;const bridgeNormals=[];B.VertexData.ComputeNormals(bridgeData.positions,bridgeData.indices,bridgeNormals);bridgeData.normals=bridgeNormals;bridgeData.applyToMesh(bridgeMesh,true);bridgeMesh.parent=root;bridgeMesh.position.set(1.6,-1.6,0);bridgeMesh.isPickable=true;
     const exported = await B.GLTF2Export.GLBAsync(scene, "worldforge-geometry-fixture", {
       shouldExportNode: node => node === root || node.parent === root
