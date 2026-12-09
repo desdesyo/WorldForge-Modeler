@@ -86,6 +86,7 @@ function findBoundaryLoops(indices){
  for(let i=0;i<indices.length;i+=3)for(const [a,b] of [[indices[i],indices[i+1]],[indices[i+1],indices[i+2]],[indices[i+2],indices[i]]]){
   const key=edgeKey(a,b),entry=edges.get(key)||{uses:0,from:a,to:b};entry.uses++;edges.set(key,entry);
  }
+ const nonManifold=[...edges.values()].filter(e=>e.uses>2);if(nonManifold.length)throw new Error("Fill Holes refuses non-manifold source edges ("+nonManifold.length+").");
  const boundary=[...edges.values()].filter(e=>e.uses===1),out=new Map(),incoming=new Map();
  for(const e of boundary){if(out.has(e.from)||incoming.has(e.to))throw new Error("Fill Holes requires simple directed boundary loops.");out.set(e.from,e.to);incoming.set(e.to,e.from);}
  for(const id of out.keys())if(!incoming.has(id))throw new Error("Fill Holes found an open boundary chain.");
