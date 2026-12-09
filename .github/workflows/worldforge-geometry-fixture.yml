@@ -7,7 +7,7 @@ on:
       - "engine/v2/worldforge-mfg-decimate.mjs"
       - "engine/v2/worldforge-mfg-geometry-tools.mjs"
       - "engine/v2/worldforge-mfg-face-operations.mjs"
-      - "engine/v2/worldforge-mfg-bridge-loops.mjs"
+      - "engine/v2/worldforge-mfg-bridge-loops.mjs"\n      - "engine/v2/worldforge-mfg-loop-cut.mjs"\n      - "engine/v2/worldforge-mfg-loop-cut.test.mjs"
       - "engine/v2/worldforge-mfg-topology-edit.mjs"
       - "engine/v2/worldforge-mfg-topology-edit.test.mjs"
       - "engine/v2/worldforge-mfg-components.mjs"
@@ -40,7 +40,7 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
-      - name: Run seventeen real commands on isolated test model
+      - name: Run eighteen real commands on isolated test model
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
           WORLDFORGE_TEST_FIXTURE: "true"
