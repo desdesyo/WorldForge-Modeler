@@ -2,7 +2,7 @@
   "schema": "worldforge.agent-tool-roadmap/v1",
   "visibility": "agent-internal-not-in-modeler-ui",
   "updated": "2026-12-10",
-  "next": "reference-driven-command-authoring-pipeline",
+  "next": "reference-driven-asset-reconstruction-and-visual-evidence",
   "protected": [
     "TEC-9 R4 master",
     "accepted R4 history and assets"
@@ -93,7 +93,7 @@
       "priority": "P1",
       "status": "IMPLEMENTED_LIMITED",
       "name": "Typed Authored Mesh Creation",
-      "acceptance": "Typed GEOMETRY.CREATE_MESH command validates finite xyz/index buffers, triangle indices, optional UV0/RGBA vertex colors, PBR material and transforms; strict 20,000-vertex / 40,000-triangle budgets; creates a separately named component only inside the command-center handler. Regression tests cover valid payloads, malformed indices/UV/colors/materials, unknown fields and budgets. Remaining: command-plan receipts, reference provenance and staged authoring orchestration are not implemented."
+      "acceptance": "Typed GEOMETRY.CREATE_MESH command validates finite xyz/index buffers, triangle indices, optional UV0/RGBA vertex colors, PBR material and transforms; strict 20,000-vertex / 40,000-triangle budgets; creates a separately named component only inside the command-center handler. Regression tests cover valid payloads, malformed indices/UV/colors/materials, unknown fields and budgets. Remaining: command-plan receipts, reference provenance and staged authoring orchestration are not implemented. It is now the only generic authored mesh entry used by the reference-driven plan's command-created test components; the plan runner does not call direct Babylon.js mesh generators."
     },
     {
       "id": "loop-cut",
@@ -178,9 +178,9 @@
     {
       "id": "reference-alignment",
       "priority": "P1",
-      "status": "PARTIAL",
+      "status": "IMPLEMENTED_PARTIAL",
       "name": "Blueprint Engine and Reference Alignment",
-      "acceptance": "General versioned BlueprintDocument with source intake/provenance (URL, author, license, hash and available EXIF), exact object-variant identity, multi-sheet registration, calibrated scale/axes/landmarks, orthographic constraints, confidence, explicit conflicts and approval/revision history; distinguish single-view 2.5D, visual hull and true SfM/MVS. Never invent unknown dimensions."
+      "acceptance": "Generic reference-driven authoring plan is wired through typed AUTHORING.PLAN.CREATE / INSPECT / STAGE.COMPLETE commands. 2–20 saved reference records are linked to the active model with SHA-256, source URL/title where available, MIME/size, intended use and explicit unknown license status. The plan enforces ordered reference approval → blockout → primary forms → details → live technical audit → human visual approval. Remaining: automatic license/EXIF discovery, calibrated image planes/landmarks, camera/scale registration, multi-view reconstruction, editable contour overlays and visual similarity scoring."
     },
     {
       "id": "sculpting-commands",
@@ -220,9 +220,9 @@
     {
       "id": "mfg-stage-runner",
       "priority": "P1",
-      "status": "PARTIAL",
+      "status": "IMPLEMENTED_PARTIAL",
       "name": "MFG Stage Orchestration and Acceptance",
-      "acceptance": "Enforce reference → blockout → high-poly → low-poly → UV → bake → PBR → final multi-view → runtime handoff; immutable stage snapshots, evidence fingerprints, blockers, safe reopen/rollback and downstream evidence invalidation; separate technical and human visual approval."
+      "acceptance": "Generic stage runner is now implemented through typed authoring-plan commands, append-only receipts, strict sequential transitions, geometry fingerprints and human confirmation dialogs; post-QA geometry/material changes invalidate technical and visual approval. Browser fixture on disposable model must prove full six-stage execution on one SHA. Remaining: full MFG pipeline snapshots/rollback, complete topology/UV/PBR/bake/runtime gates, evidence-rich visual diff and human visual review across target views."
     },
     {
       "id": "segmentation",
