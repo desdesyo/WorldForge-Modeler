@@ -69,8 +69,8 @@ These are separate source specifications: Remaster is the architecture/productio
    - Must preserve silhouette and intended holes within measurable tolerances; report lost small features.
    - Tests: intersecting shells, thin walls, holes, disconnected islands, scale extremes, budget abort.
 
-2. **SDF Remesh — IMPLEMENTED_PENDING_VERIFICATION**
-   - Signed-distance-field construction and marching-tetrahedra isosurface extraction, separate from binary voxel surface remesh; typed command and isolated browser fixture are implemented, awaiting regression/browser evidence.
+2. **SDF Remesh — IMPLEMENTED**
+   - Verified on disposable browser fixture at SHA `2c4b6f87`: 122 vertices, 240 triangles, 1,000 SDF samples, 12,000 distance tests, closed manifold, UV0 intentionally dropped; pageErrors empty. Uses signed-distance magnitude + scanline-parity sign + marching tetrahedra, separate from binary Voxel Remesh.
    - Controls: voxel resolution, narrow-band width, smoothing, offset, budget.
    - Validate sign consistency, watertightness where expected, feature loss, and deterministic output.
    - Do not alias this to Voxel Remesh.
@@ -92,8 +92,8 @@ These are separate source specifications: Remaster is the architecture/productio
    - Shared-edge offset bevel with auto hard-feature selection (skips coplanar triangulation diagonals), explicit selected vertex-index edge pairs, 1–8 segments, profile bulge and overlap clamping. Face patches, segmented edge strips and vertex caps are welded and closed-manifold checked. Verified in isolated browser as a live modifier: 108 triangles at 3 segments, no page errors; 340/340 tests pass. Remaining limitation: UV0/material-submesh transfer is not implemented; source must be closed two-manifold.
 6. **Extrude / Inset — IMPLEMENTED_LIMITED**
    - Typed EXTRUDE supports one or more selected triangles, averaged selected-region vertex normals, duplicated cap and boundary side walls. INSET computes parallel in-plane offsets for one selected triangle per command and clamps to 90% of its inradius. Both require closed two-manifold input and verify closed output. Verified in isolated browser: each operation produced 18 triangles / 11 vertices, no page errors; 343/343 tests pass. UV0 is not transferred; Inset is currently single-triangle only.
-7. **Bridge Edge Loops — IMPLEMENTED_PENDING_VERIFICATION**
-   - Detect exactly two directed boundary loops; resample unequal vertex counts by splitting boundary edges and re-tessellating adjacent faces; auto-align correspondence; support integer twist and 1–16 bridge segments. Output must be closed-manifold. UV0 is not transferred; unit and isolated browser evidence pending.
+7. **Bridge Edge Loops — IMPLEMENTED**
+   - Verified on disposable browser fixture at SHA `2c4b6f87`: boundary loops 6 and 8 vertices resampled to 8, 2 bridge segments, twist 1, 16 quads, 42 vertices / 80 triangles, closed manifold, no page errors. UV0 is not transferred.
 8. **Weld / Merge by Distance — AUDIT_REQUIRED**
    - Tolerance-based vertex welding with UV/material seam preservation controls.
 9. **Fill Holes / Cap — AUDIT_REQUIRED**
@@ -208,4 +208,4 @@ A capability moves to `IMPLEMENTED` only after:
 
 ## Immediate next work item
 
-**P0 sequence:** Voxel Remesh, SDF Remesh and QEM Decimate are implemented and verified; next implement Quad Remesh / Retopology. Keep each algorithm distinct and use only isolated disposable fixtures.
+**P0 sequence:** Voxel Remesh, SDF Remesh, QEM Decimate and Quad Remesh / Retopology are implemented and verified on the isolated fixture. Latest same-SHA validation (`2c4b6f87`): 345/345 regression tests, 12 real browser commands, successful Pages deployment. Next P1 item: Weld / Merge by Distance. Keep each algorithm distinct and use only isolated disposable fixtures.
