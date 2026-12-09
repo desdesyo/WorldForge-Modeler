@@ -141,7 +141,7 @@ import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
-import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=32-reference-list";
+import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=33-mirror-apply";
 
 const $=id=>document.getElementById(id),trace=$('trace'),ctx=trace.getContext('2d'),status=$('status'),B=window.BABYLON;
 let worldForgeLearningStorePromise=null,worldForgeFeedbackCache=[];
@@ -1695,6 +1695,23 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   }
   const args={operation:({ 'GEOMETRY.BEVEL':'rounding','GEOMETRY.SUBDIVIDE':'subdivision','GEOMETRY.MIRROR':'mirror','GEOMETRY.ARRAY':'array','GEOMETRY.DEFORM':'deform'})[op],...modifierCommand};
   const result=mfgAddLiveModifierOperation(args);return {...result,command:op,target:targets[0].name};
+ }
+ if(op==='GEOMETRY.MIRROR_APPLY'){
+  assertWorldForgeCommandGeometryStage();
+  const targets=resolveWorldForgeCommandTargets(command.target);
+  if(targets.length!==1)throw new Error('MIRROR_APPLY требует ровно один исходный mesh.');
+  const source=targets[0],raw=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices();
+  if(!raw?.length||!indices?.length)throw new Error('MIRROR_APPLY: исходный mesh не содержит индексированной геометрии.');
+  const result=mirrorWorldForgeGeometry({positions:Array.from(raw),indices:Array.from(indices),uvs:source.getVerticesData(B.VertexBuffer.UVKind)?Array.from(source.getVerticesData(B.VertexBuffer.UVKind)):null,colors:source.getVerticesData(B.VertexBuffer.ColorKind)?Array.from(source.getVerticesData(B.VertexBuffer.ColorKind)):null,axis:command.axis||'x',offset:command.offset||0,tolerance:command.tolerance||0.00001,maxTriangles:command.maxTriangles||80000});
+  const mesh=new B.Mesh(command.name||source.name+' · MIRROR',scene),data=new B.VertexData();data.positions=result.positions;data.indices=result.indices;
+  const normals=[];B.VertexData.ComputeNormals(data.positions,data.indices,normals);data.normals=normals;
+  if(result.uvs)data.uvs=result.uvs;if(result.colors)data.colors=result.colors;
+  data.applyToMesh(mesh,true);mesh.parent=source.parent;mesh.position.copyFrom(source.position);mesh.rotation.copyFrom(source.rotation);mesh.scaling.copyFrom(source.scaling);
+  if(source.rotationQuaternion)mesh.rotationQuaternion=source.rotationQuaternion.clone();
+  mesh.material=source.material;mesh.isPickable=true;mesh.metadata={...(mesh.metadata||{}),worldForge:{role:'authored-geometry',createdBy:'typed-command-center',command:op,mirroredFrom:source.name,axis:result.axis,offset:result.offset,seamVertices:result.seamVertices}};
+  source.isVisible=false;source.isPickable=false;source.setEnabled(false);
+  refreshMfgMethodPanel();invalidateMfgDerivedEvidence('applied mirror geometry');
+  return {ok:true,command:op,source:source.name,name:mesh.name,vertices:result.vertices,triangles:result.triangles,seamVertices:result.seamVertices,uv0:!!result.uvs,vertexColors:!!result.colors,sourcePreservedHidden:true,createdThrough:'typed-command-center'};
  }
  if(op==='GEOMETRY.CREATE_MESH'){
   assertWorldForgeCommandGeometryStage();
