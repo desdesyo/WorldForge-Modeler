@@ -51,36 +51,26 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, activeMod
   const p90Request = /\bp[ -]?90\b/i.test(request) || /пи[ -]?90/i.test(request);
   const geometryOperation = requestedMfgGeometryOperation(request);
   if (geometryOperation) {
-    const matchesForGeometry = SPECIALISTS.filter(item => item.patterns.some(pattern => pattern.test(request)));
-    const targetModelId = activeModelId || (p90Request ? "p90" : matchesForGeometry.length === 1 ? matchesForGeometry[0].id : null);
-    if (!targetModelId) return { status: "needs_input", route: "mfg-geometry-target-required", method: geometryOperation.operation, reason: "Открой модель или укажи её название; затем выбери целевой mesh в MFG Workbench.", specialist: null, plan: [] };
-    const plan = [{ tool: "inspect_workspace", arguments: {} }];
-    if (!activeModelId) plan.push({ tool: "select_authored_specialist", arguments: { modelId: targetModelId } });
-    plan.push({ tool: "select_mfg_method", arguments: {} });
-    if (geometryOperation.operation === "clear") plan.push({ tool: "clear_mfg_geometry_variants", arguments: {} });
-    else plan.push({ tool: "create_mfg_geometry_variant", arguments: geometryOperation });
-    plan.push({ tool: "audit_current_model", arguments: {} });
-    return { status: "ready", route: "mfg-geometry-operation", method: "reversible-" + geometryOperation.operation, specialist: { id: targetModelId, label: targetModelId }, plan };
+    return {
+      status: "blocked",
+      route: "command-only-required",
+      method: "typed-command-required",
+      reason: COMMAND_ONLY_BLOCK_REASON,
+      specialist: activeModelId ? { id: activeModelId, label: activeModelId } : null,
+      plan: []
+    };
   }
   if (p90Request) {
-    if (CREATE_INTENT.test(request)) {
-      return { status: "blocked", route: "command-only-required", method: "none", reason: COMMAND_ONLY_BLOCK_REASON, specialist: { id: "p90", label: "P90" }, plan: [] };
+    if (CREATE_INTENT.test(request) || REVIEW_INTENT.test(request)) {
+      return { status: "blocked", route: "command-only-required", method: "typed-command-required", reason: COMMAND_ONLY_BLOCK_REASON, specialist: { id: "p90", label: "P90" }, plan: [] };
     }
     return {
-      status: "ready",
-      route: "create-authored-specialist",
-      method: "mfg-hard-surface-game-prop",
+      status: "needs_input",
+      route: "open-existing-project",
+      method: "read-only-project-open",
+      reason: "Открой уже сохранённый P90 через каталог проектов. Production Agent не запускает генератор специалиста для открытия модели.",
       specialist: { id: "p90", label: "P90" },
-      plan: [
-        { tool: "inspect_workspace", arguments: {} },
-        { tool: "select_authored_specialist", arguments: { modelId: "p90" } },
-        { tool: "audit_current_model", arguments: {} },
-        ...mfgExecutionSteps("p90"),
-        { tool: "audit_mfg_pipeline", arguments: {} },
-        { tool: "publish_current_model", arguments: {} },
-        { tool: "audit_mfg_final", arguments: {} },
-        { tool: "accept_artifact", arguments: {} }
-      ]
+      plan: []
     };
   }
 
@@ -108,19 +98,12 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, activeMod
 
   if (REVIEW_INTENT.test(request) && activeModelId) {
     return {
-      status: "ready",
-      route: "active-model-review",
-      method: "existing-authored-model",
+      status: "blocked",
+      route: "command-only-required",
+      method: "typed-command-required",
+      reason: COMMAND_ONLY_BLOCK_REASON,
       specialist: { id: activeModelId, label: activeModelId },
-      plan: [
-        { tool: "inspect_workspace", arguments: {} },
-        { tool: "audit_current_model", arguments: {} },
-        ...mfgExecutionSteps(activeModelId),
-        { tool: "audit_mfg_pipeline", arguments: {} },
-        { tool: "publish_current_model", arguments: {} },
-        { tool: "audit_mfg_final", arguments: {} },
-        { tool: "accept_artifact", arguments: {} }
-      ]
+      plan: []
     };
   }
 
@@ -161,21 +144,12 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, activeMod
     };
   }
   return {
-    status: "ready",
-    route: "open-existing-specialist",
-    method: "existing-authored-preset",
-
+    status: "needs_input",
+    route: "open-existing-project",
+    method: "read-only-project-open",
+    reason: "Открой сохранённую модель через каталог проектов. Production Agent не вызывает authored generator для создания или открытия модели.",
     specialist: { id: specialist.id, label: specialist.label },
-    plan: [
-      { tool: "inspect_workspace", arguments: {} },
-      { tool: "select_authored_specialist", arguments: { modelId: specialist.id } },
-      { tool: "audit_current_model", arguments: {} },
-      ...mfgExecutionSteps(specialist.id),
-      { tool: "audit_mfg_pipeline", arguments: {} },
-      { tool: "publish_current_model", arguments: {} },
-      { tool: "audit_mfg_final", arguments: {} },
-      { tool: "accept_artifact", arguments: {} }
-    ]
+    plan: []
   };
 }
 
