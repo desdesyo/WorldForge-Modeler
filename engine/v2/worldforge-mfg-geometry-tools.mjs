@@ -51,7 +51,22 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  const vertexBoundary=Array.from({length:count},()=>[]);
  const addBoundary=(id,a,b)=>{if(length(sub(a,b))>epsilon)vertexBoundary[id].push([a,b]);};
  // Each face corner contributes one cap-boundary segment; each edge strip contributes its segmented endpoint chain.
- for(const face of faces)for(let i=0;i<3;i++){const id=face.ids[i],prevEdge=face.edgePoints[(i+2)%3],nextEdge=face.edgePoints[i];if(edges.get(key(face.ids[(i+2)%3],id)).width>0||edges.get(key(id,face.ids[(i+1)%3])).width>0)addBoundary(id,prevEdge.end,nextEdge.start);}
+ if(selected!==null){
+  for(const face of faces)for(let i=0;i<3;i++){const id=face.ids[i],prevEdge=face.edgePoints[(i+2)%3],nextEdge=face.edgePoints[i];if(edges.get(key(face.ids[(i+2)%3],id)).width>0||edges.get(key(id,face.ids[(i+1)%3])).width>0)addBoundary(id,prevEdge.end,nextEdge.start);}
+ }else{
+  const loose=Array.from({length:count},()=>[]);
+  for(const face of faces)for(let i=0;i<3;i++){
+   const id=face.ids[i],prevEdge=face.edgePoints[(i+2)%3],nextEdge=face.edgePoints[i],prevWidth=edges.get(key(face.ids[(i+2)%3],id)).width,nextWidth=edges.get(key(id,face.ids[(i+1)%3])).width;
+   if(prevWidth>0&&nextWidth>0)addBoundary(id,prevEdge.end,nextEdge.start);
+   else if(prevWidth>0)loose[id].push({p:prevEdge.end,n:face.normal});
+   else if(nextWidth>0)loose[id].push({p:nextEdge.start,n:face.normal});
+  }
+  for(let id=0;id<count;id++){
+   const clusters=[];
+   for(const item of loose[id]){let group=clusters.find(g=>dot(g.normal,item.n)>=thresholdCos);if(!group){group={normal:item.n,points:[]};clusters.push(group);}if(!group.points.some(p=>length(sub(p,item.p))<=epsilon))group.points.push(item.p);}
+   for(const group of clusters){const pts=group.points;if(pts.length===1)addBoundary(id,point(id),pts[0]);else if(pts.length===2)addBoundary(id,pts[0],pts[1]);else if(pts.length>2){const center=mul(pts.reduce((sum,p)=>add(sum,p),[0,0,0]),1/pts.length),ref=Math.abs(group.normal[0])<.8?[1,0,0]:[0,1,0],u=norm(cross(group.normal,ref)),v=cross(group.normal,u);pts.sort((a,b)=>{const pa=sub(a,center),pb=sub(b,center);return Math.atan2(dot(pa,v),dot(pa,u))-Math.atan2(dot(pb,v),dot(pb,u));});for(let i=0;i<pts.length;i++)addBoundary(id,pts[i],pts[(i+1)%pts.length]);}}
+  }
+ }
  // Segmented edge bevel strips with an adjustable convex profile.
  for(const edge of edges.values()){
   if(edge.width<=epsilon)continue;
