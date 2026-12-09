@@ -1740,6 +1740,7 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   for(const sub of source.subMeshes||[])for(let i=Math.floor(sub.indexStart/3);i<Math.floor((sub.indexStart+sub.indexCount)/3);i++)faceMaterials[i]=sub.materialIndex||0;
   const data=buildWeldVerticesGeometry(positions,indices,{tolerance:command.tolerance??.0001,uvs:uvs?Array.from(uvs):null,faceMaterials,preserveUVSeams:command.preserveUVSeams??true,preserveMaterialSeams:command.preserveMaterialSeams??true,maxTriangles:command.maxTriangles??250000});
   const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · WELD',operation:'weld-by-distance'});
+  if(data.materialGroups?.length&&B.SubMesh?.AddToMesh){resultMesh.subMeshes=[];for(const group of data.materialGroups)B.SubMesh.AddToMesh(group.materialIndex,0,data.vertexCount,group.indexStart,group.indexCount,resultMesh);}
   source.metadata={...(source.metadata||{}),worldForgeWeldHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;
   resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('weld by distance');
   return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,sourceVertices:data.sourceVertexCount,weldedVertices:data.weldedVertices,removedDegenerateFaces:data.removedDegenerateFaces,removedDuplicateFaces:data.removedDuplicateFaces,uvPreserved:!!data.uvs,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
