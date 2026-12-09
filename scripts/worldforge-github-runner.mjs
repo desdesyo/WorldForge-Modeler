@@ -238,6 +238,13 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   const png = Buffer.from(render.imageDataUrl.split(",")[1], "base64");
   if (png.length < 100 || png.subarray(0,8).toString("hex") !== "89504e470d0a1a0a") throw new Error("Render inspection returned an invalid PNG.");
   await writeFile(path.join(artifact,"render.png"), png);
+  await page.evaluate(() => { const button=document.getElementById("checkLearningRules"); if(!button)throw new Error("14-view visual QA control is unavailable."); button.click(); });
+  await page.waitForFunction(() => window.__WORLDFORGE_LAST_VISUAL_QA__?.viewCount === 14, null, { timeout: 120000 });
+  const visualQA = await page.evaluate(() => window.__WORLDFORGE_LAST_VISUAL_QA__);
+  if (typeof visualQA.contactSheet !== "string" || !visualQA.contactSheet.startsWith("data:image/png;base64,")) throw new Error("14-view visual QA did not return a contact sheet PNG.");
+  const contactSheet = Buffer.from(visualQA.contactSheet.split(",")[1], "base64");
+  if (contactSheet.length < 100 || contactSheet.subarray(0,8).toString("hex") !== "89504e470d0a1a0a") throw new Error("Visual QA contact sheet is not a valid PNG.");
+  await writeFile(path.join(artifact,"visual-contact-sheet.png"), contactSheet);
   const report = {
     status:"passed", fixtureModelId:active.id, fixtureGLBBytes:fixture.bytes,
     commands:[
@@ -256,8 +263,10 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
       {op:"MATERIAL.TEXTURE",passed:true,channel:texture.channel,uv:texture.uv,material:texture.material},
       {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount}
     ],
+    visualQA:{viewCount:visualQA.viewCount,requiredViewCount:visualQA.requiredViewCount,passed:visualQA.passed,artisticSimilarity:visualQA.artisticSimilarity,blockers:visualQA.blockers,warnings:visualQA.warnings,contactSheet:"visual-contact-sheet.png"},
     pageErrors:[...pageErrors],r4Modified:false,mainCheckpointWritten:false
   };
+  if (visualQA.viewCount !== 14) throw new Error("Visual QA must capture all fourteen required views.");
   if (report.commands.length !== 14) throw new Error("Geometry fixture evidence must contain all fourteen executed commands.");
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
