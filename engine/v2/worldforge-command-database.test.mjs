@@ -261,3 +261,16 @@ test("CREATE_MESH is a typed, bounded component authoring command",()=>{
  assert.throws(()=>validateWorldForgeCommand({...valid,material:{color:"red"}}),/#RRGGBB/);
  assert.throws(()=>validateWorldForgeCommand({...valid,extra:true}),/does not accept field/);
 });
+
+test("reference-driven authoring commands validate references and ordered stage gates",()=>{
+ const create={op:"AUTHORING.PLAN.CREATE",planId:"knife-01",objectName:"Охотничий нож",objectType:"hand-authored-prop",referenceIds:["ref-front","ref-side"],units:"millimetres",coordinateFrame:{right:"+X",up:"+Y",forward:"+Z"}};
+ assert.equal(validateWorldForgeCommand(create).ok,true);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES["AUTHORING.PLAN.CREATE"].mutates,true);
+ assert.equal(validateWorldForgeCommand({op:"AUTHORING.PLAN.INSPECT"}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({...create,referenceIds:["same","same"]}),/unique saved reference IDs/);
+ assert.throws(()=>validateWorldForgeCommand({...create,referenceIds:["only-one"]}),/2..20/);
+ assert.throws(()=>validateWorldForgeCommand({...create,coordinateFrame:{right:"+X",up:"+Y",forward:"-Z"}}),/right-handed/);
+ assert.equal(validateWorldForgeCommand({op:"AUTHORING.STAGE.COMPLETE",stage:"blockout",note:"Пропорции сверены по фото."}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"AUTHORING.STAGE.COMPLETE",stage:"details",note:"коротко"}),/meaningful note/);
+ assert.throws(()=>validateWorldForgeCommand({op:"AUTHORING.STAGE.COMPLETE",stage:"invented",note:"This is long enough."}),/Unknown authoring stage/);
+});
