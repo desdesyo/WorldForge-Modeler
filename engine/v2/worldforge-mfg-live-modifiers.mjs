@@ -60,7 +60,7 @@ export function evaluateMfgModifierStack(baseGeometry, modifiers, {maxTriangles=
   for(const modifier of modifiers||[]) {
     if(modifier.enabled===false) continue;
     if(modifier.type==="rounding") {
-      data=buildBeveledGeometry(data.positions,data.indices,{width:Number(modifier.width??0.02),segments:modifier.segments??1,profile:modifier.profile??.5,selectedEdges:modifier.selectedEdges??null,clampOverlap:modifier.clampOverlap??true,maxTriangles});
+      data=buildBeveledGeometry(data.positions,data.indices,{width:Number(modifier.width??0.02),segments:modifier.segments??1,profile:modifier.profile??.5,selectedEdges:modifier.selectedEdges??null,clampOverlap:modifier.clampOverlap??true,angleThresholdDeg:modifier.angleThresholdDeg??1,maxTriangles});
     } else if(modifier.type==="subdivision") {
       const levels=Math.max(1,Math.min(3,Math.floor(modifier.levels||1)));
       for(let i=0;i<levels;i++) data=buildLoopSubdivisionGeometry(data.positions,data.indices,{maxTriangles,uvs:data.uvs});
