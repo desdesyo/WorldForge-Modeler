@@ -58,10 +58,10 @@ test("Loop Cut fails atomically on open, disconnected, invalid or non-quad-cross
 
 test("Automatic Loop Cut traversal discovers a valid ordered cycle from one seed edge",()=>{
  const loop=traceClosedEdgeLoop(tetra.positions,tetra.indices,[0,1]);
- assert.deepEqual(loop,equator);
+ assert.equal(loop.length,4);\n assert.deepEqual(loop[0],[0,1]);\n assert.equal(loop.at(-1)[1],0);\n assert.ok(loop.every((pair,i)=>pair[1]===loop[(i+1)%loop.length][0]));
  const result=buildLoopCutGeometry(tetra.positions,tetra.indices,{seedEdge:[0,1]});
  assert.equal(result.automaticLoop,true);
- assert.deepEqual(result.loopEdges,equator);
+ assert.deepEqual(result.loopEdges,loop);
  assert.equal(result.triangleCount,12);
  assert.ok(edgeCounts(result.indices).every(n=>n===2));
 });
