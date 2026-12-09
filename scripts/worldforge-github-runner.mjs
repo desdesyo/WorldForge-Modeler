@@ -151,7 +151,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     };
     create("WF_TEST_A", {x:-.25,y:0,z:0});
     create("WF_TEST_B", {x:.25,y:0,z:0});
-    create("WF_TEST_REMESH", {x:0,y:1.6,z:0});
+    create("WF_TEST_REMESH", {x:0,y:1.6,z:0});\n    create("WF_TEST_VOXEL", {x:0,y:-1.6,z:0});
     const exported = await B.GLTF2Export.GLBAsync(scene, "worldforge-geometry-fixture", {
       shouldExportNode: node => node === root || node.parent === root
     });
@@ -167,7 +167,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
   if (active?.id !== "worldforge-geometry-test-fixture") throw new Error("Isolated geometry fixture did not become the active model.");
   const names = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspect().meshes.map(mesh => mesh.name));
-  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_REMESH"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
+  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_REMESH","WF_TEST_VOXEL"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
 
   await page.evaluate(() => { const panel=document.getElementById("modelMaterialPanel"); if(panel)panel.open=true; document.getElementById("createModelMaterial")?.click(); });
   await page.waitForFunction(() => /Можно рисовать|Материал не создан/.test(document.getElementById("modelMaterialStatus")?.textContent || ""), null, { timeout: 60000 });
@@ -183,7 +183,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   if (!boolean.topology?.isClosedManifold || boolean.triangles < 1) throw new Error("Boolean fixture result is not a closed manifold: " + JSON.stringify(boolean.topology));
   const remesh = await execute({ op:"GEOMETRY.REMESH", target:"WF_TEST_REMESH", targetEdgeLength:.45, iterations:3, smoothing:.08 });
   if (!(remesh.triangles > 12 && remesh.vertices > 8)) throw new Error("Remesh did not rebuild the fixture tessellation: " + JSON.stringify(remesh));
-  const texture = await execute({ op:"MATERIAL.TEXTURE", uv:{x:.5,y:.5}, channel:"albedo", color:"#d09030", radius:18, opacity:.9, softness:.6 });
+  const voxel = await execute({ op:"GEOMETRY.VOXEL_REMESH", target:"WF_TEST_VOXEL", voxelSize:.2, maxVoxels:10000, maxTriangles:50000 });\n  if (!voxel.topology?.isClosedManifold || voxel.triangles <= 12 || !voxel.occupiedVoxels) throw new Error("Voxel Remesh fixture failed topology/occupancy checks: " + JSON.stringify(voxel));\n  const texture = await execute({ op:"MATERIAL.TEXTURE", uv:{x:.5,y:.5}, channel:"albedo", color:"#d09030", radius:18, opacity:.9, softness:.6 });
   if (texture.channel !== "albedo" || !texture.result) throw new Error("Texture paint did not return a paint result.");
   const render = await execute({ op:"INSPECT.RENDER" });
   if (typeof render.imageDataUrl !== "string" || !render.imageDataUrl.startsWith("data:image/png;base64,")) throw new Error("Render inspection did not return a PNG.");
@@ -194,7 +194,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     status:"passed", fixtureModelId:active.id, fixtureGLBBytes:fixture.bytes,
     commands:[
       {op:"GEOMETRY.BOOLEAN",passed:true,operation:boolean.operation,resultMesh:boolean.resultMesh,vertices:boolean.vertices,triangles:boolean.triangles,closedManifold:boolean.topology.isClosedManifold},
-      {op:"GEOMETRY.REMESH",passed:true,source:remesh.source,resultMesh:remesh.resultMesh,vertices:remesh.vertices,triangles:remesh.triangles,splitPasses:remesh.splitPasses},
+      {op:"GEOMETRY.REMESH",passed:true,source:remesh.source,resultMesh:remesh.resultMesh,vertices:remesh.vertices,triangles:remesh.triangles,splitPasses:remesh.splitPasses},\n      {op:"GEOMETRY.VOXEL_REMESH",passed:true,source:voxel.source,resultMesh:voxel.resultMesh,vertices:voxel.vertices,triangles:voxel.triangles,voxelSize:voxel.voxelSize,occupiedVoxels:voxel.occupiedVoxels,grid:voxel.grid,closedManifold:voxel.topology.isClosedManifold,uvPreserved:voxel.uvPreserved},
       {op:"MATERIAL.TEXTURE",passed:true,channel:texture.channel,uv:texture.uv,material:texture.material},
       {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount}
     ],
@@ -202,8 +202,8 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   };
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
-  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"four-command isolated geometry fixture"},commandResult:report},pageErrors});
-  console.log("Isolated geometry fixture passed; no R4 checkpoint was written.");
+  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"five-command isolated geometry fixture"},commandResult:report},pageErrors});
+  console.log("Isolated five-command geometry fixture passed; no R4 checkpoint was written.");
 }
 
 async function runDirectModelerCommand({ page, before, profile, pageErrors, commandJson }) {
