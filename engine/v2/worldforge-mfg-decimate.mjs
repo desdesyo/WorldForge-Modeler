@@ -60,7 +60,9 @@ export function buildQuadricDecimateGeometry(positions,indices,{targetRatio=.5,t
   }
   return true;
  };
- buildState(); // Validate manifold edge use even when the requested target is already reached or impossible.\n let collapses=0,worstError=0,stopReason=null;\n while(faces.length>target&&collapses<maxCollapses){
+ buildState(); // Validate manifold edge use even when the requested target is already reached or impossible.
+ let collapses=0,worstError=0,stopReason=null;
+ while(faces.length>target&&collapses<maxCollapses){
   const state=buildState(),locked=new Set(),cosSharp=Math.cos(sharpAngleDeg*Math.PI/180);
   for(const edge of state.edges.values()){
    const boundary=edge.faces.length===1,materialSeam=edge.materials.size>1,sharp=edge.faces.length===2&&state.normals[edge.faces[0]].reduce((s,v,i)=>s+v*state.normals[edge.faces[1]][i],0)<cosSharp;
