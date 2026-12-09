@@ -126,13 +126,13 @@ import {planWorldForgeProduction,getWorldForgeSpecialists} from './worldforge-pr
 import {createWorldForgeBackendRegistry,createWorldForgeExecutionTask,WORLDFORGE_EXECUTION_SCHEMA,WORLDFORGE_CAPABILITIES} from './worldforge-execution-contract.mjs?v=1-provider-neutral';
 import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,createMfgLowPolyVariant,unwrapMfgTriangleAtlas,captureMfgSnapshot,persistMfgSnapshot,listMfgSnapshots} from './worldforge-mfg-workflow.mjs?v=4-inplace-restore';
 import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=1';
-import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=2-binary-voxel-remesh';
+import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry,buildSdfRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=3-binary-voxel-sdf-remesh';
 import {inspectMfgTopology as inspectMfgGeometryTopology,assertMfgClosedManifold} from './worldforge-mfg-topology.mjs?v=1';
 import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=2-region-deform';
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
-import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=20-command-bridge-1-8-0";
+import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=21-command-bridge-1-9-0";
 
 const $=id=>document.getElementById(id),trace=$('trace'),ctx=trace.getContext('2d'),status=$('status'),B=window.BABYLON;
 let worldForgeLearningStorePromise=null,worldForgeFeedbackCache=[];
@@ -1659,6 +1659,16 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   source.metadata={...(source.metadata||{}),worldForgeVoxelRemeshHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;
   resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('voxel remesh');
   return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,voxelSize:data.voxelSize,occupiedVoxels:data.occupiedVoxels,grid:data.grid,sampling:data.sampling,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
+ }
+ if(op==='GEOMETRY.SDF_REMESH'){
+  assertWorldForgeCommandGeometryStage();
+  const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length!==1)throw new Error('SDF_REMESH применяется к одному mesh за команду.');
+  const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices();
+  const data=buildSdfRemeshGeometry(positions,indices,{cellSize:command.cellSize,bandWidth:command.bandWidth??4,maxSamples:command.maxSamples??250000,maxTriangles:command.maxTriangles??250000,maxDistanceTests:command.maxDistanceTests??25000000,maxRayTests:command.maxRayTests??25000000});
+  const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · SDF REMESH',operation:'sdf-remesh'});
+  source.metadata={...(source.metadata||{}),worldForgeSdfRemeshHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;
+  resultMesh.isVisible=true;refreshMfgMethodPanel();invalidateMfgDerivedEvidence('SDF remesh');
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,cellSize:data.cellSize,bandWidth:data.bandWidth,samples:data.samples,distanceTests:data.distanceTests,rayTests:data.rayTests,grid:data.grid,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
  }
  if(op==='GEOMETRY.STACK.INSPECT')return {ok:true,active:!!activeMfgLiveStack,source:activeMfgLiveSource?.name||null,modifiers:activeMfgLiveStack?.modifiers||[],previewTriangles:activeMfgLiveStack?.preview?Math.floor(activeMfgLiveStack.preview.getTotalIndices()/3):0};
  if(op==='GEOMETRY.STACK.APPLY'){assertWorldForgeCommandGeometryStage();return {ok:true,...mfgApplyLiveModifierStack()};}
