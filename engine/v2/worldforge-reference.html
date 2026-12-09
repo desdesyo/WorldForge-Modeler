@@ -1621,6 +1621,31 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
  if(op==='GEOMETRY.STACK.APPLY'){assertWorldForgeCommandGeometryStage();return {ok:true,...mfgApplyLiveModifierStack()};}
  if(op==='GEOMETRY.STACK.DISCARD'){assertWorldForgeCommandGeometryStage();return mfgDiscardLiveModifierStack();}
  if(op==='GEOMETRY.STACK.REFRESH'){assertWorldForgeCommandGeometryStage();if(!activeMfgLiveStack)throw new Error('Живой стек пуст.');const result=activeMfgLiveStack.refreshSource();return {ok:true,refreshed:true,triangles:Math.floor(result.preview.getTotalIndices()/3)};}
+ if(op==='MATERIAL.TEXTURE'){
+  if(!currentModelLayerStack||!currentModelMaterial)throw new Error('Сначала создай или загрузи PBR-материал в редакторе материалов.');
+  const channel=command.channel||'albedo',brush={radius:command.radius??12,opacity:command.opacity??.85,softness:command.softness??.7};
+  let result;
+  if(channel==='mask'){
+   result=paintMaterialMaskAtUV(currentModelLayerStack,command.uv,{hide:command.hide===true,...brush});
+  }else if(['ao','roughness','metallic'].includes(channel)){
+   const orm=currentModelMaterial.metallicTexture;
+   if(!orm)throw new Error('У активного PBR-материала отсутствует ORM-текстура.');
+   result=paintPbrChannelAtUV(orm,command.uv,{channel,value:command.value,...brush});
+  }else{
+   const layer=currentModelLayerStack.getActiveLayer();
+   if(!layer?.texture)throw new Error('У активного материала нет доступного слоя рисования.');
+   result=paintTextureAtUV(layer.texture,command.uv,{color:command.color||'#ffffff',erase:command.erase===true,...brush});
+   currentModelLayerStack.compose();
+  }
+  refreshModelMaterialComposite();
+  invalidateWorldForgeMaterialEvidence('command texture paint · '+channel);
+  return {ok:true,modelId:activeModelId,channel,uv:command.uv,result,layerCount:currentModelLayerStack.getLayers().length,material:currentModelMaterial.name};
+ }
+ if(op==='INSPECT.RENDER'){
+  const imageDataUrl=await captureWorldForgeScreenshot();
+  const camera=scene.activeCamera;
+  return {ok:true,modelId:activeModelId,format:'image/png',width:360,height:360,imageDataUrl,camera:{name:camera?.name||null,type:camera?.getClassName?.()||null,position:camera?.position?{x:camera.position.x,y:camera.position.y,z:camera.position.z}:null},meshCount:mfgMeshes(activeModelRoot).length,renderedAt:new Date().toISOString()};
+ }
  if(op==='MATERIAL.ASSIGN'){
   const targets=resolveWorldForgeCommandTargets(command.target),material=new B.PBRMaterial('WF CMD '+command.name+' · '+activeModelId,scene);
   material.albedoColor=B.Color3.FromHexString(command.baseColor);material.roughness=command.roughness;material.metallic=command.metallic;
