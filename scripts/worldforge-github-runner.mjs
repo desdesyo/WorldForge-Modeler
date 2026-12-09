@@ -84,6 +84,9 @@ try {
   const before = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
   console.log("Pinned WorldForge automation profile:", JSON.stringify(profile));
   console.log("Autopilot before:", JSON.stringify({ currentStage: before.currentStage, completed: before.completed, total: before.total, pendingChecks: before.pendingChecks?.map(x => x.id) }));
+  if (process.env.WORLDFORGE_TEST_FIXTURE === "true") {
+    await runGeometryFixtureTest({ page, pageErrors });
+  } else {
   const commandJson = (process.env.WORLDFORGE_COMMAND_JSON || "").trim();
   if (commandJson) {
     await runDirectModelerCommand({ page, before, profile, pageErrors, commandJson });
@@ -119,6 +122,7 @@ try {
       throw new Error("Unknown WorldForge automation cycle status: " + cycle.status);
     }
   }
+  }
 } catch (error) {
   console.error(error?.stack || error);
   await writeSummary({ status: "failed", error: error?.message || String(error), pageErrors: [] }).catch(() => {});
@@ -128,6 +132,79 @@ try {
   await new Promise(resolve => server.close(resolve));
 }
 
+
+async function runGeometryFixtureTest({ page, pageErrors }) {
+  const artifact = path.resolve("artifacts/worldforge-geometry-fixture");
+  await mkdir(artifact, { recursive: true });
+  const fixture = await page.evaluate(async () => {
+    const B = window.BABYLON, scene = window.__WORLDFORGE_WORKSPACE__.scene;
+    if (!B?.GLTF2Export?.GLBAsync) throw new Error("Babylon GLB exporter is unavailable.");
+    const root = new B.TransformNode("WF_GEOMETRY_TEST_FIXTURE", scene);
+    const positions = [-.5,-.5,-.5, .5,-.5,-.5, .5,.5,-.5, -.5,.5,-.5, -.5,-.5,.5, .5,-.5,.5, .5,.5,.5, -.5,.5,.5];
+    const indices = [0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7];
+    const create = (name, position) => {
+      const mesh = new B.Mesh(name, scene), data = new B.VertexData();
+      data.positions = positions.slice(); data.indices = indices.slice();
+      const normals = []; B.VertexData.ComputeNormals(data.positions, data.indices, normals); data.normals = normals;
+      data.applyToMesh(mesh, true); mesh.parent = root; mesh.position.set(position.x, position.y, position.z); mesh.isPickable = true;
+      return mesh;
+    };
+    create("WF_TEST_A", {x:-.25,y:0,z:0});
+    create("WF_TEST_B", {x:.25,y:0,z:0});
+    create("WF_TEST_REMESH", {x:0,y:1.6,z:0});
+    const exported = await B.GLTF2Export.GLBAsync(scene, "worldforge-geometry-fixture", {
+      shouldExportNode: node => node === root || node.parent === root
+    });
+    const entry = Object.entries(exported.glTFFiles || {}).find(([name]) => name.toLowerCase().endsWith(".glb"));
+    if (!entry) throw new Error("Could not export isolated geometry fixture.");
+    const bytes = new Uint8Array(await entry[1].arrayBuffer());
+    let binary = ""; for (let i=0;i<bytes.length;i+=0x8000) binary += String.fromCharCode(...bytes.subarray(i,i+0x8000));
+    return { base64: btoa(binary), bytes: bytes.length };
+  });
+  const imported = await page.evaluate(async base64 => {
+    return await window.__WORLDFORGE_WORKSPACE__.importGLBBase64(base64, "WorldForge Geometry Test Fixture", { modelId: "worldforge-geometry-test-fixture" });
+  }, fixture.base64);
+  const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
+  if (active?.id !== "worldforge-geometry-test-fixture") throw new Error("Isolated geometry fixture did not become the active model.");
+  const names = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspect().meshes.map(mesh => mesh.name));
+  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_REMESH"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
+
+  await page.evaluate(() => { const panel=document.getElementById("modelMaterialPanel"); if(panel)panel.open=true; document.getElementById("createModelMaterial")?.click(); });
+  await page.waitForFunction(() => /Можно рисовать|Материал не создан/.test(document.getElementById("modelMaterialStatus")?.textContent || ""), null, { timeout: 60000 });
+  const materialStatus = await page.locator("#modelMaterialStatus").innerText();
+  if (materialStatus.includes("Материал не создан")) throw new Error("Fixture PBR material setup failed: " + materialStatus);
+
+  const execute = async command => {
+    const result = await page.evaluate(async value => window.worldForgeCommandCenter.execute(value), command);
+    if (!result || result.ok === false) throw new Error(command.op + " returned a failed result: " + JSON.stringify(result));
+    return result;
+  };
+  const boolean = await execute({ op:"GEOMETRY.BOOLEAN", target:"WF_TEST_A", tool:"WF_TEST_B", operation:"union" });
+  if (!boolean.topology?.isClosedManifold || boolean.triangles < 1) throw new Error("Boolean fixture result is not a closed manifold: " + JSON.stringify(boolean.topology));
+  const remesh = await execute({ op:"GEOMETRY.REMESH", target:"WF_TEST_REMESH", targetEdgeLength:.45, iterations:3, smoothing:.08 });
+  if (!(remesh.triangles > 12 && remesh.vertices > 8)) throw new Error("Remesh did not rebuild the fixture tessellation: " + JSON.stringify(remesh));
+  const texture = await execute({ op:"MATERIAL.TEXTURE", uv:{x:.5,y:.5}, channel:"albedo", color:"#d09030", radius:18, opacity:.9, softness:.6 });
+  if (texture.channel !== "albedo" || !texture.result) throw new Error("Texture paint did not return a paint result.");
+  const render = await execute({ op:"INSPECT.RENDER" });
+  if (typeof render.imageDataUrl !== "string" || !render.imageDataUrl.startsWith("data:image/png;base64,")) throw new Error("Render inspection did not return a PNG.");
+  const png = Buffer.from(render.imageDataUrl.split(",")[1], "base64");
+  if (png.length < 100 || png.subarray(0,8).toString("hex") !== "89504e470d0a1a0a") throw new Error("Render inspection returned an invalid PNG.");
+  await writeFile(path.join(artifact,"render.png"), png);
+  const report = {
+    status:"passed", fixtureModelId:active.id, fixtureGLBBytes:fixture.bytes,
+    commands:[
+      {op:"GEOMETRY.BOOLEAN",passed:true,operation:boolean.operation,resultMesh:boolean.resultMesh,vertices:boolean.vertices,triangles:boolean.triangles,closedManifold:boolean.topology.isClosedManifold},
+      {op:"GEOMETRY.REMESH",passed:true,source:remesh.source,resultMesh:remesh.resultMesh,vertices:remesh.vertices,triangles:remesh.triangles,splitPasses:remesh.splitPasses},
+      {op:"MATERIAL.TEXTURE",passed:true,channel:texture.channel,uv:texture.uv,material:texture.material},
+      {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount}
+    ],
+    pageErrors:[...pageErrors],r4Modified:false,mainCheckpointWritten:false
+  };
+  if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
+  await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
+  await writeSummary({status:"geometry-fixture-passed",result:{completedStage:{action:"four-command isolated geometry fixture"},commandResult:report},pageErrors});
+  console.log("Isolated geometry fixture passed; no R4 checkpoint was written.");
+}
 
 async function runDirectModelerCommand({ page, before, profile, pageErrors, commandJson }) {
   if (commandJson.length > 32768) throw new Error("Command JSON exceeds the 32 KB safety limit.");
