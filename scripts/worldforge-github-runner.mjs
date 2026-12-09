@@ -449,6 +449,9 @@ async function writeSummary(data) {
     data.version ? `- MAIN version: v${data.version}` : "",
     data.error ? `- Error: ${data.error}` : "",
     data.result ? `- Verified action: ${data.result.completedStage?.action || "AUTOPILOT.RUN_CURRENT_STAGE"}` : "",
+    data.command ? `- Submitted command: ${JSON.stringify(data.command)}` : "",
+    data.result?.payload !== undefined ? `- Read-only result: ${JSON.stringify(data.result.payload).slice(0, 12000)}` : "",
+    data.result?.commandResult !== undefined ? `- Command result: ${JSON.stringify(data.result.commandResult).slice(0, 12000)}` : "",
     data.pageErrors?.length ? `- Browser errors: ${data.pageErrors.join("; ")}` : "- Browser page errors: none observed",
     "",
     "The original R4 model, checkpoint, and derived low-poly artifact are preserved under their versioned history paths."
