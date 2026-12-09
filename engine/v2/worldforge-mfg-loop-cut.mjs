@@ -26,6 +26,7 @@ function validateLoop(loopEdges,edgeUses){
   degree.set(a,(degree.get(a)||0)+1);degree.set(b,(degree.get(b)||0)+1);
  }
  for(const [vertex,n] of degree)if(n!==2)throw new Error("Loop Cut path must be a single closed cycle; vertex "+vertex+" has degree "+n+".");
+ for(let i=0;i<loopEdges.length;i++)if(loopEdges[i][1]!==loopEdges[(i+1)%loopEdges.length][0])throw new Error("loopEdges must be ordered head-to-tail as one directed closed cycle.");
  // A single cycle must also be connected, not several disjoint cycles.
  const adjacency=new Map();for(const [a,b] of loopEdges){if(!adjacency.has(a))adjacency.set(a,[]);if(!adjacency.has(b))adjacency.set(b,[]);adjacency.get(a).push(b);adjacency.get(b).push(a);}
  const seen=new Set(),stack=[loopEdges[0][0]];while(stack.length){const v=stack.pop();if(seen.has(v))continue;seen.add(v);for(const n of adjacency.get(v)||[])stack.push(n);}
