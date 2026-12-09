@@ -14,7 +14,7 @@
     "Do not claim a tool exists from UI labels, templates, mocks, or docs alone",
     "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA"
   ],
-  "next": "bridge-loops",
+  "next": "weld-merge",
   "priorities": [
     {
       "id": "voxel-remesh",
@@ -61,8 +61,9 @@
     {
       "id": "bridge-loops",
       "priority": "P1",
-      "status": "AUDIT_REQUIRED",
-      "name": "Bridge Edge Loops"
+      "status": "IMPLEMENTED_PENDING_VERIFICATION",
+      "name": "Bridge Edge Loops",
+      "acceptance": "Bridge Edge Loops kernel and typed command added. Detect exactly two simple directed boundary loops, resample unequal counts by splitting boundary edges and re-tessellating adjacent faces, auto-align correspondence, support integer twist and 1..16 segments, and verify closed-manifold result. UV0 not transferred. Unit and isolated browser evidence pending."
     },
     {
       "id": "weld-merge",
