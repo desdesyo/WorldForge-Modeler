@@ -12,7 +12,9 @@
     "Never edit generated model files or GLB buffers directly",
     "Use disposable fixture models for tool tests",
     "Do not claim a tool exists from UI labels, templates, mocks, or docs alone",
-    "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA"
+    "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA",
+    "Enforce runtime command-only guard on every project: all external model mutations must use run_modeler_command and typed command validation; direct workspace/scene/generator mutations fail with WORLD_FORGE_COMMAND_ONLY",
+    "If a required modeling operation has no typed command handler, stop and report the missing command; never substitute direct Babylon.js geometry or a custom generator"
   ],
   "next": "loop-cut-interactive-picking",
   "priorities": [
