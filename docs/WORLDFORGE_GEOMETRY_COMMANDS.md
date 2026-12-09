@@ -59,10 +59,10 @@ Uses a sampled signed distance field and marching-tetrahedra zero-isosurface ext
 ## GEOMETRY.BEVEL
 
 ```json
-{"op":"GEOMETRY.BEVEL","target":"closed-solid","width":0.02,"segments":3,"profile":0.5,"clampOverlap":true}
+{"op":"GEOMETRY.BEVEL","target":"closed-solid","width":0.02,"segments":3,"profile":0.5,"clampOverlap":true,"angleThresholdDeg":1}
 ```
 
-- Supports all edges by default, or an explicit `selectedEdges` array of vertex-index pairs.
+- By default selects non-coplanar feature edges using `angleThresholdDeg` (1° by default), skipping coplanar triangulation diagonals; or accepts an explicit `selectedEdges` array of vertex-index pairs.
 - Both incident faces use one shared clamped edge width; overlap clamping is enabled by default.
 - `segments` accepts 1–8; `profile` controls the convex strip bulge.
 - Face inset patches, segmented edge strips and explicit vertex-cap boundary loops are welded and checked for closed-manifold topology.
