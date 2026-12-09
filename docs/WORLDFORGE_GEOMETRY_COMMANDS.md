@@ -1,0 +1,57 @@
+# WorldForge geometry command backends
+
+Command database version: 1.7.0
+
+## GEOMETRY.BOOLEAN
+
+Uses the in-repository BSP CSG kernel in engine/v2/worldforge-csg-remesh.mjs.
+
+Example:
+
+```json
+{"op":"GEOMETRY.BOOLEAN","target":"body-shell","tool":"cutout-volume","operation":"subtract"}
+```
+
+- Operations: union, subtract, intersect.
+- Both inputs must be distinct, closed two-manifold triangle meshes with finite positions and valid indices.
+- Inputs are transformed into the active model's local coordinate frame before CSG.
+- The result is a separate mesh. Original input meshes are retained but hidden so the Boolean result can be inspected.
+- Output receives a planar XZ UV projection; source UV seams are not preserved by the CSG reconstruction.
+- The operation has a configurable triangle budget (maxTriangles, default 250,000).
+
+This is a solid-mesh BSP Boolean implementation. It is not a surface-only intersection tool and intentionally rejects open/non-manifold input.
+
+## GEOMETRY.REMESH
+
+Uses uniform surface refinement in buildUniformRemeshGeometry.
+
+Example:
+
+```json
+{"op":"GEOMETRY.REMESH","target":"receiver-shell","targetEdgeLength":0.08,"iterations":3,"smoothing":0.12}
+```
+
+- Splits shared edges consistently where edge length exceeds the requested target.
+- Interpolates UV0 at inserted vertices.
+- Optional Laplacian relaxation is controlled by smoothing (0–0.5).
+- Iterations are limited to 1–6 and output is guarded by a triangle budget.
+- Source mesh is retained but hidden; the remeshed result is a separate mesh.
+
+**Scope:** this backend is a refinement-based uniform surface remesher. It increases local tessellation where edges are too long; it does not currently collapse short edges, decimate polygons, or perform a voxel/SDF remesh. Use the term “uniform surface refinement remesh” when describing its current behavior.
+
+## Four-command isolated browser fixture
+
+Workflow: .github/workflows/worldforge-geometry-fixture.yml
+
+The fixture imports a generated GLB test model with overlapping closed cubes and a separate remesh mesh, then runs:
+
+1. GEOMETRY.BOOLEAN (union; closed-manifold output required)
+2. GEOMETRY.REMESH (triangle count and vertex growth checked)
+3. MATERIAL.TEXTURE (Albedo brush)
+4. INSPECT.RENDER (PNG signature and byte length checked)
+
+The fixture switches away from R4 in memory, does not export or checkpoint the test model, and does not write any model files to MAIN. The workflow uploads summary.json and render.png as a 14-day artifact.
+
+## Safety boundary
+
+The GitHub runner's ordinary direct-command path remains pinned to tec9-r4-authored-independent-v2. The geometry fixture is a separate test-only execution path and never calls the R4 checkpoint writer.
