@@ -56,6 +56,31 @@ Uses a sampled signed distance field and marching-tetrahedra zero-isosurface ext
 - This command must not be reported as Voxel Remesh or the reverse.
 
 
+
+## GEOMETRY.EXTRUDE
+
+```json
+{"op":"GEOMETRY.EXTRUDE","target":"closed-solid","faceIndices":[0],"distance":0.1}
+```
+
+- `faceIndices` are zero-based triangle indices from the target mesh.
+- Supports one or more selected faces, including connected regions; each selected region gets duplicated cap vertices and side walls along its boundary.
+- Vertices move along averaged normals from selected faces. Positive and negative distances are supported.
+- Requires a closed two-manifold source and verifies the result is closed-manifold. UV0 is not transferred.
+- Source is retained and hidden; a separate result mesh is created.
+
+## GEOMETRY.INSET
+
+```json
+{"op":"GEOMETRY.INSET","target":"closed-solid","faceIndices":[0],"width":0.05,"clampOverlap":true}
+```
+
+- Currently accepts exactly one triangle per command.
+- Computes parallel in-plane edge offsets and their intersections to form a uniform inset triangle.
+- `clampOverlap` limits width to 90% of the triangle inradius; reports requested and actual width.
+- Requires a closed two-manifold source and verifies the result is closed-manifold. UV0 is not transferred.
+- Source is retained and hidden; a separate result mesh is created.
+
 ## GEOMETRY.BEVEL
 
 ```json
