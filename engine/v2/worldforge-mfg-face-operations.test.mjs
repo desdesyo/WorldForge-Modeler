@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {buildFaceExtrudeGeometry,buildFaceInsetGeometry} from "./worldforge-mfg-face-operations.mjs";
+import {inspectMfgTopology} from "./worldforge-mfg-topology.mjs";
+function tetra(){return {positions:[1,1,1,-1,-1,1,-1,1,-1,1,-1,-1],indices:[0,2,1,0,1,3,0,3,2,1,2,3]};}
+test("Face Extrude creates a manifold raised cap and side walls",()=>{
+ const s=tetra(),out=buildFaceExtrudeGeometry(s.positions,s.indices,{faceIndices:[0],distance:.2});
+ assert.equal(out.selectedFaces,1);assert.equal(out.boundaryEdges,3);assert.equal(out.triangleCount,10);
+ assert.equal(inspectMfgTopology(out).isClosedManifold,true);assert.equal(out.uvPreserved,false);
+});
+test("Face Extrude supports connected regions and rejects invalid selection",()=>{
+ const s=tetra(),out=buildFaceExtrudeGeometry(s.positions,s.indices,{faceIndices:[0,1],distance:-.1});
+ assert.equal(out.selectedFaces,2);assert.equal(out.boundaryEdges,4);assert.equal(inspectMfgTopology(out).isClosedManifold,true);
+ assert.throws(()=>buildFaceExtrudeGeometry(s.positions,s.indices,{faceIndices:[9],distance:.1}),/out of range/i);
+ assert.throws(()=>buildFaceExtrudeGeometry(s.positions,s.indices,{faceIndices:[0],distance:0}),/non-zero/i);
+});
+test("Face Inset offsets one triangle, clamps overlap and keeps a closed manifold",()=>{
+ const s=tetra(),out=buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0],width:.05});
+ assert.equal(out.faceIndex,0);assert.equal(out.triangleCount,10);assert.equal(inspectMfgTopology(out).isClosedManifold,true);
+ const wide=buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0],width:10,clampOverlap:true});
+ assert.equal(wide.clamped,true);assert.ok(wide.width<10);assert.equal(inspectMfgTopology(wide).isClosedManifold,true);
+ assert.throws(()=>buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0,1],width:.05}),/exactly one/i);
+ assert.throws(()=>buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0],width:10,clampOverlap:false}),/inradius/i);
+});
