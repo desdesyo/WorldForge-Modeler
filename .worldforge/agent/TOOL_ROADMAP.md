@@ -92,6 +92,12 @@ These are separate source specifications: Remaster is the architecture/productio
 
 ### P1 — Essential editable mesh modeling
 
+**Typed Authored Mesh Creation — IMPLEMENTED_LIMITED**
+- `GEOMETRY.CREATE_MESH` accepts explicit finite vertex/index data, optional UV0 and RGBA vertex colors, PBR material and local transform; hard limits are 20,000 vertices and 40,000 triangles.
+- Creation runs only inside the typed command-center handler and returns mesh identity/counts. Validation and regression coverage reject malformed buffers, out-of-range indices, invalid attributes/materials and budget overruns.
+- Remaining blocker for authored assets: a generic reference-provenance record and stage-by-stage command plan/receipt runner. Do not treat mesh creation alone as a complete authoring pipeline.
+
+
 5. **Bevel — IMPLEMENTED_LIMITED**
    - Shared-edge offset bevel with auto hard-feature selection (skips coplanar triangulation diagonals), explicit selected vertex-index edge pairs, 1–8 segments, profile bulge and overlap clamping. Face patches, segmented edge strips and vertex caps are welded and closed-manifold checked. Verified in isolated browser as a live modifier: 108 triangles at 3 segments, no page errors; 340/340 tests pass. Remaining limitation: UV0/material-submesh transfer is not implemented; source must be closed two-manifold.
 6. **Extrude / Inset — IMPLEMENTED_LIMITED**
