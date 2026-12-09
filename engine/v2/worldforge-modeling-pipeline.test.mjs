@@ -124,7 +124,7 @@ test("AUTOPILOT.RUN_CURRENT_STAGE executes exactly one allowed stage without the
 });
 
 test("persistent typed command center is mounted in the independent modeler",()=>{
- assert.ok(modelerHtml.includes("worldforge-command-database.mjs?v=22-command-bridge-2-0-0"));
+ assert.ok(modelerHtml.includes("worldforge-command-database.mjs?v=23-command-bridge-2-1-0"));
  assert.ok(modelerHtml.includes("window.worldForgeCommandCenter"));
  assert.ok(modelerHtml.includes("run_modeler_command"));
  assert.ok(modelerHtml.includes("commandManifest:activeModelRoot?worldForgeCommandManifest():null"));
