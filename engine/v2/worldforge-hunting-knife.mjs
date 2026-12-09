@@ -3,18 +3,34 @@
 const finite = Number.isFinite;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 export function buildHuntingKnifeBladeGeometry() {
-  const stations=[{y:0,w:.062},{y:.045,w:.092},{y:.14,w:.137},{y:.32,w:.166},{y:.55,w:.158},{y:.78,w:.132},{y:.98,w:.082},{y:1.12,w:.034}];
-  const section=[[-1,.002],[-.68,.012],[0,.025],[.68,.012],[1,.002],[.68,-.012],[0,-.025],[-.68,-.012]];
+  // Medium-length drop-point hunting blade: broad belly, swept cutting edge,
+  // and a spine that falls gently toward an offset point (not a spear tip).
+  const stations=[
+    {y:0,w:.082,cx:0,thick:.018},
+    {y:.055,w:.122,cx:.002,thick:.023},
+    {y:.16,w:.151,cx:.006,thick:.027},
+    {y:.34,w:.158,cx:.014,thick:.028},
+    {y:.52,w:.151,cx:.025,thick:.026},
+    {y:.70,w:.126,cx:.036,thick:.022},
+    {y:.84,w:.094,cx:.042,thick:.017},
+    {y:.96,w:.056,cx:.040,thick:.012},
+    {y:1.045,w:.023,cx:.032,thick:.007}
+  ];
+  const section=[[-1,.001],[-.68,.55],[0,1],[.68,.55],[1,.001],[.68,-.55],[0,-1],[-.68,-.55]];
   const positions=[],indices=[];
-  for(const s of stations)for(const [x,z] of section)positions.push(x*s.w,s.y,z);
+  for(const st of stations)for(const [x,z] of section)positions.push(st.cx+x*st.w,st.y,z*st.thick);
   const n=section.length;
-  for(let r=0;r<stations.length-1;r++)for(let j=0;j<n;j++){const a=r*n+j,b=r*n+(j+1)%n,c=(r+1)*n+(j+1)%n,d=(r+1)*n+j;indices.push(a,b,d,b,c,d);}
-  const apex=positions.length/3;positions.push(0,1.235,0);
+  for(let r=0;r<stations.length-1;r++)for(let j=0;j<n;j++){
+    const a=r*n+j,b=r*n+(j+1)%n,c=(r+1)*n+(j+1)%n,d=(r+1)*n+j;
+    indices.push(a,b,d,b,c,d);
+  }
+  const apex=positions.length/3,tipX=.022,tipY=1.105;
+  positions.push(tipX,tipY,0);
   const last=(stations.length-1)*n;
   for(let j=0;j<n;j++)indices.push(last+j,last+(j+1)%n,apex);
   const base=positions.length/3;positions.push(0,0,0);
   for(let j=0;j<n;j++)indices.push(base,(j+1)%n,j);
-  return {positions,indices,stationCount:stations.length,sectionCount:n};
+  return {positions,indices,stationCount:stations.length,sectionCount:n,bladeLength:tipY,maxWidth:.316,profile:"drop-point"};
 }
 export function buildHuntingKnifeWrapGeometry({turns=7.25,steps=520,width=.092,radius=.067,yMin=-.43,yMax=.225}={}) {
   if(!finite(turns)||turns<2||turns>16||!Number.isInteger(steps)||steps<80||steps>2000||!finite(width)||width<=0||!finite(radius)||radius<=0||!finite(yMin)||!finite(yMax)||yMax<=yMin)throw new RangeError("Hunting knife wrap parameters are invalid.");
@@ -46,21 +62,20 @@ export function createHuntingKnife(B,scene) {
   bladeVD.positions=bladeData.positions;bladeVD.indices=bladeData.indices;bladeVD.normals=[];B.VertexData.ComputeNormals(bladeVD.positions,bladeVD.indices,bladeVD.normals);
   bladeVD.uvs=bladeData.positions.reduce((a,v,i)=>{if(i%3===0){a.push(.5+v*2,bladeData.positions[i+1]/1.235);}return a;},[]);
   bladeVD.applyToMesh(blade,true);blade.position.y=.265;blade.material=steel;parent(blade,"blade");
-  blade.metadata={...blade.metadata,profile:"tapered hunting drop-point",length:1.235,centerRidge:true};
-  const spineMesh=B.MeshBuilder.CreateBox("Blade spine accent",{width:.012,height:.84,depth:.006},scene);spineMesh.position.set(0,.91,.018);spineMesh.material=spine;parent(spineMesh,"blade-spine");
+  blade.metadata={...blade.metadata,profile:"broad-belly drop-point hunting blade",length:bladeData.bladeLength,centerRidge:true};
   lathe("Ergonomic hunting handle core",[{r:.038,y:-.53},{r:.052,y:-.49},{r:.061,y:-.40},{r:.064,y:-.25},{r:.071,y:-.08},{r:.067,y:.08},{r:.057,y:.19},{r:.049,y:.25}],dark,"handle-core");
   const wrapData=buildHuntingKnifeWrapGeometry(),wrap=new B.Mesh("Spiral woven cloth handle wrap · lime to sunset orange",scene),wrapVD=new B.VertexData();
   wrapVD.positions=wrapData.positions;wrapVD.indices=wrapData.indices;wrapVD.colors=wrapData.colors;wrapVD.uvs=wrapData.uvs;wrapVD.normals=[];B.VertexData.ComputeNormals(wrapVD.positions,wrapVD.indices,wrapVD.normals);wrapVD.applyToMesh(wrap,true);
   const cloth=new B.PBRMaterial("Woven cloth · lime-to-orange sunset gradient",scene);cloth.albedoColor=B.Color3.White();cloth.metallic=0;cloth.roughness=.94;cloth.useVertexColors=true;cloth.backFaceCulling=false;
   wrap.material=cloth;parent(wrap,"woven-handle-wrap");wrap.metadata={...wrap.metadata,materialDescription:"woven fabric, lime green gradually blending into sunset orange",turns:wrapData.turns,weaveDetail:"alternating micro-thread vertex colour"};
-  const guard=B.MeshBuilder.CreateTube("Curved finger guard",{path:[new B.Vector3(-.19,.30,0),new B.Vector3(-.16,.245,0),new B.Vector3(-.10,.225,0),new B.Vector3(0,.218,0),new B.Vector3(.10,.225,0),new B.Vector3(.16,.245,0),new B.Vector3(.19,.30,0)],radius:.018,tessellation:12,cap:B.Mesh.CAP_ALL},scene);guard.material=brass;parent(guard,"finger-guard");
-  const bolster=B.MeshBuilder.CreateCylinder("Handle front bolster",{height:.055,diameter:.145,tessellation:48},scene);bolster.position.y=.255;bolster.material=brass;parent(bolster,"front-bolster");
+  const guard=B.MeshBuilder.CreateTube("Swept-back finger guard",{path:[new B.Vector3(-.18,.225,0),new B.Vector3(-.145,.252,0),new B.Vector3(-.075,.278,0),new B.Vector3(0,.286,0),new B.Vector3(.075,.278,0),new B.Vector3(.145,.252,0),new B.Vector3(.18,.225,0)],radius:.014,tessellation:12,cap:B.Mesh.CAP_ALL},scene);guard.material=brass;parent(guard,"finger-guard");
+  const bolster=B.MeshBuilder.CreateCylinder("Tapered front bolster",{height:.052,diameterTop:.158,diameterBottom:.145,tessellation:48},scene);bolster.position.y=.253;bolster.material=brass;parent(bolster,"front-bolster");
   const pommel=B.MeshBuilder.CreateCylinder("Rounded butt cap",{height:.075,diameterTop:.125,diameterBottom:.105,tessellation:48},scene);pommel.position.y=-.535;pommel.material=brass;parent(pommel,"pommel");
   const pommelRing=B.MeshBuilder.CreateTorus("Pommel perimeter ring",{diameter:.12,thickness:.009,tessellation:48},scene);pommelRing.position.y=-.505;pommelRing.material=steel;parent(pommelRing,"pommel-detail");
   for(const [name,y] of [["Wrap start ferrule",-.438],["Wrap end ferrule",.218]]){const ring=B.MeshBuilder.CreateTorus(name,{diameter:.126,thickness:.006,tessellation:48},scene);ring.position.y=y;ring.material=brass;parent(ring,"handle-ferrule");}
   const vertices=meshes.reduce((n,m)=>n+(m.getTotalVertices?.()||0),0),triangles=meshes.reduce((n,m)=>n+Math.floor((m.getIndices?.()?.length||0)/3),0);
-  const components=[{id:"blade",label:"Drop-point blade",mesh:blade},{id:"blade-spine",label:"Blade spine",mesh:spineMesh},{id:"handle-core",label:"Ergonomic handle core",mesh:meshes.find(m=>m.metadata?.component==="handle-core")},{id:"woven-handle-wrap",label:"Woven gradient wrap",mesh:wrap},{id:"finger-guard",label:"Finger guard",mesh:guard},{id:"front-bolster",label:"Front bolster",mesh:bolster},{id:"pommel",label:"Pommel",mesh:pommel},{id:"pommel-detail",label:"Pommel ring",mesh:pommelRing},{id:"handle-ferrules",label:"Wrap ferrules",mesh:meshes.filter(m=>m.metadata?.component==="handle-ferrule")}];
+  const components=[{id:"blade",label:"Broad-belly drop-point blade",mesh:blade},{id:"handle-core",label:"Ergonomic handle core",mesh:meshes.find(m=>m.metadata?.component==="handle-core")},{id:"woven-handle-wrap",label:"Woven gradient wrap",mesh:wrap},{id:"finger-guard",label:"Finger guard",mesh:guard},{id:"front-bolster",label:"Front bolster",mesh:bolster},{id:"pommel",label:"Pommel",mesh:pommel},{id:"pommel-detail",label:"Pommel ring",mesh:pommelRing},{id:"handle-ferrules",label:"Wrap ferrules",mesh:meshes.filter(m=>m.metadata?.component==="handle-ferrule")}];
   const metadata={triangleCount:triangles,vertexCount:vertices,componentCount:components.length,materials:Object.keys(materials),assetType:"non-functional visual prop"};
-  root.metadata={...root.metadata,worldForge:{modelId:"hunting-knife",name:"Охотничий нож · закатная тканевая обмотка",units:"metres",dimensions:{length:1.84,handleLength:.76,bladeLength:1.235},metadata}};
+  root.metadata={...root.metadata,worldForge:{modelId:"hunting-knife",name:"Охотничий нож · закатная тканевая обмотка",units:"metres",dimensions:{length:1.865,handleLength:.76,bladeLength:1.105},metadata}};
   return {root,meshes,components,materials,metadata,bladeGeometry:bladeData,wrapGeometry:wrapData};
 }
