@@ -40,6 +40,22 @@ test("read-only workspace actions remain available but unknown actions are denie
   await assert.rejects(() => guarded.execute({ op: "unlisted_action" }), error => error.code === "WORLD_FORGE_COMMAND_ONLY");
 });
 
+
+test("raw scene and checkpoint recovery are exposed only to the trusted QA fixture harness", async () => {
+  const scene = { fixtureOnly: true };
+  const raw = {
+    scene,
+    execute: async request => ({ ok: true, request }),
+    restoreMfgCheckpoint(data) { return { restored: data.schemaVersion }; }
+  };
+  const production = createCommandOnlyWorkspaceFacade(raw);
+  assert.throws(() => production.scene, error => error.code === "WORLD_FORGE_COMMAND_ONLY");
+  assert.throws(() => production.restoreMfgCheckpoint({ schemaVersion: 1 }), error => error.code === "WORLD_FORGE_COMMAND_ONLY");
+  const fixture = createCommandOnlyWorkspaceFacade(raw, { allowTestFixtureAccess: true });
+  assert.equal(fixture.scene, scene);
+  assert.deepEqual(await fixture.restoreMfgCheckpoint({ schemaVersion: 1 }), { restored: 1 });
+});
+
 test("policy explicitly applies to every project and fails closed", () => {
   assert.equal(WORLD_FORGE_COMMAND_ONLY_POLICY.scope, "all-projects-all-modeling-methods");
   assert.equal(WORLD_FORGE_COMMAND_ONLY_POLICY.failClosed, true);
