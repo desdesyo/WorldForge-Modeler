@@ -196,6 +196,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   if (decimate.triangles >= decimate.sourceTriangles || !decimate.collapses || !decimate.topology?.isClosedManifold) throw new Error("Decimate fixture failed reduction/topology checks: " + JSON.stringify(decimate));
   const quad = await execute({ op:"GEOMETRY.QUAD_REMESH", target:"WF_TEST_QUAD", cellSize:.2, bandWidth:4, maxSamples:5000, maxQuads:10000, maxDistanceTests:100000, maxRayTests:100000, preserveSharpFeatures:true, featureAngleDeg:45 });
   if (!quad.topology?.isClosedManifold || !quad.quads || quad.triangles !== quad.quads*2 || quad.quadRatio < .99) throw new Error("Quad Remesh fixture failed quad/manifold checks: " + JSON.stringify(quad));
+  await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
   const bevel = await execute({ op:"GEOMETRY.BEVEL", target:"WF_TEST_BEVEL", width:.02, segments:3, profile:.5, clampOverlap:true });
   if (!bevel.ok || !bevel.live || bevel.triangles <= 12) throw new Error("Bevel fixture failed geometry/segment checks: " + JSON.stringify(bevel));
   const texture = await execute({ op:"MATERIAL.TEXTURE", uv:{x:.5,y:.5}, channel:"albedo", color:"#d09030", radius:18, opacity:.9, softness:.6 });
