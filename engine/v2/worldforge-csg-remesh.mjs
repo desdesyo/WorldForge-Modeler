@@ -49,10 +49,21 @@ function toPolygons(positions,indices,uvs){
  const out=[];for(let i=0;i<indices.length;i+=3){const ids=[indices[i],indices[i+1],indices[i+2]],vs=ids.map(id=>vertex(vec(positions,id),uvs?[Number(uvs[id*2]),Number(uvs[id*2+1])]:[0,0]));if(length(cross(sub(vs[1].pos,vs[0].pos),sub(vs[2].pos,vs[0].pos)))>EPS)out.push(polygon(vs));}return out;
 }
 function fromPolygons(polys,{maxTriangles=250000}={}){
- const positions=[],indices=[],uvs=[],map=new Map();
- const quant=v=>Math.round(v/EPS);
+ const candidates=new Map(),quant=v=>Math.round(v/1e-6);
+ for(const poly of polys)for(const v of poly.vertices){const k=v.pos.map(quant).join(",");if(!candidates.has(k))candidates.set(k,v.pos.slice());}
+ const points=[...candidates.values()],positions=[],indices=[],uvs=[],map=new Map();
  const addVertex=v=>{const k=[...v.pos,...v.uv].map(quant).join(",");if(map.has(k))return map.get(k);const id=positions.length/3;positions.push(...v.pos);uvs.push(...v.uv);map.set(k,id);return id;};
- for(const p of polys){for(let i=2;i<p.vertices.length;i++){if(indices.length/3>=maxTriangles)throw new RangeError("Boolean result exceeds triangle budget.");const a=addVertex(p.vertices[0]),b=addVertex(p.vertices[i-1]),c=addVertex(p.vertices[i]);if(a!==b&&b!==c&&c!==a)indices.push(a,b,c);}}
+ for(const poly of polys){
+  const ring=[];
+  for(let i=0;i<poly.vertices.length;i++){
+   const a=poly.vertices[i],b=poly.vertices[(i+1)%poly.vertices.length],d=sub(b.pos,a.pos),den=dot(d,d),inside=[];
+   if(den>EPS*EPS)for(const point of points){const t=dot(sub(point,a.pos),d)/den;if(t<=1e-6||t>=1-1e-6)continue;const projected=add(a.pos,mul(d,t));if(length(sub(point,projected))<=1e-6)inside.push({t,v:interpolate(a,b,t)});}
+   inside.sort((x,y)=>x.t-y.t);ring.push(a,...inside.map(item=>item.v));
+  }
+  if(ring.length<3)continue;
+  const center=vertex(ring.reduce((sum,v)=>add(sum,v.pos),[0,0,0]).map(v=>v/ring.length),ring.reduce((sum,v)=>add(sum,v.uv),[0,0]).map(v=>v/ring.length)),ci=addVertex(center);
+  for(let i=0;i<ring.length;i++){if(indices.length/3>=maxTriangles)throw new RangeError("Boolean result exceeds triangle budget.");const a=addVertex(ring[i]),b=addVertex(ring[(i+1)%ring.length]);if(ci!==a&&a!==b&&b!==ci)indices.push(ci,a,b);}
+ }
  if(!indices.length)throw new Error("Boolean operation produced an empty mesh.");
  validate(positions,indices,uvs);return {positions,indices,uvs,vertexCount:positions.length/3,triangleCount:indices.length/3};
 }
