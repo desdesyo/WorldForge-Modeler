@@ -93,4 +93,11 @@ test("Bevel supports selected edges and segmented profile while preserving close
  assert.ok(full.clampedEdges>0);assert.equal(inspectMfgTopology(full).isClosedManifold,true);
  assert.throws(()=>buildBeveledGeometry(solid.positions,solid.indices,{width:.02,segments:9}),/segments/i);
  assert.throws(()=>buildBeveledGeometry(solid.positions,solid.indices,{width:.02,selectedEdges:[[0,99]]}),/vertex-index pairs/i);
+ assert.throws(()=>buildBeveledGeometry(solid.positions,solid.indices,{width:.02,angleThresholdDeg:180}),/angleThresholdDeg/i);
+});
+
+test("Bevel auto-selects hard feature edges and ignores coplanar triangulation diagonals",()=>{
+ const cube={positions:[0,0,0,1,0,0,1,1,0,0,1,0,0,0,1,1,0,1,1,1,1,0,1,1],indices:[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7]};
+ const out=buildBeveledGeometry(cube.positions,cube.indices,{width:.02,segments:2,angleThresholdDeg:1});
+ assert.equal(out.selectedEdgeCount,12);assert.equal(inspectMfgTopology(out).isClosedManifold,true);
 });
