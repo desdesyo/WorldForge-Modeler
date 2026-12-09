@@ -174,14 +174,7 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   }
 
   const inventoryBefore = await execute({ op: "INSPECT.COMPONENT", target: "all" });
-  const coordinateFrame = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.getRemoteStateMetadata().commandManifest.coordinateFrame);
-  const axisValue = (point, descriptor) => (descriptor.startsWith("-") ? -1 : 1) * point[descriptor.slice(1).toLowerCase()];
-  const worldToModel = point => ({ x: axisValue(point, coordinateFrame.right), y: axisValue(point, coordinateFrame.up), z: axisValue(point, coordinateFrame.forward) });
-  const worldBoundsToModel = bounds => {
-    const corners = [];
-    for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) corners.push(worldToModel({ x, y, z }));
-    return { min: { x: Math.min(...corners.map(p => p.x)), y: Math.min(...corners.map(p => p.y)), z: Math.min(...corners.map(p => p.z)) }, max: { x: Math.max(...corners.map(p => p.x)), y: Math.max(...corners.map(p => p.y)), z: Math.max(...corners.map(p => p.z)) } };
-  };
+  const boundsInModelSpace = bounds => bounds;
   const componentMap = new Map((inventoryBefore.components || []).map(component => [component.semantic?.id, component]));
   const baseline = await execute({ op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   if (!Number.isFinite(baseline.minIoU)) throw new Error("Baseline reference silhouette check did not produce an IoU score.");
@@ -232,10 +225,11 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   const applied = [], bevelWarnings = [];
   for (const operation of operations) {
     const component = componentMap.get(operation.target);
-    if (!component?.worldBounds) throw new Error("Reference-copy target is missing from component inventory: " + operation.target);
-    const modelBounds = worldBoundsToModel(component.worldBounds), min = modelBounds.min, max = modelBounds.max, pad = .001;
+    if (!component?.localBounds) throw new Error("Reference-copy target has no local geometry bounds: " + operation.target);
+    const modelBounds = component.localBounds, min = modelBounds.min, max = modelBounds.max, pad = .001;
     const region = { shape: "box", min: { x: min.x - pad, y: min.y - pad, z: min.z - pad }, max: { x: max.x + pad, y: max.y + pad, z: max.z + pad } };
-    const deform = await execute({ op: "GEOMETRY.DEFORM", target: operation.target, space: "model", deformMode: "scale", region, vector: operation.vector, pivot: worldToModel(operation.pivot), falloff: 0 });
+    const pivot = { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 };
+    const deform = await execute({ op: "GEOMETRY.DEFORM", target: operation.target, space: "local", deformMode: "scale", region, vector: operation.vector, pivot, falloff: 0 });
     let bevel = null;
     if (operation.bevel) {
       try { bevel = await execute({ op: "GEOMETRY.BEVEL", target: operation.target, width: operation.bevel }); }
@@ -247,7 +241,7 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
 
   const inventoryAfterLocal = await execute({ op: "INSPECT.COMPONENT", target: "all" });
   const localBounds = inventoryAfterLocal.components.reduce((acc, component) => {
-    const b = component.worldBounds; if (!b) return acc;
+    const b = component.localBounds; if (!b) return acc;
     for (const axis of ["x", "y", "z"]) { acc.min[axis] = Math.min(acc.min[axis], b.min[axis]); acc.max[axis] = Math.max(acc.max[axis], b.max[axis]); }
     return acc;
   }, { min: { x: Infinity, y: Infinity, z: Infinity }, max: { x: -Infinity, y: -Infinity, z: -Infinity } });
@@ -260,9 +254,9 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
     const id = component.semantic?.id, b = component.worldBounds;
     if (!id || !b) continue;
     const pad = .001;
-    const modelBounds = worldBoundsToModel(b);
+    const modelBounds = b;
     const region = { shape: "box", min: { x: modelBounds.min.x - pad, y: modelBounds.min.y - pad, z: modelBounds.min.z - pad }, max: { x: modelBounds.max.x + pad, y: modelBounds.max.y + pad, z: modelBounds.max.z + pad } };
-    await execute({ op: "GEOMETRY.DEFORM", target: id, space: "model", deformMode: "scale", region, vector: { x: referenceScale, y: referenceScale, z: referenceScale }, pivot: worldToModel(modelPivot), falloff: 0 });
+    await execute({ op: "GEOMETRY.DEFORM", target: id, space: "local", deformMode: "scale", region, vector: { x: referenceScale, y: referenceScale, z: referenceScale }, pivot: modelPivot, falloff: 0 });
     await execute({ op: "GEOMETRY.STACK.APPLY" });
   }
   const inventoryAfter = await execute({ op: "INSPECT.COMPONENT", target: "all" });
@@ -278,7 +272,7 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   }
 
   const improvement = afterCheck.minIoU - baseline.minIoU;
-  const finalBounds = inventoryAfter.components.reduce((acc, component) => { const b=component.worldBounds; if(!b)return acc; acc.minX=Math.min(acc.minX,b.min.x); acc.maxX=Math.max(acc.maxX,b.max.x); return acc; }, {minX:Infinity,maxX:-Infinity});
+  const finalBounds = inventoryAfter.components.reduce((acc, component) => { const b=component.localBounds; if(!b)return acc; acc.minX=Math.min(acc.minX,b.min.x); acc.maxX=Math.max(acc.maxX,b.max.x); return acc; }, {minX:Infinity,maxX:-Infinity});
   const finalLengthMm = (finalBounds.maxX-finalBounds.minX)*1000;
   if (Math.abs(finalLengthMm-330)>2) throw new Error("Reference length check failed: " + finalLengthMm + " mm.");
   const auditPayload = geometryAudit.result || geometryAudit;
