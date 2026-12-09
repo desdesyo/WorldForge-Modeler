@@ -13,7 +13,7 @@ test("BSP Boolean union, subtraction and intersection produce expected closed so
  const a=box(),b=box(.5,1.5);
  for(const [operation,expected] of [["union",1.5],["subtract",.5],["intersect",.5]]){
   const out=buildBooleanGeometry(a,b,{operation});
-  assert.ok(Math.abs(signedVolume(out)-expected)<1e-5,operation+" volume");
+  assert.ok(Math.abs(signedVolume(out)-expected)<1e-5,operation+" volume actual="+signedVolume(out)+" vertices="+out.vertexCount+" triangles="+out.triangleCount+" topology="+JSON.stringify(inspectMfgTopology(out)));
   assert.equal(inspectMfgTopology(out).isClosedManifold,true,operation+" closed manifold");
   assert.ok(out.triangleCount>0);
  }
