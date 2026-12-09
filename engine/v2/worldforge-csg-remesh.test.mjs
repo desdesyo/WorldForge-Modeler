@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry} from "./worldforge-csg-remesh.mjs";
+import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry,buildSdfRemeshGeometry} from "./worldforge-csg-remesh.mjs";
 import {inspectMfgTopology} from "./worldforge-mfg-topology.mjs";
 
 function box(x0=0,x1=1,y0=0,y1=1,z0=0,z1=1){
@@ -50,4 +50,21 @@ test("Voxel Remesh is deterministic and refuses open, invalid and over-budget so
  assert.throws(()=>buildVoxelRemeshGeometry(source.positions,source.indices,{voxelSize:0}),/positive/i);
  assert.throws(()=>buildVoxelRemeshGeometry(source.positions,source.indices,{voxelSize:.001,maxVoxels:100}),/maxVoxels/i);
  assert.throws(()=>buildVoxelRemeshGeometry(source.positions,source.indices,{voxelSize:.1,maxRayTests:1}),/ray-test budget/i);
+});
+
+test("SDF Remesh samples a signed distance field and extracts a closed isosurface",()=>{
+ const source=box(),out=buildSdfRemeshGeometry(source.positions,source.indices,{cellSize:.2,maxSamples:5000,maxDistanceTests:100000,maxRayTests:100000,maxTriangles:50000});
+ const topology=inspectMfgTopology(out),volume=signedVolume(out);
+ assert.ok(out.samples>0&&out.distanceTests>0&&out.rayTests>0);
+ assert.ok(out.triangleCount>12);assert.equal(topology.isClosedManifold,true,JSON.stringify(topology));
+ assert.ok(Math.abs(volume-1)<.25,"SDF volume="+volume);
+ assert.equal(out.uvs,null);assert.equal(out.operation,"sdf-remesh");
+});
+test("SDF Remesh is deterministic and enforces closed-source and work budgets",()=>{
+ const source=box(),a=buildSdfRemeshGeometry(source.positions,source.indices,{cellSize:.25}),b=buildSdfRemeshGeometry(source.positions,source.indices,{cellSize:.25});
+ assert.deepEqual(a.positions,b.positions);assert.deepEqual(a.indices,b.indices);
+ assert.throws(()=>buildSdfRemeshGeometry([0,0,0,1,0,0,0,1,0],[0,1,2]),/closed two-manifold/i);
+ assert.throws(()=>buildSdfRemeshGeometry(source.positions,source.indices,{cellSize:0}),/positive/i);
+ assert.throws(()=>buildSdfRemeshGeometry(source.positions,source.indices,{cellSize:.001,maxSamples:100}),/maxSamples/i);
+ assert.throws(()=>buildSdfRemeshGeometry(source.positions,source.indices,{cellSize:.1,maxDistanceTests:1}),/distance-test budget/i);
 });
