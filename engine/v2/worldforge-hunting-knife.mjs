@@ -55,7 +55,7 @@ export function createHuntingKnife(B,scene) {
   root.metadata={worldForgeAssetRoot:true,worldForgeGeneratedAsset:true,worldForgeCategory:"authored-prop",modelId:"hunting-knife",assetVersion:1,source:"WorldForge authored geometry"};
   const meshes=[],materials={};
   const pbr=(name,color,metallic,roughness)=>{const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(color);m.metallic=metallic;m.roughness=roughness;materials[name]=m;return m;};
-  const steel=pbr("Knife · satin stainless steel","#9daab4",.88,.29),spine=pbr("Knife · dark steel spine","#5e6c78",.82,.34),dark=pbr("Knife · dark walnut grip core","#30251e",.04,.78),brass=pbr("Knife · brushed brass fittings","#b58a45",.78,.31);
+  const steel=pbr("Knife · satin stainless steel","#9daab4",.88,.29),dark=pbr("Knife · dark walnut grip core","#30251e",.04,.78),brass=pbr("Knife · brushed brass fittings","#b58a45",.78,.31);
   const parent=(mesh,component)=>{mesh.parent=root;mesh.isPickable=true;mesh.metadata={...(mesh.metadata||{}),component,worldForgeComponent:true};meshes.push(mesh);return mesh;};
   const lathe=(name,profile,material,component)=>{const m=B.MeshBuilder.CreateLathe(name,{shape:profile.map(p=>new B.Vector3(p.r,p.y,0)),tessellation:64,sideOrientation:B.Mesh.DOUBLESIDE,cap:B.Mesh.CAP_ALL},scene);m.material=material;return parent(m,component);};
   const bladeData=buildHuntingKnifeBladeGeometry(),blade=new B.Mesh("Hunting blade · drop-point central ridge",scene),bladeVD=new B.VertexData();
