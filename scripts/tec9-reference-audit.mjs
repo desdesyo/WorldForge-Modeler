@@ -140,6 +140,7 @@ try {
   }));
   if(silhouetteUi.diagnosticVisible)await page.locator("#mfgSilhouetteDiagnostic").screenshot({path:path.join(artifactDir,"silhouette-diagnostic.png")});
   console.log("Silhouette UI:",silhouetteUi.status);
+  console.log("Reference capture freeze:",true);
   console.log("Captured silhouette frame views:",Object.keys(silhouetteFrames).join(",")||"none");
   await page.evaluate(()=>{
     const scene=window.__WORLDFORGE_WORKSPACE__.scene;
