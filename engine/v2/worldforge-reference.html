@@ -1263,7 +1263,8 @@ async function captureTec9ProfileImageData(viewId){
  const center=min.add(max).scale(.5),size=max.subtract(min),extent=Math.max(size.x,size.y)*.58;
  if(!Number.isFinite(extent)||extent<=.001)throw new Error('Не удалось определить габариты профиля TEC-9.');
  const savedCamera={alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:camera.target.clone(),mode:camera.mode,orthoLeft:camera.orthoLeft,orthoRight:camera.orthoRight,orthoTop:camera.orthoTop,orthoBottom:camera.orthoBottom,upVector:camera.upVector.clone()};
- const savedClear=scene.clearColor.clone(),savedActiveCamera=scene.activeCamera,savedActiveCameras=scene.activeCameras?[...scene.activeCameras]:null,savedCameraLayerMask=camera.layerMask,savedRenderTargetsEnabled=scene.renderTargetsEnabled;
+ const savedSpin=modelSpinEnabled,savedClear=scene.clearColor.clone(),savedActiveCamera=scene.activeCamera,savedActiveCameras=scene.activeCameras?[...scene.activeCameras]:null,savedCameraLayerMask=camera.layerMask,savedRenderTargetsEnabled=scene.renderTargetsEnabled;
+ modelSpinEnabled=false;stopInspectionTour();
  const states=scene.meshes.map(mesh=>({mesh,enabled:mesh.isEnabled?.()!==false,visible:mesh.isVisible,visibility:mesh.visibility,material:mesh.material,layerMask:mesh.layerMask}));
  const meshSet=new Set(meshes),flat=new B.StandardMaterial('tec9-silhouette-flat-'+Date.now(),scene);
  flat.disableLighting=true;flat.diffuseColor=new B.Color3(1,1,1);flat.emissiveColor=new B.Color3(1,1,1);flat.specularColor=new B.Color3(0,0,0);flat.backFaceCulling=false;flat.alpha=1;
@@ -1294,7 +1295,7 @@ async function captureTec9ProfileImageData(viewId){
   return await decodeWorldForgeImageData(dataUrl,'контрольного кадра '+viewId);
  }finally{
   for(const state of states){if(state.mesh.isDisposed?.())continue;state.mesh.material=state.material;state.mesh.isVisible=state.visible;state.mesh.visibility=state.visibility;state.mesh.layerMask=state.layerMask;if(state.mesh.isEnabled?.()!==state.enabled)state.mesh.setEnabled(state.enabled);}
-  scene.clearColor=savedClear;scene.activeCameras=savedActiveCameras;scene.activeCamera=savedActiveCamera;camera.layerMask=savedCameraLayerMask;
+  scene.clearColor=savedClear;scene.activeCameras=savedActiveCameras;scene.activeCamera=savedActiveCamera;camera.layerMask=savedCameraLayerMask;modelSpinEnabled=savedSpin;
   camera.mode=savedCamera.mode;camera.orthoLeft=savedCamera.orthoLeft;camera.orthoRight=savedCamera.orthoRight;camera.orthoTop=savedCamera.orthoTop;camera.orthoBottom=savedCamera.orthoBottom;
   camera.upVector.copyFrom(savedCamera.upVector);camera.setTarget(savedCamera.target);camera.alpha=savedCamera.alpha;camera.beta=savedCamera.beta;camera.radius=savedCamera.radius;
   flat.dispose();
