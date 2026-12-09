@@ -201,3 +201,17 @@ test("texture painting and render inspection are exposed as implemented command 
  assert.throws(()=>validateWorldForgeCommand({op:"MATERIAL.TEXTURE",uv:{x:.5,y:.5},channel:"metallic",value:2}),/value must be 0..1/);
  assert.throws(()=>validateWorldForgeCommand({op:"MATERIAL.TEXTURE",uv:{x:.5,y:.5},radius:300}),/radius must be/);
 });
+
+test("Boolean and remesh are first-class implemented typed commands",()=>{
+ for(const op of ["GEOMETRY.BOOLEAN","GEOMETRY.REMESH"]){
+  assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[op].status,"implemented");
+  assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[op].mutates,true);
+  assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===op));
+ }
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.BOOLEAN",target:"A",tool:"B",operation:"subtract"}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.REMESH",target:"A",targetEdgeLength:.08,iterations:3,smoothing:.1}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.BOOLEAN",target:"A",tool:"A",operation:"union"}),/distinct tool/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.BOOLEAN",target:"A",tool:"B",operation:"xor"}),/union\|subtract\|intersect/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.REMESH",target:"A",targetEdgeLength:0}),/positive/);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.REMESH",target:"A",targetEdgeLength:.1,iterations:7}),/1..6/);
+});
