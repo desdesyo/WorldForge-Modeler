@@ -32,14 +32,21 @@ export function worldForgeCommandOnlyError(operation = "direct model mutation") 
   return error;
 }
 
-export function createCommandOnlyWorkspaceFacade(workspace) {
+export function createCommandOnlyWorkspaceFacade(workspace, { allowTestFixtureAccess = false } = {}) {
   if (!workspace || typeof workspace !== "object" || typeof workspace.execute !== "function") {
     throw new TypeError("A WorldForge workspace with execute(command) is required.");
   }
   return new Proxy(workspace, {
     get(target, property) {
-      if (property === "scene") throw worldForgeCommandOnlyError("Прямой доступ к Babylon.js scene");
+      if (property === "scene") {
+        if (allowTestFixtureAccess === true) return Reflect.get(target, property, target);
+        throw worldForgeCommandOnlyError("Прямой доступ к Babylon.js scene");
+      }
       if (DIRECT_MUTATORS.has(property)) {
+        if (property === "restoreMfgCheckpoint" && allowTestFixtureAccess === true) {
+          const recovery = Reflect.get(target, property, target);
+          return typeof recovery === "function" ? recovery.bind(target) : recovery;
+        }
         return () => { throw worldForgeCommandOnlyError(String(property)); };
       }
       if (property === "execute") {
