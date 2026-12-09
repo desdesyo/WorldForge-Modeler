@@ -68,7 +68,7 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
   const start=adjacency.keys().next().value,ringKeys=[start];let previous=null,current=start;
   for(let step=0;step<=adjacency.size;step++){const neighbors=adjacency.get(current),nextKey=neighbors[0]===previous?neighbors[1]:neighbors[0];if(nextKey===start)break;if(ringKeys.includes(nextKey))throw new Error("Bevel vertex cap boundary self-intersects at vertex "+id+".");ringKeys.push(nextKey);previous=current;current=nextKey;}
   if(ringKeys.length!==adjacency.size)throw new Error("Bevel vertex cap boundary is disconnected at vertex "+id+".");
-  const ring=ringKeys.map(k=>pointByKey.get(k)),centerPoint=mul(ring.reduce((sum,p)=>add(sum,p),[0,0,0]),1/ring.length),average=norm(vertexNormals[id].reduce((sum,n)=>add(sum,n),[0,0,0]);
+  const ring=ringKeys.map(k=>pointByKey.get(k)),centerPoint=mul(ring.reduce((sum,p)=>add(sum,p),[0,0,0]),1/ring.length),average=norm(vertexNormals[id].reduce((sum,n)=>add(sum,n),[0,0,0]));
   let polygonNormal=[0,0,0];for(let i=0;i<ring.length;i++){const a=sub(ring[i],centerPoint),b=sub(ring[(i+1)%ring.length],centerPoint),n=cross(a,b);polygonNormal=add(polygonNormal,n);}
   if(dot(polygonNormal,average)<0)ring.reverse();
   for(let i=0;i<ring.length;i++)tri(centerPoint,ring[i],ring[(i+1)%ring.length]);
