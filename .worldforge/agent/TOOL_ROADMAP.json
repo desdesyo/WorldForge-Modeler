@@ -70,14 +70,14 @@
       "priority": "P1",
       "status": "IMPLEMENTED",
       "name": "Weld / Merge by Distance",
-      "acceptance": "PASS on disposable browser fixture at SHA 62eda51c: typed GEOMETRY.WELD, spatial-hash neighbor search + deterministic union-find, UV/material seam preservation defaults on, degenerate/duplicate face accounting, material groups retained. Fixture: 5 → 4 vertices, 4 triangles, 1 weld, closed manifold, UV buffer present, no page errors."
+      "acceptance": "PASS on disposable browser fixture at SHA 22a98193: typed GEOMETRY.WELD, spatial-hash neighbor search + deterministic union-find, UV/material seam preservation defaults on, degenerate/duplicate face accounting, material groups retained. Fixture: 5 → 4 vertices, 4 triangles, 1 weld, closed manifold, UV buffer present, no page errors."
     },
     {
       "id": "fill-holes",
       "priority": "P1",
       "status": "IMPLEMENTED_LIMITED",
       "name": "Fill Holes / Cap",
-      "acceptance": "PASS for explicit planar boundary loops on disposable browser fixture at SHA 62eda51c: typed GEOMETRY.FILL_HOLES, boundary loop validation, ear-clipped cap, scale-relative planarity guard and non-manifold rejection. Fixture capped a 4-vertex open loop with 2 triangles, 0 remaining boundary loops, closed manifold, no page errors. Non-planar cap strategies are not implemented."
+      "acceptance": "PASS for explicit planar boundary loops on disposable browser fixture at SHA 22a98193: typed GEOMETRY.FILL_HOLES, boundary loop validation, ear-clipped cap, scale-relative planarity guard and non-manifold rejection. Fixture capped a 4-vertex open loop with 2 triangles, 0 remaining boundary loops, closed manifold, no page errors. Non-planar cap strategies are not implemented."
     },
     {
       "id": "components",
@@ -246,7 +246,7 @@
       "priority": "P2",
       "status": "PARTIAL",
       "name": "Multi-view Render and Visual QA",
-      "acceptance": "Repeatable front/rear/left/right/top/bottom/underside/oblique/close-up renders and 14-view contact sheets; silhouette/image diff and material/transparency checks; human visual approval tied to active geometry fingerprint and invalidated by geometry changes."
+      "acceptance": "A 14-view (front/rear/left/right/top/bottom/oblique/close-up) contact sheet is now generated in the isolated fixture artifact at SHA 22a98193. The visual QA audit is not passed: it reports structural blockers on Quad Remesh, live Bevel and Extrude; no isolated reference was supplied, so artistic similarity is not evaluated. Human visual approval tied to active geometry fingerprint remains required."
     },
     {
       "id": "glb-roundtrip",
