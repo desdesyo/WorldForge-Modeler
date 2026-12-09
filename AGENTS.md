@@ -4,7 +4,7 @@ These instructions are mandatory for every coding/modeling agent working in this
 
 ## First action on every task
 1. Read `.worldforge/agent/TOOL_ROADMAP.md` and `.worldforge/agent/TOOL_ROADMAP.json`.
-2. Recheck the normative upstream specifications in `desdesyo/CSS-Bot-Community`: `docs/MODELER_CARTOGRAPHER_UNIFIED_WORKSHOP_TZ.md`, `docs/WORLDFORGE_REMASTER_TZ.md`, and `docs/WORLDFORGE_ULTIMATE_TZ.md`; use `docs/WORLDFORGE_REMASTER_PROGRESS.md` and `docs/WORLDFORGE_MODEL_REWORK_TRACKER.md` as evidence, not as proof that a feature exists in this repository.
+2. Recheck the normative upstream specifications in `desdesyo/CSS-Bot-Community`: `docs/MODELER_CARTOGRAPHER_UNIFIED_WORKSHOP_TZ.md`, `docs/WORLDFORGE_REMASTER_TZ.md`, and `docs/WORLDFORGE_ULTIMATE_TZ.md`; also read this repository's `docs/WORLDFORGE_TEC9_MODELING_TZ.md`, `engine/v2/worldforge-modeling-standard.md`, and `docs/WORLDFORGE_PRODUCTION_AGENT.md`. Use `docs/WORLDFORGE_REMASTER_PROGRESS.md` and `docs/WORLDFORGE_MODEL_REWORK_TRACKER.md` as evidence, not as proof that a feature exists in this repository.
 3. Keep the two source programs distinct: Remaster is the architecture/production pipeline; Unified Workshop is the shared technology program. ULTIMATE maps their requirements but does not merge the specialized Modeler and Cartographer interfaces.
 4. Inspect the current `main` branch and the relevant implementation before proposing or changing anything.
 5. Select the highest-priority incomplete capability that directly blocks the requested task. Update the roadmap only when evidence changes; never mark a tool complete from a stub, UI label, template, mocked response, or metadata flag. Extend an existing roadmap item when requirements overlap; do not add duplicate tasks.
