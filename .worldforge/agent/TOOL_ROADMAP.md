@@ -88,8 +88,8 @@ These are separate source specifications: Remaster is the architecture/productio
 
 ### P1 — Essential editable mesh modeling
 
-5. **Bevel — IMPLEMENTED_LIMITED**
-   - Existing GEOMETRY.BEVEL and live rounding generate actual bevel geometry, but currently have restrictive closed-manifold assumptions and UV/feature-preservation limitations. Audit selected-edge behavior, segment/profile controls, overlap clamping, UV/material preservation and command-level browser evidence before calling production-complete.
+5. **Bevel — IMPLEMENTED_PENDING_VERIFICATION**
+   - Rebuilt bevel offsets each selected edge into both incident face planes with one shared overlap-clamped width; supports selected vertex-index edge pairs, 1–8 segments, profile bulge, explicit vertex-cap boundary loops and closed-manifold output checks. UV0 is not transferred. Unit tests pass 339/339; isolated browser command evidence is pending.
 6. **Extrude / Inset — AUDIT_REQUIRED**
    - Face/region extrusion and inset with normals, offset, boundary and self-intersection handling.
 7. **Bridge Edge Loops — NOT_IMPLEMENTED unless source audit proves otherwise**
