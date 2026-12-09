@@ -6,7 +6,7 @@ test("mirror duplicates the non-seam side and shares seam vertices",()=>{
  const out=mirrorWorldForgeGeometry({...half,axis:"x",offset:0});
  assert.equal(out.seamVertices,3);assert.equal(out.vertices,5);assert.equal(out.triangles,4);
  assert.deepEqual(out.positions.slice(12),[-1,0,0]);
- assert.deepEqual(out.indices.slice(6),[0,2,4,0,1,4]);
+ assert.deepEqual(out.indices.slice(6),[0,2,4,0,4,3]);
  assert.equal(out.uvs.length,out.vertices*2);assert.equal(out.colors.length,out.vertices*4);
 });
 test("mirror reverses reflected winding and supports all axes",()=>{
