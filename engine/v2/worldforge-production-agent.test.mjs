@@ -4,9 +4,9 @@ import { planWorldForgeProduction } from "./worldforge-production-agent.mjs";
 
 test("new authored asset requests are blocked unless a typed command plan exists", () => {
   for (const prompt of [
-    "Создай охотничий нож",
     "Смоделируй шариковую ручку",
     "Build a cat figurine",
+    "Создай бутылку тархуна",
     "Создай P90"
   ]) {
     const plan = planWorldForgeProduction({ prompt, referenceCount: 0 });
