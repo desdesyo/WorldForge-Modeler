@@ -199,26 +199,12 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   await page.locator("#view").screenshot({ path: path.join(artifactDir, "model-before.png") });
 
   const operations = [
-    { target: "tec9.magazine", vector: { x: .78, y: .86, z: .96 }, pivot: { x: -.0695, y: .028, z: 0 }, bevel: .003 },
-    { target: "tec9.magazine-floorplate", vector: { x: .78, y: .92, z: .96 }, pivot: { x: -.052, y: -.337, z: 0 }, bevel: .002 },
-    { target: "tec9.magazine-ribs", vector: { x: .78, y: .86, z: .48 }, pivot: { x: -.064, y: -.043, z: 0 } },
-    { target: "tec9.grip", vector: { x: .72, y: .92, z: .92 }, pivot: { x: .035, y: .06, z: 0 }, bevel: .004 },
-    { target: "tec9.grip-panels", vector: { x: .72, y: .92, z: .90 }, pivot: { x: .035, y: .06, z: 0 }, bevel: .002 },
-    { target: "tec9.grip-ribs", vector: { x: .72, y: .92, z: .55 }, pivot: { x: .035, y: .06, z: 0 } },
-    { target: "tec9.receiver", vector: { x: 1, y: .90, z: .95 }, pivot: { x: -.0115, y: .113, z: 0 }, bevel: .006 },
-    { target: "tec9.side-panels", vector: { x: .86, y: .72, z: .90 }, pivot: { x: -.008, y: .112, z: 0 }, bevel: .002 },
-    { target: "tec9.receiver-insets", vector: { x: .68, y: .70, z: .90 }, pivot: { x: .018, y: .112, z: 0 }, bevel: .0015 },
-    { target: "tec9.lower", vector: { x: .98, y: .90, z: .95 }, pivot: { x: .0085, y: .062, z: 0 }, bevel: .005 },
-    { target: "tec9.receiver-cap", vector: { x: 1.15, y: .85, z: .90 }, pivot: { x: .151, y: .109, z: 0 }, bevel: .004 },
-    { target: "tec9.shroud", vector: { x: 1.04, y: .86, z: .90 }, pivot: { x: -.2185, y: .112, z: 0 }, bevel: .008 },
-    { target: "tec9.shroud-panels", vector: { x: .96, y: .72, z: .90 }, pivot: { x: -.218, y: .112, z: 0 }, bevel: .002 },
-    { target: "tec9.shroud-vents", vector: { x: .98, y: .30, z: .80 }, pivot: { x: -.218, y: .112, z: 0 } },
-    { target: "tec9.muzzle", vector: { x: 1.50, y: .85, z: .85 }, pivot: { x: -.292, y: .111, z: 0 }, bevel: .003 },
-    { target: "tec9.sight-rail", vector: { x: .95, y: .75, z: .90 }, pivot: { x: -.0055, y: .1635, z: 0 }, bevel: .0015 },
-    { target: "tec9.rail-ribs", vector: { x: .95, y: .60, z: .90 }, pivot: { x: -.005, y: .174, z: 0 } },
-    { target: "tec9.front-sight", vector: { x: .90, y: .75, z: .85 }, pivot: { x: -.122, y: .173, z: 0 }, bevel: .001 },
-    { target: "tec9.rear-sight", vector: { x: .90, y: .75, z: .85 }, pivot: { x: .121, y: .169, z: 0 }, bevel: .001 },
-    { target: "tec9.fasteners", vector: { x: .75, y: .80, z: .75 }, pivot: { x: 0, y: .112, z: 0 }, bevel: .001 }
+    { target: "tec9.magazine", vector: { x: .82, y: .68, z: .90 } },
+    { target: "tec9.magazine-floorplate", vector: { x: .82, y: .90, z: .90 } },
+    { target: "tec9.grip", vector: { x: .82, y: .80, z: .90 } },
+    { target: "tec9.lower", vector: { x: .98, y: .90, z: .95 } },
+    { target: "tec9.receiver", vector: { x: 1, y: .90, z: .95 } },
+    { target: "tec9.shroud", vector: { x: .98, y: .90, z: .90 } }
   ];
 
   const applied = [], bevelWarnings = [];
@@ -261,6 +247,9 @@ async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile
   }
 
   const improvement = afterCheck.minIoU - baseline.minIoU;
+  const diagnosticDataUrl = await page.locator("#mfgSilhouetteDiagnostic").evaluate(canvas => canvas.toDataURL("image/png")).catch(() => null);
+  if (diagnosticDataUrl?.startsWith("data:image/png;base64,")) await writeFile(path.join(artifactDir, "silhouette-diagnostic.png"), Buffer.from(diagnosticDataUrl.split(",")[1], "base64"));
+  await writeFile(path.join(artifactDir, "model-inspection.json"), JSON.stringify({ before, baseline, afterCheck, improvement, rootScale, inventoryBefore, inventoryAfterLocal, inventoryAfter, operations: applied, pageErrors }, null, 2) + "\n");
   const finalBounds = inventoryAfter.components.reduce((acc, component) => { const b=component.worldBounds; if(!b)return acc; acc.minX=Math.min(acc.minX,b.min.x); acc.maxX=Math.max(acc.maxX,b.max.x); return acc; }, {minX:Infinity,maxX:-Infinity});
   const finalLengthMm = (finalBounds.maxX-finalBounds.minX)*1000;
   if (Math.abs(finalLengthMm-330)>2) throw new Error("Reference length check failed: " + finalLengthMm + " mm.");
