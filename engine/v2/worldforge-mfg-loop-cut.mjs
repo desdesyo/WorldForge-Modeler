@@ -37,11 +37,57 @@ function assertClosed(indices){
  const uses=new Map();for(let i=0;i<indices.length;i+=3){const [a,b,c]=[indices[i],indices[i+1],indices[i+2]];if(a===b||b===c||c===a)throw new Error("Loop Cut produced a degenerate triangle.");for(const [u,v] of [[a,b],[b,c],[c,a]]){const k=edgeKey(u,v);uses.set(k,(uses.get(k)||0)+1);}}
  const bad=[...uses.values()].filter(n=>n!==2).length;if(bad)throw new Error("Loop Cut result is not closed-manifold ("+bad+" edges).");
 }
+
+export function traceClosedEdgeLoop(positions,indices,seedEdge,{maxLoopEdges=4096,maxSearchStates=200000}={}){
+ if(!Array.isArray(seedEdge)&&!ArrayBuffer.isView(seedEdge))throw new TypeError("seedEdge must be a [vertexA, vertexB] pair.");
+ if(seedEdge.length!==2||!Number.isInteger(seedEdge[0])||!Number.isInteger(seedEdge[1])||seedEdge[0]===seedEdge[1])throw new TypeError("seedEdge must contain two distinct integer vertex indices.");
+ if(!Number.isInteger(maxLoopEdges)||maxLoopEdges<3||maxLoopEdges>100000)throw new RangeError("maxLoopEdges must be 3..100000.");
+ if(!Number.isInteger(maxSearchStates)||maxSearchStates<1||maxSearchStates>2000000)throw new RangeError("maxSearchStates must be 1..2000000.");
+ const edgeUses=validate(positions,indices,Math.max(1,Math.floor(indices.length/3)));
+ const [start,first]=seedEdge,seedKey=edgeKey(start,first);
+ if(!edgeUses.has(seedKey))throw new RangeError("Loop Cut seedEdge does not exist in the source mesh.");
+ const adjacency=new Map(),faceEdges=[];
+ for(let i=0;i<indices.length;i+=3){
+  const tri=[indices[i],indices[i+1],indices[i+2]],keys=[];
+  for(let j=0;j<3;j++){const a=tri[j],b=tri[(j+1)%3],k=edgeKey(a,b);keys.push(k);if(!adjacency.has(a))adjacency.set(a,new Set());if(!adjacency.has(b))adjacency.set(b,new Set());adjacency.get(a).add(b);adjacency.get(b).add(a);}
+  faceEdges.push(keys);
+ }
+ const selected=new Set([seedKey]),path=[start,first],visited=new Set(path);let states=0,answer=null;
+ const validPartial=()=>{for(const keys of faceEdges){let count=0;for(const k of keys)if(selected.has(k))count++;if(count===3)return false;}return true;};
+ function search(current){
+  if(answer)return;
+  if(++states>maxSearchStates)throw new RangeError("Loop Cut automatic traversal exceeded maxSearchStates.");
+  if(path.length>maxLoopEdges)return;
+  const neighbors=[...(adjacency.get(current)||[])].filter(v=>v!==path[path.length-2]).sort((a,b)=>a-b);
+  for(const next of neighbors){
+   if(next===start){
+    if(path.length<3)continue;
+    const k=edgeKey(current,start);selected.add(k);
+    if(validPartial())answer=path.slice(0,-0).map((v,i)=>[v,path[(i+1)%path.length]]);
+    selected.delete(k);
+    if(answer)return;
+    continue;
+   }
+   if(visited.has(next)||path.length>=maxLoopEdges)continue;
+   const k=edgeKey(current,next);selected.add(k);
+   if(validPartial()){
+    visited.add(next);path.push(next);search(next);path.pop();visited.delete(next);
+   }
+   selected.delete(k);
+   if(answer)return;
+  }
+ }
+ search(first);
+ if(!answer)throw new Error("No valid closed edge loop containing seedEdge was found within the traversal limits.");
+ // The returned cycle starts with the requested seed edge and is head-to-tail ordered.
+ return answer;
+}
+
 export function buildLoopCutGeometry(positions,indices,{loopEdges,slide=0,maxTriangles=250000}={}){
  const edgeUses=validate(positions,indices,maxTriangles),cutKeys=validateLoop(loopEdges,edgeUses);
  if(!finite(slide)||slide<-.49||slide>.49)throw new RangeError("Edge Slide must be between -0.49 and 0.49.");
  const t=.5+slide,outPositions=Array.from(positions,Number),cutPoints=new Map();
- for(const pair of loopEdges){const [a,b]=pair,id=outPositions.length/3;outPositions.push(...lerp(point(positions,a),point(positions,b),t));cutPoints.set(edgeKey(a,b),id);}
+ for(const pair of resolvedLoopEdges){const [a,b]=pair,id=outPositions.length/3;outPositions.push(...lerp(point(positions,a),point(positions,b),t));cutPoints.set(edgeKey(a,b),id);}
  const outIndices=[];let splitTriangles=0;
  for(let i=0;i<indices.length;i+=3){
   const tri=[indices[i],indices[i+1],indices[i+2]],hits=[];
@@ -57,5 +103,5 @@ export function buildLoopCutGeometry(positions,indices,{loopEdges,slide=0,maxTri
  }
  if(outIndices.length/3>maxTriangles)throw new RangeError("Loop Cut output exceeds maxTriangles budget.");
  assertClosed(outIndices);
- return {positions:outPositions,indices:outIndices,vertexCount:outPositions.length/3,triangleCount:outIndices.length/3,cutEdgeCount:loopEdges.length,splitTriangles,slide,edgePosition:t,operation:"loop-cut-edge-slide",uvs:null,uvPreserved:false};
+ return {positions:outPositions,indices:outIndices,vertexCount:outPositions.length/3,triangleCount:outIndices.length/3,cutEdgeCount:resolvedLoopEdges.length,loopEdges:resolvedLoopEdges.map(pair=>pair.slice()),automaticLoop:seedEdge!==undefined,splitTriangles,slide,edgePosition:t,operation:"loop-cut-edge-slide",uvs:null,uvPreserved:false};
 }
