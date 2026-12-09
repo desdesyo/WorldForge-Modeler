@@ -30,7 +30,7 @@ export function buildHuntingKnifeBladeGeometry() {
   for(let j=0;j<n;j++)indices.push(last+j,last+(j+1)%n,apex);
   const base=positions.length/3;positions.push(0,0,0);
   for(let j=0;j<n;j++)indices.push(base,(j+1)%n,j);
-  return {positions,indices,stationCount:stations.length,sectionCount:n,bladeLength:tipY,maxWidth:.316,profile:"drop-point"};
+  return {positions,indices,stationCount:stations.length,sectionCount:n,bladeLength:tipY,maxWidth:.316,tipX,profile:"drop-point"};
 }
 export function buildHuntingKnifeWrapGeometry({turns=7.25,steps=520,width=.092,radius=.067,yMin=-.43,yMax=.225}={}) {
   if(!finite(turns)||turns<2||turns>16||!Number.isInteger(steps)||steps<80||steps>2000||!finite(width)||width<=0||!finite(radius)||radius<=0||!finite(yMin)||!finite(yMax)||yMax<=yMin)throw new RangeError("Hunting knife wrap parameters are invalid.");
