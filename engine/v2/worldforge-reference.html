@@ -117,6 +117,7 @@ import {createNaturalAssetMesh} from './worldforge-natural-assets.mjs?v=2';
 import {WORLDFORGE_MATERIAL_PRESETS,createProceduralMaterial,applyMaterialToMeshes,getPickUV,paintTextureAtUV,paintPbrChannelAtUV,captureTexturePixels,restoreTexturePixels,exportTextureDataUrl,createProceduralNormalTexture,createProceduralOrmTexture,createMaterialLayerStack,paintMaterialMaskAtUV,saveWorldForgeMaterial,listWorldForgeMaterials,getWorldForgeMaterial,createMaterialFromDataUrl} from './worldforge-material-authoring.mjs?v=2-material-library';
 import {searchCommonsImages,lookupCommonsImageByTitle} from './worldforge-reference-search.mjs';
 import {listWorldForgeReferences,saveWorldForgeReferences} from './worldforge-reference-store.mjs?v=2-mfg-reference-intake';
+import {createWorldForgeAuthoringPlan,appendWorldForgeStageReceipt,inspectWorldForgeAuthoringPlan,fingerprintAuthoringGeometry,invalidateWorldForgeAuthoringQuality as invalidateAuthoringPlanQuality} from './worldforge-authoring-plan.mjs?v=1-reference-driven-stage-runner';
 import {evaluateModelMeshes,assertModelExportable,inspectMaterialQuality,inspectTransparentLayerIntersections,repairWorldForgeMaterials,repairWorldForgeGeometry,analyzeRenderedView} from './worldforge-quality-gate.mjs?v=16-explicit-foliage-category';
 import {compareReferenceFrames} from './worldforge-reference-critic.mjs?v=4-variant-aware';
 import {TEC9_GEOMETRY_MUTATION_OPS,auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,assertTec9ReferenceFirstAllowed} from './worldforge-tec9-reference-policy.mjs?v=2-silhouette-gate';
@@ -140,7 +141,7 @@ import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
-import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=30-typed-create-mesh";
+import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=31-authoring-plan";
 
 const $=id=>document.getElementById(id),trace=$('trace'),ctx=trace.getContext('2d'),status=$('status'),B=window.BABYLON;
 let worldForgeLearningStorePromise=null,worldForgeFeedbackCache=[];
@@ -899,6 +900,7 @@ function mfgSelectedGeometryMesh(){
  return meshes.find(mesh=>String(mesh.uniqueId)===selected)||meshes.find(mesh=>mesh.isVisible!==false)||meshes[0]||null;
 }
 function invalidateMfgDerivedEvidence(reason){
+ invalidateWorldForgeAuthoringQuality(reason);
  activeModelRoot?.setEnabled?.(true);
  if(activeUvBake){restoreBakedReplacement(activeUvBake);activeUvBake=null;}
  if(activeMfgLowPoly?.root&&!activeMfgLowPoly.root.isDisposed?.())activeMfgLowPoly.root.dispose(false,true);
@@ -1364,14 +1366,73 @@ function inspectWorldForgeCommandMeshes(meshes){
  return reports;
 }
 function invalidateWorldForgeMaterialEvidence(reason){
+ invalidateWorldForgeAuthoringQuality(reason);
  if(activeUvBake){restoreBakedReplacement(activeUvBake);activeUvBake=null;}
  activeMfgEvidence.bake=null;activeMfgEvidence.pbrAudit=null;activeMfgEvidence.finalAudit=null;activeMfgEvidence.visualReview=null;
  window.__WORLDFORGE_MFG_EVIDENCE__=activeMfgEvidence;
  mfgStatus('Материал изменён ('+reason+'). Bake, PBR-аудит и визуальная приёмка сброшены; геометрические версии сохранены.');
 }
+function getActiveWorldForgeAuthoringPlan(){return activeModelRoot?.metadata?.worldForge?.authoringPlan||null;}
+function persistWorldForgeAuthoringPlan(plan){
+ const world={...(activeModelRoot.metadata?.worldForge||{}),authoringPlan:plan};
+ activeModelRoot.metadata={...(activeModelRoot.metadata||{}),worldForge:world};
+ window.__WORLDFORGE_AUTHORING_PLAN__=plan;
+}
+function invalidateWorldForgeAuthoringQuality(reason){
+ const plan=getActiveWorldForgeAuthoringPlan();if(!plan)return;
+ const next=invalidateAuthoringPlanQuality(plan,reason);
+ if(next!==plan)persistWorldForgeAuthoringPlan(next);
+}
+async function hashWorldForgeReferenceBlob(blob){
+ if(!(blob instanceof Blob)||!globalThis.crypto?.subtle)throw new Error("Нужен сохранённый Blob и WebCrypto для SHA-256 референса.");
+ const digest=await globalThis.crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
+ return Array.from(new Uint8Array(digest),value=>value.toString(16).padStart(2,"0")).join("");
+}
+function captureWorldForgeAuthoringGeometry(){
+ const meshes=mfgMeshes(activeModelRoot);
+ const records=meshes.map(mesh=>{
+  mesh.computeWorldMatrix(true);
+  return {name:mesh.name,positions:Array.from(mesh.getVerticesData(B.VertexBuffer.PositionKind)||[]),indices:Array.from(mesh.getIndices()||[]),transform:Array.from(mesh.getWorldMatrix().m)};
+ });
+ return fingerprintAuthoringGeometry(records);
+}
 async function executeWorldForgeCommand(command,{nested=false}={}){
  const validation=validateWorldForgeCommand(command,{allowBatch:!nested}),op=validation.op;
  if(!activeModelRoot||!activeModelId)throw new Error('Открой модель перед отправкой команды.');
+ if(op==='AUTHORING.PLAN.CREATE'){
+  const existing=getActiveWorldForgeAuthoringPlan();
+  if(existing&&inspectWorldForgeAuthoringPlan(existing).status!=='complete')throw new Error('Сначала заверши или сохрани текущий план '+existing.id+'. Параллельные незавершённые планы запрещены.');
+  const library=await listWorldForgeReferences(),selected=command.referenceIds.map(id=>library.find(item=>item.id===id));
+  if(selected.some(item=>!item))throw new Error('Один или несколько referenceIds отсутствуют в локальной библиотеке. Сначала сохрани фото в мастерской референсов.');
+  const references=await Promise.all(selected.map(async item=>({id:item.id,name:item.name,mimeType:item.type,size:item.size,sha256:await hashWorldForgeReferenceBlob(item.blob),sourceUrl:item.sourceUrl||null,sourceTitle:item.sourceTitle||null,referenceUse:item.referenceUse||null})));
+  const plan=createWorldForgeAuthoringPlan({planId:command.planId,objectName:command.objectName,objectType:command.objectType,units:command.units||'metres',coordinateFrame:command.coordinateFrame||{right:'+X',up:'+Y',forward:'+Z'},references});
+  persistWorldForgeAuthoringPlan(plan);
+  return {ok:true,command:op,modelId:activeModelId,plan:inspectWorldForgeAuthoringPlan(plan),referenceProvenance:plan.references};
+ }
+ if(op==='AUTHORING.PLAN.INSPECT'){
+  const plan=getActiveWorldForgeAuthoringPlan();if(!plan)throw new Error('Для этой модели ещё не создан AUTHORING.PLAN.CREATE.');
+  return {ok:true,command:op,modelId:activeModelId,plan:inspectWorldForgeAuthoringPlan(plan),referenceProvenance:plan.references};
+ }
+ if(op==='AUTHORING.STAGE.COMPLETE'){
+  const plan=getActiveWorldForgeAuthoringPlan();if(!plan)throw new Error('Сначала создай AUTHORING.PLAN.CREATE.');
+  const state=inspectWorldForgeAuthoringPlan(plan);if(state.currentStage!==command.stage)throw new Error('Нарушен порядок: сейчас разрешён этап '+state.currentStage+', а не '+command.stage+'.');
+  const definition=plan.stages.find(item=>item.id===command.stage);
+  let approved=false,geometry=null,audit=null;
+  if(definition.kind==='human'){
+   const message=command.stage==='references'?'Подтверждаешь, что изучил сохранённые референсы и их происхождение?':'Подтверждаешь визуальную приёмку модели по сохранённым референсам?';
+   if(!window.confirm(message))throw new Error('Пользователь не подтвердил этап '+command.stage+'.');
+   approved=true;
+  }else if(definition.kind==='geometry'){
+   geometry=captureWorldForgeAuthoringGeometry();
+  }else if(definition.kind==='audit'){
+   const meshes=mfgMeshes(activeModelRoot),reports=meshes.map(mesh=>{const p=mesh.getVerticesData(B.VertexBuffer.PositionKind)||[],idx=mesh.getIndices()||[],finitePositions=Array.from(p).every(Number.isFinite),validIndices=Array.from(idx).every(value=>Number.isInteger(value)&&value>=0&&value<p.length/3);return {mesh:mesh.name,vertices:p.length/3,triangles:idx.length/3,finitePositions,validIndices,passed:finitePositions&&validIndices&&idx.length>0&&idx.length%3===0};});
+   audit={passed:reports.length>0&&reports.every(item=>item.passed),meshCount:reports.length,checkedTriangles:reports.reduce((sum,item)=>sum+item.triangles,0),reports};
+   if(!audit.passed)throw new Error('Технический аудит не пройден: '+JSON.stringify(reports));
+  }
+  const result=appendWorldForgeStageReceipt(plan,{stage:command.stage,note:command.note,geometry,audit,approved});
+  persistWorldForgeAuthoringPlan(result.plan);
+  return {ok:true,command:op,modelId:activeModelId,receipt:result.receipt,plan:result.state};
+ }
  const manifest=worldForgeCommandManifest();
  if(TEC9_GEOMETRY_MUTATION_OPS.includes(op)||op==='MFG.BLOCKOUT.SAVE'||op==='MFG.HIGH_POLY.SAVE')assertTec9ReferenceGate(op);
  if(op==='MFG.REFERENCE.IMPORT'){
