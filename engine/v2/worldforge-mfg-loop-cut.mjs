@@ -63,7 +63,7 @@ export function traceClosedEdgeLoop(positions,indices,seedEdge,{maxLoopEdges=409
    if(next===start){
     if(path.length<3)continue;
     const k=edgeKey(current,start);selected.add(k);
-    if(validPartial())answer=path.slice(0,-0).map((v,i)=>[v,path[(i+1)%path.length]]);
+    if(validPartial())answer=path.map((v,i)=>[v,path[(i+1)%path.length]]);
     selected.delete(k);
     if(answer)return;
     continue;
