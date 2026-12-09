@@ -1,7 +1,7 @@
 // Persistent, typed command language for the WorldForge modeler.
 // Commands describe intent and parameters; the modeler owns the meaning and execution.
 export const WORLDFORGE_COMMAND_SCHEMA = "solo.worldforge.command/v1";
-export const WORLDFORGE_COMMAND_DB_VERSION = "2.0.0";
+export const WORLDFORGE_COMMAND_DB_VERSION = "2.1.0";
 
 const clone=value=>structuredClone(value);
 const plain=value=>!!value&&typeof value==="object"&&!Array.isArray(value);
@@ -107,7 +107,8 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"geometry.remesh",command:"GEOMETRY.REMESH",label:"Равномерная перестройка сетки",category:"geometry",template:{op:"GEOMETRY.REMESH",target:"mesh_A",targetEdgeLength:0.08,iterations:3,smoothing:0.12},description:"Перестраивает триангуляцию через согласованное разбиение общих рёбер и опциональное сглаживание, сохраняя исходный меш."},
  {id:"geometry.voxel-remesh",command:"GEOMETRY.VOXEL_REMESH",label:"Voxel Remesh",category:"geometry",template:{op:"GEOMETRY.VOXEL_REMESH",target:"mesh_A",voxelSize:0.05,maxVoxels:250000,maxTriangles:250000},description:"Бинарная вокселизация замкнутого меша и извлечение границы занятых вокселей; блочный результат без UV0, исходник сохраняется."},
  {id:"geometry.sdf-remesh",command:"GEOMETRY.SDF_REMESH",label:"SDF Remesh",category:"geometry",template:{op:"GEOMETRY.SDF_REMESH",target:"mesh_A",cellSize:0.05,bandWidth:4,maxSamples:250000,maxTriangles:250000},description:"Подписанное поле расстояний с извлечением нулевой изоповерхности marching tetrahedra; отдельный алгоритм от бинарного Voxel Remesh, UV0 не сохраняется."},
- {id:"geometry.decimate",command:"GEOMETRY.DECIMATE",label:"Quadric Decimate",category:"geometry",template:{op:"GEOMETRY.DECIMATE",target:"mesh_A",targetRatio:0.5,preserveBoundaries:true,preserveUVSeams:true,preserveMaterialSeams:true,preserveSharpEdges:false,sharpAngleDeg:45,maxTriangles:250000},description:"QEM edge-collapse с целевым отношением треугольников, UV и material seam/boundary/feature constraints; возвращает измеренную ошибку."}
+ {id:"geometry.decimate",command:"GEOMETRY.DECIMATE",label:"Quadric Decimate",category:"geometry",template:{op:"GEOMETRY.DECIMATE",target:"mesh_A",targetRatio:0.5,preserveBoundaries:true,preserveUVSeams:true,preserveMaterialSeams:true,preserveSharpEdges:false,sharpAngleDeg:45,maxTriangles:250000},description:"QEM edge-collapse с целевым отношением треугольников, UV и material seam/boundary/feature constraints; возвращает измеренную ошибку."},
+ {id:"geometry.quad-remesh",command:"GEOMETRY.QUAD_REMESH",label:"Quad Remesh / Retopology",category:"geometry",template:{op:"GEOMETRY.QUAD_REMESH",target:"mesh_A",cellSize:0.05,bandWidth:4,maxSamples:250000,maxQuads:250000,preserveSharpFeatures:true,featureAngleDeg:45},description:"Dual Contouring + QEF: создаёт quad-dominant топологию, затем триангулирует её только для Babylon runtime; UV0 не сохраняется."}
 ]);
 
 export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
@@ -154,6 +155,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "GEOMETRY.VOXEL_REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.SDF_REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.DECIMATE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.QUAD_REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "MATERIAL.TEXTURE":{status:"implemented",mutates:true},
  "INSPECT.RENDER":{status:"implemented",mutates:false}
 });
@@ -205,6 +207,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "GEOMETRY.VOXEL_REMESH":["target","voxelSize","maxVoxels","maxTriangles","maxRayTests"],
   "GEOMETRY.SDF_REMESH":["target","cellSize","bandWidth","maxSamples","maxTriangles","maxDistanceTests","maxRayTests"],
   "GEOMETRY.DECIMATE":["target","targetRatio","targetTriangles","maxTriangles","maxCollapses","maxError","preserveBoundaries","preserveUVSeams","preserveMaterialSeams","preserveSharpEdges","sharpAngleDeg"],
+  "GEOMETRY.QUAD_REMESH":["target","cellSize","bandWidth","maxSamples","maxQuads","maxDistanceTests","maxRayTests","preserveSharpFeatures","featureAngleDeg"],
   "MATERIAL.ASSIGN":["target","name","baseColor","roughness","metallic"],
   "MATERIAL.TEXTURE":["uv","channel","color","radius","opacity","softness","value","hide","erase"],
   "INSPECT.RENDER":[],
@@ -260,7 +263,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(command.scale){finiteVector(command.scale,"scale");if(Object.values(command.scale).some(v=>v===0))throw new RangeError("Scale components cannot be zero.");}
   if(!["absolute","relative"].includes(command.mode||"absolute"))throw new TypeError("Transform mode must be absolute or relative.");
  }
- if(["GEOMETRY.BOOLEAN","GEOMETRY.REMESH","GEOMETRY.VOXEL_REMESH","GEOMETRY.SDF_REMESH","GEOMETRY.DECIMATE"].includes(op)&&!(typeof command.target==="string"&&command.target.trim()))throw new TypeError(op+" requires target.");
+ if(["GEOMETRY.BOOLEAN","GEOMETRY.REMESH","GEOMETRY.VOXEL_REMESH","GEOMETRY.SDF_REMESH","GEOMETRY.DECIMATE","GEOMETRY.QUAD_REMESH"].includes(op)&&!(typeof command.target==="string"&&command.target.trim()))throw new TypeError(op+" requires target.");
  if(op==="GEOMETRY.BOOLEAN"){
   if(!(typeof command.tool==="string"&&command.tool.trim())||command.tool===command.target)throw new TypeError("GEOMETRY.BOOLEAN requires a distinct tool mesh.");
   if(!["union","subtract","intersect"].includes(command.operation))throw new TypeError("GEOMETRY.BOOLEAN operation must be union|subtract|intersect.");
