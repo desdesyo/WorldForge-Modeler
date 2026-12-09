@@ -186,3 +186,8 @@ assert.ok(!modelerHtml.includes("editorModeNotice"), "editor mode must not add a
 test("TEC-9 reference-copy runner deforms parts in mesh-local space and scales the whole model by root transform",()=>{assert.ok(modelerHtml.includes("localBounds:localMinimum&&localMaximum"));assert.ok(githubRunner.includes("component.localBounds"));assert.ok(githubRunner.includes('space: "local"'));assert.ok(githubRunner.includes("const currentLength = worldBounds.max.x - worldBounds.min.x"));assert.ok(githubRunner.includes('op: "MODEL.ROOT.SCALE"'));assert.ok(githubRunner.includes("const b=component.worldBounds"));});
 
 test("TEC-9 copy pass uses a root transform for global scale and local geometry bounds for part edits",()=>{assert.ok(modelerHtml.includes("MODEL.ROOT.SCALE"));assert.ok(modelerHtml.includes("activeModelRoot.scaling.set(next.x,next.y,next.z)"));assert.ok(githubRunner.includes('space: "local"'));assert.ok(githubRunner.includes('op: "MODEL.ROOT.SCALE"'));assert.ok(githubRunner.includes("component.worldBounds"));assert.ok(githubRunner.includes("const finalLengthMm = (finalBounds.maxX-finalBounds.minX)*1000"));});
+
+test("TEC-9 reference profiles use matching camera orientation on each side",()=>{
+ assert.ok(modelerHtml.includes("flipReferenceX:true"));
+ assert.match(modelerHtml,/viewId==='tec9-original-left'\?\{threshold:26,size:192,ignoreStartFraction:\.18\}:\{threshold:26,size:192,flipReferenceX:true\}/);
+});
