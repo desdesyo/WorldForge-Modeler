@@ -81,7 +81,7 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
   const adjacency=new Map(),pointByKey=new Map(),seenEdges=new Set();
   for(const [a,b] of boundary){const ka=pointKey(a),kb=pointKey(b);if(ka===kb)continue;const ek=ka<kb?ka+"|"+kb:kb+"|"+ka;if(seenEdges.has(ek))continue;seenEdges.add(ek);pointByKey.set(ka,a);pointByKey.set(kb,b);if(!adjacency.has(ka))adjacency.set(ka,[]);if(!adjacency.has(kb))adjacency.set(kb,[]);adjacency.get(ka).push(kb);adjacency.get(kb).push(ka);}
   if(adjacency.size<3)throw new Error("Bevel vertex cap has fewer than three boundary points.");
-  for(const [k,neighbors] of adjacency)if(neighbors.length!==2)throw new Error("Bevel vertex cap boundary is not a single closed loop at vertex "+id+".");
+  for(const [k,neighbors] of adjacency)if(neighbors.length!==2)throw new Error("Bevel vertex cap boundary is not a single closed loop at vertex "+id+": "+JSON.stringify([...adjacency.entries()].map(([k,v])=>({k,degree:v.length,point:pointByKey.get(k)})))+".");
   const start=adjacency.keys().next().value,ringKeys=[start];let previous=null,current=start;
   for(let step=0;step<=adjacency.size;step++){const neighbors=adjacency.get(current),nextKey=neighbors[0]===previous?neighbors[1]:neighbors[0];if(nextKey===start)break;if(ringKeys.includes(nextKey))throw new Error("Bevel vertex cap boundary self-intersects at vertex "+id+".");ringKeys.push(nextKey);previous=current;current=nextKey;}
   if(ringKeys.length!==adjacency.size)throw new Error("Bevel vertex cap boundary is disconnected at vertex "+id+".");
