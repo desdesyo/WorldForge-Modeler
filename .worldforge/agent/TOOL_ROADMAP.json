@@ -14,7 +14,7 @@
     "Do not claim a tool exists from UI labels, templates, mocks, or docs alone",
     "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA"
   ],
-  "next": "sdf-remesh",
+  "next": "decimate",
   "priorities": [
     {
       "id": "voxel-remesh",
@@ -26,9 +26,9 @@
     {
       "id": "sdf-remesh",
       "priority": "P0",
-      "status": "NOT_IMPLEMENTED",
+      "status": "IMPLEMENTED_PENDING_VERIFICATION",
       "name": "SDF Remesh",
-      "acceptance": "Signed distance field plus isosurface extraction; independent algorithm and tests."
+      "acceptance": "Implemented independent signed-distance sampling, exact point-to-triangle distance magnitude, scanline parity sign, narrow-band clamp and marching-tetrahedra zero-isosurface extraction via GEOMETRY.SDF_REMESH. Pending unit and isolated browser evidence for manifold, volume, determinism and budget rejection."
     },
     {
       "id": "decimate",
