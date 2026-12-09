@@ -134,7 +134,7 @@ import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
-import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=24-command-bridge-2-2-0";
+import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=25-command-bridge-2-3-0";
 
 const $=id=>document.getElementById(id),trace=$('trace'),ctx=trace.getContext('2d'),status=$('status'),B=window.BABYLON;
 let worldForgeLearningStorePromise=null,worldForgeFeedbackCache=[];
@@ -1132,7 +1132,7 @@ function mfgRenderLiveModifierStack(){
 function mfgAddLiveModifierOperation(args={}){
  assertWorldForgeCommandGeometryStage();
  const stack=mfgEnsureLiveModifierStack(),type=args.operation||$('mfgLiveModifierType').value;
- const id=stack.add(type,{axis:args.axis||$('mfgGeometryAxis').value,offset:Number(args.offset??$('mfgLiveOffset').value),levels:Number(args.levels??$('mfgLiveLevels').value),width:Number(args.width??$('mfgLiveWidth').value),segments:Number(args.segments??1),profile:Number(args.profile??.5),selectedEdges:args.selectedEdges??null,clampOverlap:args.clampOverlap??true,count:Number(args.count??$('mfgGeometryArrayCount').value),spacing:Number(args.spacing??$('mfgGeometrySpacing').value),deformMode:args.deformMode,region:args.region,vector:args.vector,pivot:args.pivot,falloff:args.falloff});
+ const id=stack.add(type,{axis:args.axis||$('mfgGeometryAxis').value,offset:Number(args.offset??$('mfgLiveOffset').value),levels:Number(args.levels??$('mfgLiveLevels').value),width:Number(args.width??$('mfgLiveWidth').value),segments:Number(args.segments??1),profile:Number(args.profile??.5),selectedEdges:args.selectedEdges??null,clampOverlap:args.clampOverlap??true,angleThresholdDeg:Number(args.angleThresholdDeg??1),count:Number(args.count??$('mfgGeometryArrayCount').value),spacing:Number(args.spacing??$('mfgGeometrySpacing').value),deformMode:args.deformMode,region:args.region,vector:args.vector,pivot:args.pivot,falloff:args.falloff});
  activeMfgSelectedModifier=id;mfgRenderLiveModifierStack();return {ok:true,live:true,id,type,source:activeMfgLiveSource.name,modifiers:stack.modifiers.length,triangles:Math.floor(stack.preview.getTotalIndices()/3)};
 }
 function mfgUpdateSelectedLiveModifier(){
