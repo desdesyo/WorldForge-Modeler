@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "engine/v2/worldforge-csg-remesh.mjs"
+      - "engine/v2/worldforge-mfg-decimate.mjs"
       - "engine/v2/worldforge-reference.html"
       - "engine/v2/worldforge-command-database.mjs"
       - "scripts/worldforge-github-runner.mjs"
