@@ -13,6 +13,13 @@ These instructions are mandatory for every coding/modeling agent working in this
 9. The sole exception is the trusted Playwright QA harness: it may restore a pinned checkpoint and access Babylon.js only after setting the page-init test-fixture flag, and only to build a disposable fixture root. Never enable this exception in production sessions or use it to edit a user asset.
 7. For geometry-tool development, use a dedicated disposable fixture model. Never use a user's accepted production asset as a test fixture.
 
+## Reference-driven asset creation
+- Every new authored asset must start with a typed AUTHORING.PLAN.CREATE command linked to at least two saved reference images with SHA-256 provenance. Do not invent missing dimensions, source URLs, authors or licenses; unknown licenses stay unspecified.
+- Advance only with AUTHORING.STAGE.COMPLETE in this order: references → blockout → primary-forms → details → technical-review → visual-review. Inspect with AUTHORING.PLAN.INSPECT.
+- References and final visual acceptance require an explicit user confirmation dialog. Geometry stages must record distinct fingerprints of actual visible geometry; a note alone is not evidence.
+- Technical review must run the live mesh audit. Geometry or material changes after technical review invalidate technical and visual approval.
+- The authoring plan orchestrates work; it does not authorize direct Babylon.js editing or bypass missing typed commands. If a needed operation is unsupported, stop and add the typed capability first.
+
 ## Permanent protected-asset rules
 - The accepted TEC-9 R4 master and its history/assets are immutable reference data. Do not modify, replace, rename, delete, regenerate over, or use them as a destructive test target.
 - Keep all experimental geometry and tool acceptance runs isolated from R4. Verify the fixture model ID in every report.
