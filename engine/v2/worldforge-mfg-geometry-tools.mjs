@@ -47,18 +47,20 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  // Inset polygon for each face.
  for(const face of faces){const ring=[];for(let i=0;i<3;i++){ring.push(face.edgePoints[i].start,face.edgePoints[i].end);}const unique=[];for(const p of ring)if(!unique.length||length(sub(p,unique[unique.length-1]))>epsilon)unique.push(p);if(unique.length>1&&length(sub(unique[0],unique[unique.length-1]))<=epsilon)unique.pop();if(unique.length<3)throw new Error("Bevel face inset collapsed; reduce width or enable overlap clamping.");const center=mul(unique.reduce((sum,p)=>add(sum,p),[0,0,0]),1/unique.length);for(let i=0;i<unique.length;i++)tri(center,unique[i],unique[(i+1)%unique.length]);}
  const vertexRings=Array.from({length:count},()=>[]);
+ // The vertex-cap boundary includes each face-corner segment between its two inset edge sides.
+ for(const face of faces)for(let i=0;i<3;i++){const id=face.ids[i],prevEdge=face.edgePoints[(i+2)%3],nextEdge=face.edgePoints[i];if(edges.get(key(face.ids[(i+2)%3],id)).width>0||edges.get(key(id,face.ids[(i+1)%3])).width>0)vertexRings[id].push(prevEdge.end,nextEdge.start);}
  // Segmented edge bevel strips with an adjustable convex profile.
  for(const edge of edges.values()){
   if(edge.width<=epsilon)continue;
   const [a,b]=edge.sides,normal=norm(add(faces[a.face].normal,faces[b.face].normal)),rowsA=[],rowsB=[];
-  for(let j=0;j<=segments;j++){const t=j/segments,bulge=profile*edge.width*.2*Math.sin(Math.PI*t),offset=mul(normal,bulge),pa=add(add(a.a,mul(sub(b.a,a.a),t)),offset),pb=add(add(a.b,mul(sub(b.b,a.b),t)),offset);rowsA.push(pa);rowsB.push(pb);vertexRings[edge.a].push(pa);vertexRings[edge.b].push(pb);}
+  for(let j=0;j<=segments;j++){const t=j/segments,bulge=profile*edge.width*.2*Math.sin(Math.PI*t),offset=mul(normal,bulge),pa=add(add(a.a,mul(sub(b.a,a.a),t)),offset),pb=add(add(a.b,mul(sub(b.b,a.b),t)),offset);rowsA.push(pa);rowsB.push(pb);if(j>0&&j<segments){vertexRings[edge.a].push(pa);vertexRings[edge.b].push(pb);}}
   for(let j=0;j<segments;j++){tri(rowsA[j],rowsB[j],rowsB[j+1]);tri(rowsA[j],rowsB[j+1],rowsA[j+1]);}
  }
  // Close each bevel endpoint with a vertex fan.
  for(let id=0;id<count;id++){
   const raw=vertexRings[id];if(!raw.length)continue;const ring=[];for(const p of raw)if(!ring.some(q=>length(sub(p,q))<=epsilon))ring.push(p);if(ring.length<2)throw new Error("Bevel vertex cap has fewer than two boundary points.");
-  const average=norm(vertexNormals[id].reduce((sum,n)=>add(sum,n),[0,0,0])),ref=Math.abs(average[0])<.8?[1,0,0]:[0,1,0],u=norm(cross(average,ref)),v=cross(average,u),centerPoint=point(id);
-  if(ring.length>segments+1)ring.sort((a,b)=>{const pa=sub(a,centerPoint),pb=sub(b,centerPoint);return Math.atan2(dot(pa,v),dot(pa,u))-Math.atan2(dot(pb,v),dot(pb,u));});
+  const average=norm(vertexNormals[id].reduce((sum,n)=>add(sum,n),[0,0,0])),ref=Math.abs(average[0])<.8?[1,0,0]:[0,1,0],u=norm(cross(average,ref)),v=cross(average,u),centerPoint=mul(ring.reduce((sum,p)=>add(sum,p),[0,0,0]),1/ring.length);
+  ring.sort((a,b)=>{const pa=sub(a,centerPoint),pb=sub(b,centerPoint);return Math.atan2(dot(pa,v),dot(pa,u))-Math.atan2(dot(pb,v),dot(pb,u));});
   for(let i=0;i<ring.length;i++)tri(centerPoint,ring[i],ring[(i+1)%ring.length]);
  }
  const edgeUses=new Map();for(let i=0;i<out.indices.length;i+=3){const [a,b,c]=out.indices.slice(i,i+3);for(const [u,v] of [[a,b],[b,c],[c,a]]){const k=key(u,v);edgeUses.set(k,(edgeUses.get(k)||0)+1);}}
