@@ -104,7 +104,7 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"material.texture",command:"MATERIAL.TEXTURE",label:"Нанести текстуру по UV",category:"materials",template:{op:"MATERIAL.TEXTURE",uv:{x:0.5,y:0.5},channel:"albedo",color:"#ffffff",radius:12,opacity:0.85,softness:0.7},description:"Нанести мазок на активный материал по UV-координатам: albedo, AO, roughness, metallic или маска слоя."},
  {id:"inspect.render",command:"INSPECT.RENDER",label:"Снять контрольный кадр",category:"inspection",template:{op:"INSPECT.RENDER"},description:"Получить PNG контрольного кадра текущего viewport с размерами и данными активной камеры."},
  {id:"geometry.boolean",command:"GEOMETRY.BOOLEAN",label:"Булева операция над мешами",category:"geometry",template:{op:"GEOMETRY.BOOLEAN",target:"mesh_A",tool:"mesh_B",operation:"subtract"},description:"BSP CSG: union, subtract или intersect. Создаёт отдельный результат, исходники сохраняет."},
- {id:"geometry.remesh",command:"GEOMETRY.REMESH",label:"Равномерная перестройка сетки",category:"geometry",template:{op:"GEOMETRY.REMESH",target:"mesh_A",targetEdgeLength:0.08,iterations:3,smoothing:0.12},description:"Перестраивает триангуляцию через согласованное разбиение общих рёбер и опциональное сглаживание, сохраняя исходный меш."}
+ {id:"geometry.remesh",command:"GEOMETRY.REMESH",label:"Равномерная перестройка сетки",category:"geometry",template:{op:"GEOMETRY.REMESH",target:"mesh_A",targetEdgeLength:0.08,iterations:3,smoothing:0.12},description:"Перестраивает триангуляцию через согласованное разбиение общих рёбер и опциональное сглаживание, сохраняя исходный меш."},\n {id:"geometry.voxel-remesh",command:"GEOMETRY.VOXEL_REMESH",label:"Voxel Remesh",category:"geometry",template:{op:"GEOMETRY.VOXEL_REMESH",target:"mesh_A",voxelSize:0.05,maxVoxels:250000,maxTriangles:250000},description:"Бинарная вокселизация замкнутого меша и извлечение границы занятых вокселей; блочный результат без UV0, исходник сохраняется."}
 ]);
 
 export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
@@ -147,7 +147,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "BATCH.RUN":{status:"implemented",mutates:true},
  "GEOMETRY.DEFORM":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.BOOLEAN":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
- "GEOMETRY.REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},\n "GEOMETRY.VOXEL_REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "MATERIAL.TEXTURE":{status:"implemented",mutates:true},
  "INSPECT.RENDER":{status:"implemented",mutates:false}
 });
@@ -195,7 +195,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "GEOMETRY.STACK.REFRESH":[],
   "GEOMETRY.DEFORM":["target","space","deformMode","region","vector","pivot","falloff"],
   "GEOMETRY.BOOLEAN":["target","tool","operation","maxTriangles"],
-  "GEOMETRY.REMESH":["target","targetEdgeLength","iterations","smoothing","maxTriangles"],
+  "GEOMETRY.REMESH":["target","targetEdgeLength","iterations","smoothing","maxTriangles"],\n  "GEOMETRY.VOXEL_REMESH":["target","voxelSize","maxVoxels","maxTriangles","maxRayTests"],
   "MATERIAL.ASSIGN":["target","name","baseColor","roughness","metallic"],
   "MATERIAL.TEXTURE":["uv","channel","color","radius","opacity","softness","value","hide","erase"],
   "INSPECT.RENDER":[],
@@ -251,7 +251,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(command.scale){finiteVector(command.scale,"scale");if(Object.values(command.scale).some(v=>v===0))throw new RangeError("Scale components cannot be zero.");}
   if(!["absolute","relative"].includes(command.mode||"absolute"))throw new TypeError("Transform mode must be absolute or relative.");
  }
- if(["GEOMETRY.BOOLEAN","GEOMETRY.REMESH"].includes(op)&&!(typeof command.target==="string"&&command.target.trim()))throw new TypeError(op+" requires target.");
+ if(["GEOMETRY.BOOLEAN","GEOMETRY.REMESH","GEOMETRY.VOXEL_REMESH"].includes(op)&&!(typeof command.target==="string"&&command.target.trim()))throw new TypeError(op+" requires target.");
  if(op==="GEOMETRY.BOOLEAN"){
   if(!(typeof command.tool==="string"&&command.tool.trim())||command.tool===command.target)throw new TypeError("GEOMETRY.BOOLEAN requires a distinct tool mesh.");
   if(!["union","subtract","intersect"].includes(command.operation))throw new TypeError("GEOMETRY.BOOLEAN operation must be union|subtract|intersect.");
@@ -263,7 +263,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(command.smoothing!==undefined&&(!Number.isFinite(command.smoothing)||command.smoothing<0||command.smoothing>.5))throw new RangeError("REMESH smoothing must be 0..0.5.");
   if(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<1||command.maxTriangles>1000000))throw new RangeError("REMESH maxTriangles must be 1..1000000.");
  }
- if(["GEOMETRY.BEVEL","GEOMETRY.SUBDIVIDE","GEOMETRY.MIRROR","GEOMETRY.ARRAY","GEOMETRY.DEFORM"].includes(op)&&!command.target)throw new TypeError(op+" requires target.");
+ if(op==="GEOMETRY.VOXEL_REMESH"){if(!Number.isFinite(command.voxelSize)||command.voxelSize<=0)throw new RangeError("VOXEL_REMESH voxelSize must be positive.");if(command.maxVoxels!==undefined&&(!Number.isInteger(command.maxVoxels)||command.maxVoxels<8||command.maxVoxels>2000000))throw new RangeError("VOXEL_REMESH maxVoxels must be 8..2000000.");if(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<12||command.maxTriangles>1000000))throw new RangeError("VOXEL_REMESH maxTriangles must be 12..1000000.");if(command.maxRayTests!==undefined&&(!Number.isInteger(command.maxRayTests)||command.maxRayTests<1||command.maxRayTests>100000000))throw new RangeError("VOXEL_REMESH maxRayTests must be 1..100000000.");}\n if(["GEOMETRY.BEVEL","GEOMETRY.SUBDIVIDE","GEOMETRY.MIRROR","GEOMETRY.ARRAY","GEOMETRY.DEFORM"].includes(op)&&!command.target)throw new TypeError(op+" requires target.");
  if(op==="GEOMETRY.BEVEL"&&(!Number.isFinite(command.width)||command.width<=0))throw new RangeError("Bevel width must be a positive model-space distance.");
  if(op==="GEOMETRY.SUBDIVIDE"&&(!Number.isInteger(command.levels)||command.levels<1||command.levels>3))throw new RangeError("Subdivision levels must be 1..3.");
  if(op==="GEOMETRY.DEFORM"){
