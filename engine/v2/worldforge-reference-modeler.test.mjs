@@ -350,11 +350,14 @@ test("NURBS de Boor sampling preserves endpoints and responds to rational weight
 });
 
 
-test('persistent R4 automation is owned by the modeler and cannot be recreated as a chat-only runner chain',()=>{
+test('persistent project automation follows the selected shared project and remains modeler-owned',()=>{
  const page=readFileSync(new URL('./worldforge-reference.html',import.meta.url),'utf8');
  const runner=readFileSync(new URL('../../scripts/worldforge-github-runner.mjs',import.meta.url),'utf8');
  const workflow=readFileSync(new URL('../../.github/workflows/worldforge-github-runner.yml',import.meta.url),'utf8');
- assert.match(page,/get automationProfile\(\)\{return Object\.freeze\(\{schema:"solo\.worldforge\.automation\/v1",projectId:"tec9-r4-authored-independent-v2"/);
+ assert.match(page,/get automationProfile\(\)\{return Object\.freeze\(\{schema:"solo\.worldforge\.automation\/v1",projectId:activeModelId/);
+ assert.doesNotMatch(page,/Persistent WorldForge automation is locked to the original TEC-9 R4 project/);
+ assert.match(runner,/WORLDFORGE_PROJECT_ID/);
+ assert.match(runner,/selected project/);
  assert.match(page,/async inspectAutomation\(\)[\s\S]*?execute\(\{op:"AUTOPILOT\.INSPECT"\}\)/);
  assert.match(page,/async runAutomationStage\(\)[\s\S]*?execute\(\{op:profile\.executionCommand\}\)/);
  assert.match(page,/after\.completed<=before\.completed/);
