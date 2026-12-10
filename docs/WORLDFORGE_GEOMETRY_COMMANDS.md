@@ -155,6 +155,11 @@ The fixture imports a generated GLB test model with overlapping closed cubes and
 
 The fixture switches away from R4 in memory, does not export or checkpoint the test model, and does not write any model files to MAIN. The workflow uploads summary.json and render.png as a 14-day artifact.
 
-## Safety boundary
+## Universal project bridge and safety boundary
 
-The GitHub runner's ordinary direct-command path remains pinned to tec9-r4-authored-independent-v2. The geometry fixture is a separate test-only execution path and never calls the R4 checkpoint writer.
+- `PROJECT.OPEN_SHARED` opens any valid ID from the shared project registry as an editable working copy; the built-in `open_model` allowlist remains a separate specialist-model API.
+- `PROJECT.SAVE` exports the active project's GLB, MFG checkpoint and metadata as a typed result. The GitHub runner writes only under the selected project's directory and appends a version.
+- `PROJECT.CHECKPOINT.RESTORE` validates schema version and exact active `modelId` before restoring the saved MFG state.
+- Production runner sessions do not enable `__WORLDFORGE_TEST_FIXTURE__`. That flag is conditionally enabled only by the isolated geometry fixture workflow for disposable scene construction.
+- Legacy workspace save/open/delete/import and direct checkpoint restore methods are blocked by the command-only facade; use typed commands instead.
+- TEC-9 reference-copy and opaque-material checks remain optional specialist behavior and do not constrain other shared projects.
