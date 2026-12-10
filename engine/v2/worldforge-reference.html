@@ -1399,6 +1399,14 @@ function captureWorldForgeAuthoringGeometry(){
 }
 async function executeWorldForgeCommand(command,{nested=false}={}){
  const validation=validateWorldForgeCommand(command,{allowBatch:!nested}),op=validation.op;
+ if(op==='PROJECT.CREATE'){
+  if(activeModelRoot&&!activeModelRoot.isDisposed?.())throw new Error('Независимый проект уже открыт. Сначала заверши или закрой текущий проект.');
+  const root=new B.TransformNode('WorldForge · '+command.name,scene);
+  activeModelRoot=root;importedRoot=root;activeModelId=command.modelId;
+  root.metadata={...(root.metadata||{}),worldForge:{schema:'solo.worldforge.project/v1',modelId:command.modelId,displayName:command.name,createdThrough:'typed-command-center',independent:true}};
+  refreshMfgMethodPanel();
+  return {ok:true,command:op,modelId:activeModelId,name:root.name,meshCount:0,createdThrough:'typed-command-center'};
+ }
  if(!activeModelRoot||!activeModelId)throw new Error('Открой модель перед отправкой команды.');
  if(op==='AUTHORING.REFERENCES.LIST'){
   const references=await listWorldForgeReferences();
