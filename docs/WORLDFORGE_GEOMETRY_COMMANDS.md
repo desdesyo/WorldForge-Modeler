@@ -149,9 +149,9 @@ The fixture imports a generated GLB test model with overlapping closed cubes and
 1. GEOMETRY.BOOLEAN (union; closed-manifold output and source preservation required)
 2. GEOMETRY.BOOLEAN (subtract / Difference; closed-manifold output and source preservation required)
 3. GEOMETRY.BOOLEAN (intersect / Intersection; closed-manifold output and source preservation required)
-2. GEOMETRY.REMESH (triangle count and vertex growth checked)
-3. MATERIAL.TEXTURE (Albedo brush)
-4. INSPECT.RENDER (PNG signature and byte length checked)
+4. GEOMETRY.REMESH (triangle count and vertex growth checked)
+5. MATERIAL.TEXTURE (Albedo brush)
+6. INSPECT.RENDER (PNG signature and byte length checked)
 
 The fixture switches away from R4 in memory, does not export or checkpoint the test model, and does not write any model files to MAIN. The workflow uploads summary.json and render.png as a 14-day artifact.
 
