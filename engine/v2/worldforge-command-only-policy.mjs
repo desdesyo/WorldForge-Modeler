@@ -13,7 +13,7 @@ export const WORLD_FORGE_COMMAND_ONLY_POLICY = Object.freeze({
 const READ_ONLY_ACTIONS = new Set([
   "inspect", "describe_model", "evaluate_spatial", "mfg_preflight",
   "open_model", "open_shared_project", "set_camera",
-  "save_project", "export_glb"
+  "export_glb"
 ]);
 
 const DIRECT_MUTATORS = new Set([
