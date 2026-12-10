@@ -7,12 +7,12 @@ test("workspace direct geometry and scene access fail closed", async () => {
     scene: { meshes: [] },
     execute: async request => ({ ok: true, request }),
     createMeshFromGeometry() { return { ok: true }; },
-    setTransform() { return { ok: true };\n    save_project() { return { ok: true }; }
+    setTransform() { return { ok: true };\n    save_project() { return { ok: true };\n    importGLBBase64() { return { ok: true }; }
   };
   const guarded = createCommandOnlyWorkspaceFacade(raw);
   assert.throws(() => guarded.scene, error => error.code === "WORLD_FORGE_COMMAND_ONLY");
   assert.throws(() => guarded.createMeshFromGeometry({}), error => error.code === "WORLD_FORGE_COMMAND_ONLY");
-  assert.throws(() => guarded.setTransform("mesh", {}), error => error.code === "WORLD_FORGE_COMMAND_ONLY");\n  assert.throws(() => guarded.save_project(), error => error.code === "WORLD_FORGE_COMMAND_ONLY");
+  assert.throws(() => guarded.setTransform("mesh", {}), error => error.code === "WORLD_FORGE_COMMAND_ONLY");\n  assert.throws(() => guarded.save_project(), error => error.code === "WORLD_FORGE_COMMAND_ONLY");\n  assert.throws(() => guarded.importGLBBase64("base64"), error => error.code === "WORLD_FORGE_COMMAND_ONLY");
 });
 
 test("only typed command bridge can perform a workspace mutation", async () => {
