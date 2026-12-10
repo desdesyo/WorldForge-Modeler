@@ -1,6 +1,6 @@
 # Navaja Negra — independent game-prop project
 
-Status: **generated and technically verified** in the independent WorldForge command bridge. The shared-project entry and GLB are published on this branch; deployment to the MAIN modeler catalog follows PR #1.
+Status: **generated and technically verified** in the independent WorldForge command bridge. The shared-project entry and GLB are merged into MAIN. The Pages deployment is being verified.
 
 ## Project identity and isolation
 
@@ -42,4 +42,4 @@ This is a **stylized first-pass game prop**, not a certified exact reconstructio
 - `engine/v2/generated/worldforge-projects/knife-01/renders/reverse.png`
 - `engine/v2/generated/worldforge-projects/knife-01/renders/three-quarter.png`
 
-The MAIN modeler catalog reads from this repository's `main` branch. This branch's project becomes visible in the published modeler after PR #1 is merged.
+The MAIN modeler catalog reads from this repository's `main` branch. The project is registered in the MAIN shared-project catalog and opens through the modeler link after the Pages deployment completes.
