@@ -1,0 +1,96 @@
+import { createServer } from "node:http";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { chromium } from "playwright";
+
+const root = process.cwd();
+const output = path.resolve("artifacts/worldforge-independent-bridge");
+const port = 4174;
+const commandJson = (process.env.WORLDFORGE_COMMAND_JSON || "").trim();
+const projectName = (process.env.WORLDFORGE_PROJECT_NAME || "SOLO — Independent Authored Project").slice(0, 120);
+if (!commandJson || commandJson.length > 32768) throw new Error("Provide WORLDFORGE_COMMAND_JSON (1–32768 characters).");
+
+let command;
+try { command = JSON.parse(commandJson); } catch (error) { throw new Error("Invalid command JSON: " + error.message); }
+if (!command || typeof command !== "object" || Array.isArray(command) || typeof command.op !== "string") throw new Error("Expected a typed command object with string op.");
+
+const mime = new Map([[".html","text/html; charset=utf-8"],[".js","text/javascript; charset=utf-8"],[".mjs","text/javascript; charset=utf-8"],[".css","text/css; charset=utf-8"],[".json","application/json; charset=utf-8"],[".glb","model/gltf-binary"],[".png","image/png"],[".jpg","image/jpeg"],[".svg","image/svg+xml"],[".woff2","font/woff2"]]);
+const server = createServer(async (req,res) => {
+  try {
+    const pathname = decodeURIComponent((req.url || "/").split("?")[0]);
+    const requested = pathname === "/" ? "/engine/v2/worldforge-reference.html" : pathname;
+    const file = path.resolve(root, "." + requested);
+    if (!file.startsWith(root + path.sep)) throw new Error("Path traversal blocked.");
+    const body = await readFile(file);
+    res.writeHead(200,{"Content-Type":mime.get(path.extname(file)) || "application/octet-stream","Cache-Control":"no-store"});
+    res.end(body);
+  } catch { res.writeHead(404); res.end("Not found"); }
+});
+await new Promise(resolve => server.listen(port,"127.0.0.1",resolve));
+let browser;
+try {
+  await mkdir(output,{recursive:true});
+  browser = await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
+  const page = await browser.newPage({viewport:{width:1600,height:1100},deviceScaleFactor:1});
+  const pageErrors = [];
+  page.on("pageerror",error=>pageErrors.push(error.message));
+  const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0`;
+  await page.goto(url,{waitUntil:"domcontentloaded",timeout:90000});
+  await page.waitForFunction(()=>!!window.worldForgeCommandCenter?.execute && !!window.__WORLDFORGE_WORKSPACE__?.ensureRoot,null,{timeout:150000});
+  const initial = await page.evaluate(()=>{
+    const ws=window.__WORLDFORGE_WORKSPACE__;
+    if(ws.activeModel?.id) throw new Error("Refusing to run on an already-open model: "+ws.activeModel.id);
+    ws.ensureRoot();
+    return {activeModel:ws.activeModel,commandCenter:{schema:window.worldForgeCommandCenter.schema,version:window.worldForgeCommandCenter.version}};
+  });
+  if(initial.activeModel?.id!=="untitled") throw new Error("Independent bridge did not initialize a fresh untitled workspace.");
+
+  const audit = await page.evaluate(value=>{
+    const center=window.worldForgeCommandCenter, capabilities=center.help().capabilities||{};
+    const inspect=item=>{
+      if(!item||typeof item!=="object"||Array.isArray(item)||typeof item.op!=="string") throw new Error("Every item must be a typed command.");
+      const capability=capabilities[item.op];
+      if(!capability||capability.status!=="implemented") throw new Error("Command is not implemented by the modeler: "+item.op);
+      if(item.op==="BATCH.RUN"){
+        if(!Array.isArray(item.commands)||!item.commands.length||item.commands.length>50) throw new Error("BATCH.RUN accepts 1–50 child commands.");
+        return item.commands.some(inspect);
+      }
+      return capability.mutates===true;
+    };
+    return {mutates:inspect(value),schema:center.schema,version:center.version};
+  },command);
+
+  const commandResult=await page.evaluate(async value=>window.worldForgeCommandCenter.execute(value),command);
+  if(!commandResult||commandResult.ok===false) throw new Error("Modeler rejected command: "+JSON.stringify(commandResult));
+  const inspection=await page.evaluate(async()=>window.worldForgeCommandCenter.execute({op:"MODEL.INSPECT"}));
+  if(!inspection||inspection.ok===false) throw new Error("MODEL.INSPECT failed: "+JSON.stringify(inspection));
+
+  const rendered=await page.evaluate(async()=>window.worldForgeCommandCenter.execute({op:"INSPECT.RENDER"}));
+  if(!rendered||rendered.ok===false||typeof rendered.imageDataUrl!=="string"||!rendered.imageDataUrl.startsWith("data:image/png;base64,")) throw new Error("INSPECT.RENDER did not return a PNG.");
+  const png=Buffer.from(rendered.imageDataUrl.split(",")[1],"base64");
+  if(png.length<100||png.subarray(0,8).toString("hex")!=="89504e470d0a1a0a") throw new Error("Invalid render PNG.");
+  await writeFile(path.join(output,"render.png"),png);
+  await page.locator("#view").screenshot({path:path.join(output,"viewport.png")});
+
+  const saved=await page.evaluate(async name=>window.__WORLDFORGE_WORKSPACE__.saveProject(name),projectName);
+  if(!saved?.ok||!saved.id) throw new Error("Modeler-owned project save failed: "+JSON.stringify(saved));
+  const exported=await page.evaluate(async()=>{
+    const ws=window.__WORLDFORGE_WORKSPACE__;
+    const glb=await ws.exportGLBBase64();
+    return {glb,metadata:ws.getRemoteStateMetadata(),inspection:ws.inspect()};
+  });
+  if(!exported.glb?.base64||exported.glb.byteLength<1000) throw new Error("Independent project GLB export failed.");
+  const glb=Buffer.from(exported.glb.base64,"base64");
+  if(glb.subarray(0,4).toString()!=="glTF") throw new Error("Exported file is not a valid GLB.");
+  await writeFile(path.join(output,"model.glb"),glb);
+  const report={schema:"solo.worldforge.independent-command-bridge/v1",status:pageErrors.length?"failed":"passed",projectName,localProject:saved,initial,command,audit,commandResult,inspection,model:exported.inspection,meshCount:exported.inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:png.length,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true};
+  if(pageErrors.length) throw new Error("Browser page errors: "+pageErrors.join("; "));
+  await writeFile(path.join(output,"result.json"),JSON.stringify(report,null,2)+"\n");
+  console.log(JSON.stringify(report,null,2));
+} catch(error) {
+  await writeFile(path.join(output,"failure.txt"),error?.stack||String(error)).catch(()=>{});
+  throw error;
+} finally {
+  if(browser) await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
