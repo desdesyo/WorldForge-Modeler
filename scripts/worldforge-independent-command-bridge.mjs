@@ -68,10 +68,20 @@ try {
   const inspection=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"MODEL.INSPECT"},args:{command:{op:"MODEL.INSPECT"}}}));
   if(!inspection||inspection.ok===false) throw new Error("MODEL.INSPECT failed: "+JSON.stringify(inspection));
 
-  const rendered=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"INSPECT.RENDER"},args:{command:{op:"INSPECT.RENDER"}}}));
-  if(!rendered||rendered.ok===false||typeof rendered.imageDataUrl!=="string"||!rendered.imageDataUrl.startsWith("data:image/png;base64,")) throw new Error("INSPECT.RENDER did not return a PNG.");
-  const png=Buffer.from(rendered.imageDataUrl.split(",")[1],"base64");
-  if(png.length<100||png.subarray(0,8).toString("hex")!=="89504e470d0a1a0a") throw new Error("Invalid render PNG.");
+  const geometryAudit=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"AUDIT.GEOMETRY",target:"all"},args:{command:{op:"AUDIT.GEOMETRY",target:"all"}}}));
+  if(!geometryAudit?.ok||geometryAudit.passed!==true) throw new Error("AUDIT.GEOMETRY failed: "+JSON.stringify(geometryAudit));
+  const cameraViews=[{name:"front",alpha:0,beta:0.32},{name:"reverse",alpha:0,beta:Math.PI-0.32},{name:"three-quarter",alpha:Math.PI/4,beta:0.68}];
+  const renderEvidence={};
+  for(const view of cameraViews){
+    await page.evaluate(async camera=>window.__WORLDFORGE_WORKSPACE__.execute({op:"set_camera",args:{fit:true,alpha:camera.alpha,beta:camera.beta}}),view);
+    const rendered=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"INSPECT.RENDER"},args:{command:{op:"INSPECT.RENDER"}}}));
+    if(!rendered||rendered.ok===false||typeof rendered.imageDataUrl!=="string"||!rendered.imageDataUrl.startsWith("data:image/png;base64,")) throw new Error("INSPECT.RENDER failed for "+view.name+": "+JSON.stringify(rendered));
+    const png=Buffer.from(rendered.imageDataUrl.split(",")[1],"base64");
+    if(png.length<100||png.subarray(0,8).toString("hex")!=="89504e470d0a1a0a") throw new Error("Invalid "+view.name+" render PNG.");
+    await writeFile(path.join(output,view.name+".png"),png);
+    renderEvidence[view.name]={bytes:png.length,width:rendered.width,height:rendered.height,modelId:rendered.modelId};
+  }
+  const png=await readFile(path.join(output,"front.png"));
   await writeFile(path.join(output,"render.png"),png);
   await page.screenshot({path:path.join(output,"viewport.png"),fullPage:true});
 
@@ -82,7 +92,7 @@ try {
   const glb=Buffer.from(exported.glb.base64,"base64");
   if(glb.subarray(0,4).toString()!=="glTF") throw new Error("Exported file is not a valid GLB.");
   await writeFile(path.join(output,"model.glb"),glb);
-  const report={schema:"solo.worldforge.independent-command-bridge/v1",status:pageErrors.length?"failed":"passed",projectName,projectId:"knife-01",localProject:saved,initial,command,audit,projectInit,commandResult,inspection,model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:png.length,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true};
+  const report={schema:"solo.worldforge.independent-command-bridge/v1",status:pageErrors.length?"failed":"passed",projectName,projectId:"knife-01",localProject:saved,initial,command,audit,projectInit,commandResult,inspection,geometryAudit,renderEvidence,model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:png.length,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true};
   if(pageErrors.length) throw new Error("Browser page errors: "+pageErrors.join("; "));
   await writeFile(path.join(output,"result.json"),JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify(report,null,2));
