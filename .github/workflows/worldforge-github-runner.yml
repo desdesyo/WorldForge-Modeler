@@ -3,8 +3,13 @@ name: WorldForge GitHub Runner
 on:
   workflow_dispatch:
     inputs:
+      project_id:
+        description: "Existing shared Modeler project ID to edit and checkpoint."
+        required: true
+        type: string
+        default: "knife-01"
       command_json:
-        description: "Optional typed WorldForge command as JSON. Leave empty to run the existing one-stage autopilot."
+        description: "Optional typed WorldForge command as JSON. Leave empty to run the project's one-stage autopilot."
         required: false
         type: string
         default: ""
@@ -14,7 +19,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: worldforge-tec9-r4-main
+  group: worldforge-project-${{ inputs.project_id || 'knife-01' }}
   cancel-in-progress: false
 
 jobs:
@@ -44,6 +49,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
+          WORLDFORGE_PROJECT_ID: ${{ inputs.project_id }}
           WORLDFORGE_COMMAND_JSON: ${{ inputs.command_json }}
         run: node scripts/worldforge-github-runner.mjs
       - name: Upload command render capture
