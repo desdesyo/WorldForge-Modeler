@@ -1408,6 +1408,11 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   refreshMfgMethodPanel();
   return {ok:true,command:op,modelId:activeModelId,name:root.name,meshCount:0,createdThrough:'typed-command-center'};
  }
+ if(op==='PROJECT.OPEN_SHARED'){
+  const opened=await openWorldForgeSharedProject(command.projectId,command.version??'latest',true);
+  if(!opened?.ok||opened.readOnly!==false)throw new Error('Shared project did not open in editable session.');
+  return {ok:true,command:op,...opened};
+ }
  if(!activeModelRoot||!activeModelId)throw new Error('Открой модель перед отправкой команды.');
  if(op==='PROJECT.SAVE'){
   if(!worldForgeWorkspaceInternal)throw new Error('Internal project persistence adapter is unavailable.');
@@ -2554,9 +2559,12 @@ async function openWorldForgeSharedProject(projectId=null,versionOverride=null,e
  catch(error){console.warn("[WorldForge] Метаданные недоступны, использую значения по умолчанию:",error);}
  if(editMode){
   const bytes=new Uint8Array(await blob.arrayBuffer());let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
-  await window.__WORLDFORGE_WORKSPACE__.importGLBBase64(btoa(binary),metadata.name||id,metadata.metadata||metadata);
-  const editorMaterialGuard=window.__WORLDFORGE_WORKSPACE__.normalizeTec9OpaqueMaterials?.(id);
-  if(id==="tec9-r4-authored-independent-v2"&&(!editorMaterialGuard?.ok||editorMaterialGuard.transparentMaterialCount!==0))throw new Error("TEC-9 R4 не прошла проверку непрозрачности в редакторе.");
+  await worldForgeWorkspaceInternal.importGLBBase64(btoa(binary),metadata.name||id,metadata.metadata||metadata);
+  if(id==="tec9-r4-authored-independent-v2"){
+   const importedMeshes=activeModelRoot?.getChildMeshes?.(false)||[],materials=[...new Set(importedMeshes.flatMap(mesh=>{const material=mesh.material;return material?(material.subMaterials||[material]).filter(Boolean):[]}))];
+   const transparent=materials.filter(material=>(Number.isFinite(material.alpha)?material.alpha:1)<.985||material.transparencyMode===2||material.useAlphaFromAlbedoTexture===true||material.useAlphaFromDiffuseTexture===true||!!material.opacityTexture);
+   if(transparent.length)throw new Error("TEC-9 R4 не прошла проверку непрозрачности в редакторе: "+transparent.map(material=>material.name).join(", "));
+  }
  }else{
   setLoadStatus("Импортирую геометрию GLB в Babylon.js…");
   if(!B?.SceneLoader?.ImportMeshAsync)throw new Error("Babylon.js SceneLoader недоступен. Проверь загрузку babylonjs.loaders.min.js.");
@@ -2615,7 +2623,7 @@ $("viewerExitBtn")?.addEventListener("click",()=>{const url=new URL(location.hre
 window.__WORLDFORGE_SHARED_PROJECTS__={refresh:refreshWorldForgeSharedProjects,open:(id,version="latest")=>openWorldForgeSharedProject(id,version)};
 const sharedProjectQuery=new URLSearchParams(location.search),sharedProjectId=sharedProjectQuery.get("project"),sharedEditProjectId=sharedProjectQuery.get("editProject");
 const requestedSharedProjectId=sharedEditProjectId||sharedProjectId,requestedSharedVersion=sharedProjectQuery.get("version")||"latest";
-if(requestedSharedProjectId){queueMicrotask(async()=>{const loadStatus=$("viewerLoadStatus");if(loadStatus){loadStatus.className="active";loadStatus.textContent="Подключаю проект "+requestedSharedProjectId+"…";}try{await openWorldForgeSharedProject(requestedSharedProjectId,requestedSharedVersion,!!sharedEditProjectId);}catch(error){if(loadStatus){loadStatus.className="active error";loadStatus.textContent="Не удалось загрузить модель: "+(error?.message||error);}const status=$("worldForgeSharedProjectStatus");if(status)status.textContent="Не удалось загрузить проект: "+(error?.message||error);}});}
+if(requestedSharedProjectId){queueMicrotask(async()=>{const loadStatus=$("viewerLoadStatus");if(loadStatus){loadStatus.className="active";loadStatus.textContent="Подключаю проект "+requestedSharedProjectId+"…";}try{if(sharedEditProjectId)await window.worldForgeCommandCenter.execute({op:"PROJECT.OPEN_SHARED",projectId:requestedSharedProjectId,version:requestedSharedVersion});else await openWorldForgeSharedProject(requestedSharedProjectId,requestedSharedVersion,false);}catch(error){if(loadStatus){loadStatus.className="active error";loadStatus.textContent="Не удалось загрузить модель: "+(error?.message||error);}const status=$("worldForgeSharedProjectStatus");if(status)status.textContent="Не удалось загрузить проект: "+(error?.message||error);}});}
 refreshWorldForgeSharedProjects().catch(error=>{const status=$("worldForgeSharedProjectStatus");if(status)status.textContent="Не удалось обновить список проектов: "+(error?.message||error);});
 
 
