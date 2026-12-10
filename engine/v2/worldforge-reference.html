@@ -2866,10 +2866,10 @@ async restoreMfgCheckpoint(checkpoint={}){
  refreshMfgMethodPanel();renderMandatoryModelingPipeline();
  return {ok:true,modelId:activeModelId,restoredSnapshots:snapshots.length,lowPoly:!!activeMfgLowPoly,completed:window.__WORLDFORGE_MFG_AUTOPILOT__?.completed||0,currentStage:window.__WORLDFORGE_MFG_AUTOPILOT__?.currentStage||null};
 },
-get automationProfile(){return Object.freeze({schema:"solo.worldforge.automation/v1",projectId:"tec9-r4-authored-independent-v2",workflow:".github/workflows/worldforge-github-runner.yml",runner:"scripts/worldforge-github-runner.mjs",sourceOfTruth:"main",executionCommand:"AUTOPILOT.RUN_CURRENT_STAGE",checkpointSchemaVersion:1,manualGates:["references","blockout","high-poly","visual-review","acceptance"]});},
+get automationProfile(){return Object.freeze({schema:"solo.worldforge.automation/v1",projectId:activeModelId,workflow:".github/workflows/worldforge-github-runner.yml",runner:"scripts/worldforge-github-runner.mjs",sourceOfTruth:"main",executionCommand:"AUTOPILOT.RUN_CURRENT_STAGE",checkpointSchemaVersion:1,manualGates:["references","blockout","high-poly","visual-review","acceptance"]});},
 async inspectAutomation(){
  const profile=this.automationProfile;
- if(activeModelId!==profile.projectId)throw new Error("Persistent WorldForge automation is locked to the original TEC-9 R4 project; refusing to run on "+String(activeModelId)+".");
+ if(!activeModelId||activeModelId!==profile.projectId)throw new Error("Persistent WorldForge automation requires the currently active shared project identity.");
  if(!window.worldForgeCommandCenter?.execute)throw new Error("Existing WorldForge command center is unavailable.");
  return await window.worldForgeCommandCenter.execute({op:"AUTOPILOT.INSPECT"});
 },
