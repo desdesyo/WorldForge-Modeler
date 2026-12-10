@@ -328,7 +328,14 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
   await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twenty-command isolated geometry fixture"},commandResult:report},pageErrors});
-  console.log("Isolated twenty-command geometry fixture passed; no R4 checkpoint was written.");
+  const reopened = await page.evaluate(async id => window.worldForgeCommandCenter.execute({ op: "PROJECT.OPEN_SHARED", projectId: id, version: "latest" }), projectId);
+  if (!reopened?.ok || reopened.readOnly !== false || reopened.id !== projectId) throw new Error("Generic PROJECT.OPEN_SHARED fixture failed: " + JSON.stringify(reopened));
+  const saved = await page.evaluate(async () => window.worldForgeCommandCenter.execute({ op: "PROJECT.SAVE" }));
+  if (!saved?.ok || saved.modelId !== projectId || !saved.glb?.base64 || saved.checkpoint?.modelId !== projectId) throw new Error("Generic PROJECT.SAVE fixture failed project identity checks.");
+  const restored = await page.evaluate(async checkpoint => window.worldForgeCommandCenter.execute({ op: "PROJECT.CHECKPOINT.RESTORE", checkpoint }), saved.checkpoint);
+  if (!restored?.ok || restored.modelId !== projectId || restored.restored?.modelId !== projectId) throw new Error("Generic PROJECT.CHECKPOINT.RESTORE fixture failed: " + JSON.stringify(restored));
+  console.log("Isolated geometry and universal project bridge fixture passed; no MAIN project checkpoint was written.");
+
 }
 
 async function runDirectModelerCommand({ page, before, profile, pageErrors, commandJson }) {
