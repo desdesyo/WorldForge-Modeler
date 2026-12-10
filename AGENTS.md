@@ -20,10 +20,15 @@ These instructions are mandatory for every coding/modeling agent working in this
 - Technical review must run the live mesh audit. Geometry or material changes after technical review invalidate technical and visual approval.
 - The authoring plan orchestrates work; it does not authorize direct Babylon.js editing or bypass missing typed commands. If a needed operation is unsupported, stop and add the typed capability first.
 
-## Permanent protected-asset rules
-- The accepted TEC-9 R4 master and its history/assets are immutable reference data. Do not modify, replace, rename, delete, regenerate over, or use them as a destructive test target.
-- Keep all experimental geometry and tool acceptance runs isolated from R4. Verify the fixture model ID in every report.
-- Do not weaken reference locks, checkpoint guards, or production acceptance gates to make a test pass.
+## Universal project/model access rules
+- The command bridge, automation runner, save/version pipeline and project selector are project-agnostic. Never hardcode TEC-9 R4, Navaja, or any one model ID as the only editable target.
+- Every existing shared project may be selected by its exact projectId/modelId and edited through the typed command bridge. New projects receive a caller-supplied unique ID.
+- Resolve the selected project's directory, metadata, checkpoint and version history from its ID; never write another project's paths.
+- Preserve existing versions by appending a new version before updating the current asset. Do not silently overwrite another project or reuse an existing ID during the create-new-project workflow.
+- TEC-9-specific reference-copy/audit workflows may remain specialized, but they must not constrain generic modeling commands or generic project automation.
+- Existing approved assets are not globally hard-locked to one model. Protect data through explicit per-project metadata locks only when the user has marked that project immutable; otherwise allow normal command-driven editing with versioned rollback.
+- Keep disposable tool tests isolated from user assets. A test fixture must never be mistaken for a production project.
+- Do not weaken the typed command-only runtime guard, schema validation, topology/geometry audits, checkpoint identity matching, version history, or user approval gates.
 
 ## Tool implementation rules
 - A tool is implemented only when it has a real geometry/material operation, a typed command with validated arguments, deterministic output, failure handling, regression tests, and an isolated browser fixture where visual/geometry behavior matters.
