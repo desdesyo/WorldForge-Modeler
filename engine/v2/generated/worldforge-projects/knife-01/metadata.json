@@ -3,9 +3,9 @@
   "id": "knife-01",
   "name": "Navaja Negra — game prop",
   "modelId": "knife-01",
-  "version": 1,
+  "version": 2,
   "createdAt": "2026-12-10T14:09:06.391Z",
-  "updatedAt": "2026-12-10T14:09:06.391Z",
+  "updatedAt": "2026-12-10T15:43:23.666Z",
   "asset": "model.glb",
   "metadata": {
     "modelName": "Navaja Negra — game prop",
@@ -13,39 +13,63 @@
     "camera": {
       "alpha": 1.0471975511965976,
       "beta": 0.92,
-      "radius": 2.8615700756040474,
+      "radius": 3.748961138709887,
       "target": {
-        "x": 0.07749998569488525,
+        "x": 0.2475000023841858,
         "y": 0,
-        "z": 0
+        "z": 0.0299999937415123
       }
     },
     "sourceMeshName": null,
     "liveModifiers": [],
     "mfgMethod": "non-functional display prop",
-    "meshCount": 13,
+    "meshCount": 16,
     "geometryAudit": {
       "ok": true,
       "passed": true,
       "reports": [
         {
-          "mesh": "Handle · matte black rounded body",
-          "vertices": 26,
-          "triangles": 48,
+          "mesh": "Navaja v2 · sculpted black grip",
+          "vertices": 42,
+          "triangles": 80,
           "finitePositions": true,
           "validIndices": true,
           "passed": true
         },
         {
-          "mesh": "Body · blunt rounded display silhouette",
-          "vertices": 30,
-          "triangles": 56,
+          "mesh": "Navaja v2 · broad rounded display blade",
+          "vertices": 42,
+          "triangles": 80,
           "finitePositions": true,
           "validIndices": true,
           "passed": true
         },
         {
-          "mesh": "Side plate · front brushed metal",
+          "mesh": "Navaja v2 · front sculpted brushed-steel scale",
+          "vertices": 32,
+          "triangles": 60,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Navaja v2 · reverse sculpted brushed-steel scale",
+          "vertices": 32,
+          "triangles": 60,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Navaja v2 · grip upper textured insert",
+          "vertices": 22,
+          "triangles": 40,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Navaja v2 · blade ruby transition",
           "vertices": 18,
           "triangles": 32,
           "finitePositions": true,
@@ -53,7 +77,23 @@
           "passed": true
         },
         {
-          "mesh": "Side plate · reverse brushed metal",
+          "mesh": "Navaja v2 · blade amber iridescent field",
+          "vertices": 16,
+          "triangles": 28,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Navaja v2 · blade cobalt tip field",
+          "vertices": 22,
+          "triangles": 40,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Navaja v2 · warm pivot collar",
           "vertices": 18,
           "triangles": 32,
           "finitePositions": true,
@@ -61,73 +101,57 @@
           "passed": true
         },
         {
-          "mesh": "Decorative collar · warm alloy",
-          "vertices": 18,
-          "triangles": 32,
+          "mesh": "Navaja v2 · front decorative fastener",
+          "vertices": 50,
+          "triangles": 96,
           "finitePositions": true,
           "validIndices": true,
           "passed": true
         },
         {
-          "mesh": "Iridescent inlay · ruby · front",
-          "vertices": 34,
-          "triangles": 64,
+          "mesh": "Navaja v2 · reverse decorative fastener",
+          "vertices": 50,
+          "triangles": 96,
           "finitePositions": true,
           "validIndices": true,
           "passed": true
         },
         {
-          "mesh": "Iridescent inlay · ruby · reverse",
-          "vertices": 34,
-          "triangles": 64,
+          "mesh": "Navaja v2 · front decorative fastener",
+          "vertices": 50,
+          "triangles": 96,
           "finitePositions": true,
           "validIndices": true,
           "passed": true
         },
         {
-          "mesh": "Iridescent inlay · amber · front",
-          "vertices": 34,
-          "triangles": 64,
+          "mesh": "Navaja v2 · reverse decorative fastener",
+          "vertices": 50,
+          "triangles": 96,
           "finitePositions": true,
           "validIndices": true,
           "passed": true
         },
         {
-          "mesh": "Iridescent inlay · amber · reverse",
-          "vertices": 34,
-          "triangles": 64,
+          "mesh": "Navaja v2 · front decorative fastener",
+          "vertices": 50,
+          "triangles": 96,
           "finitePositions": true,
           "validIndices": true,
           "passed": true
         },
         {
-          "mesh": "Iridescent inlay · cobalt · front",
-          "vertices": 34,
-          "triangles": 64,
+          "mesh": "Navaja v2 · reverse decorative fastener",
+          "vertices": 50,
+          "triangles": 96,
           "finitePositions": true,
           "validIndices": true,
           "passed": true
         },
         {
-          "mesh": "Iridescent inlay · cobalt · reverse",
-          "vertices": 34,
-          "triangles": 64,
-          "finitePositions": true,
-          "validIndices": true,
-          "passed": true
-        },
-        {
-          "mesh": "Three decorative circular medallions · front",
-          "vertices": 102,
-          "triangles": 192,
-          "finitePositions": true,
-          "validIndices": true,
-          "passed": true
-        },
-        {
-          "mesh": "Three decorative circular medallions · reverse",
-          "vertices": 102,
-          "triangles": 192,
+          "mesh": "Navaja v2 · pivot medallion",
+          "vertices": 66,
+          "triangles": 128,
           "finitePositions": true,
           "validIndices": true,
           "passed": true
@@ -136,19 +160,19 @@
     },
     "renderEvidence": {
       "front": {
-        "bytes": 11719,
+        "bytes": 11816,
         "width": 360,
         "height": 360,
         "modelId": "knife-01"
       },
       "reverse": {
-        "bytes": 23121,
+        "bytes": 17834,
         "width": 360,
         "height": 360,
         "modelId": "knife-01"
       },
       "three-quarter": {
-        "bytes": 23679,
+        "bytes": 21624,
         "width": 360,
         "height": 360,
         "modelId": "knife-01"

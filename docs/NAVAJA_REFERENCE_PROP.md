@@ -1,45 +1,23 @@
-# Navaja Negra — independent game-prop project
+# Navaja Negra — reference rebuild
 
-Status: **generated and technically verified** in the independent WorldForge command bridge. The shared-project entry and GLB are merged into MAIN. The Pages deployment is being verified.
+Status: reference-driven geometry rebuild queued for independent modeler execution.
 
-## Project identity and isolation
+## Source review
 
-- Project ID: `knife-01`
-- Display name: `Navaja Negra — game prop`
-- Target: non-functional, render-only game asset.
-- Source references: `CSS-Bot-Community/logs/playside.png` and `CSS-Bot-Community/logs/backside.png`.
-- TEC-9 R4 assets/checkpoints are not used or modified.
-- Legacy `worldforge-hunting-knife.mjs` is not used.
-- All geometry changes are executed by registered typed WorldForge commands through the command-only workspace facade.
+The two original source photographs were opened directly from desdesyo/CSS-Bot-Community/logs/playside.png and logs/backside.png. They show the same folding display knife from opposite sides. The silhouette has a long black textured grip with a sculpted metal side plate and three visible fasteners; a broad iridescent blade transitions from ruby near the pivot through amber to cobalt at the rounded tip. The two views are mirrored, not different designs.
 
-## Current authored asset
+## Versioning
 
-- 13 mesh components.
-- 518 vertices and 968 triangles in the inspected mesh inventory.
-- Dark rounded handle body, brushed-metal decorative side plates, warm-alloy collar, three colored iridescent inlay sections, and circular ornamental medallions on both sides.
-- Rounded, blunt display silhouette; no functional opening, locking, sharpening, or manufacturing features.
-- PBR materials are assigned through typed geometry commands.
+- Project ID: knife-01
+- Existing version 1 remains preserved in versions/v0001.glb.
+- This rebuild is designed to publish as version 2, not overwrite version 1.
+- New geometry is authored as a separate typed-command batch in the independent blue modeler workspace.
+- Existing unrelated model projects and the TEC-9 R4 checkpoints are not changed.
 
-## Verification evidence
+## Geometry target
 
-- GitHub Actions independent bridge run: [run #10](https://github.com/desdesyo/WorldForge-Modeler/actions/runs/48564222094).
-- The bridge confirms `projectId: knife-01`, `status: passed`, `geometryAudit.passed: true`, and `protectedR4Touched: false`.
-- Front, reverse and three-quarter PNG renders are retained with the project.
-- A valid GLB is exported and published to `engine/v2/generated/worldforge-projects/knife-01/model.glb`.
-- Project metadata and version 1 are published in the shared modeler library.
-- The modeler test workflow passed on the code commit immediately before the generated-asset publication commit.
+Rebuild the overall reference silhouette rather than embellishing the previous capsule-like blockout: long tapered grip; sculpted scalloped lower grip contour; shaped brushed-metal scale plates; three small decorative fasteners plus a larger pivot medallion; broad, smoothly tapering display blade with a rounded blunt tip; ruby/amber/cobalt surface fields. This is a non-functional display asset with a blunt, rounded presentation profile.
 
-## Visual quality boundary
+## Acceptance boundary
 
-This is a **stylized first-pass game prop**, not a certified exact reconstruction of the two photos or a photoreal production asset. The command bridge's current acceptance gate is technical geometry validity, render capture, valid GLB export and project isolation. A manual side-by-side reference similarity review and any further high-poly detailing remain separate visual-polish work; they are not falsely marked complete.
-
-## Shared project files
-
-- `engine/v2/generated/worldforge-projects/knife-01/model.glb`
-- `engine/v2/generated/worldforge-projects/knife-01/metadata.json`
-- `engine/v2/generated/worldforge-projects/knife-01/versions/v0001.glb`
-- `engine/v2/generated/worldforge-projects/knife-01/renders/front.png`
-- `engine/v2/generated/worldforge-projects/knife-01/renders/reverse.png`
-- `engine/v2/generated/worldforge-projects/knife-01/renders/three-quarter.png`
-
-The MAIN modeler catalog reads from this repository's `main` branch. The project is registered in the MAIN shared-project catalog and opens through the modeler link after the Pages deployment completes.
+The workflow must execute the typed commands in Chromium, save the modeler-owned project, export a valid GLB, capture front/reverse/three-quarter renders, and pass the live geometry audit before publishing. The output is not described as visually accepted until those renders are reviewed side-by-side against both source photographs.
