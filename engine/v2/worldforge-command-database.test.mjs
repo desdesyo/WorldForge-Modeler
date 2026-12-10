@@ -32,6 +32,8 @@ test("shared project open, save and checkpoint restore are universal typed comma
  assert.equal(validateWorldForgeCommand({op:"PROJECT.OPEN_SHARED",projectId:"shared-project-01",version:3}).ok,true);
  assert.throws(()=>validateWorldForgeCommand({op:"PROJECT.OPEN_SHARED",projectId:"bad/id"}),/safe shared projectId/);
  assert.equal(validateWorldForgeCommand({op:"PROJECT.SAVE"}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"PROJECT.IMPORT_GLB",base64:"A".repeat(100),name:"Imported",metadata:{modelId:"shared-project-01"}}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"PROJECT.IMPORT_GLB",base64:"bad",name:"Imported"}),/valid base64 GLB/);
  assert.equal(validateWorldForgeCommand({op:"PROJECT.CHECKPOINT.RESTORE",checkpoint:{schemaVersion:1,modelId:"shared-project-01"}}).ok,true);
  assert.throws(()=>validateWorldForgeCommand({op:"PROJECT.CHECKPOINT.RESTORE",checkpoint:{schemaVersion:2,modelId:"shared-project-01"}}),/schemaVersion 1/);
  assert.throws(()=>validateWorldForgeCommand({op:"PROJECT.CHECKPOINT.RESTORE",checkpoint:{schemaVersion:1,modelId:"../outside"}}),/safe modelId/);
