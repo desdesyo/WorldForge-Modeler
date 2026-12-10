@@ -153,6 +153,10 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     };
     create("WF_TEST_A", {x:-.25,y:0,z:0});
     create("WF_TEST_B", {x:.25,y:0,z:0});
+    create("WF_TEST_C", {x:-.25,y:3,z:0});
+    create("WF_TEST_D", {x:.25,y:3,z:0});
+    create("WF_TEST_E", {x:-.25,y:4.5,z:0});
+    create("WF_TEST_F", {x:.25,y:4.5,z:0});
     create("WF_TEST_REMESH", {x:0,y:1.6,z:0} );
     create("WF_TEST_VOXEL", {x:0,y:-1.6,z:0});
     create("WF_TEST_SDF", {x:1.6,y:0,z:0});
@@ -201,7 +205,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
   if (active?.id !== "worldforge-geometry-test-fixture") throw new Error("Isolated geometry fixture did not become the active model.");
   const names = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspect().meshes.map(mesh => mesh.name));
-  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE","WF_TEST_QUAD","WF_TEST_BEVEL","WF_TEST_EXTRUDE","WF_TEST_INSET","WF_TEST_BRIDGE","WF_TEST_WELD","WF_TEST_FILL","WF_TEST_COMPONENTS","WF_TEST_LOOP_CUT","WF_TEST_SPLIT","WF_TEST_JOIN_A","WF_TEST_JOIN_B"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
+  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_C","WF_TEST_D","WF_TEST_E","WF_TEST_F","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE","WF_TEST_QUAD","WF_TEST_BEVEL","WF_TEST_EXTRUDE","WF_TEST_INSET","WF_TEST_BRIDGE","WF_TEST_WELD","WF_TEST_FILL","WF_TEST_COMPONENTS","WF_TEST_LOOP_CUT","WF_TEST_SPLIT","WF_TEST_JOIN_A","WF_TEST_JOIN_B"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
 
   await page.evaluate(() => { const panel=document.getElementById("modelMaterialPanel"); if(panel)panel.open=true; document.getElementById("createModelMaterial")?.click(); });
   await page.waitForFunction(() => /Можно рисовать|Материал не создан/.test(document.getElementById("modelMaterialStatus")?.textContent || ""), null, { timeout: 60000 });
@@ -230,8 +234,12 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   if (split.selectedFaces !== 1 || split.remainingFaces !== 11) throw new Error("Split fixture failed selected-face extraction: " + JSON.stringify(split));
   const join = await execute({ op:"GEOMETRY.JOIN", targets:["WF_TEST_JOIN_A","WF_TEST_JOIN_B"], maxTriangles:50000 });
   if (join.sourceMeshCount !== 2 || join.triangles !== 8 || !join.sourcesPreserved) throw new Error("Join fixture failed mesh merge: " + JSON.stringify(join));
-  const boolean = await execute({ op:"GEOMETRY.BOOLEAN", target:"WF_TEST_A", tool:"WF_TEST_B", operation:"union" });
-  if (!boolean.topology?.isClosedManifold || boolean.triangles < 1) throw new Error("Boolean fixture result is not a closed manifold: " + JSON.stringify(boolean.topology));
+  const booleanUnion = await execute({ op:"GEOMETRY.BOOLEAN", target:"WF_TEST_A", tool:"WF_TEST_B", operation:"union" });
+  if (!booleanUnion.topology?.isClosedManifold || booleanUnion.triangles < 1 || !booleanUnion.sourcesPreserved) throw new Error("Boolean UNION fixture failed manifold/source checks: " + JSON.stringify(booleanUnion));
+  const booleanDifference = await execute({ op:"GEOMETRY.BOOLEAN", target:"WF_TEST_C", tool:"WF_TEST_D", operation:"subtract" });
+  if (!booleanDifference.topology?.isClosedManifold || booleanDifference.triangles < 1 || !booleanDifference.sourcesPreserved) throw new Error("Boolean DIFFERENCE fixture failed manifold/source checks: " + JSON.stringify(booleanDifference));
+  const booleanIntersection = await execute({ op:"GEOMETRY.BOOLEAN", target:"WF_TEST_E", tool:"WF_TEST_F", operation:"intersect" });
+  if (!booleanIntersection.topology?.isClosedManifold || booleanIntersection.triangles < 1 || !booleanIntersection.sourcesPreserved) throw new Error("Boolean INTERSECTION fixture failed manifold/source checks: " + JSON.stringify(booleanIntersection));
   const remesh = await execute({ op:"GEOMETRY.REMESH", target:"WF_TEST_REMESH", targetEdgeLength:.45, iterations:3, smoothing:.08 });
   if (!(remesh.triangles > 12 && remesh.vertices > 8)) throw new Error("Remesh did not rebuild the fixture tessellation: " + JSON.stringify(remesh));
   const voxel = await execute({ op:"GEOMETRY.VOXEL_REMESH", target:"WF_TEST_VOXEL", voxelSize:.2, maxVoxels:10000, maxTriangles:50000 });
@@ -307,7 +315,9 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
       {op:"GEOMETRY.SEPARATE",passed:true,source:separate.source,componentCount:separate.componentCount,results:separate.results,sourcePreserved:separate.sourcePreserved,uvPreserved:separate.uvPreserved},
       {op:"GEOMETRY.SPLIT",passed:true,source:split.source,selected:split.selected,remainder:split.remainder,selectedFaces:split.selectedFaces,remainingFaces:split.remainingFaces,sourcePreserved:split.sourcePreserved,uvPreserved:split.uvPreserved},
       {op:"GEOMETRY.JOIN",passed:true,sources:join.sources,resultMesh:join.resultMesh,sourceMeshCount:join.sourceMeshCount,vertices:join.vertices,triangles:join.triangles,materialCount:join.materialCount,uvPreserved:join.uvPreserved,sourcesPreserved:join.sourcesPreserved},
-      {op:"GEOMETRY.BOOLEAN",passed:true,operation:boolean.operation,resultMesh:boolean.resultMesh,vertices:boolean.vertices,triangles:boolean.triangles,closedManifold:boolean.topology.isClosedManifold},
+      {op:"GEOMETRY.BOOLEAN",passed:true,operation:booleanUnion.operation,resultMesh:booleanUnion.resultMesh,vertices:booleanUnion.vertices,triangles:booleanUnion.triangles,closedManifold:booleanUnion.topology.isClosedManifold,sourcesPreserved:booleanUnion.sourcesPreserved},
+      {op:"GEOMETRY.BOOLEAN",passed:true,operation:booleanDifference.operation,resultMesh:booleanDifference.resultMesh,vertices:booleanDifference.vertices,triangles:booleanDifference.triangles,closedManifold:booleanDifference.topology.isClosedManifold,sourcesPreserved:booleanDifference.sourcesPreserved},
+      {op:"GEOMETRY.BOOLEAN",passed:true,operation:booleanIntersection.operation,resultMesh:booleanIntersection.resultMesh,vertices:booleanIntersection.vertices,triangles:booleanIntersection.triangles,closedManifold:booleanIntersection.topology.isClosedManifold,sourcesPreserved:booleanIntersection.sourcesPreserved},
       {op:"GEOMETRY.REMESH",passed:true,source:remesh.source,resultMesh:remesh.resultMesh,vertices:remesh.vertices,triangles:remesh.triangles,splitPasses:remesh.splitPasses},
       {op:"GEOMETRY.VOXEL_REMESH",passed:true,source:voxel.source,resultMesh:voxel.resultMesh,vertices:voxel.vertices,triangles:voxel.triangles,voxelSize:voxel.voxelSize,occupiedVoxels:voxel.occupiedVoxels,grid:voxel.grid,closedManifold:voxel.topology.isClosedManifold,uvPreserved:voxel.uvPreserved},
       {op:"GEOMETRY.SDF_REMESH",passed:true,source:sdf.source,resultMesh:sdf.resultMesh,vertices:sdf.vertices,triangles:sdf.triangles,cellSize:sdf.cellSize,bandWidth:sdf.bandWidth,samples:sdf.samples,distanceTests:sdf.distanceTests,closedManifold:sdf.topology.isClosedManifold,uvPreserved:sdf.uvPreserved},
