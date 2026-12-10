@@ -8,7 +8,7 @@ const output = path.resolve("artifacts/worldforge-independent-bridge");
 const port = 4174;
 const commandJson = (process.env.WORLDFORGE_COMMAND_JSON || "").trim() || (await readFile("docs/navaja-game-prop-command.json","utf8")).trim();
 const projectName = (process.env.WORLDFORGE_PROJECT_NAME || "SOLO — Independent Authored Project").slice(0, 120);
-if (!commandJson || commandJson.length > 32768) throw new Error("Provide WORLDFORGE_COMMAND_JSON (1–32768 characters).");
+if (!commandJson || commandJson.length > 131072) throw new Error("Provide WORLDFORGE_COMMAND_JSON (1–131072 characters).");
 
 let command;
 try { command = JSON.parse(commandJson); } catch (error) { throw new Error("Invalid command JSON: " + error.message); }
