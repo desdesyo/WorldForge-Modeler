@@ -373,6 +373,9 @@ test('persistent project automation follows the selected shared project and rema
  const policy=readFileSync(new URL('./worldforge-command-only-policy.mjs',import.meta.url),'utf8');
  assert.match(database,/"PROJECT\.SAVE":\{status:"implemented",mutates:false\}/);
  assert.match(database,/"PROJECT\.CHECKPOINT\.RESTORE":\{status:"implemented",mutates:true/);
+ assert.match(database,/"PROJECT\.OPEN_SHARED":\{status:"implemented",mutates:true\}/);
+ assert.match(page,/op==='PROJECT\.OPEN_SHARED'/);
+ assert.match(page,/worldForgeWorkspaceInternal\.importGLBBase64/);
  assert.doesNotMatch(policy,/\s"save_project",/);
  assert.match(workflow,/workflow_dispatch:/);
  assert.doesNotMatch(workflow,/^  push:/m,'runner must not execute on every repository push');
