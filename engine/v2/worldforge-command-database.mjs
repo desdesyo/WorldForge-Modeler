@@ -282,6 +282,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(typeof command.base64!=="string"||command.base64.length<100||command.base64.length>90000000||!/^[A-Za-z0-9+/]+={0,2}$/.test(command.base64))throw new TypeError("PROJECT.IMPORT_GLB requires a valid base64 GLB payload within the 90 MB safety limit.");
   if(typeof command.name!=="string"||!command.name.trim()||command.name.length>120)throw new TypeError("PROJECT.IMPORT_GLB requires a name (1–120 characters).");
   if(command.metadata!==undefined&&(!plain(command.metadata)||JSON.stringify(command.metadata).length>1000000))throw new TypeError("PROJECT.IMPORT_GLB metadata must be a plain object within 1 MB.");
+  if(command.metadata?.modelId!==undefined&&(typeof command.metadata.modelId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(command.metadata.modelId)))throw new TypeError("PROJECT.IMPORT_GLB metadata.modelId must be a safe project identity.");
  }
  if(op==="PROJECT.OPEN_SHARED"){
   if(typeof command.projectId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,63}$/i.test(command.projectId))throw new TypeError("PROJECT.OPEN_SHARED requires a safe shared projectId.");
