@@ -50,6 +50,7 @@ jobs:
       - name: Run eighteen real commands on isolated test model
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
+          WORLDFORGE_PROJECT_ID: tec9-r4-authored-independent-v2
           WORLDFORGE_TEST_FIXTURE: "true"
         run: node scripts/worldforge-github-runner.mjs
       - name: Upload fixture report and render
