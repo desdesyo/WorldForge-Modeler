@@ -1,23 +1,43 @@
-# Navaja Negra — reference rebuild
+# Navaja Negra — independent reference-driven game prop
 
-Status: reference-driven geometry rebuild queued for independent modeler execution.
+Status: **v2 is published to MAIN and technically verified**. Visual acceptance is still pending.
 
-## Source review
+## Project identity and versions
 
-The two original source photographs were opened directly from desdesyo/CSS-Bot-Community/logs/playside.png and logs/backside.png. They show the same folding display knife from opposite sides. The silhouette has a long black textured grip with a sculpted metal side plate and three visible fasteners; a broad iridescent blade transitions from ruby near the pivot through amber to cobalt at the rounded tip. The two views are mirrored, not different designs.
+- Project ID / model ID: `knife-01`
+- Display name: `Navaja Negra — game prop`
+- Version 1 remains preserved at `versions/v0001.glb`.
+- Version 2 is the current shared model and is preserved at `versions/v0002.glb`.
+- The shared project index points to the latest `model.glb` and reports version 2.
+- TEC-9 R4 assets/checkpoints are not used or modified.
 
-## Versioning
+## Reference basis
 
-- Project ID: knife-01
-- Existing version 1 remains preserved in versions/v0001.glb.
-- This rebuild is designed to publish as version 2, not overwrite version 1.
-- New geometry is authored as a separate typed-command batch in the independent blue modeler workspace.
-- Existing unrelated model projects and the TEC-9 R4 checkpoints are not changed.
+The two source photos are:
+- `desdesyo/CSS-Bot-Community/logs/playside.png`
+- `desdesyo/CSS-Bot-Community/logs/backside.png`
 
-## Geometry target
+They show opposite sides of the same display prop: a dark textured grip with sculpted metal side plates and fasteners, and a broad iridescent blade with ruby, amber and cobalt colour regions. The hidden geometry remains inferred from the two views.
 
-Rebuild the overall reference silhouette rather than embellishing the previous capsule-like blockout: long tapered grip; sculpted scalloped lower grip contour; shaped brushed-metal scale plates; three small decorative fasteners plus a larger pivot medallion; broad, smoothly tapering display blade with a rounded blunt tip; ruby/amber/cobalt surface fields. This is a non-functional display asset with a blunt, rounded presentation profile.
+## v2 technical evidence
 
-## Acceptance boundary
+- Created through typed WorldForge geometry commands in the blue Modeler command bridge.
+- 16 mesh components in the exported model.
+- Live geometry audit passed; GLB export and front/reverse/three-quarter render capture passed.
+- Independent command bridge run: [run #10](https://github.com/desdesyo/WorldForge-Modeler/actions/runs/48583565141).
+- Generated version 2 publication was merged to MAIN in PR [#2](https://github.com/desdesyo/WorldForge-Modeler/pull/2).
+- `protectedR4Touched: false`; `geometryChangedOnlyThroughTypedCommands: true`.
 
-The workflow must execute the typed commands in Chromium, save the modeler-owned project, export a valid GLB, capture front/reverse/three-quarter renders, and pass the live geometry audit before publishing. The output is not described as visually accepted until those renders are reviewed side-by-side against both source photographs.
+## Visual quality boundary
+
+This is a **technical v2 candidate**, not yet a visually accepted or photoreal production asset. The stored 360×360 renders show the broad blade/grip silhouette and colour regions, but they do not establish close similarity to the source photos. A side-by-side human review of front, reverse, oblique and edge views remains required. Further changes must use typed WorldForge commands and create a new version; do not overwrite v1 or v2 history.
+
+## Shared project files
+
+- `engine/v2/generated/worldforge-projects/knife-01/model.glb`
+- `engine/v2/generated/worldforge-projects/knife-01/metadata.json`
+- `engine/v2/generated/worldforge-projects/knife-01/versions/v0001.glb`
+- `engine/v2/generated/worldforge-projects/knife-01/versions/v0002.glb`
+- `engine/v2/generated/worldforge-projects/knife-01/renders/front.png`
+- `engine/v2/generated/worldforge-projects/knife-01/renders/reverse.png`
+- `engine/v2/generated/worldforge-projects/knife-01/renders/three-quarter.png`
