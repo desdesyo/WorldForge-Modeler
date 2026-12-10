@@ -21,7 +21,7 @@ test("blue modeler exposes persistent project save, reopen and direct control", 
   assert.match(html, /normalizeTec9OpaqueMaterials\(projectId\)/);
   assert.match(html, /const geometryRepair=repairWorldForgeGeometry\(B,meshes\)/);
   assert.match(html, /worldForgeGeometryRepair:geometryRepair/);
-  assert.match(html, /worldForgeWorkspaceInternal\.importGLBBase64\(btoa\(binary\),metadata\.name\|\|id,metadata\.metadata\|\|metadata\)/);
+  assert.match(html, /op:'PROJECT\.IMPORT_GLB',base64:btoa\(binary\),name:metadata\.name\|\|id/);
   assert.match(html, /if\(transparent\.length\)throw new Error\("TEC-9 R4 не прошла проверку непрозрачности в редакторе:/);
   assert.match(html, /createIndexedDbWorldForgeProjectStore/);
 });
