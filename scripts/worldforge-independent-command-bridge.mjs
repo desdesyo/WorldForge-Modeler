@@ -8,6 +8,9 @@ const output = path.resolve("artifacts/worldforge-independent-bridge");
 const port = 4174;
 const commandJson = (process.env.WORLDFORGE_COMMAND_JSON || "").trim() || (await readFile("docs/navaja-game-prop-command.json","utf8")).trim();
 const projectName = (process.env.WORLDFORGE_PROJECT_NAME || "SOLO — Independent Authored Project").slice(0, 120);
+const projectId = (process.env.WORLDFORGE_PROJECT_ID || "").trim();
+if (!/^[a-z0-9][a-z0-9._-]{1,79}$/i.test(projectId)) throw new Error("Set WORLDFORGE_PROJECT_ID to a unique safe project ID.");
+if (["tec9-r4-authored-independent-v2","tec9-r4-03","tec9-new-authored-master-r4"].includes(projectId)) throw new Error("This workflow creates new projects; it cannot overwrite accepted TEC-9 project identities.");
 if (!commandJson || commandJson.length > 131072) throw new Error("Provide WORLDFORGE_COMMAND_JSON (1–131072 characters).");
 
 let command;
@@ -59,7 +62,7 @@ try {
     return {mutates:inspect(value),schema:center.schema,version:center.version};
   },command);
 
-  const projectInit=await page.evaluate(async name=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"PROJECT.CREATE",modelId:"knife-01",name},args:{command:{op:"PROJECT.CREATE",modelId:"knife-01",name}}}),projectName);
+  const projectInit=await page.evaluate(async name=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"PROJECT.CREATE",modelId:projectId,name},args:{command:{op:"PROJECT.CREATE",modelId:projectId,name}}}),projectName);
   if(!projectInit||projectInit.ok===false) throw new Error("Typed project initialization failed: "+JSON.stringify(projectInit));
   const commandResult=await page.evaluate(async value=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:value,args:{command:value}}),command);
   if(!commandResult||commandResult.ok===false) throw new Error("Modeler rejected command: "+JSON.stringify(commandResult));
@@ -92,7 +95,7 @@ try {
   const glb=Buffer.from(exported.glb.base64,"base64");
   if(glb.subarray(0,4).toString()!=="glTF") throw new Error("Exported file is not a valid GLB.");
   await writeFile(path.join(output,"model.glb"),glb);
-  const report={schema:"solo.worldforge.independent-command-bridge/v1",status:pageErrors.length?"failed":"passed",projectName,projectId:"knife-01",localProject:saved,initial,command,audit,projectInit,commandResult,inspection,geometryAudit,renderEvidence,model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:png.length,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true};
+  const report={schema:"solo.worldforge.independent-command-bridge/v1",status:pageErrors.length?"failed":"passed",projectName,projectId,localProject:saved,initial,command,audit,projectInit,commandResult,inspection,geometryAudit,renderEvidence,model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:png.length,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true};
   if(pageErrors.length) throw new Error("Browser page errors: "+pageErrors.join("; "));
   await writeFile(path.join(output,"result.json"),JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify(report,null,2));
