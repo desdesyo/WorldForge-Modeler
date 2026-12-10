@@ -187,7 +187,7 @@ test("shared TEC-9 projects can be opened in the full editable workspace, not on
 assert.ok(!modelerHtml.includes("editorModeNotice"), "editor mode must not add a separate banner or extra UI chrome");
  assert.ok(modelerHtml.includes('url.searchParams.set("view","editor")'));
  assert.ok(modelerHtml.includes('url.searchParams.set("editProject",select.value)'));
- assert.ok(modelerHtml.includes("openWorldForgeSharedProject(requestedSharedProjectId,requestedSharedVersion,!!sharedEditProjectId)"));
+ assert.ok(modelerHtml.includes("op:"PROJECT.OPEN_SHARED",projectId:requestedSharedProjectId,version:requestedSharedVersion"));
 });
 
 test("TEC-9 reference-copy runner deforms parts in mesh-local space and scales the whole model by root transform",()=>{assert.ok(modelerHtml.includes("localBounds:localMinimum&&localMaximum"));assert.ok(githubRunner.includes("component.localBounds"));assert.ok(githubRunner.includes('space: "local"'));assert.ok(githubRunner.includes("const currentLength = worldBounds.max.x - worldBounds.min.x"));assert.ok(githubRunner.includes('op: "MODEL.ROOT.SCALE"'));assert.ok(githubRunner.includes("const b=component.worldBounds"));});
