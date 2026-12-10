@@ -12,7 +12,10 @@ Example:
 {"op":"GEOMETRY.BOOLEAN","target":"body-shell","tool":"cutout-volume","operation":"subtract"}
 ```
 
-- Operations: union, subtract, intersect.
+- Operations: `union`, `subtract` (Difference), `intersect` (Intersection).
+- Requires two distinct, closed two-manifold indexed triangle meshes; the typed command handler validates topology before invoking the BSP kernel.
+- Each operation is non-destructive: the result is a separate mesh, and both source meshes remain in the scene but are hidden for inspection/recovery.
+- Inputs are transformed into the active model root's local coordinate frame before CSG. Output inherits the target material and is placed in the same root-local frame.
 - Both inputs must be distinct, closed two-manifold triangle meshes with finite positions and valid indices.
 - Inputs are transformed into the active model's local coordinate frame before CSG.
 - The result is a separate mesh. Original input meshes are retained but hidden so the Boolean result can be inspected.
@@ -143,7 +146,9 @@ Workflow: .github/workflows/worldforge-geometry-fixture.yml
 
 The fixture imports a generated GLB test model with overlapping closed cubes and a separate remesh mesh, then runs:
 
-1. GEOMETRY.BOOLEAN (union; closed-manifold output required)
+1. GEOMETRY.BOOLEAN (union; closed-manifold output and source preservation required)
+2. GEOMETRY.BOOLEAN (subtract / Difference; closed-manifold output and source preservation required)
+3. GEOMETRY.BOOLEAN (intersect / Intersection; closed-manifold output and source preservation required)
 2. GEOMETRY.REMESH (triangle count and vertex growth checked)
 3. MATERIAL.TEXTURE (Albedo brush)
 4. INSPECT.RENDER (PNG signature and byte length checked)
