@@ -40,10 +40,9 @@ try {
   const initial = await page.evaluate(()=>{
     const ws=window.__WORLDFORGE_WORKSPACE__;
     if(ws.activeModel?.id) throw new Error("Refusing to run on an already-open model: "+ws.activeModel.id);
-    ws.ensureRoot();
     return {activeModel:ws.activeModel,commandCenter:{schema:window.worldForgeCommandCenter.schema,version:window.worldForgeCommandCenter.version}};
   });
-  if(initial.activeModel?.id!=="untitled") throw new Error("Independent bridge did not initialize a fresh untitled workspace.");
+  if(initial.activeModel!==null) throw new Error("Independent bridge must start without an existing model.");
 
   const audit = await page.evaluate(value=>{
     const center=window.worldForgeCommandCenter, capabilities=center.help().capabilities||{};
@@ -62,6 +61,8 @@ try {
 
   const commandResult=await page.evaluate(async value=>window.worldForgeCommandCenter.execute(value),command);
   if(!commandResult||commandResult.ok===false) throw new Error("Modeler rejected command: "+JSON.stringify(commandResult));
+  const activeAfterCommand=await page.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.activeModel);
+  if(!activeAfterCommand?.id) throw new Error("Typed command did not create or activate an independent project model.");
   const inspection=await page.evaluate(async()=>window.worldForgeCommandCenter.execute({op:"MODEL.INSPECT"}));
   if(!inspection||inspection.ok===false) throw new Error("MODEL.INSPECT failed: "+JSON.stringify(inspection));
 
