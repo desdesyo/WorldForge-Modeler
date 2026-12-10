@@ -1397,6 +1397,7 @@ function captureWorldForgeAuthoringGeometry(){
  });
  return fingerprintAuthoringGeometry(records);
 }
+let worldForgeWorkspaceInternal=null;
 async function executeWorldForgeCommand(command,{nested=false}={}){
  const validation=validateWorldForgeCommand(command,{allowBatch:!nested}),op=validation.op;
  if(op==='PROJECT.CREATE'){
@@ -1408,6 +1409,19 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   return {ok:true,command:op,modelId:activeModelId,name:root.name,meshCount:0,createdThrough:'typed-command-center'};
  }
  if(!activeModelRoot||!activeModelId)throw new Error('Открой модель перед отправкой команды.');
+ if(op==='PROJECT.SAVE'){
+  if(!worldForgeWorkspaceInternal)throw new Error('Internal project persistence adapter is unavailable.');
+  const [glb,checkpoint,metadata]=await Promise.all([worldForgeWorkspaceInternal.exportGLBBase64(),worldForgeWorkspaceInternal.exportMfgCheckpoint(),worldForgeWorkspaceInternal.getRemoteStateMetadata()]);
+  if(checkpoint?.modelId!==activeModelId||!glb?.base64)throw new Error('PROJECT.SAVE export identity or GLB payload is invalid.');
+  return {ok:true,command:op,modelId:activeModelId,glb,checkpoint,metadata};
+ }
+ if(op==='PROJECT.CHECKPOINT.RESTORE'){
+  if(command.checkpoint.modelId!==activeModelId)throw new Error('Checkpoint modelId does not match the active project; restore was refused.');
+  if(!worldForgeWorkspaceInternal?.restoreMfgCheckpoint)throw new Error('Typed checkpoint restore adapter is unavailable.');
+  const restored=await worldForgeWorkspaceInternal.restoreMfgCheckpoint(command.checkpoint);
+  if(!restored?.ok||restored.modelId!==activeModelId)throw new Error('Checkpoint restore did not confirm the selected project identity.');
+  return {ok:true,command:op,modelId:activeModelId,restored};
+ }
  if(op==='AUTHORING.REFERENCES.LIST'){
   const references=await listWorldForgeReferences();
   return {ok:true,command:op,count:references.length,references:references.map(item=>({id:item.id,name:item.name,mimeType:item.type,size:item.size,createdAt:item.createdAt,sourceUrl:item.sourceUrl||null,sourceTitle:item.sourceTitle||null,referenceUse:item.referenceUse||null,provenance:item.sourceUrl?'url-import':'user-uploaded'}))};
@@ -3051,6 +3065,7 @@ async execute(command){
   default: throw new Error("Unknown WorldForge control operation: "+command.op);
  }
 }};
+worldForgeWorkspaceInternal=window.__WORLDFORGE_WORKSPACE__;
 window.__WORLDFORGE_WORKSPACE__=createCommandOnlyWorkspaceFacade(window.__WORLDFORGE_WORKSPACE__,{allowTestFixtureAccess:window.__WORLDFORGE_TEST_FIXTURE__===true});
 window.__WORLDFORGE_LEARNING__={get references(){return WORLD_FORGE_REFERENCE_CASES},get rules(){return WORLD_FORGE_LEARNING_RULES},get feedback(){return worldForgeFeedbackCache.slice()},get brief(){return window.__WORLDFORGE_ACTIVE_LEARNING_BRIEF__||null}};
 window.__WORLDFORGE_REFERENCE__={get objects(){return objects},get activeModelRoot(){return activeModelRoot},get uvBakeActive(){return !!activeUvBake},get uvBakeTriangles(){return activeUvBake?.triangles||0},get carWheel(){return carWheelModel},get scene(){return scene},get camera(){return camera},get spinEnabled(){return modelSpinEnabled},get fillLightIntensity(){return fillLight.intensity},get visualQA(){return window.__WORLDFORGE_LAST_VISUAL_QA__||null},get environmentReady(){return !!scene.environmentTexture},get backgroundPreset(){return detectedBackground},get reference(){return activeReference},get metrics(){return $('metrics').textContent},get status(){return status.textContent},get sculptEnabled(){return modelSculptEnabled},get sculptHistoryLength(){return modelSculptHistory.length},get materialPreset(){return currentModelMaterial?.metadata?.worldForgeMaterial?.preset||null},get materialPaintEnabled(){return modelPaintEnabled},get materialTextureReady(){return !!currentModelTexture},get materialNormalMapReady(){return !!currentModelMaterial?.bumpTexture},get materialLibraryCount(){return Math.max(0,$('modelMaterialLibrarySelect').options.length-1)},get materialLayerCount(){return currentModelLayerStack?.getLayers?.().length||0},get materialMaskReady(){return !!currentModelLayerStack?.getActiveMaskTexture?.()},get materialMaskEnabled(){return currentModelLayerStack?.getActiveLayer?.()?.maskEnabled??false},paintMaskAtUV(uv,hide=true){if(!currentModelLayerStack)throw new Error('No material layer stack is active.');const result=paintMaterialMaskAtUV(currentModelLayerStack,uv,{hide,radius:12,opacity:.8,softness:.7});refreshModelMaterialComposite();refreshModelMaterialNormalMap();return result;},paintAtUV(uv){if(!currentModelTexture)throw new Error('No material texture is active.');const layer=currentModelLayerStack?.getActiveLayer(),result=paintTextureAtUV(layer?.texture||currentModelTexture,uv,{color:'#d0a56a',radius:12,opacity:.8,softness:.7});refreshModelMaterialComposite();refreshModelMaterialNormalMap();return result;},async exportGLBBase64(){const data=await B.GLTF2Export.GLBAsync(scene,'worldforge-mp5-photo-derived',{shouldExportNode:node=>objects.includes(node)||(node instanceof B.TransformNode&&!!node.metadata?.worldForge)});const entries=Object.entries(data.glTFFiles||{});const entry=entries.find(([name])=>name.toLowerCase().endsWith('.glb'));if(!entry)throw new Error('GLBAsync returned no .glb file: '+entries.map(([name])=>name).join(', '));const bytes=new Uint8Array(await entry[1].arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return {filename:entry[0],base64:btoa(binary),byteLength:bytes.length}}};
