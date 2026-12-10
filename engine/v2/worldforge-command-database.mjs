@@ -63,6 +63,7 @@ export const WORLDFORGE_PART_CATALOG=Object.freeze({
 });
 
 export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
+ {id:"project.create",command:"PROJECT.CREATE",label:"Создать независимый проект",category:"workflow",template:{op:"PROJECT.CREATE",modelId:"independent-project",name:"Новый авторский проект"},description:"Создаёт пустой корень независимого проекта через командный центр. Не открывает и не изменяет другие модели."},
  {id:"authoring.references.list",command:"AUTHORING.REFERENCES.LIST",label:"Список сохранённых референсов",category:"references",template:{op:"AUTHORING.REFERENCES.LIST"},description:"Возвращает ID, имя, тип, размер и доступные сведения об источнике сохранённых изображений, чтобы выбрать точные referenceIds для плана."},
  {id:"authoring.plan.create",command:"AUTHORING.PLAN.CREATE",label:"Создать план моделирования по референсам",category:"workflow",template:{op:"AUTHORING.PLAN.CREATE",planId:"knife-01",objectName:"Охотничий нож",objectType:"hand-authored-prop",referenceIds:["reference-id-1","reference-id-2"],units:"metres",coordinateFrame:{right:"+X",up:"+Y",forward:"+Z"}},description:"Создаёт план на основе двух и более уже сохранённых изображений. В provenance фиксируются SHA-256, источник, лицензия (unknown если не указана), размеры и назначение; фото не подменяются текстовыми описаниями."},
  {id:"authoring.plan.inspect",command:"AUTHORING.PLAN.INSPECT",label:"Проверить план и текущий этап",category:"workflow",template:{op:"AUTHORING.PLAN.INSPECT"},description:"Показывает текущую стадию, сохранённые источники, отпечатки геометрии, аудиты и неизменяемые квитанции этапов."},
@@ -124,6 +125,7 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
 ]);
 
 export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
+ "PROJECT.CREATE":{status:"implemented",mutates:true,stage:"project-init"},
  "AUTHORING.REFERENCES.LIST":{status:"implemented",mutates:false},
  "AUTHORING.PLAN.CREATE":{status:"implemented",mutates:true},
  "AUTHORING.PLAN.INSPECT":{status:"implemented",mutates:false},
@@ -197,6 +199,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  const op=command.op.toUpperCase(),cap=WORLDFORGE_COMMAND_CAPABILITIES[op];
  if(!cap)throw new RangeError("Неизвестная команда "+op+". Получи список из commandCenter.help().");
  const fields={
+  "PROJECT.CREATE":["modelId","name"],
   "AUTHORING.REFERENCES.LIST":[],
   "AUTHORING.PLAN.CREATE":["planId","objectName","objectType","referenceIds","units","coordinateFrame"],
   "AUTHORING.PLAN.INSPECT":[],
@@ -263,6 +266,10 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(unknown.length)throw new TypeError(op+" does not accept field(s): "+unknown.join(", ")+".");
 
  if(cap.status!=="implemented")throw new Error(op+" заблокирована: "+cap.reason);
+ if(op==="PROJECT.CREATE"){
+  if(typeof command.modelId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(command.modelId))throw new TypeError("PROJECT.CREATE requires a safe modelId (2–80 characters).");
+  if(typeof command.name!=="string"||!command.name.trim()||command.name.length>120)throw new TypeError("PROJECT.CREATE requires a name (1–120 characters).");
+ }
  if(op==="AUTHORING.PLAN.CREATE"){
   if(typeof command.planId!=="string"||!command.planId.trim()||command.planId.length>100)throw new TypeError("AUTHORING.PLAN.CREATE requires planId.");
   if(typeof command.objectName!=="string"||!command.objectName.trim()||command.objectName.length>120)throw new TypeError("AUTHORING.PLAN.CREATE requires objectName.");

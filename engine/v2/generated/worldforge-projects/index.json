@@ -2,6 +2,14 @@
   "schema": "solo.worldforge.shared-project-index/v1",
   "projects": [
     {
+      "id": "knife-01",
+      "name": "Navaja Negra — game prop",
+      "modelId": "knife-01",
+      "version": 1,
+      "updatedAt": "2026-12-10T14:09:06.391Z",
+      "asset": "./knife-01/model.glb"
+    },
+    {
       "id": "tec9-r4-authored-independent-v2",
       "name": "TEC-9 · R4 Independent Authored Master v2",
       "modelId": "tec9-r4-authored-independent-v2",

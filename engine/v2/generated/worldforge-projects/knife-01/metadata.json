@@ -1,0 +1,164 @@
+{
+  "schema": "solo.worldforge.shared-project/v1",
+  "id": "knife-01",
+  "name": "Navaja Negra — game prop",
+  "modelId": "knife-01",
+  "version": 1,
+  "createdAt": "2026-12-10T14:09:06.391Z",
+  "updatedAt": "2026-12-10T14:09:06.391Z",
+  "asset": "model.glb",
+  "metadata": {
+    "modelName": "Navaja Negra — game prop",
+    "modelId": "knife-01",
+    "camera": {
+      "alpha": 1.0471975511965976,
+      "beta": 0.92,
+      "radius": 2.8615700756040474,
+      "target": {
+        "x": 0.07749998569488525,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "sourceMeshName": null,
+    "liveModifiers": [],
+    "mfgMethod": "non-functional display prop",
+    "meshCount": 13,
+    "geometryAudit": {
+      "ok": true,
+      "passed": true,
+      "reports": [
+        {
+          "mesh": "Handle · matte black rounded body",
+          "vertices": 26,
+          "triangles": 48,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Body · blunt rounded display silhouette",
+          "vertices": 30,
+          "triangles": 56,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Side plate · front brushed metal",
+          "vertices": 18,
+          "triangles": 32,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Side plate · reverse brushed metal",
+          "vertices": 18,
+          "triangles": 32,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Decorative collar · warm alloy",
+          "vertices": 18,
+          "triangles": 32,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Iridescent inlay · ruby · front",
+          "vertices": 34,
+          "triangles": 64,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Iridescent inlay · ruby · reverse",
+          "vertices": 34,
+          "triangles": 64,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Iridescent inlay · amber · front",
+          "vertices": 34,
+          "triangles": 64,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Iridescent inlay · amber · reverse",
+          "vertices": 34,
+          "triangles": 64,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Iridescent inlay · cobalt · front",
+          "vertices": 34,
+          "triangles": 64,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Iridescent inlay · cobalt · reverse",
+          "vertices": 34,
+          "triangles": 64,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Three decorative circular medallions · front",
+          "vertices": 102,
+          "triangles": 192,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        },
+        {
+          "mesh": "Three decorative circular medallions · reverse",
+          "vertices": 102,
+          "triangles": 192,
+          "finitePositions": true,
+          "validIndices": true,
+          "passed": true
+        }
+      ]
+    },
+    "renderEvidence": {
+      "front": {
+        "bytes": 11719,
+        "width": 360,
+        "height": 360,
+        "modelId": "knife-01"
+      },
+      "reverse": {
+        "bytes": 23121,
+        "width": 360,
+        "height": 360,
+        "modelId": "knife-01"
+      },
+      "three-quarter": {
+        "bytes": 23679,
+        "width": 360,
+        "height": 360,
+        "modelId": "knife-01"
+      }
+    },
+    "sourceReferences": [
+      "logs/playside.png",
+      "logs/backside.png"
+    ],
+    "protectedR4Touched": false,
+    "geometryChangedOnlyThroughTypedCommands": true
+  }
+}
