@@ -40,7 +40,7 @@ jobs:
         run: npx playwright install chromium --with-deps
       - name: Execute through the blue modeler command center
         env:
-          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'SOLO — Bridge Smoke Test' }}
+          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'Navaja Negra — game prop' }}
           WORLDFORGE_COMMAND_JSON: ${{ inputs.command_json || '' }}
         run: node scripts/worldforge-independent-command-bridge.mjs
       - name: Upload independent project and evidence
