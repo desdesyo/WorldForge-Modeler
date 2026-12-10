@@ -70,7 +70,7 @@ try {
   const png=Buffer.from(rendered.imageDataUrl.split(",")[1],"base64");
   if(png.length<100||png.subarray(0,8).toString("hex")!=="89504e470d0a1a0a") throw new Error("Invalid render PNG.");
   await writeFile(path.join(output,"render.png"),png);
-  await page.locator("#view").screenshot({path:path.join(output,"viewport.png")});
+  await page.screenshot({path:path.join(output,"viewport.png"),fullPage:true});
 
   const saved=await page.evaluate(async name=>window.__WORLDFORGE_WORKSPACE__.saveProject(name),projectName);
   if(!saved?.ok||!saved.id) throw new Error("Modeler-owned project save failed: "+JSON.stringify(saved));
