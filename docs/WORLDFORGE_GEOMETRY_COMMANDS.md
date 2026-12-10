@@ -158,6 +158,7 @@ The fixture switches away from R4 in memory, does not export or checkpoint the t
 ## Universal project bridge and safety boundary
 
 - `PROJECT.OPEN_SHARED` opens any valid ID from the shared project registry as an editable working copy; the built-in `open_model` allowlist remains a separate specialist-model API.
+- `PROJECT.IMPORT_GLB` imports a base64 GLB into the active session through typed validation; the command validates payload size, name and optional project identity.
 - `PROJECT.SAVE` exports the active project's GLB, MFG checkpoint and metadata as a typed result. The GitHub runner writes only under the selected project's directory and appends a version.
 - `PROJECT.CHECKPOINT.RESTORE` validates schema version and exact active `modelId` before restoring the saved MFG state.
 - Production runner sessions do not enable `__WORLDFORGE_TEST_FIXTURE__`. That flag is conditionally enabled only by the isolated geometry fixture workflow for disposable scene construction.
