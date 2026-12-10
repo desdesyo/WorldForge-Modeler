@@ -6,12 +6,15 @@ import { execFileSync } from "node:child_process";
 import { chromium } from "playwright";
 
 const repository = process.env.GITHUB_REPOSITORY || "desdesyo/WorldForge-Modeler";
-const projectId = "tec9-r4-authored-independent-v2";
+const projectId = (process.env.WORLDFORGE_PROJECT_ID || "").trim();
+if (!/^[a-z0-9][a-z0-9._-]{1,79}$/i.test(projectId)) throw new Error("Set WORLDFORGE_PROJECT_ID to the existing shared project you intend to edit.");
+const isTec9ReferenceCopy = process.env.WORLDFORGE_RUN_MODE === "tec9-reference-copy";
+if (isTec9ReferenceCopy && projectId !== "tec9-r4-authored-independent-v2") throw new Error("TEC-9 reference-copy workflow can only target its dedicated TEC-9 project.");
 const projectDir = path.resolve("engine/v2/generated/worldforge-projects", projectId);
 const automationDir = path.join(projectDir, "automation");
 const checkpointFile = path.join(automationDir, "checkpoint.json");
 const lowPolyFile = path.join(automationDir, "low-poly.glb");
-const artifactDir = path.resolve("artifacts/tec9-reference-copy");
+const artifactDir = path.resolve("artifacts/worldforge-project", projectId);
 const metadataFile = path.join(projectDir, "metadata.json");
 const indexFile = path.resolve("engine/v2/generated/worldforge-projects/index.json");
 const port = 4173;
@@ -47,12 +50,12 @@ try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport: { width: 1600, height: 1100 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
-  // Explicit trusted QA-only capability: restores the pinned checkpoint and creates disposable fixture meshes.
+  // Explicit trusted QA-only capability: restores this selected project checkpoint and creates disposable fixture meshes.
   await page.addInitScript(() => { window.__WORLDFORGE_TEST_FIXTURE__ = true; });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}&debugSilhouette=1`;
-  console.log("Opening the existing published TEC-9 R4 project in the WorldForge editor:", url);
+  console.log("Opening selected shared WorldForge project:", projectId, url);
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
   await page.waitForFunction(() => document.documentElement.classList.contains("editor-mode") && !!window.__WORLDFORGE_WORKSPACE__?.activeModel?.id, null, { timeout: 150000 });
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
@@ -81,10 +84,10 @@ try {
 
   const profile = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.automationProfile);
   if (profile?.schema !== "solo.worldforge.automation/v1" || profile.projectId !== projectId || profile.sourceOfTruth !== "main") {
-    throw new Error("The WorldForge modeler does not expose the pinned R4 MAIN automation contract.");
+    throw new Error("The WorldForge modeler does not expose the selected project MAIN automation contract.");
   }
   const before = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
-  console.log("Pinned WorldForge automation profile:", JSON.stringify(profile));
+  console.log("Selected WorldForge automation profile:", JSON.stringify(profile));
   console.log("Autopilot before:", JSON.stringify({ currentStage: before.currentStage, completed: before.completed, total: before.total, pendingChecks: before.pendingChecks?.map(x => x.id) }));
   if (process.env.WORLDFORGE_TEST_FIXTURE === "true") {
     await runGeometryFixtureTest({ page, pageErrors });
@@ -111,7 +114,7 @@ try {
         const checkpoint = await workspace.exportMfgCheckpoint();
         return { glb, checkpoint, metadata: workspace.getRemoteStateMetadata() };
       });
-      if (model.checkpoint.modelId !== profile.projectId || !model.glb?.base64) throw new Error("Checkpoint export does not match the modeler-pinned R4 project.");
+      if (model.checkpoint.modelId !== profile.projectId || !model.glb?.base64) throw new Error("Checkpoint export does not match the selected project.");
       await persistMainCheckpoint({ model, after: cycle.after, before: cycle.before, result: cycle.result, pageErrors });
       await writeSummary({ status: "stage-saved", before: cycle.before, after: cycle.after, result: cycle.result, pageErrors });
       if (!profile.manualGates.includes(cycle.after.currentStage) && cycle.after.currentStage !== "complete") {
@@ -395,13 +398,13 @@ async function runDirectModelerCommand({ page, before, profile, pageErrors, comm
     return { glb, checkpoint, metadata: workspace.getRemoteStateMetadata() };
   });
   if (model.checkpoint.modelId !== profile.projectId || !model.glb?.base64) {
-    throw new Error("Command export does not match the protected TEC-9 R4 project; checkpoint was not saved.");
+    throw new Error("Command export does not match the selected project; checkpoint was not saved.");
   }
   const after = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
   const wrappedResult = { completedStage: { action: "COMMAND:" + command.op }, commandResult };
   await persistMainCheckpoint({ model, before, after, result: wrappedResult, pageErrors });
   await writeSummary({ status: "command-saved-to-main", before, after, result: wrappedResult, command, pageErrors });
-  console.log("Verified modeler command saved as a new protected R4 checkpoint on MAIN.");
+  console.log("Verified modeler command saved as a new checkpoint for selected project on MAIN:", projectId);
 }
 
 async function runTec9ReferenceCopy({ page, context, pageErrors, before, profile }) {
@@ -632,7 +635,7 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
   await copyFile(path.join(projectDir, "model.glb"), versionGlb);
   await copyFile(metadataFile, versionJson);
   const project = index.projects.find(item => item.id === projectId);
-  if (!project) throw new Error("Protected TEC-9 R4 project is missing from MAIN index.");
+  if (!project) throw new Error("Selected project is missing from MAIN index: " + projectId);
   project.version = nextVersion;
   project.updatedAt = now;
   project.asset = "./" + projectId + "/model.glb";
@@ -642,9 +645,9 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
   execFileSync("git", ["config", "user.name", "github-actions[bot]"]);
   execFileSync("git", ["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"]);
   execFileSync("git", ["add", projectDir, indexFile]);
-  execFileSync("git", ["commit", "-m", `WorldForge R4 checkpoint v${nextVersion}: ${after.currentStage}`]);
+  execFileSync("git", ["commit", "-m", `WorldForge ${projectId} checkpoint v${nextVersion}: ${after.currentStage}`]);
   execFileSync("git", ["push", "origin", "HEAD:main"]);
-  console.log(`Saved R4 v${nextVersion} and checkpoint to MAIN. Stage: ${before.currentStage} → ${after.currentStage}.`);
+  console.log(`Saved ${projectId} v${nextVersion} and checkpoint to MAIN. Stage: ${before.currentStage} → ${after.currentStage}.`);
 }
 
 async function dispatchNextRun() {
