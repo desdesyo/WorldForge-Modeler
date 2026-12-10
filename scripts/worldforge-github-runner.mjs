@@ -77,7 +77,7 @@ try {
   console.log("Selected WorldForge automation profile:", JSON.stringify(profile));
   console.log("Autopilot before:", JSON.stringify({ currentStage: before.currentStage, completed: before.completed, total: before.total, pendingChecks: before.pendingChecks?.map(x => x.id) }));
   if (process.env.WORLDFORGE_TEST_FIXTURE === "true") {
-    await runGeometryFixtureTest({ page, pageErrors });
+    await runGeometryFixtureTest({ page, pageErrors, checkpoint });
   } else {
   const commandJson = (process.env.WORLDFORGE_COMMAND_JSON || "").trim();
   if (commandJson) {
@@ -124,7 +124,7 @@ try {
 }
 
 
-async function runGeometryFixtureTest({ page, pageErrors }) {
+async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   const artifact = path.resolve("artifacts/worldforge-geometry-fixture");
   await mkdir(artifact, { recursive: true });
   const fixture = await page.evaluate(async () => {
@@ -332,7 +332,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
   if (!reopened?.ok || reopened.readOnly !== false || reopened.id !== projectId) throw new Error("Generic PROJECT.OPEN_SHARED fixture failed: " + JSON.stringify(reopened));
   const saved = await page.evaluate(async () => window.worldForgeCommandCenter.execute({ op: "PROJECT.SAVE" }));
   if (!saved?.ok || saved.modelId !== projectId || !saved.glb?.base64 || saved.checkpoint?.modelId !== projectId) throw new Error("Generic PROJECT.SAVE fixture failed project identity checks.");
-  const restored = await page.evaluate(async checkpoint => window.worldForgeCommandCenter.execute({ op: "PROJECT.CHECKPOINT.RESTORE", checkpoint }), saved.checkpoint);
+  const restored = await page.evaluate(async checkpoint => window.worldForgeCommandCenter.execute({ op: "PROJECT.CHECKPOINT.RESTORE", checkpoint }), checkpoint);
   if (!restored?.ok || restored.modelId !== projectId || restored.restored?.modelId !== projectId) throw new Error("Generic PROJECT.CHECKPOINT.RESTORE fixture failed: " + JSON.stringify(restored));
   console.log("Isolated geometry and universal project bridge fixture passed; no MAIN project checkpoint was written.");
 
