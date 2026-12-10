@@ -59,16 +59,16 @@ try {
     return {mutates:inspect(value),schema:center.schema,version:center.version};
   },command);
 
-  const projectInit=await page.evaluate(async name=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",args:{command:{op:"PROJECT.CREATE",modelId:"knife-01",name}}}),projectName);
+  const projectInit=await page.evaluate(async name=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"PROJECT.CREATE",modelId:"knife-01",name},args:{command:{op:"PROJECT.CREATE",modelId:"knife-01",name}}}),projectName);
   if(!projectInit||projectInit.ok===false) throw new Error("Typed project initialization failed: "+JSON.stringify(projectInit));
-  const commandResult=await page.evaluate(async value=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",args:{command:value}}),command);
+  const commandResult=await page.evaluate(async value=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:value,args:{command:value}}),command);
   if(!commandResult||commandResult.ok===false) throw new Error("Modeler rejected command: "+JSON.stringify(commandResult));
   const activeAfterCommand=await page.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.activeModel);
   if(!activeAfterCommand?.id) throw new Error("Typed command did not create or activate an independent project model.");
-  const inspection=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",args:{command:{op:"MODEL.INSPECT"}}}));
+  const inspection=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"MODEL.INSPECT"},args:{command:{op:"MODEL.INSPECT"}}}));
   if(!inspection||inspection.ok===false) throw new Error("MODEL.INSPECT failed: "+JSON.stringify(inspection));
 
-  const rendered=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",args:{command:{op:"INSPECT.RENDER"}}}));
+  const rendered=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"INSPECT.RENDER"},args:{command:{op:"INSPECT.RENDER"}}}));
   if(!rendered||rendered.ok===false||typeof rendered.imageDataUrl!=="string"||!rendered.imageDataUrl.startsWith("data:image/png;base64,")) throw new Error("INSPECT.RENDER did not return a PNG.");
   const png=Buffer.from(rendered.imageDataUrl.split(",")[1],"base64");
   if(png.length<100||png.subarray(0,8).toString("hex")!=="89504e470d0a1a0a") throw new Error("Invalid render PNG.");
