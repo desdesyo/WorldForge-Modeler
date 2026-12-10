@@ -59,6 +59,8 @@ try {
     return {mutates:inspect(value),schema:center.schema,version:center.version};
   },command);
 
+  const projectInit=await page.evaluate(async name=>window.worldForgeCommandCenter.execute({op:"PROJECT.CREATE",modelId:"independent-project",name}),projectName);
+  if(!projectInit||projectInit.ok===false) throw new Error("Typed project initialization failed: "+JSON.stringify(projectInit));
   const commandResult=await page.evaluate(async value=>window.worldForgeCommandCenter.execute(value),command);
   if(!commandResult||commandResult.ok===false) throw new Error("Modeler rejected command: "+JSON.stringify(commandResult));
   const activeAfterCommand=await page.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.activeModel);
@@ -84,7 +86,7 @@ try {
   const glb=Buffer.from(exported.glb.base64,"base64");
   if(glb.subarray(0,4).toString()!=="glTF") throw new Error("Exported file is not a valid GLB.");
   await writeFile(path.join(output,"model.glb"),glb);
-  const report={schema:"solo.worldforge.independent-command-bridge/v1",status:pageErrors.length?"failed":"passed",projectName,localProject:saved,initial,command,audit,commandResult,inspection,model:exported.inspection,meshCount:exported.inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:png.length,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true};
+  const report={schema:"solo.worldforge.independent-command-bridge/v1",status:pageErrors.length?"failed":"passed",projectName,localProject:saved,initial,command,audit,projectInit,commandResult,inspection,model:exported.inspection,meshCount:exported.inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:png.length,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true};
   if(pageErrors.length) throw new Error("Browser page errors: "+pageErrors.join("; "));
   await writeFile(path.join(output,"result.json"),JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify(report,null,2));
