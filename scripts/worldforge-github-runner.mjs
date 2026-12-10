@@ -335,11 +335,11 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     pageErrors:[...pageErrors],r4Modified:false,mainCheckpointWritten:false
   };
   if (visualQA.viewCount !== 14) throw new Error("Visual QA must capture all fourteen required views.");
-  if (report.commands.length !== 18) throw new Error("Geometry fixture evidence must contain all eighteen executed commands.");
+  if (report.commands.length !== 20) throw new Error("Geometry fixture evidence must contain all twenty executed commands.");
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
-  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"eighteen-command isolated geometry fixture"},commandResult:report},pageErrors});
-  console.log("Isolated eighteen-command geometry fixture passed; no R4 checkpoint was written.");
+  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twenty-command isolated geometry fixture"},commandResult:report},pageErrors});
+  console.log("Isolated twenty-command geometry fixture passed; no R4 checkpoint was written.");
 }
 
 async function runDirectModelerCommand({ page, before, profile, pageErrors, commandJson }) {
