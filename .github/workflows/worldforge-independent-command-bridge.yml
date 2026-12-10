@@ -27,6 +27,11 @@ on:
         type: string
 permissions:
   contents: write
+
+concurrency:
+  group: worldforge-create-${{ inputs.project_id || 'new-authored-project' }}
+  cancel-in-progress: false
+
 jobs:
   execute-typed-command:
     runs-on: ubuntu-latest
@@ -109,7 +114,7 @@ jobs:
               camera: report.model?.camera || null,
               sourceMeshName: null,
               liveModifiers: [],
-              mfgMethod: "non-functional display prop",
+              mfgMethod: "typed WorldForge command authoring",
               meshCount: report.meshCount,
               geometryAudit: report.geometryAudit,
               renderEvidence: report.renderEvidence,
