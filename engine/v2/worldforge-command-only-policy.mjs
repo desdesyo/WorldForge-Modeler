@@ -17,7 +17,7 @@ const READ_ONLY_ACTIONS = new Set([
 ]);
 
 const DIRECT_MUTATORS = new Set([
-  "normalizeTec9OpaqueMaterials", "ensureRoot", "createBlockoutPrimitive",
+  "normalizeTec9OpaqueMaterials", "ensureRoot", "createBlockoutPrimitive", "importGLBBase64",
   "createMeshFromGeometry", "setTransform", "removeMesh", "addModifier",
   "updateModifier", "applyModifierStack", "discardModifierStack",
   "restoreMfgCheckpoint"
