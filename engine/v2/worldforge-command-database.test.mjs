@@ -27,6 +27,16 @@ test("autopilot commands are registered, typed, and have no undocumented paramet
  assert.throws(()=>validateWorldForgeCommand({op:"AUTOPILOT.RUN_CURRENT_STAGE",action:"create_mfg_low_poly"}),/does not accept field/);
 });
 
+test("shared project open, save and checkpoint restore are universal typed commands",()=>{
+ assert.equal(validateWorldForgeCommand({op:"PROJECT.OPEN_SHARED",projectId:"shared-project-01",version:"latest"}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"PROJECT.OPEN_SHARED",projectId:"shared-project-01",version:3}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"PROJECT.OPEN_SHARED",projectId:"bad/id"}),/safe shared projectId/);
+ assert.equal(validateWorldForgeCommand({op:"PROJECT.SAVE"}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"PROJECT.CHECKPOINT.RESTORE",checkpoint:{schemaVersion:1,modelId:"shared-project-01"}}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"PROJECT.CHECKPOINT.RESTORE",checkpoint:{schemaVersion:2,modelId:"shared-project-01"}}),/schemaVersion 1/);
+ assert.throws(()=>validateWorldForgeCommand({op:"PROJECT.CHECKPOINT.RESTORE",checkpoint:{schemaVersion:1,modelId:"../outside"}}),/safe modelId/);
+});
+
 test("MFG reference intake commands accept only the two fixed TEC-9 photo sources",()=>{
  assert.equal(validateWorldForgeCommand({op:"MFG.REFERENCE.IMPORT",viewId:"tec9-original-left"}).ok,true);
  assert.equal(validateWorldForgeCommand({op:"MFG.REFERENCE.IMPORT",viewId:"tec9-original-right"}).ok,true);
