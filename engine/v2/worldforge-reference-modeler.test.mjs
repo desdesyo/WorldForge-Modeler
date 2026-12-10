@@ -365,6 +365,15 @@ test('persistent project automation follows the selected shared project and rema
  assert.match(runner, /__WORLDFORGE_WORKSPACE__\.runAutomationStage\(\)/);
  assert.doesNotMatch(runner,/worldForgeCommandCenter\.execute\(\{ op: "AUTOPILOT\.RUN_CURRENT_STAGE"/);
  assert.match(runner,/persistMainCheckpoint/);
+ assert.match(runner,/PROJECT\.CHECKPOINT\.RESTORE/);
+ assert.match(runner,/PROJECT\.SAVE/);
+ assert.doesNotMatch(runner,/restoreMfgCheckpoint\(data\)/);
+ assert.match(runner,/WORLDFORGE_TEST_FIXTURE === "true"/);
+ const database=readFileSync(new URL('./worldforge-command-database.mjs',import.meta.url),'utf8');
+ const policy=readFileSync(new URL('./worldforge-command-only-policy.mjs',import.meta.url),'utf8');
+ assert.match(database,/"PROJECT\.SAVE":\{status:"implemented",mutates:false\}/);
+ assert.match(database,/"PROJECT\.CHECKPOINT\.RESTORE":\{status:"implemented",mutates:true/);
+ assert.doesNotMatch(policy,/\s"save_project",/);
  assert.match(workflow,/workflow_dispatch:/);
  assert.doesNotMatch(workflow,/^  push:/m,'runner must not execute on every repository push');
  assert.doesNotMatch(page,/id=["']worldForgeAutomation(?:Run|Start|Continue)/i,'automation must not add user-facing controls');
