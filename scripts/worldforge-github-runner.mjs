@@ -50,6 +50,7 @@ try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport: { width: 1600, height: 1100 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
+  if (process.env.WORLDFORGE_TEST_FIXTURE === "true") await page.addInitScript(() => { window.__WORLDFORGE_TEST_FIXTURE__ = true; });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}&debugSilhouette=1`;
