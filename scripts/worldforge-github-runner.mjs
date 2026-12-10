@@ -189,7 +189,7 @@ async function runGeometryFixtureTest({ page, pageErrors }) {
     return { base64: btoa(binary), bytes: bytes.length };
   });
   const imported = await page.evaluate(async base64 => {
-    return await window.__WORLDFORGE_WORKSPACE__.importGLBBase64(base64, "WorldForge Geometry Test Fixture", { modelId: "worldforge-geometry-test-fixture" });
+    return await window.worldForgeCommandCenter.execute({ op: "PROJECT.IMPORT_GLB", base64, name: "WorldForge Geometry Test Fixture", metadata: { modelId: "worldforge-geometry-test-fixture" } });
   }, fixture.base64);
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
   if (active?.id !== "worldforge-geometry-test-fixture") throw new Error("Isolated geometry fixture did not become the active model.");
