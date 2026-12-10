@@ -1,11 +1,10 @@
 {
   "schema": "worldforge.agent-tool-roadmap/v1",
   "visibility": "agent-internal-not-in-modeler-ui",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "next": "reference-driven-knife-command-reconstruction",
   "protected": [
-    "TEC-9 R4 master",
-    "accepted R4 history and assets"
+    "Per-project immutable assets only when explicitly marked by user-controlled metadata; no model ID is globally privileged or exclusively editable"
   ],
   "execution_rules": [
     "Read this roadmap at the start of every task",
@@ -16,7 +15,10 @@
     "Require tests plus isolated browser PNG/JSON evidence on the same commit SHA",
     "Enforce runtime command-only guard on every project: all external model mutations must use run_modeler_command and typed command validation; direct workspace/scene/generator mutations fail with WORLD_FORGE_COMMAND_ONLY",
     "If a required modeling operation has no typed command handler, stop and report the missing command; never substitute direct Babylon.js geometry or a custom generator",
-    "For symmetric assets, use typed GEOMETRY.MIRROR_APPLY; do not duplicate meshes or edit Babylon geometry outside the command handler."
+    "For symmetric assets, use typed GEOMETRY.MIRROR_APPLY; do not duplicate meshes or edit Babylon geometry outside the command handler.",
+    "Universal project access: all shared project/model IDs can be selected by ID; automation, checkpoints and versioned saves resolve paths from the selected project, never a TEC-9-only constant.",
+    "Never treat a project-specific reference workflow as a global bridge restriction; TEC-9 reference commands remain optional specialized workflows.",
+    "Production checkpoint restoration must use a typed validated command; trusted QA fixture flag is only for disposable fixture construction."
   ],
   "priorities": [
     {
