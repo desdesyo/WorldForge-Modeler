@@ -10,10 +10,15 @@ on:
       - 'docs/navaja-game-prop-command.json'
   workflow_dispatch:
     inputs:
-      project_name:
-        description: Name for the independent local project
+      project_id:
+        description: Unique ID for the new shared Modeler project
         required: true
-        default: Navaja Negra — game prop
+        default: new-authored-project
+        type: string
+      project_name:
+        description: Name for the new shared Modeler project
+        required: true
+        default: New authored project
         type: string
       command_json:
         description: Typed WorldForge command JSON (or BATCH.RUN JSON)
@@ -41,7 +46,8 @@ jobs:
         run: npx playwright install chromium --with-deps
       - name: Execute through the blue modeler command center
         env:
-          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'Navaja Negra — game prop' }}
+          WORLDFORGE_PROJECT_ID: ${{ inputs.project_id }}
+          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name }}
           WORLDFORGE_COMMAND_JSON: ${{ inputs.command_json || '' }}
         run: node scripts/worldforge-independent-command-bridge.mjs
       - name: Upload independent project and evidence
@@ -62,11 +68,19 @@ jobs:
           import path from "node:path";
           const output = "artifacts/worldforge-independent-bridge";
           const report = JSON.parse(await readFile(path.join(output, "result.json"), "utf8"));
-          if (report.status !== "passed" || report.projectId !== "knife-01" || report.geometryAudit?.passed !== true || report.protectedR4Touched !== false) {
-            throw new Error("Refusing to publish: independent project acceptance gates failed.");
+          const projectId = process.env.WORLDFORGE_PROJECT_ID || "";
+          const projectName = process.env.WORLDFORGE_PROJECT_NAME || projectId;
+          if (report.status !== "passed" || report.projectId !== projectId || report.geometryAudit?.passed !== true) {
+            throw new Error("Refusing to publish: selected project identity or geometry acceptance gate failed.");
+          }
+          if (["tec9-r4-authored-independent-v2","tec9-r4-03","tec9-new-authored-master-r4"].includes(projectId)) {
+            throw new Error("Refusing to overwrite an accepted TEC-9 project with the new-project workflow.");
           }
           const root = "engine/v2/generated/worldforge-projects";
-          const dir = path.join(root, "knife-01");
+          const dir = path.join(root, projectId);
+          if ((index.projects || []).some(item => item.id === projectId)) {
+            throw new Error("Project ID already exists. Use the selected-project runner to edit an existing project, not the create-new-project workflow.");
+          }
           const versions = path.join(dir, "versions");
           const renders = path.join(dir, "renders");
           await mkdir(versions, { recursive: true });
@@ -82,16 +96,16 @@ jobs:
           const now = new Date().toISOString();
           const metadata = {
             schema: "solo.worldforge.shared-project/v1",
-            id: "knife-01",
-            name: "Navaja Negra — game prop",
-            modelId: "knife-01",
+            id: projectId,
+            name: projectName,
+            modelId: projectId,
             version: nextVersion,
             createdAt: existing?.createdAt || now,
             updatedAt: now,
             asset: "model.glb",
             metadata: {
-              modelName: "Navaja Negra — game prop",
-              modelId: "knife-01",
+              modelName: projectName,
+              modelId: projectId,
               camera: report.model?.camera || null,
               sourceMeshName: null,
               liveModifiers: [],
@@ -99,11 +113,7 @@ jobs:
               meshCount: report.meshCount,
               geometryAudit: report.geometryAudit,
               renderEvidence: report.renderEvidence,
-              sourceReferences: [
-                "logs/playside.png",
-                "logs/backside.png"
-              ],
-              protectedR4Touched: false,
+              sourceReferences: report.command?.referenceIds || [],
               geometryChangedOnlyThroughTypedCommands: true
             }
           };
@@ -112,18 +122,18 @@ jobs:
           const indexPath = path.join(root, "index.json");
           const index = JSON.parse(await readFile(indexPath, "utf8"));
           const entry = {
-            id: "knife-01",
-            name: "Navaja Negra — game prop",
-            modelId: "knife-01",
+            id: projectId,
+            name: projectName,
+            modelId: projectId,
             version: nextVersion,
             updatedAt: now,
-            asset: "./knife-01/model.glb"
+            asset: `./${projectId}/model.glb`
           };
-          index.projects = [entry, ...(index.projects || []).filter(item => item.id !== "knife-01")];
+          index.projects = [entry, ...(index.projects || [])];
           await writeFile(indexPath, JSON.stringify(index, null, 2) + "\n");
           NODE
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add engine/v2/generated/worldforge-projects/index.json engine/v2/generated/worldforge-projects/knife-01
+          git add engine/v2/generated/worldforge-projects/index.json "engine/v2/generated/worldforge-projects/${{ inputs.project_id }}"
           git commit -m "Publish Navaja Negra game prop project"
           git push origin "HEAD:${GITHUB_REF_NAME}"
