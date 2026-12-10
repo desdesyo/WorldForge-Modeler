@@ -1,0 +1,45 @@
+name: WorldForge Independent Command Bridge
+on:
+  workflow_dispatch:
+    inputs:
+      project_name:
+        description: Name for the independent local project
+        required: true
+        default: SOLO — Independent Authored Project
+        type: string
+      command_json:
+        description: Typed WorldForge command JSON (or BATCH.RUN JSON)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  execute-typed-command:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout MAIN
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install chromium --with-deps
+      - name: Execute through the blue modeler command center
+        env:
+          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name }}
+          WORLDFORGE_COMMAND_JSON: ${{ inputs.command_json }}
+        run: node scripts/worldforge-independent-command-bridge.mjs
+      - name: Upload independent project and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldforge-independent-project
+          path: artifacts/worldforge-independent-bridge/
+          if-no-files-found: warn
+          retention-days: 30
