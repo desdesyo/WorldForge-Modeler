@@ -50,8 +50,6 @@ try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport: { width: 1600, height: 1100 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
-  // Explicit trusted QA-only capability: restores this selected project checkpoint and creates disposable fixture meshes.
-  await page.addInitScript(() => { window.__WORLDFORGE_TEST_FIXTURE__ = true; });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}&debugSilhouette=1`;
@@ -65,21 +63,9 @@ try {
   if (existsSync(checkpointFile)) {
     const checkpoint = JSON.parse(await readFile(checkpointFile, "utf8"));
     if (existsSync(lowPolyFile)) checkpoint.lowPolyBase64 = (await readFile(lowPolyFile)).toString("base64");
-    const restored = await page.evaluate(async data => window.__WORLDFORGE_WORKSPACE__.restoreMfgCheckpoint(data), checkpoint);
-    console.log("Restored MAIN checkpoint:", JSON.stringify(restored));
-    const lowPolyBuffers = await page.evaluate(() => {
-      const root = window.__WORLDFORGE_MFG_EVIDENCE__?.lowPoly?.root;
-      const B = window.BABYLON;
-      return (root?.getChildMeshes?.(false) || []).map(mesh => ({
-        name: mesh.name,
-        vertices: mesh.getTotalVertices?.() || 0,
-        indices: mesh.getIndices?.()?.length ?? null,
-        positions: mesh.getVerticesData?.(B.VertexBuffer.PositionKind)?.length ?? null,
-        uv0: mesh.getVerticesData?.(B.VertexBuffer.UVKind)?.length ?? null,
-        vertexKinds: mesh.getVerticesDataKinds?.() || []
-      }));
-    });
-    console.log("Restored Low Poly vertex buffers:", JSON.stringify(lowPolyBuffers));
+    const restored = await page.evaluate(async data => window.worldForgeCommandCenter.execute({ op: "PROJECT.CHECKPOINT.RESTORE", checkpoint: data }), checkpoint);
+    if (!restored?.ok || restored.modelId !== projectId) throw new Error("Typed checkpoint restore did not confirm the selected project.");
+    console.log("Restored MAIN checkpoint through typed command:", JSON.stringify({ modelId: restored.modelId, restored: restored.restored }));
   }
 
   const profile = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.automationProfile);
@@ -109,10 +95,9 @@ try {
       process.exitCode = 0;
     } else if (cycle.status === "stage-passed") {
       const model = await page.evaluate(async () => {
-        const workspace = window.__WORLDFORGE_WORKSPACE__;
-        const glb = await workspace.exportGLBBase64();
-        const checkpoint = await workspace.exportMfgCheckpoint();
-        return { glb, checkpoint, metadata: workspace.getRemoteStateMetadata() };
+        const saved = await window.worldForgeCommandCenter.execute({ op: "PROJECT.SAVE" });
+        if (!saved?.ok) throw new Error("Typed PROJECT.SAVE failed.");
+        return { glb: saved.glb, checkpoint: saved.checkpoint, metadata: saved.metadata };
       });
       if (model.checkpoint.modelId !== profile.projectId || !model.glb?.base64) throw new Error("Checkpoint export does not match the selected project.");
       await persistMainCheckpoint({ model, after: cycle.after, before: cycle.before, result: cycle.result, pageErrors });
@@ -392,10 +377,9 @@ async function runDirectModelerCommand({ page, before, profile, pageErrors, comm
     return;
   }
   const model = await page.evaluate(async () => {
-    const workspace = window.__WORLDFORGE_WORKSPACE__;
-    const glb = await workspace.exportGLBBase64();
-    const checkpoint = await workspace.exportMfgCheckpoint();
-    return { glb, checkpoint, metadata: workspace.getRemoteStateMetadata() };
+    const saved = await window.worldForgeCommandCenter.execute({ op: "PROJECT.SAVE" });
+    if (!saved?.ok) throw new Error("Typed PROJECT.SAVE failed.");
+    return { glb: saved.glb, checkpoint: saved.checkpoint, metadata: saved.metadata };
   });
   if (model.checkpoint.modelId !== profile.projectId || !model.glb?.base64) {
     throw new Error("Command export does not match the selected project; checkpoint was not saved.");
