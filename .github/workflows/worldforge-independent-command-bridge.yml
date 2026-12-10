@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/independent-command-bridge
+      - feature/navaja-reference-rebuild
     paths:
       - 'scripts/worldforge-independent-command-bridge.mjs'
       - '.github/workflows/worldforge-independent-command-bridge.yml'
@@ -71,7 +72,10 @@ jobs:
           await mkdir(versions, { recursive: true });
           await mkdir(renders, { recursive: true });
           await copyFile(path.join(output, "model.glb"), path.join(dir, "model.glb"));
-          await copyFile(path.join(output, "model.glb"), path.join(versions, "v0001.glb"));
+          const existing = await readFile(path.join(dir, "metadata.json"), "utf8").then(JSON.parse).catch(() => null);
+          const nextVersion = (existing?.version || 0) + 1;
+          const versionName = "v" + String(nextVersion).padStart(4, "0");
+          await copyFile(path.join(output, "model.glb"), path.join(versions, versionName + ".glb"));
           for (const view of ["front", "reverse", "three-quarter"]) {
             await copyFile(path.join(output, view + ".png"), path.join(renders, view + ".png"));
           }
@@ -81,8 +85,8 @@ jobs:
             id: "knife-01",
             name: "Navaja Negra — game prop",
             modelId: "knife-01",
-            version: 1,
-            createdAt: now,
+            version: nextVersion,
+            createdAt: existing?.createdAt || now,
             updatedAt: now,
             asset: "model.glb",
             metadata: {
@@ -104,14 +108,14 @@ jobs:
             }
           };
           await writeFile(path.join(dir, "metadata.json"), JSON.stringify(metadata, null, 2) + "\n");
-          await writeFile(path.join(versions, "v0001.json"), JSON.stringify(metadata, null, 2) + "\n");
+          await writeFile(path.join(versions, versionName + ".json"), JSON.stringify(metadata, null, 2) + "\n");
           const indexPath = path.join(root, "index.json");
           const index = JSON.parse(await readFile(indexPath, "utf8"));
           const entry = {
             id: "knife-01",
             name: "Navaja Negra — game prop",
             modelId: "knife-01",
-            version: 1,
+            version: nextVersion,
             updatedAt: now,
             asset: "./knife-01/model.glb"
           };
