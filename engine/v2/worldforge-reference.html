@@ -2493,7 +2493,7 @@ async function refreshWorldForgeSharedProjects(){
    const previous=target.value;target.replaceChildren();
    for(const project of projects){const option=document.createElement("option");option.value=project.id;option.textContent=project.name+" · v"+project.version;target.append(option);}
    if(!projects.length){const option=document.createElement("option");option.value="";option.textContent="Нет опубликованных проектов";target.append(option);}
-   const preferred=projects.find(project=>project.id==="tec9-r4-authored-independent-v2");
+   const preferred=projects.find(project=>project.id==="knife-01");
    target.value=projects.some(project=>project.id===previous)?previous:(preferred?.id||projects[0]?.id||"");
   }
   label.textContent="Опубликовано проектов: "+projects.length+" · источник: MAIN";
