@@ -10,7 +10,7 @@ These instructions are mandatory for every coding/modeling agent working in this
 5. Select the highest-priority incomplete capability that directly blocks the requested task. Update the roadmap only when evidence changes; never mark a tool complete from a stub, UI label, template, mocked response, or metadata flag. Extend an existing roadmap item when requirements overlap; do not add duplicate tasks.
 6. Use the existing WorldForge command database/command bridge for model operations. Do not manually edit model geometry, GLB buffers, generated model files, or checkpoints as a substitute for a modeler command.
 8. Runtime command-only enforcement is mandatory for every project: external agents may mutate a model only through `run_modeler_command` → `window.worldForgeCommandCenter.execute` → typed validation/handler. Direct workspace mutation methods, raw scene access, primitive/mesh creation, transforms, modifiers, material edits, and checkpoint rewrites must fail with `WORLD_FORGE_COMMAND_ONLY`. If no suitable typed command exists, stop and report the missing capability; never fall back to Babylon.js or a custom generator.
-9. The sole exception is the trusted Playwright QA harness: it may restore a pinned checkpoint and access Babylon.js only after setting the page-init test-fixture flag, and only to build a disposable fixture root. Never enable this exception in production sessions or use it to edit a user asset.
+9. Production checkpoint recovery, project opening and export must use typed `PROJECT.CHECKPOINT.RESTORE`, `PROJECT.OPEN_SHARED` and `PROJECT.SAVE` commands. The trusted Playwright fixture may set the page-init test-fixture flag only to access raw Babylon.js scene data for disposable fixture construction; it must not restore checkpoints directly or write user project files.
 7. For geometry-tool development, use a dedicated disposable fixture model. Never use a user's accepted production asset as a test fixture.
 
 ## Reference-driven asset creation
@@ -22,13 +22,13 @@ These instructions are mandatory for every coding/modeling agent working in this
 
 ## Universal project/model access rules
 - The command bridge, automation runner, save/version pipeline and project selector are project-agnostic. Never hardcode TEC-9 R4, Navaja, or any one model ID as the only editable target.
-- Every existing shared project may be selected by its exact projectId/modelId and edited through the typed command bridge. New projects receive a caller-supplied unique ID.
+- Every existing shared project may be selected by its exact projectId/modelId, opened for editing with `PROJECT.OPEN_SHARED`, and edited through the typed command bridge. `PROJECT.SAVE` exports the selected identity; the runner appends a version to that project's directory. `PROJECT.CHECKPOINT.RESTORE` rejects a checkpoint whose modelId differs from the active project. New projects receive a caller-supplied unique ID.
 - Resolve the selected project's directory, metadata, checkpoint and version history from its ID; never write another project's paths.
 - Preserve existing versions by appending a new version before updating the current asset. Do not silently overwrite another project or reuse an existing ID during the create-new-project workflow.
 - TEC-9-specific reference-copy/audit workflows may remain specialized, but they must not constrain generic modeling commands or generic project automation.
 - Existing approved assets are not globally hard-locked to one model. Protect data through explicit per-project metadata locks only when the user has marked that project immutable; otherwise allow normal command-driven editing with versioned rollback.
 - Keep disposable tool tests isolated from user assets. A test fixture must never be mistaken for a production project.
-- Do not weaken the typed command-only runtime guard, schema validation, topology/geometry audits, checkpoint identity matching, version history, or user approval gates.
+- Do not weaken the typed command-only runtime guard, schema validation, topology/geometry audits, checkpoint identity matching, version history, or user approval gates. Legacy workspace `save_project`, `saveProject`, `openProject`, `deleteProject`, `importGLBBase64`, and direct checkpoint restore are blocked outside the typed command center.
 
 ## Tool implementation rules
 - A tool is implemented only when it has a real geometry/material operation, a typed command with validated arguments, deterministic output, failure handling, regression tests, and an isolated browser fixture where visual/geometry behavior matters.
