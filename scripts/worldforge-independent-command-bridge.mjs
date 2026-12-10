@@ -36,7 +36,7 @@ try {
   page.on("pageerror",error=>pageErrors.push(error.message));
   const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0`;
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:90000});
-  await page.waitForFunction(()=>!!window.worldForgeCommandCenter?.execute && !!window.__WORLDFORGE_WORKSPACE__?.ensureRoot,null,{timeout:150000});
+  await page.waitForFunction(()=>!!window.worldForgeCommandCenter?.execute && !!window.__WORLDFORGE_WORKSPACE__?.execute,null,{timeout:150000});
   const initial = await page.evaluate(()=>{
     const ws=window.__WORLDFORGE_WORKSPACE__;
     if(ws.activeModel?.id) throw new Error("Refusing to run on an already-open model: "+ws.activeModel.id);
@@ -59,34 +59,30 @@ try {
     return {mutates:inspect(value),schema:center.schema,version:center.version};
   },command);
 
-  const projectInit=await page.evaluate(async name=>window.worldForgeCommandCenter.execute({op:"PROJECT.CREATE",modelId:"independent-project",name}),projectName);
+  const projectInit=await page.evaluate(async name=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",args:{command:{op:"PROJECT.CREATE",modelId:"knife-01",name}}}),projectName);
   if(!projectInit||projectInit.ok===false) throw new Error("Typed project initialization failed: "+JSON.stringify(projectInit));
-  const commandResult=await page.evaluate(async value=>window.worldForgeCommandCenter.execute(value),command);
+  const commandResult=await page.evaluate(async value=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",args:{command:value}}),command);
   if(!commandResult||commandResult.ok===false) throw new Error("Modeler rejected command: "+JSON.stringify(commandResult));
   const activeAfterCommand=await page.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.activeModel);
   if(!activeAfterCommand?.id) throw new Error("Typed command did not create or activate an independent project model.");
-  const inspection=await page.evaluate(async()=>window.worldForgeCommandCenter.execute({op:"MODEL.INSPECT"}));
+  const inspection=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",args:{command:{op:"MODEL.INSPECT"}}}));
   if(!inspection||inspection.ok===false) throw new Error("MODEL.INSPECT failed: "+JSON.stringify(inspection));
 
-  const rendered=await page.evaluate(async()=>window.worldForgeCommandCenter.execute({op:"INSPECT.RENDER"}));
+  const rendered=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",args:{command:{op:"INSPECT.RENDER"}}}));
   if(!rendered||rendered.ok===false||typeof rendered.imageDataUrl!=="string"||!rendered.imageDataUrl.startsWith("data:image/png;base64,")) throw new Error("INSPECT.RENDER did not return a PNG.");
   const png=Buffer.from(rendered.imageDataUrl.split(",")[1],"base64");
   if(png.length<100||png.subarray(0,8).toString("hex")!=="89504e470d0a1a0a") throw new Error("Invalid render PNG.");
   await writeFile(path.join(output,"render.png"),png);
   await page.screenshot({path:path.join(output,"viewport.png"),fullPage:true});
 
-  const saved=await page.evaluate(async name=>window.__WORLDFORGE_WORKSPACE__.saveProject(name),projectName);
+  const saved=await page.evaluate(async name=>window.__WORLDFORGE_WORKSPACE__.execute({op:"save_project",args:{name}}),projectName);
   if(!saved?.ok||!saved.id) throw new Error("Modeler-owned project save failed: "+JSON.stringify(saved));
-  const exported=await page.evaluate(async()=>{
-    const ws=window.__WORLDFORGE_WORKSPACE__;
-    const glb=await ws.exportGLBBase64();
-    return {glb,metadata:ws.getRemoteStateMetadata(),inspection:ws.inspect()};
-  });
+  const exported=await page.evaluate(async()=>({glb:await window.__WORLDFORGE_WORKSPACE__.execute({op:"export_glb",args:{}}),inspection:await window.__WORLDFORGE_WORKSPACE__.execute({op:"inspect",args:{}})}));
   if(!exported.glb?.base64||exported.glb.byteLength<1000) throw new Error("Independent project GLB export failed.");
   const glb=Buffer.from(exported.glb.base64,"base64");
   if(glb.subarray(0,4).toString()!=="glTF") throw new Error("Exported file is not a valid GLB.");
   await writeFile(path.join(output,"model.glb"),glb);
-  const report={schema:"solo.worldforge.independent-command-bridge/v1",status:pageErrors.length?"failed":"passed",projectName,localProject:saved,initial,command,audit,projectInit,commandResult,inspection,model:exported.inspection,meshCount:exported.inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:png.length,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true};
+  const report={schema:"solo.worldforge.independent-command-bridge/v1",status:pageErrors.length?"failed":"passed",projectName,projectId:"knife-01",localProject:saved,initial,command,audit,projectInit,commandResult,inspection,model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:png.length,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true};
   if(pageErrors.length) throw new Error("Browser page errors: "+pageErrors.join("; "));
   await writeFile(path.join(output,"result.json"),JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify(report,null,2));
