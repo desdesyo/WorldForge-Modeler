@@ -64,6 +64,8 @@ export const WORLDFORGE_PART_CATALOG=Object.freeze({
 
 export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"project.create",command:"PROJECT.CREATE",label:"Создать независимый проект",category:"workflow",template:{op:"PROJECT.CREATE",modelId:"independent-project",name:"Новый авторский проект"},description:"Создаёт пустой корень независимого проекта через командный центр. Не открывает и не изменяет другие модели."},
+ {id:"project.save",command:"PROJECT.SAVE",label:"Подготовить сохранение проекта",category:"workflow",template:{op:"PROJECT.SAVE"},description:"Экспортирует GLB, checkpoint и metadata активного проекта через типизированный командный центр; runner сохраняет новую версию в MAIN."},
+ {id:"project.checkpoint.restore",command:"PROJECT.CHECKPOINT.RESTORE",label:"Восстановить checkpoint проекта",category:"workflow",template:{op:"PROJECT.CHECKPOINT.RESTORE",checkpoint:{schemaVersion:1,modelId:"project-id"}},description:"Восстанавливает checkpoint только если его projectId совпадает с активным проектом."},
  {id:"authoring.references.list",command:"AUTHORING.REFERENCES.LIST",label:"Список сохранённых референсов",category:"references",template:{op:"AUTHORING.REFERENCES.LIST"},description:"Возвращает ID, имя, тип, размер и доступные сведения об источнике сохранённых изображений, чтобы выбрать точные referenceIds для плана."},
  {id:"authoring.plan.create",command:"AUTHORING.PLAN.CREATE",label:"Создать план моделирования по референсам",category:"workflow",template:{op:"AUTHORING.PLAN.CREATE",planId:"knife-01",objectName:"Охотничий нож",objectType:"hand-authored-prop",referenceIds:["reference-id-1","reference-id-2"],units:"metres",coordinateFrame:{right:"+X",up:"+Y",forward:"+Z"}},description:"Создаёт план на основе двух и более уже сохранённых изображений. В provenance фиксируются SHA-256, источник, лицензия (unknown если не указана), размеры и назначение; фото не подменяются текстовыми описаниями."},
  {id:"authoring.plan.inspect",command:"AUTHORING.PLAN.INSPECT",label:"Проверить план и текущий этап",category:"workflow",template:{op:"AUTHORING.PLAN.INSPECT"},description:"Показывает текущую стадию, сохранённые источники, отпечатки геометрии, аудиты и неизменяемые квитанции этапов."},
@@ -126,6 +128,8 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
 
 export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "PROJECT.CREATE":{status:"implemented",mutates:true,stage:"project-init"},
+ "PROJECT.SAVE":{status:"implemented",mutates:false},
+ "PROJECT.CHECKPOINT.RESTORE":{status:"implemented",mutates:true,stage:"current-only"},
  "AUTHORING.REFERENCES.LIST":{status:"implemented",mutates:false},
  "AUTHORING.PLAN.CREATE":{status:"implemented",mutates:true},
  "AUTHORING.PLAN.INSPECT":{status:"implemented",mutates:false},
@@ -200,6 +204,8 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(!cap)throw new RangeError("Неизвестная команда "+op+". Получи список из commandCenter.help().");
  const fields={
   "PROJECT.CREATE":["modelId","name"],
+  "PROJECT.SAVE":[],
+  "PROJECT.CHECKPOINT.RESTORE":["checkpoint"],
   "AUTHORING.REFERENCES.LIST":[],
   "AUTHORING.PLAN.CREATE":["planId","objectName","objectType","referenceIds","units","coordinateFrame"],
   "AUTHORING.PLAN.INSPECT":[],
@@ -266,6 +272,11 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(unknown.length)throw new TypeError(op+" does not accept field(s): "+unknown.join(", ")+".");
 
  if(cap.status!=="implemented")throw new Error(op+" заблокирована: "+cap.reason);
+ if(op==="PROJECT.CHECKPOINT.RESTORE"){
+  const checkpoint=command.checkpoint;
+  if(!plain(checkpoint)||checkpoint.schemaVersion!==1||typeof checkpoint.modelId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(checkpoint.modelId))throw new TypeError("PROJECT.CHECKPOINT.RESTORE requires a schemaVersion 1 checkpoint with a safe modelId.");
+  if(checkpoint.lowPolyBase64!==undefined&&(typeof checkpoint.lowPolyBase64!=="string"||checkpoint.lowPolyBase64.length>90000000))throw new RangeError("Checkpoint Low Poly payload exceeds the 90 MB safety limit.");
+ }
  if(op==="PROJECT.CREATE"){
   if(typeof command.modelId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(command.modelId))throw new TypeError("PROJECT.CREATE requires a safe modelId (2–80 characters).");
   if(typeof command.name!=="string"||!command.name.trim()||command.name.length>120)throw new TypeError("PROJECT.CREATE requires a name (1–120 characters).");
