@@ -1408,6 +1408,12 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   refreshMfgMethodPanel();
   return {ok:true,command:op,modelId:activeModelId,name:root.name,meshCount:0,createdThrough:'typed-command-center'};
  }
+ if(op==='PROJECT.IMPORT_GLB'){
+  if(!worldForgeWorkspaceInternal?.importGLBBase64)throw new Error('Typed GLB import adapter is unavailable.');
+  const imported=await worldForgeWorkspaceInternal.importGLBBase64(command.base64,command.name,command.metadata||{});
+  if(!imported?.ok||!activeModelRoot||!activeModelId)throw new Error('PROJECT.IMPORT_GLB did not create an active model.');
+  return {ok:true,command:op,modelId:activeModelId,imported};
+ }
  if(op==='PROJECT.OPEN_SHARED'){
   const opened=await openWorldForgeSharedProject(command.projectId,command.version??'latest',true);
   if(!opened?.ok||opened.readOnly!==false)throw new Error('Shared project did not open in editable session.');
@@ -2559,7 +2565,8 @@ async function openWorldForgeSharedProject(projectId=null,versionOverride=null,e
  catch(error){console.warn("[WorldForge] Метаданные недоступны, использую значения по умолчанию:",error);}
  if(editMode){
   const bytes=new Uint8Array(await blob.arrayBuffer());let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
-  await worldForgeWorkspaceInternal.importGLBBase64(btoa(binary),metadata.name||id,metadata.metadata||metadata);
+  const importedCopy=await window.worldForgeCommandCenter.execute({op:'PROJECT.IMPORT_GLB',base64:btoa(binary),name:metadata.name||id,metadata:metadata.metadata||metadata});
+  if(!importedCopy?.ok||importedCopy.modelId!==id)throw new Error('Typed shared-project GLB import failed identity validation.');
   if(id==="tec9-r4-authored-independent-v2"){
    const importedMeshes=activeModelRoot?.getChildMeshes?.(false)||[],materials=[...new Set(importedMeshes.flatMap(mesh=>{const material=mesh.material;return material?(material.subMaterials||[material]).filter(Boolean):[]}))];
    const transparent=materials.filter(material=>(Number.isFinite(material.alpha)?material.alpha:1)<.985||material.transparencyMode===2||material.useAlphaFromAlbedoTexture===true||material.useAlphaFromDiffuseTexture===true||!!material.opacityTexture);
