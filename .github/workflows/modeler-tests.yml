@@ -19,5 +19,7 @@ jobs:
         run: npm run check
       - name: Syntax check isolated command runner
         run: node --check scripts/worldforge-github-runner.mjs
+      - name: Syntax check independent project bridge
+        run: node --check scripts/worldforge-independent-command-bridge.mjs
       - name: Run modeler regression tests
         run: npm test
