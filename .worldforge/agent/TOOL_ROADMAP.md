@@ -10,10 +10,10 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
 
 ## Non-negotiable safety and workflow
 
-- TEC-9 R4 and all accepted reference versions/assets remain untouched. Tests use disposable fixture models only.
+- Universal project access: the bridge and automation must support every shared project/model ID; TEC-9 R4 is not a hardcoded exclusive target. Existing project versions are preserved by versioned saves; explicit per-project immutable flags are honored only when present. Tests use disposable fixtures.
 - Model edits go through WorldForge commands/bridge; no hand-editing generated GLB/model buffers or checkpoint files.
 - Runtime guard is fail-closed across every project: external agents can mutate only through `run_modeler_command` and the typed command bridge. Direct scene access, workspace mutators, raw mesh/primitive creation, transforms, modifiers, material changes and checkpoint rewrites are rejected with `WORLD_FORGE_COMMAND_ONLY`.
-- Exception is restricted to the trusted Playwright QA harness: its explicit page-init flag permits pinned-checkpoint restoration and raw scene access solely to construct a disposable fixture root; never enable this in production.
+- Exception is restricted to the trusted Playwright QA harness: its explicit page-init flag permits raw scene access solely to construct a disposable fixture root. Production checkpoint restoration must be exposed as a typed, validated command; never enable the fixture exception in production.
 - If a required operation has no typed command handler, stop and report the missing capability. Do not bypass the guard with Babylon.js, custom geometry modules, or authored generators.
 - Keep operations deterministic, typed, budgeted, cancellable, and reversible where practical.
 - Preserve component identity, object transforms, materials, UVs, intended holes, sharp edges and disconnected parts unless the command explicitly documents a change.
@@ -37,7 +37,7 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
 | UV inspection | IMPLEMENTED_LIMITED | UV0 array/range/degenerate checks exist; island overlap, seam layout, packing and texel density are incomplete |
 | MFG texture bake | IMPLEMENTED_LIMITED | Base Color + ORM exist; true tangent-space Normal and geometric AO baking are missing |
 | Multi-view / reference workflows | IMPLEMENTED_PARTIAL | Reference workbench, calibrated reference alignment, contour reconstruction and visual-hull/constraint paths exist; no general provenance-aware Blueprint engine or full SfM/MVS worker is present |
-| R4 protection and separate fixture | IMPLEMENTED_BASELINE | Existing policy and isolated geometry fixture; retain and strengthen |
+| Project-scoped protection and separate fixture | PARTIAL | Universal project access is required; preserve versions and explicit per-project immutable flags. Remove hardcoded R4-only runner locks; keep isolated geometry fixtures and typed command-only enforcement |
 | Sculpting brushes | IMPLEMENTED_PARTIAL | worldforge-unified-editing.mjs implements surface brush modes and a terrain height brush with geometry snapshots; typed stroke commands, full stroke lifecycle, symmetry/masks and integrated undo history are not exposed as a complete command tool |
 | Terrain / continuous geometry | IMPLEMENTED_LIMITED | Terrain height-brush and solidify primitives exist; a general editable heightfield/volume authoring system, chunked terrain surfaces and cave/overhang workflow are not present |
 | Natural asset generation | IMPLEMENTED_LIMITED | worldforge-natural-assets.mjs generates individual stones, grass, litter, tubes, patches and trails; a full scatter/distribution editor with editable rules and instancing is not present |
