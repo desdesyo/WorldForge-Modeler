@@ -70,7 +70,7 @@ try {
 
   const geometryAudit=await page.evaluate(async()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"AUDIT.GEOMETRY",target:"all"},args:{command:{op:"AUDIT.GEOMETRY",target:"all"}}}));
   if(!geometryAudit?.ok||geometryAudit.passed!==true) throw new Error("AUDIT.GEOMETRY failed: "+JSON.stringify(geometryAudit));
-  const cameraViews=[{name:"front",alpha:Math.PI/2,beta:0.68},{name:"reverse",alpha:Math.PI/2,beta:Math.PI-0.68},{name:"three-quarter",alpha:Math.PI/4,beta:0.68}];
+  const cameraViews=[{name:"front",alpha:Math.PI/4,beta:0.68},{name:"reverse",alpha:Math.PI/4,beta:Math.PI-0.68},{name:"three-quarter",alpha:Math.PI/3,beta:0.92}];
   const renderEvidence={};
   for(const view of cameraViews){
     await page.evaluate(async camera=>window.__WORLDFORGE_WORKSPACE__.execute({op:"set_camera",args:{fit:true,alpha:camera.alpha,beta:camera.beta}}),view);
