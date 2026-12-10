@@ -20,7 +20,7 @@ on:
         default: ''
         type: string
 permissions:
-  contents: read
+  contents: write
 jobs:
   execute-typed-command:
     runs-on: ubuntu-latest
@@ -51,3 +51,75 @@ jobs:
           path: artifacts/worldforge-independent-bridge/
           if-no-files-found: warn
           retention-days: 30
+      - name: Publish verified project to the shared modeler library
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
+          import path from "node:path";
+          const output = "artifacts/worldforge-independent-bridge";
+          const report = JSON.parse(await readFile(path.join(output, "result.json"), "utf8"));
+          if (report.status !== "passed" || report.projectId !== "knife-01" || report.geometryAudit?.passed !== true || report.protectedR4Touched !== false) {
+            throw new Error("Refusing to publish: independent project acceptance gates failed.");
+          }
+          const root = "engine/v2/generated/worldforge-projects";
+          const dir = path.join(root, "knife-01");
+          const versions = path.join(dir, "versions");
+          const renders = path.join(dir, "renders");
+          await mkdir(versions, { recursive: true });
+          await mkdir(renders, { recursive: true });
+          await copyFile(path.join(output, "model.glb"), path.join(dir, "model.glb"));
+          await copyFile(path.join(output, "model.glb"), path.join(versions, "v0001.glb"));
+          for (const view of ["front", "reverse", "three-quarter"]) {
+            await copyFile(path.join(output, view + ".png"), path.join(renders, view + ".png"));
+          }
+          const now = new Date().toISOString();
+          const metadata = {
+            schema: "solo.worldforge.shared-project/v1",
+            id: "knife-01",
+            name: "Navaja Negra — game prop",
+            modelId: "knife-01",
+            version: 1,
+            createdAt: now,
+            updatedAt: now,
+            asset: "model.glb",
+            metadata: {
+              modelName: "Navaja Negra — game prop",
+              modelId: "knife-01",
+              camera: report.model?.camera || null,
+              sourceMeshName: null,
+              liveModifiers: [],
+              mfgMethod: "non-functional display prop",
+              meshCount: report.meshCount,
+              geometryAudit: report.geometryAudit,
+              renderEvidence: report.renderEvidence,
+              sourceReferences: [
+                "logs/playside.png",
+                "logs/backside.png"
+              ],
+              protectedR4Touched: false,
+              geometryChangedOnlyThroughTypedCommands: true
+            }
+          };
+          await writeFile(path.join(dir, "metadata.json"), JSON.stringify(metadata, null, 2) + "\n");
+          await writeFile(path.join(versions, "v0001.json"), JSON.stringify(metadata, null, 2) + "\n");
+          const indexPath = path.join(root, "index.json");
+          const index = JSON.parse(await readFile(indexPath, "utf8"));
+          const entry = {
+            id: "knife-01",
+            name: "Navaja Negra — game prop",
+            modelId: "knife-01",
+            version: 1,
+            updatedAt: now,
+            asset: "./knife-01/model.glb"
+          };
+          index.projects = [entry, ...(index.projects || []).filter(item => item.id !== "knife-01")];
+          await writeFile(indexPath, JSON.stringify(index, null, 2) + "\n");
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add engine/v2/generated/worldforge-projects/index.json engine/v2/generated/worldforge-projects/knife-01
+          git commit -m "Publish Navaja Negra game prop project"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
