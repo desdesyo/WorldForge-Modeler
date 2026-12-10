@@ -376,7 +376,7 @@ test('persistent project automation follows the selected shared project and rema
  assert.match(database,/"PROJECT\.OPEN_SHARED":\{status:"implemented",mutates:true\}/);
  assert.match(page,/op==='PROJECT\.OPEN_SHARED'/);
  assert.match(page,/worldForgeWorkspaceInternal\.importGLBBase64/);
- assert.doesNotMatch(policy,/\s"save_project",/);
+ assert.match(policy,/export const DIRECT_MUTATORS = new Set\([\s\S]*"save_project"/);
  assert.match(workflow,/workflow_dispatch:/);
  assert.doesNotMatch(workflow,/^  push:/m,'runner must not execute on every repository push');
  assert.doesNotMatch(page,/id=["']worldForgeAutomation(?:Run|Start|Continue)/i,'automation must not add user-facing controls');
