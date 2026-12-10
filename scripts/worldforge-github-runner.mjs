@@ -61,8 +61,9 @@ try {
   if (active.id !== projectId) throw new Error(`Wrong model opened: ${active.id}`);
   if (!await page.evaluate(() => !!window.worldForgeCommandCenter?.execute)) throw new Error("Existing WorldForge command center is unavailable.");
 
+  let checkpoint = null;
   if (existsSync(checkpointFile)) {
-    const checkpoint = JSON.parse(await readFile(checkpointFile, "utf8"));
+    checkpoint = JSON.parse(await readFile(checkpointFile, "utf8"));
     if (existsSync(lowPolyFile)) checkpoint.lowPolyBase64 = (await readFile(lowPolyFile)).toString("base64");
     const restored = await page.evaluate(async data => window.worldForgeCommandCenter.execute({ op: "PROJECT.CHECKPOINT.RESTORE", checkpoint: data }), checkpoint);
     if (!restored?.ok || restored.modelId !== projectId) throw new Error("Typed checkpoint restore did not confirm the selected project.");
