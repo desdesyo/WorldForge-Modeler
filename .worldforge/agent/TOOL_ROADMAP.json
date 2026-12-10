@@ -18,7 +18,7 @@
     "For symmetric assets, use typed GEOMETRY.MIRROR_APPLY; do not duplicate meshes or edit Babylon geometry outside the command handler.",
     "Universal project access: all shared project/model IDs can be selected by ID; automation, checkpoints and versioned saves resolve paths from the selected project, never a TEC-9-only constant.",
     "Never treat a project-specific reference workflow as a global bridge restriction; TEC-9 reference commands remain optional specialized workflows.",
-    "Production checkpoint restoration must use a typed validated command; trusted QA fixture flag is only for disposable fixture construction."
+    "Production project open/save/checkpoint restore use typed PROJECT.OPEN_SHARED, PROJECT.SAVE and PROJECT.CHECKPOINT.RESTORE commands with active project identity checks; the QA fixture flag is conditional and only enables raw scene access for disposable fixture geometry."
   ],
   "priorities": [
     {
