@@ -20,7 +20,7 @@ const DIRECT_MUTATORS = new Set([
   "normalizeTec9OpaqueMaterials", "ensureRoot", "createBlockoutPrimitive", "importGLBBase64",
   "createMeshFromGeometry", "setTransform", "removeMesh", "addModifier",
   "updateModifier", "applyModifierStack", "discardModifierStack",
-  "restoreMfgCheckpoint"
+  "restoreMfgCheckpoint", "save_project", "saveProject", "openProject", "deleteProject"
 ]);
 
 export function worldForgeCommandOnlyError(operation = "direct model mutation") {
