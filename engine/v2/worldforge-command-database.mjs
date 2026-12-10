@@ -291,7 +291,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(op==="PROJECT.CHECKPOINT.RESTORE"){
   const checkpoint=command.checkpoint;
   if(!plain(checkpoint)||checkpoint.schemaVersion!==1||typeof checkpoint.modelId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(checkpoint.modelId))throw new TypeError("PROJECT.CHECKPOINT.RESTORE requires a schemaVersion 1 checkpoint with a safe modelId.");
-  if(checkpoint.lowPolyBase64!==undefined&&(typeof checkpoint.lowPolyBase64!=="string"||checkpoint.lowPolyBase64.length>180000000))throw new RangeError("Checkpoint Low Poly payload exceeds the 180 MB safety limit.");
+  if(checkpoint.lowPolyBase64!==undefined&&(typeof checkpoint.lowPolyBase64!=="string"||checkpoint.lowPolyBase64.length>512000000))throw new RangeError("Checkpoint Low Poly payload exceeds the 512 MB safety limit.");
  }
  if(op==="PROJECT.CREATE"){
   if(typeof command.modelId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(command.modelId))throw new TypeError("PROJECT.CREATE requires a safe modelId (2–80 characters).");
