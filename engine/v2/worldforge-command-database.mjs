@@ -64,6 +64,7 @@ export const WORLDFORGE_PART_CATALOG=Object.freeze({
 
 export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"project.create",command:"PROJECT.CREATE",label:"Создать независимый проект",category:"workflow",template:{op:"PROJECT.CREATE",modelId:"independent-project",name:"Новый авторский проект"},description:"Создаёт пустой корень независимого проекта через командный центр. Не открывает и не изменяет другие модели."},
+ {id:"project.camera-save",command:"PROJECT.CAMERA.SAVE",label:"Зафиксировать текущий ракурс в проекте",category:"workflow",template:{op:"PROJECT.CAMERA.SAVE"},description:"Помечает выбранный ArcRotateCamera ракурс как сохраняемое состояние; runner делает один версионированный save после серии VIEW.SET_CAMERA и INSPECT.RENDER."},
  {id:"project.save",command:"PROJECT.SAVE",label:"Подготовить сохранение проекта",category:"workflow",template:{op:"PROJECT.SAVE"},description:"Экспортирует GLB, checkpoint и metadata активного проекта через типизированный командный центр; runner сохраняет новую версию в MAIN."},
  {id:"project.open-shared",command:"PROJECT.OPEN_SHARED",label:"Открыть общий проект для редактирования",category:"workflow",template:{op:"PROJECT.OPEN_SHARED",projectId:"shared-project-id",version:"latest"},description:"Загружает любую опубликованную запись shared-project registry в редактируемую рабочую сессию через типизированную команду."},
  {id:"project.import-glb",command:"PROJECT.IMPORT_GLB",label:"Импортировать GLB в активную сессию",category:"workflow",template:{op:"PROJECT.IMPORT_GLB",base64:"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",name:"Imported project",metadata:{}},description:"Импортирует GLB в активную рабочую сессию через валидированный типизированный обработчик; поддерживает рабочие копии и изолированные тестовые модели."},
@@ -134,6 +135,7 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
 export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "PROJECT.CREATE":{status:"implemented",mutates:true,stage:"project-init"},
  "PROJECT.SAVE":{status:"implemented",mutates:false},
+ "PROJECT.CAMERA.SAVE":{status:"implemented",mutates:true},
  "PROJECT.OPEN_SHARED":{status:"implemented",mutates:true},
  "PROJECT.IMPORT_GLB":{status:"implemented",mutates:true},
  "PROJECT.CHECKPOINT.RESTORE":{status:"implemented",mutates:true,stage:"current-only"},
@@ -187,7 +189,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "INSPECT.COMPONENT":{status:"implemented",mutates:false},
  "INSPECT.GROUP":{status:"implemented",mutates:false},
  "VIEW.FRAME":{status:"implemented",mutates:false},
- "VIEW.SET_CAMERA":{status:"implemented",mutates:true},
+ "VIEW.SET_CAMERA":{status:"implemented",mutates:false},
  "AUDIT.GEOMETRY":{status:"implemented",mutates:false},
  "BATCH.RUN":{status:"implemented",mutates:true},
  "GEOMETRY.DEFORM":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
@@ -215,6 +217,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  const fields={
   "PROJECT.CREATE":["modelId","name"],
   "PROJECT.SAVE":[],
+  "PROJECT.CAMERA.SAVE":[],
   "PROJECT.OPEN_SHARED":["projectId","version"],
   "PROJECT.IMPORT_GLB":["base64","name","metadata"],
   "PROJECT.CHECKPOINT.RESTORE":["checkpoint"],
