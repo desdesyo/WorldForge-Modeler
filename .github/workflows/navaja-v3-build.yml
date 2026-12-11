@@ -51,7 +51,7 @@ jobs:
           WORLDFORGE_PROJECT_ID: knife-01
           WORLDFORGE_COMMAND_FILE: docs/navaja-v3-command.json
           WORLDFORGE_APPROVE_REFERENCE_STAGE: "true"
-        run: echo "Navaja v3 geometry is already saved in MAIN; this run is a regression-only closeout."
+        run: node scripts/worldforge-github-runner.mjs
 
       - name: Upload Navaja v3 multi-view evidence
         if: always()
