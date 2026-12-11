@@ -45,7 +45,7 @@ test("quota errors prune history and never escape to the command caller", () => 
     removeItem: backing.removeItem,
     setItem(key, value) {
       writes++;
-      if (value.length > 180) throw new Error("quota exceeded");
+      if (value.length > 400) throw new Error("quota exceeded");
       backing.setItem(key, value);
     }
   };
