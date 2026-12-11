@@ -43,3 +43,17 @@ export function validateRemoteCommandEnvelope(envelope,{activeProjectId,capabili
  if(JSON.stringify(envelope.command).length>20000)return {valid:false,reason:"Размер команды превышает лимит 20 КБ."};
  return {valid:true,reason:null};
 }
+
+
+export function createRemoteResultPath(commandId){
+ if(typeof commandId!=="string"||!COMMAND_ID_PATTERN.test(commandId))throw new TypeError("A valid remote command ID is required.");
+ return "logs/command-bridge/results/"+commandId+".json";
+}
+
+export function createRemoteResultEnvelope({commandId,targetProjectId,command,result=null,error=null,status="completed",startedAt,completedAt=new Date().toISOString()}={}){
+ if(typeof commandId!=="string"||!COMMAND_ID_PATTERN.test(commandId))throw new TypeError("A valid remote command ID is required.");
+ if(typeof targetProjectId!=="string"||!PROJECT_ID_PATTERN.test(targetProjectId))throw new TypeError("A valid target project ID is required.");
+ if(!command||typeof command!=="object"||Array.isArray(command)||typeof command.op!=="string")throw new TypeError("A valid executed command is required.");
+ if(!["completed","partial","failed"].includes(status))throw new TypeError("Invalid remote result status.");
+ return {schema:"solo.worldforge.remote-result/v1",commandId,targetProjectId,startedAt:startedAt||completedAt,completedAt,status,command,result,error:error?String(error):null};
+}
