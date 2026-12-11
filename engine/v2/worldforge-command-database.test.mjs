@@ -275,6 +275,16 @@ test("CREATE_MESH is a typed, bounded component authoring command",()=>{
  assert.throws(()=>validateWorldForgeCommand({...valid,extra:true}),/does not accept field/);
 });
 
+test("VIEW.SET_CAMERA validates reproducible camera presets",()=>{
+ const valid={op:"VIEW.SET_CAMERA",alpha:Math.PI/2,beta:.2,radius:3.6,target:{x:.2,y:0,z:0}};
+ assert.equal(validateWorldForgeCommand(valid).ok,true);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[valid.op].mutates,false);
+ assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===valid.op));
+ assert.throws(()=>validateWorldForgeCommand({...valid,beta:0}),/beta/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,radius:0}),/radius/);
+ assert.throws(()=>validateWorldForgeCommand({...valid,target:{x:0,y:Infinity,z:0}}),/finite x\/y\/z/);
+});
+
 test("reference-driven authoring commands validate references and ordered stage gates",()=>{
  const create={op:"AUTHORING.PLAN.CREATE",planId:"knife-01",objectName:"Охотничий нож",objectType:"hand-authored-prop",referenceIds:["ref-front","ref-side"],units:"millimetres",coordinateFrame:{right:"+X",up:"+Y",forward:"+Z"}};
  assert.equal(validateWorldForgeCommand(create).ok,true);
