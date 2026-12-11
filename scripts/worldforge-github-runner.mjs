@@ -657,8 +657,9 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
       ...model.metadata,
       ...(result.renderEvidence ? { renderEvidence: result.renderEvidence } : {}),
       ...(result.geometryAudit ? { geometryAudit: result.geometryAudit, meshCount: result.geometryAudit.reports.length } : {}),
-      ...(result.authoringPlan ? { authoringPlan: result.authoringPlan } : {}),
-      ...(result.referenceProvenance ? { referenceProvenance: result.referenceProvenance, sourceReferences: result.referenceProvenance.map(item => item.sourceUrl).filter(Boolean) } : {}),
+      ...((result.authoringPlan || model.metadata.authoringPlan || metadata.metadata?.authoringPlan) ? { authoringPlan: result.authoringPlan || model.metadata.authoringPlan || metadata.metadata.authoringPlan } : {}),
+      ...((model.metadata.authoringPlanState || metadata.metadata?.authoringPlanState) ? { authoringPlanState: model.metadata.authoringPlanState || metadata.metadata.authoringPlanState } : {}),
+      ...((result.referenceProvenance || model.metadata.referenceProvenance || metadata.metadata?.referenceProvenance) ? { referenceProvenance: result.referenceProvenance || model.metadata.referenceProvenance || metadata.metadata.referenceProvenance, sourceReferences: (result.referenceProvenance || model.metadata.referenceProvenance || metadata.metadata.referenceProvenance).map(item => item.sourceUrl).filter(Boolean) } : {}),
       mfgCheckpoint: { schemaVersion: 1, path: "automation/checkpoint.json", lowPolyAsset: model.checkpoint.lowPolyBase64 ? "automation/low-poly.glb" : null, savedAt: now, currentStage: after.currentStage, completed: after.completed, total: after.total }
     }
   };
