@@ -50,6 +50,11 @@ try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport: { width: 1600, height: 1100 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
+  page.on("dialog", dialog => {
+    const referenceApproval = /Подтверждаешь, что изучил сохранённые референсы/.test(dialog.message());
+    if (referenceApproval && process.env.WORLDFORGE_APPROVE_REFERENCE_STAGE === "true") dialog.accept();
+    else dialog.dismiss();
+  });
   if (process.env.WORLDFORGE_TEST_FIXTURE === "true") await page.addInitScript(() => { window.__WORLDFORGE_TEST_FIXTURE__ = true; });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
