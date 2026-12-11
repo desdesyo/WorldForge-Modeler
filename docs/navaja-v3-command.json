@@ -37,6 +37,10 @@
       "note": "Both original user-supplied side photographs have been imported with source URL and SHA-256 provenance; proportions and colour regions are understood."
     },
     {
+      "op": "GEOMETRY.DELETE",
+      "target": "all"
+    },
+    {
       "op": "GEOMETRY.CREATE_MESH",
       "name": "Navaja v3 · ergonomic contoured grip core",
       "positions": [
