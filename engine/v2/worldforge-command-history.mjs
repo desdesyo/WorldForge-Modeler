@@ -50,6 +50,15 @@ export function compactWorldForgeCommandHistory(history, options = {}) {
   return entries;
 }
 
+export function cleanupInvalidWorldForgeCommandHistory(storage) {
+  if (!storage) return 0;
+  let removed = 0;
+  for (const key of ["worldforge-command-history:null", "worldforge-command-history:undefined"]) {
+    try { storage.removeItem(key); removed++; } catch { /* storage may be unavailable */ }
+  }
+  return removed;
+}
+
 export function readWorldForgeCommandHistory(storage, key) {
   if (!storage || typeof key !== "string" || !key || key.endsWith(":null") || key.endsWith(":undefined")) return [];
   try {
