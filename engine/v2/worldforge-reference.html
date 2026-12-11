@@ -2030,6 +2030,85 @@ window.worldForgeCommandCenter=Object.freeze({
  listParts:()=>worldForgeCommandPartRecords(),
  listGroups:()=>worldForgeCommandManifest().groups
 });
+/* Universal remote command bridge: typed WorldForge commands only; no remote JavaScript. */
+(()=>{
+ const inboxUrl='https://raw.githubusercontent.com/desdesyo/WorldForge-Modeler/main/logs/command-bridge/inbox.json';
+ const resultBase='logs/command-bridge/results/';
+ const lastKey='wf_remote_last_executed_v1';
+ const pendingKey='wf_remote_pending_result_v1';
+ let busy=false,retryAt=0;
+ const status=message=>{const node=$('worldForgeCommandOutput');if(node)node.textContent='REMOTE BRIDGE · '+message;};
+ const encodeUtf8Base64=value=>{
+  const bytes=new TextEncoder().encode(value);let binary='';
+  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(binary);
+ };
+ const saveResult=async payload=>{
+  if(Date.now()<retryAt)return false;
+  const token=await getWorldForgeGithubToken();
+  const id=payload.commandId;
+  if(!/^[A-Za-z0-9_-]{8,80}$/.test(id))throw new Error('Недопустимый commandId результата.');
+  const json=JSON.stringify(payload);
+  const content=encodeUtf8Base64(json);
+  await uploadReportFile({
+   apiUrl:'https://api.github.com/repos/desdesyo/WorldForge-Modeler/contents',
+   headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'},
+   path:resultBase+id+'.json',content,message:'WorldForge command result '+id,branch:'main',retries:3,timeoutMs:20000
+  });
+  localStorage.removeItem(pendingKey);
+  retryAt=0;
+  status('результат опубликован · '+id);
+  return true;
+ };
+ const flushPending=async()=>{
+  let payload=null;try{payload=JSON.parse(localStorage.getItem(pendingKey)||'null')}catch{}
+  if(!payload)return false;
+  try{return await saveResult(payload)}
+  catch(error){retryAt=Date.now()+15000;status('результат ожидает отправки: '+(error?.message||error));return false;}
+ };
+ const poll=async()=>{
+  if(busy)return;busy=true;
+  try{
+   if(await flushPending())return;
+   const response=await fetch(inboxUrl+'?v='+Date.now(),{cache:'no-store',credentials:'omit'});
+   if(!response.ok)throw new Error('очередь недоступна · HTTP '+response.status);
+   const envelope=await response.json();
+   if(envelope?.schema!=='solo.worldforge.remote-command/v1'||envelope?.status!=='pending'||!envelope?.command)return;
+   const id=String(envelope.commandId||'');
+   if(!/^[A-Za-z0-9_-]{8,80}$/.test(id))throw new Error('некорректный ID команды');
+   if(localStorage.getItem(lastKey)===id)return;
+   const command=envelope.command;
+   let payload={schema:'solo.worldforge.remote-result/v1',commandId:id,targetProjectId:envelope.targetProjectId||null,receivedAt:new Date().toISOString(),status:'rejected',command,result:null,error:null};
+   if(envelope.targetProjectId!==activeModelId){
+    payload.error='Активный проект не совпадает с целью команды: '+String(activeModelId)+' вместо '+String(envelope.targetProjectId);
+   }else if(envelope.expiresAt&&Date.now()>Date.parse(envelope.expiresAt)){
+    payload.error='Срок действия команды истёк.';
+   }else if(!command||typeof command!=='object'||Array.isArray(command)||typeof command.op!=='string'||JSON.stringify(command).length>20000){
+    payload.error='Команда не прошла проверку формата или размера.';
+   }else{
+    const approved=window.confirm('WORLD FORGE · УДАЛЁННАЯ КОМАНДА\n\nПроект: '+activeModelId+'\nОперация: '+command.op+'\n\n'+JSON.stringify(command,null,2)+'\n\nРазрешить выполнение через типизированный командный центр?');
+    if(approved){
+     try{payload.result=await window.worldForgeCommandCenter.execute(command);payload.status=payload.result?.ok===false?'partial':'completed';}
+     catch(error){payload.status='failed';payload.error=error?.message||String(error);}
+    }else{payload.status='declined';payload.error='Пользователь отклонил команду в окне модельера.';}
+   }
+   payload.completedAt=new Date().toISOString();
+   let serialized=JSON.stringify(payload);
+   if(serialized.length>450000){
+    payload.result={ok:payload.result?.ok!==false,truncated:true,summary:'Результат слишком велик для очереди; исходная команда выполнена, сохранена краткая квитанция.',modelId:activeModelId};
+    serialized=JSON.stringify(payload);
+   }
+   localStorage.setItem(lastKey,id);
+   localStorage.setItem(pendingKey,serialized);
+   await flushPending();
+  }catch(error){status('ожидание · '+(error?.message||String(error)));}
+  finally{busy=false;}
+ };
+ status('подключение к очереди · проект '+String(activeModelId||'не выбран'));
+ poll();
+ window.setInterval(poll,5000);
+ window.worldForgeRemoteBridge=Object.freeze({status:()=>({active:true,projectId:activeModelId,lastCommand:localStorage.getItem(lastKey)||null}),poll});
+})();
 $('worldForgeCommandCapabilities').textContent='База '+WORLDFORGE_COMMAND_DB_VERSION+' · '+WORLDFORGE_COMMAND_TEMPLATES.length+' шаблонов · реализовано '+Object.values(WORLDFORGE_COMMAND_CAPABILITIES).filter(item=>item.status==='implemented').length+' команд · заблокированные операции не имитируются.';
 $('worldForgeExecuteCommand').addEventListener('click',async()=>{
  const output=$('worldForgeCommandOutput');try{const command=JSON.parse($('worldForgeCommandInput').value);const result=await executeWorldForgeCommand(command);output.textContent=JSON.stringify(result,null,2);if(result.ok===false)output.textContent='ЧАСТИЧНО ВЫПОЛНЕНО\n'+output.textContent;}catch(error){output.textContent='КОМАНДА ОТКЛОНЕНА\n'+(error?.message||String(error));}
