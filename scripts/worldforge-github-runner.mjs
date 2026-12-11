@@ -51,8 +51,9 @@ try {
   const context = await browser.newContext({ viewport: { width: 1600, height: 1100 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   page.on("dialog", dialog => {
-    const referenceApproval = /Подтверждаешь, что изучил сохранённые референсы/.test(dialog.message());
-    if (referenceApproval && process.env.WORLDFORGE_APPROVE_REFERENCE_STAGE === "true") dialog.accept();
+    const authoringApproval = /Подтверждаешь/.test(dialog.message());
+    const fixtureMayApprove = process.env.WORLDFORGE_TEST_FIXTURE === "true" && process.env.WORLDFORGE_APPROVE_REFERENCE_STAGE === "true";
+    if (authoringApproval && fixtureMayApprove) dialog.accept();
     else dialog.dismiss();
   });
   if (process.env.WORLDFORGE_TEST_FIXTURE === "true") await page.addInitScript(() => { window.__WORLDFORGE_TEST_FIXTURE__ = true; });
