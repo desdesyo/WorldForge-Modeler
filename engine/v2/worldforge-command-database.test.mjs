@@ -286,7 +286,7 @@ test("CREATE_MESH is a typed, bounded component authoring command",()=>{
 test("VIEW.SET_CAMERA validates reproducible camera presets",()=>{
  const valid={op:"VIEW.SET_CAMERA",alpha:Math.PI/2,beta:.2,radius:3.6,target:{x:.2,y:0,z:0}};
  assert.equal(validateWorldForgeCommand(valid).ok,true);
- assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[valid.op].mutates,false);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[valid.op].mutates,true);
  assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===valid.op));
  assert.throws(()=>validateWorldForgeCommand({...valid,beta:0}),/beta/);
  assert.throws(()=>validateWorldForgeCommand({...valid,radius:0}),/radius/);

@@ -187,7 +187,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "INSPECT.COMPONENT":{status:"implemented",mutates:false},
  "INSPECT.GROUP":{status:"implemented",mutates:false},
  "VIEW.FRAME":{status:"implemented",mutates:false},
- "VIEW.SET_CAMERA":{status:"implemented",mutates:false},
+ "VIEW.SET_CAMERA":{status:"implemented",mutates:true},
  "AUDIT.GEOMETRY":{status:"implemented",mutates:false},
  "BATCH.RUN":{status:"implemented",mutates:true},
  "GEOMETRY.DEFORM":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},

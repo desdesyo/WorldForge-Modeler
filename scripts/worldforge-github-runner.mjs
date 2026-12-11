@@ -419,7 +419,18 @@ async function runDirectModelerCommand({ page, before, profile, pageErrors, comm
     throw new Error("Command export does not match the selected project; checkpoint was not saved.");
   }
   const after = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
-  const wrappedResult = { completedStage: { action: "COMMAND:" + command.op }, commandResult, ...(Object.keys(renderEvidence).length ? { renderEvidence } : {}) };
+  const childResults = (result?.results || []).map(item => item?.result).filter(Boolean);
+  const geometryAudit = childResults.find(item => item.command === "AUDIT.GEOMETRY" && Array.isArray(item.reports));
+  const planResult = [...childResults].reverse().find(item => item.plan?.id);
+  const referenceResult = childResults.find(item => Array.isArray(item.referenceProvenance));
+  const wrappedResult = {
+    completedStage: { action: "COMMAND:" + command.op },
+    commandResult,
+    ...(Object.keys(renderEvidence).length ? { renderEvidence } : {}),
+    ...(geometryAudit ? { geometryAudit } : {}),
+    ...(planResult?.plan ? { authoringPlan: planResult.plan } : {}),
+    ...(referenceResult?.referenceProvenance ? { referenceProvenance: referenceResult.referenceProvenance } : {})
+  };
   await persistMainCheckpoint({ model, before, after, result: wrappedResult, pageErrors });
   await writeSummary({ status: "command-saved-to-main", before, after, result: wrappedResult, command, pageErrors });
   console.log("Verified modeler command saved as a new checkpoint for selected project on MAIN:", projectId);
@@ -645,6 +656,9 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
       ...(metadata.metadata || {}),
       ...model.metadata,
       ...(result.renderEvidence ? { renderEvidence: result.renderEvidence } : {}),
+      ...(result.geometryAudit ? { geometryAudit: result.geometryAudit, meshCount: result.geometryAudit.reports.length } : {}),
+      ...(result.authoringPlan ? { authoringPlan: result.authoringPlan } : {}),
+      ...(result.referenceProvenance ? { referenceProvenance: result.referenceProvenance, sourceReferences: result.referenceProvenance.map(item => item.sourceUrl).filter(Boolean) } : {}),
       mfgCheckpoint: { schemaVersion: 1, path: "automation/checkpoint.json", lowPolyAsset: model.checkpoint.lowPolyBase64 ? "automation/low-poly.glb" : null, savedAt: now, currentStage: after.currentStage, completed: after.completed, total: after.total }
     }
   };
