@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  cleanupInvalidWorldForgeCommandHistory,
   compactWorldForgeCommandHistory,
   readWorldForgeCommandHistory,
   saveWorldForgeCommandHistory
@@ -64,4 +65,16 @@ test("storage unavailable falls back to bounded memory result", () => {
   const result = saveWorldForgeCommandHistory(storage, "worldforge-command-history:knife-01", [{ command: { op: "MODEL.INSPECT" } }]);
   assert.equal(result.saved, false);
   assert.equal(result.history.length, 1);
+});
+
+test("legacy null and undefined identity keys are cleaned without touching valid projects", () => {
+  const storage = memoryStorage({
+    "worldforge-command-history:null": "[1]",
+    "worldforge-command-history:undefined": "[2]",
+    "worldforge-command-history:knife-01": "[3]"
+  });
+  assert.equal(cleanupInvalidWorldForgeCommandHistory(storage), 2);
+  assert.equal(storage.getItem("worldforge-command-history:null"), null);
+  assert.equal(storage.getItem("worldforge-command-history:undefined"), null);
+  assert.equal(storage.getItem("worldforge-command-history:knife-01"), "[3]");
 });
