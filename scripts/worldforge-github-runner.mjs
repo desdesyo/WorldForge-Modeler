@@ -262,7 +262,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   if (!loopCut.automaticLoop || !loopCut.sourcesPreserved || !loopCut.topology?.isClosedManifold || loopCut.cutEdgeCount<3 || loopCut.triangles<=4) throw new Error("Automatic Loop Cut fixture failed traversal/manifold/source checks: " + JSON.stringify(loopCut));
   const texture = await execute({ op:"MATERIAL.TEXTURE", uv:{x:.5,y:.5}, channel:"albedo", color:"#d09030", radius:18, opacity:.9, softness:.6 });
   if (texture.channel !== "albedo" || !texture.result) throw new Error("Texture paint did not return a paint result.");
-  page.on("dialog", dialog => dialog.accept());
+  // The page-level dialog handler above owns acceptance/dismissal; do not register a second handler.
   const savedReferences = await page.evaluate(async () => {
     const {saveWorldForgeReferences} = await import("/engine/v2/worldforge-reference-store.mjs?v=2-mfg-reference-intake");
     const png = Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1,8,6,0,0,0,31,21,196,137,0,0,0,11,73,68,65,84,120,156,99,96,0,2,0,0,5,0,1,167,90,58,77,0,0,0,0,73,69,78,68,174,66,96,130]);
