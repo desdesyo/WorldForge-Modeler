@@ -1,0 +1,1586 @@
+{
+  "schemaVersion": 1,
+  "modelId": "knife-01",
+  "evidence": {
+    "blockoutSnapshot": null,
+    "highPolySnapshot": null,
+    "referenceSetVerified": false,
+    "referenceCount": 0,
+    "lowPoly": null,
+    "topologyAudit": null,
+    "uvAudit": null,
+    "bake": null,
+    "pbrAudit": null,
+    "visualReview": null
+  },
+  "lowPolyGeometry": null,
+  "snapshots": [],
+  "executionState": {
+    "mfgPipeline": null,
+    "published": null,
+    "mfgFinalPipeline": null,
+    "accepted": null
+  },
+  "savedAt": "2026-12-11T05:05:23.301Z",
+  "stageBefore": "method",
+  "stageAfter": "method",
+  "stageResult": {
+    "completedStage": {
+      "action": "COMMAND:BATCH.RUN"
+    },
+    "commandResult": {
+      "ok": true,
+      "results": [
+        {
+          "index": 0,
+          "result": {
+            "ok": true,
+            "command": "AUTHORING.REFERENCES.IMPORT_URL",
+            "reference": {
+              "id": "navaja-playside",
+              "name": "playside.png",
+              "type": "image/png",
+              "size": 19469,
+              "sourceUrl": "https://raw.githubusercontent.com/desdesyo/CSS-Bot-Community/main/logs/playside.png",
+              "sourceTitle": "Navaja reference · playside",
+              "referenceUse": "Navaja v3 primary reference: front face, grip left and blade right"
+            }
+          }
+        },
+        {
+          "index": 1,
+          "result": {
+            "ok": true,
+            "command": "AUTHORING.REFERENCES.IMPORT_URL",
+            "reference": {
+              "id": "navaja-backside",
+              "name": "backside.png",
+              "type": "image/png",
+              "size": 18641,
+              "sourceUrl": "https://raw.githubusercontent.com/desdesyo/CSS-Bot-Community/main/logs/backside.png",
+              "sourceTitle": "Navaja reference · backside",
+              "referenceUse": "Navaja v3 opposite-side reference: reverse face and matching proportions"
+            }
+          }
+        },
+        {
+          "index": 2,
+          "result": {
+            "ok": true,
+            "command": "AUTHORING.PLAN.CREATE",
+            "modelId": "knife-01",
+            "plan": {
+              "id": "navaja-v3-reference-rebuild",
+              "objectName": "Navaja Negra · v3",
+              "objectType": "non-functional game display prop",
+              "status": "in-progress",
+              "currentStage": "references",
+              "currentStageLabel": "Референсы и происхождение",
+              "completedStages": [],
+              "remainingStages": [
+                "references",
+                "blockout",
+                "primary-forms",
+                "details",
+                "technical-review",
+                "visual-review"
+              ],
+              "referenceCount": 2,
+              "receipts": [],
+              "version": "1.0.0"
+            },
+            "referenceProvenance": [
+              {
+                "id": "navaja-playside",
+                "name": "playside.png",
+                "mimeType": "image/png",
+                "size": 19469,
+                "sha256": "daa61edf667947a1d55f945dd84d93b4479e3722a060f3a4f08148186e9d2bee",
+                "sourceUrl": "https://raw.githubusercontent.com/desdesyo/CSS-Bot-Community/main/logs/playside.png",
+                "sourceTitle": "Navaja reference · playside",
+                "referenceUse": "Navaja v3 primary reference: front face, grip left and blade right",
+                "license": "unspecified",
+                "provenance": "url-import"
+              },
+              {
+                "id": "navaja-backside",
+                "name": "backside.png",
+                "mimeType": "image/png",
+                "size": 18641,
+                "sha256": "c93c995b267e91bd5fa54b39e543ed7e042cd5adfc44479a895e7036cf07e7e0",
+                "sourceUrl": "https://raw.githubusercontent.com/desdesyo/CSS-Bot-Community/main/logs/backside.png",
+                "sourceTitle": "Navaja reference · backside",
+                "referenceUse": "Navaja v3 opposite-side reference: reverse face and matching proportions",
+                "license": "unspecified",
+                "provenance": "url-import"
+              }
+            ]
+          }
+        },
+        {
+          "index": 3,
+          "result": {
+            "ok": true,
+            "command": "AUTHORING.STAGE.COMPLETE",
+            "modelId": "knife-01",
+            "receipt": {
+              "id": "navaja-v3-reference-rebuild:01",
+              "stage": "references",
+              "note": "Both original user-supplied side photographs have been imported with source URL and SHA-256 provenance; proportions and colour regions are understood.",
+              "confirmedAt": "2026-12-11T05:05:21.779Z",
+              "geometry": null,
+              "audit": null,
+              "approved": true
+            },
+            "plan": {
+              "id": "navaja-v3-reference-rebuild",
+              "objectName": "Navaja Negra · v3",
+              "objectType": "non-functional game display prop",
+              "status": "in-progress",
+              "currentStage": "blockout",
+              "currentStageLabel": "Blockout и пропорции",
+              "completedStages": [
+                "references"
+              ],
+              "remainingStages": [
+                "blockout",
+                "primary-forms",
+                "details",
+                "technical-review",
+                "visual-review"
+              ],
+              "referenceCount": 2,
+              "receipts": [
+                {
+                  "id": "navaja-v3-reference-rebuild:01",
+                  "stage": "references",
+                  "note": "Both original user-supplied side photographs have been imported with source URL and SHA-256 provenance; proportions and colour regions are understood.",
+                  "confirmedAt": "2026-12-11T05:05:21.779Z",
+                  "geometry": null,
+                  "audit": null,
+                  "approved": true
+                }
+              ],
+              "version": "1.0.0"
+            }
+          }
+        },
+        {
+          "index": 4,
+          "result": {
+            "ok": true,
+            "command": "GEOMETRY.DELETE",
+            "modelId": "knife-01",
+            "removedCount": 16,
+            "removedNames": [
+              "Navaja v2 · sculpted black grip",
+              "Navaja v2 · broad rounded display blade",
+              "Navaja v2 · front sculpted brushed-steel scale",
+              "Navaja v2 · reverse sculpted brushed-steel scale",
+              "Navaja v2 · grip upper textured insert",
+              "Navaja v2 · blade ruby transition",
+              "Navaja v2 · blade amber iridescent field",
+              "Navaja v2 · blade cobalt tip field",
+              "Navaja v2 · warm pivot collar",
+              "Navaja v2 · front decorative fastener",
+              "Navaja v2 · reverse decorative fastener",
+              "Navaja v2 · front decorative fastener",
+              "Navaja v2 · reverse decorative fastener",
+              "Navaja v2 · front decorative fastener",
+              "Navaja v2 · reverse decorative fastener",
+              "Navaja v2 · pivot medallion"
+            ],
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 5,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · ergonomic contoured grip core",
+            "meshId": 62,
+            "vertices": 110,
+            "triangles": 216,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 6,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · forged iridescent blade with bevel cross-section",
+            "meshId": 65,
+            "vertices": 100,
+            "triangles": 188,
+            "uv0": true,
+            "vertexColors": true,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 7,
+          "result": {
+            "ok": true,
+            "command": "AUTHORING.STAGE.COMPLETE",
+            "modelId": "knife-01",
+            "receipt": {
+              "id": "navaja-v3-reference-rebuild:02",
+              "stage": "blockout",
+              "note": "Handle and blade blockout rebuilt from both supplied reference photos with corrected overall proportions and sculpted volume.",
+              "confirmedAt": "2026-12-11T05:05:21.790Z",
+              "geometry": {
+                "hash": "517969ed9478f13a",
+                "meshCount": 2,
+                "vertices": 210,
+                "triangles": 404
+              },
+              "audit": null,
+              "approved": false
+            },
+            "plan": {
+              "id": "navaja-v3-reference-rebuild",
+              "objectName": "Navaja Negra · v3",
+              "objectType": "non-functional game display prop",
+              "status": "in-progress",
+              "currentStage": "primary-forms",
+              "currentStageLabel": "Основные формы",
+              "completedStages": [
+                "references",
+                "blockout"
+              ],
+              "remainingStages": [
+                "primary-forms",
+                "details",
+                "technical-review",
+                "visual-review"
+              ],
+              "referenceCount": 2,
+              "receipts": [
+                {
+                  "id": "navaja-v3-reference-rebuild:01",
+                  "stage": "references",
+                  "note": "Both original user-supplied side photographs have been imported with source URL and SHA-256 provenance; proportions and colour regions are understood.",
+                  "confirmedAt": "2026-12-11T05:05:21.779Z",
+                  "geometry": null,
+                  "audit": null,
+                  "approved": true
+                },
+                {
+                  "id": "navaja-v3-reference-rebuild:02",
+                  "stage": "blockout",
+                  "note": "Handle and blade blockout rebuilt from both supplied reference photos with corrected overall proportions and sculpted volume.",
+                  "confirmedAt": "2026-12-11T05:05:21.790Z",
+                  "geometry": {
+                    "hash": "517969ed9478f13a",
+                    "meshCount": 2,
+                    "vertices": 210,
+                    "triangles": 404
+                  },
+                  "audit": null,
+                  "approved": false
+                }
+              ],
+              "version": "1.0.0"
+            }
+          }
+        },
+        {
+          "index": 8,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · black grip scale playside",
+            "meshId": 68,
+            "vertices": 72,
+            "triangles": 140,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 9,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · sculpted satin steel handle inlay playside",
+            "meshId": 71,
+            "vertices": 72,
+            "triangles": 140,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 10,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · inlay highlight rail A",
+            "meshId": 74,
+            "vertices": 58,
+            "triangles": 112,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 11,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · grip microtexture A",
+            "meshId": 77,
+            "vertices": 175,
+            "triangles": 140,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 12,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · black grip scale backside",
+            "meshId": 80,
+            "vertices": 72,
+            "triangles": 140,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 13,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · sculpted satin steel handle inlay backside",
+            "meshId": 83,
+            "vertices": 72,
+            "triangles": 140,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 14,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · inlay highlight rail B",
+            "meshId": 86,
+            "vertices": 58,
+            "triangles": 112,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 15,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · grip microtexture B",
+            "meshId": 89,
+            "vertices": 175,
+            "triangles": 140,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 16,
+          "result": {
+            "ok": true,
+            "command": "AUTHORING.STAGE.COMPLETE",
+            "modelId": "knife-01",
+            "receipt": {
+              "id": "navaja-v3-reference-rebuild:03",
+              "stage": "primary-forms",
+              "note": "Primary forms added: paired sculpted grip scales, curved satin-steel inlays, blade bevel profile and layered surfaces.",
+              "confirmedAt": "2026-12-11T05:05:21.804Z",
+              "geometry": {
+                "hash": "3f8fe7a13ce6bdaf",
+                "meshCount": 10,
+                "vertices": 964,
+                "triangles": 1468
+              },
+              "audit": null,
+              "approved": false
+            },
+            "plan": {
+              "id": "navaja-v3-reference-rebuild",
+              "objectName": "Navaja Negra · v3",
+              "objectType": "non-functional game display prop",
+              "status": "in-progress",
+              "currentStage": "details",
+              "currentStageLabel": "Детали и материалы",
+              "completedStages": [
+                "references",
+                "blockout",
+                "primary-forms"
+              ],
+              "remainingStages": [
+                "details",
+                "technical-review",
+                "visual-review"
+              ],
+              "referenceCount": 2,
+              "receipts": [
+                {
+                  "id": "navaja-v3-reference-rebuild:01",
+                  "stage": "references",
+                  "note": "Both original user-supplied side photographs have been imported with source URL and SHA-256 provenance; proportions and colour regions are understood.",
+                  "confirmedAt": "2026-12-11T05:05:21.779Z",
+                  "geometry": null,
+                  "audit": null,
+                  "approved": true
+                },
+                {
+                  "id": "navaja-v3-reference-rebuild:02",
+                  "stage": "blockout",
+                  "note": "Handle and blade blockout rebuilt from both supplied reference photos with corrected overall proportions and sculpted volume.",
+                  "confirmedAt": "2026-12-11T05:05:21.790Z",
+                  "geometry": {
+                    "hash": "517969ed9478f13a",
+                    "meshCount": 2,
+                    "vertices": 210,
+                    "triangles": 404
+                  },
+                  "audit": null,
+                  "approved": false
+                },
+                {
+                  "id": "navaja-v3-reference-rebuild:03",
+                  "stage": "primary-forms",
+                  "note": "Primary forms added: paired sculpted grip scales, curved satin-steel inlays, blade bevel profile and layered surfaces.",
+                  "confirmedAt": "2026-12-11T05:05:21.804Z",
+                  "geometry": {
+                    "hash": "3f8fe7a13ce6bdaf",
+                    "meshCount": 10,
+                    "vertices": 964,
+                    "triangles": 1468
+                  },
+                  "audit": null,
+                  "approved": false
+                }
+              ],
+              "version": "1.0.0"
+            }
+          }
+        },
+        {
+          "index": 17,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · cutting-edge bevel highlight front",
+            "meshId": 92,
+            "vertices": 58,
+            "triangles": 112,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 18,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · spine bevel highlight front",
+            "meshId": 95,
+            "vertices": 50,
+            "triangles": 96,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 19,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · cutting-edge bevel highlight reverse",
+            "meshId": 98,
+            "vertices": 58,
+            "triangles": 112,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 20,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · spine bevel highlight reverse",
+            "meshId": 101,
+            "vertices": 50,
+            "triangles": 96,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 21,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · pivot collar",
+            "meshId": 104,
+            "vertices": 50,
+            "triangles": 96,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 22,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · pivot bearing ring",
+            "meshId": 107,
+            "vertices": 50,
+            "triangles": 96,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 23,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · pivot screw head",
+            "meshId": 110,
+            "vertices": 34,
+            "triangles": 64,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 24,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · pivot screw slot front",
+            "meshId": 113,
+            "vertices": 8,
+            "triangles": 12,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 25,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · pivot screw slot reverse",
+            "meshId": 116,
+            "vertices": 8,
+            "triangles": 12,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 26,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · handle fastener A1",
+            "meshId": 119,
+            "vertices": 26,
+            "triangles": 48,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 27,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · handle fastener A2",
+            "meshId": 122,
+            "vertices": 26,
+            "triangles": 48,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 28,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · handle fastener A3",
+            "meshId": 125,
+            "vertices": 26,
+            "triangles": 48,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 29,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · thumb stud front",
+            "meshId": 128,
+            "vertices": 34,
+            "triangles": 64,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 30,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · handle fastener B1",
+            "meshId": 131,
+            "vertices": 26,
+            "triangles": 48,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 31,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · handle fastener B2",
+            "meshId": 134,
+            "vertices": 26,
+            "triangles": 48,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 32,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · handle fastener B3",
+            "meshId": 137,
+            "vertices": 26,
+            "triangles": 48,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 33,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · thumb stud reverse",
+            "meshId": 140,
+            "vertices": 34,
+            "triangles": 64,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 34,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "command": "GEOMETRY.CREATE_MESH",
+            "name": "Navaja v3 · pivot screw center",
+            "meshId": 143,
+            "vertices": 26,
+            "triangles": 48,
+            "uv0": true,
+            "vertexColors": false,
+            "parent": "Navaja Negra — game prop",
+            "createdThrough": "typed-command-center"
+          }
+        },
+        {
+          "index": 35,
+          "result": {
+            "ok": true,
+            "command": "AUTHORING.STAGE.COMPLETE",
+            "modelId": "knife-01",
+            "receipt": {
+              "id": "navaja-v3-reference-rebuild:04",
+              "stage": "details",
+              "note": "Fine details completed: mirrored pivot hardware, handle fasteners, thumb studs, grip stipple, blade edge and spine accents.",
+              "confirmedAt": "2026-12-11T05:05:21.826Z",
+              "geometry": {
+                "hash": "edcbbffa012c4570",
+                "meshCount": 28,
+                "vertices": 1580,
+                "triangles": 2628
+              },
+              "audit": null,
+              "approved": false
+            },
+            "plan": {
+              "id": "navaja-v3-reference-rebuild",
+              "objectName": "Navaja Negra · v3",
+              "objectType": "non-functional game display prop",
+              "status": "in-progress",
+              "currentStage": "technical-review",
+              "currentStageLabel": "Техническая проверка",
+              "completedStages": [
+                "references",
+                "blockout",
+                "primary-forms",
+                "details"
+              ],
+              "remainingStages": [
+                "technical-review",
+                "visual-review"
+              ],
+              "referenceCount": 2,
+              "receipts": [
+                {
+                  "id": "navaja-v3-reference-rebuild:01",
+                  "stage": "references",
+                  "note": "Both original user-supplied side photographs have been imported with source URL and SHA-256 provenance; proportions and colour regions are understood.",
+                  "confirmedAt": "2026-12-11T05:05:21.779Z",
+                  "geometry": null,
+                  "audit": null,
+                  "approved": true
+                },
+                {
+                  "id": "navaja-v3-reference-rebuild:02",
+                  "stage": "blockout",
+                  "note": "Handle and blade blockout rebuilt from both supplied reference photos with corrected overall proportions and sculpted volume.",
+                  "confirmedAt": "2026-12-11T05:05:21.790Z",
+                  "geometry": {
+                    "hash": "517969ed9478f13a",
+                    "meshCount": 2,
+                    "vertices": 210,
+                    "triangles": 404
+                  },
+                  "audit": null,
+                  "approved": false
+                },
+                {
+                  "id": "navaja-v3-reference-rebuild:03",
+                  "stage": "primary-forms",
+                  "note": "Primary forms added: paired sculpted grip scales, curved satin-steel inlays, blade bevel profile and layered surfaces.",
+                  "confirmedAt": "2026-12-11T05:05:21.804Z",
+                  "geometry": {
+                    "hash": "3f8fe7a13ce6bdaf",
+                    "meshCount": 10,
+                    "vertices": 964,
+                    "triangles": 1468
+                  },
+                  "audit": null,
+                  "approved": false
+                },
+                {
+                  "id": "navaja-v3-reference-rebuild:04",
+                  "stage": "details",
+                  "note": "Fine details completed: mirrored pivot hardware, handle fasteners, thumb studs, grip stipple, blade edge and spine accents.",
+                  "confirmedAt": "2026-12-11T05:05:21.826Z",
+                  "geometry": {
+                    "hash": "edcbbffa012c4570",
+                    "meshCount": 28,
+                    "vertices": 1580,
+                    "triangles": 2628
+                  },
+                  "audit": null,
+                  "approved": false
+                }
+              ],
+              "version": "1.0.0"
+            }
+          }
+        },
+        {
+          "index": 36,
+          "result": {
+            "ok": true,
+            "command": "AUTHORING.STAGE.COMPLETE",
+            "modelId": "knife-01",
+            "receipt": {
+              "id": "navaja-v3-reference-rebuild:05",
+              "stage": "technical-review",
+              "note": "Typed mesh audit requested for every authored component; finite coordinates and triangle indices must pass before export.",
+              "confirmedAt": "2026-12-11T05:05:21.827Z",
+              "geometry": null,
+              "audit": {
+                "passed": true,
+                "meshCount": 28,
+                "checkedTriangles": 2628,
+                "reports": [
+                  {
+                    "mesh": "Navaja v3 · ergonomic contoured grip core",
+                    "vertices": 110,
+                    "triangles": 216,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · forged iridescent blade with bevel cross-section",
+                    "vertices": 100,
+                    "triangles": 188,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · black grip scale playside",
+                    "vertices": 72,
+                    "triangles": 140,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · sculpted satin steel handle inlay playside",
+                    "vertices": 72,
+                    "triangles": 140,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · inlay highlight rail A",
+                    "vertices": 58,
+                    "triangles": 112,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · grip microtexture A",
+                    "vertices": 175,
+                    "triangles": 140,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · black grip scale backside",
+                    "vertices": 72,
+                    "triangles": 140,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · sculpted satin steel handle inlay backside",
+                    "vertices": 72,
+                    "triangles": 140,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · inlay highlight rail B",
+                    "vertices": 58,
+                    "triangles": 112,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · grip microtexture B",
+                    "vertices": 175,
+                    "triangles": 140,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · cutting-edge bevel highlight front",
+                    "vertices": 58,
+                    "triangles": 112,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · spine bevel highlight front",
+                    "vertices": 50,
+                    "triangles": 96,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · cutting-edge bevel highlight reverse",
+                    "vertices": 58,
+                    "triangles": 112,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · spine bevel highlight reverse",
+                    "vertices": 50,
+                    "triangles": 96,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · pivot collar",
+                    "vertices": 50,
+                    "triangles": 96,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · pivot bearing ring",
+                    "vertices": 50,
+                    "triangles": 96,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · pivot screw head",
+                    "vertices": 34,
+                    "triangles": 64,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · pivot screw slot front",
+                    "vertices": 8,
+                    "triangles": 12,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · pivot screw slot reverse",
+                    "vertices": 8,
+                    "triangles": 12,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · handle fastener A1",
+                    "vertices": 26,
+                    "triangles": 48,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · handle fastener A2",
+                    "vertices": 26,
+                    "triangles": 48,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · handle fastener A3",
+                    "vertices": 26,
+                    "triangles": 48,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · thumb stud front",
+                    "vertices": 34,
+                    "triangles": 64,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · handle fastener B1",
+                    "vertices": 26,
+                    "triangles": 48,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · handle fastener B2",
+                    "vertices": 26,
+                    "triangles": 48,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · handle fastener B3",
+                    "vertices": 26,
+                    "triangles": 48,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · thumb stud reverse",
+                    "vertices": 34,
+                    "triangles": 64,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  },
+                  {
+                    "mesh": "Navaja v3 · pivot screw center",
+                    "vertices": 26,
+                    "triangles": 48,
+                    "finitePositions": true,
+                    "validIndices": true,
+                    "passed": true
+                  }
+                ]
+              },
+              "approved": false
+            },
+            "plan": {
+              "id": "navaja-v3-reference-rebuild",
+              "objectName": "Navaja Negra · v3",
+              "objectType": "non-functional game display prop",
+              "status": "in-progress",
+              "currentStage": "visual-review",
+              "currentStageLabel": "Визуальная приёмка",
+              "completedStages": [
+                "references",
+                "blockout",
+                "primary-forms",
+                "details",
+                "technical-review"
+              ],
+              "remainingStages": [
+                "visual-review"
+              ],
+              "referenceCount": 2,
+              "receipts": [
+                {
+                  "id": "navaja-v3-reference-rebuild:01",
+                  "stage": "references",
+                  "note": "Both original user-supplied side photographs have been imported with source URL and SHA-256 provenance; proportions and colour regions are understood.",
+                  "confirmedAt": "2026-12-11T05:05:21.779Z",
+                  "geometry": null,
+                  "audit": null,
+                  "approved": true
+                },
+                {
+                  "id": "navaja-v3-reference-rebuild:02",
+                  "stage": "blockout",
+                  "note": "Handle and blade blockout rebuilt from both supplied reference photos with corrected overall proportions and sculpted volume.",
+                  "confirmedAt": "2026-12-11T05:05:21.790Z",
+                  "geometry": {
+                    "hash": "517969ed9478f13a",
+                    "meshCount": 2,
+                    "vertices": 210,
+                    "triangles": 404
+                  },
+                  "audit": null,
+                  "approved": false
+                },
+                {
+                  "id": "navaja-v3-reference-rebuild:03",
+                  "stage": "primary-forms",
+                  "note": "Primary forms added: paired sculpted grip scales, curved satin-steel inlays, blade bevel profile and layered surfaces.",
+                  "confirmedAt": "2026-12-11T05:05:21.804Z",
+                  "geometry": {
+                    "hash": "3f8fe7a13ce6bdaf",
+                    "meshCount": 10,
+                    "vertices": 964,
+                    "triangles": 1468
+                  },
+                  "audit": null,
+                  "approved": false
+                },
+                {
+                  "id": "navaja-v3-reference-rebuild:04",
+                  "stage": "details",
+                  "note": "Fine details completed: mirrored pivot hardware, handle fasteners, thumb studs, grip stipple, blade edge and spine accents.",
+                  "confirmedAt": "2026-12-11T05:05:21.826Z",
+                  "geometry": {
+                    "hash": "edcbbffa012c4570",
+                    "meshCount": 28,
+                    "vertices": 1580,
+                    "triangles": 2628
+                  },
+                  "audit": null,
+                  "approved": false
+                },
+                {
+                  "id": "navaja-v3-reference-rebuild:05",
+                  "stage": "technical-review",
+                  "note": "Typed mesh audit requested for every authored component; finite coordinates and triangle indices must pass before export.",
+                  "confirmedAt": "2026-12-11T05:05:21.827Z",
+                  "geometry": null,
+                  "audit": {
+                    "passed": true,
+                    "meshCount": 28,
+                    "checkedTriangles": 2628,
+                    "reports": [
+                      {
+                        "mesh": "Navaja v3 · ergonomic contoured grip core",
+                        "vertices": 110,
+                        "triangles": 216,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · forged iridescent blade with bevel cross-section",
+                        "vertices": 100,
+                        "triangles": 188,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · black grip scale playside",
+                        "vertices": 72,
+                        "triangles": 140,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · sculpted satin steel handle inlay playside",
+                        "vertices": 72,
+                        "triangles": 140,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · inlay highlight rail A",
+                        "vertices": 58,
+                        "triangles": 112,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · grip microtexture A",
+                        "vertices": 175,
+                        "triangles": 140,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · black grip scale backside",
+                        "vertices": 72,
+                        "triangles": 140,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · sculpted satin steel handle inlay backside",
+                        "vertices": 72,
+                        "triangles": 140,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · inlay highlight rail B",
+                        "vertices": 58,
+                        "triangles": 112,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · grip microtexture B",
+                        "vertices": 175,
+                        "triangles": 140,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · cutting-edge bevel highlight front",
+                        "vertices": 58,
+                        "triangles": 112,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · spine bevel highlight front",
+                        "vertices": 50,
+                        "triangles": 96,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · cutting-edge bevel highlight reverse",
+                        "vertices": 58,
+                        "triangles": 112,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · spine bevel highlight reverse",
+                        "vertices": 50,
+                        "triangles": 96,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · pivot collar",
+                        "vertices": 50,
+                        "triangles": 96,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · pivot bearing ring",
+                        "vertices": 50,
+                        "triangles": 96,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · pivot screw head",
+                        "vertices": 34,
+                        "triangles": 64,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · pivot screw slot front",
+                        "vertices": 8,
+                        "triangles": 12,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · pivot screw slot reverse",
+                        "vertices": 8,
+                        "triangles": 12,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · handle fastener A1",
+                        "vertices": 26,
+                        "triangles": 48,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · handle fastener A2",
+                        "vertices": 26,
+                        "triangles": 48,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · handle fastener A3",
+                        "vertices": 26,
+                        "triangles": 48,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · thumb stud front",
+                        "vertices": 34,
+                        "triangles": 64,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · handle fastener B1",
+                        "vertices": 26,
+                        "triangles": 48,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · handle fastener B2",
+                        "vertices": 26,
+                        "triangles": 48,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · handle fastener B3",
+                        "vertices": 26,
+                        "triangles": 48,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · thumb stud reverse",
+                        "vertices": 34,
+                        "triangles": 64,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      },
+                      {
+                        "mesh": "Navaja v3 · pivot screw center",
+                        "vertices": 26,
+                        "triangles": 48,
+                        "finitePositions": true,
+                        "validIndices": true,
+                        "passed": true
+                      }
+                    ]
+                  },
+                  "approved": false
+                }
+              ],
+              "version": "1.0.0"
+            }
+          }
+        },
+        {
+          "index": 37,
+          "result": {
+            "ok": true,
+            "command": "VIEW.SET_CAMERA",
+            "camera": {
+              "alpha": 1.0300971648161126,
+              "beta": 0.9303882293145916,
+              "radius": 3.8010206636973636,
+              "target": {
+                "x": 0.17,
+                "y": 0,
+                "z": 0
+              }
+            }
+          }
+        },
+        {
+          "index": 38,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "format": "image/png",
+            "width": 360,
+            "height": 360,
+            "camera": {
+              "name": "camera",
+              "type": "ArcRotateCamera",
+              "position": {
+                "x": 1.7388397800896696,
+                "y": 2.2711962243034782,
+                "z": 2.6130762600758843
+              }
+            },
+            "meshCount": 28,
+            "renderedAt": "2026-12-11T05:05:22.242Z"
+          }
+        },
+        {
+          "index": 39,
+          "result": {
+            "ok": true,
+            "command": "VIEW.SET_CAMERA",
+            "camera": {
+              "alpha": 1.5707963267948966,
+              "beta": 2.941592653589793,
+              "radius": 3.7,
+              "target": {
+                "x": 0.17,
+                "y": 0,
+                "z": 0
+              }
+            }
+          }
+        },
+        {
+          "index": 40,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "format": "image/png",
+            "width": 360,
+            "height": 360,
+            "camera": {
+              "name": "camera",
+              "type": "ArcRotateCamera",
+              "position": {
+                "x": 0.17000000000000007,
+                "y": -3.626246338012594,
+                "z": 0.7350765239417276
+              }
+            },
+            "meshCount": 28,
+            "renderedAt": "2026-12-11T05:05:22.535Z"
+          }
+        },
+        {
+          "index": 41,
+          "result": {
+            "ok": true,
+            "command": "VIEW.SET_CAMERA",
+            "camera": {
+              "alpha": 1.05,
+              "beta": 0.82,
+              "radius": 3.7,
+              "target": {
+                "x": 0.17,
+                "y": 0,
+                "z": 0
+              }
+            }
+          }
+        },
+        {
+          "index": 42,
+          "result": {
+            "ok": true,
+            "modelId": "knife-01",
+            "format": "image/png",
+            "width": 360,
+            "height": 360,
+            "camera": {
+              "name": "camera",
+              "type": "ArcRotateCamera",
+              "position": {
+                "x": 1.5160488876378475,
+                "y": 2.5242184669641703,
+                "z": 2.346587633804876
+              }
+            },
+            "meshCount": 28,
+            "renderedAt": "2026-12-11T05:05:22.819Z"
+          }
+        }
+      ]
+    },
+    "renderEvidence": {
+      "front": {
+        "bytes": 20394,
+        "width": 360,
+        "height": 360,
+        "modelId": "knife-01",
+        "path": "renders/front.png"
+      },
+      "reverse": {
+        "bytes": 17532,
+        "width": 360,
+        "height": 360,
+        "modelId": "knife-01",
+        "path": "renders/reverse.png"
+      },
+      "three-quarter": {
+        "bytes": 21995,
+        "width": 360,
+        "height": 360,
+        "modelId": "knife-01",
+        "path": "renders/three-quarter.png"
+      }
+    }
+  }
+}
