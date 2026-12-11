@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createInspectionEnvelope,encodeUtf8Base64,createInspectionReportPath,validateRemoteCommandEnvelope} from "./worldforge-inspection-bridge.mjs";
+
+test("inspection envelope preserves full report and selected project identity",()=>{
+ const report={meshes:[{name:"рукоять"}],passed:true};
+ assert.deepEqual(createInspectionEnvelope({projectId:"shared:knife-01",report,checkedAt:"2026-12-11T00:00:00.000Z"}),{schema:"solo.worldforge.model-inspection/v1",projectId:"shared:knife-01",modelId:"shared:knife-01",command:"MODEL.INSPECT",checkedAt:"2026-12-11T00:00:00.000Z",report});
+});
+
+test("UTF-8 report encoding survives Cyrillic text",()=>{
+ const value='{"название":"Наваха","деталей":32}';
+ const decoded=atob(encodeUtf8Base64(value));
+ const bytes=Uint8Array.from(decoded,c=>c.charCodeAt(0));
+ assert.equal(new TextDecoder().decode(bytes),value);
+});
+
+test("report path is safe and project-scoped",()=>{
+ assert.equal(createInspectionReportPath("shared:knife-01","20261211T120000000Z"),"logs/model-reports/shared-knife-01-20261211T120000000Z.json");
+ assert.throws(()=>createInspectionReportPath("../main","20261211T120000000Z"));
+});
+
+test("remote bridge rejects wrong model, expired and unimplemented commands",()=>{
+ const base={schema:"solo.worldforge.remote-command/v1",status:"pending",commandId:"command_12345",targetProjectId:"shared:knife-01",command:{op:"MODEL.INSPECT"}};
+ const capabilities={"MODEL.INSPECT":{status:"implemented",mutates:false}};
+ assert.equal(validateRemoteCommandEnvelope(base,{activeProjectId:"shared:knife-01",capabilities}).valid,true);
+ assert.equal(validateRemoteCommandEnvelope(base,{activeProjectId:"other",capabilities}).valid,false);
+ assert.equal(validateRemoteCommandEnvelope({...base,expiresAt:"2020-01-01T00:00:00Z"},{activeProjectId:"shared:knife-01",capabilities}).valid,false);
+ assert.equal(validateRemoteCommandEnvelope({...base,command:{op:"DELETE.ALL"}},{activeProjectId:"shared:knife-01",capabilities}).valid,false);
+});
