@@ -19,13 +19,14 @@ test("report path is safe and project-scoped",()=>{
  assert.throws(()=>createInspectionReportPath("../main","20261211T120000000Z"));
 });
 
-test("remote bridge rejects wrong model, expired and unimplemented commands",()=>{
+test("remote bridge is independent of the currently selected model",()=>{
  const base={schema:"solo.worldforge.remote-command/v1",status:"pending",commandId:"command_12345",targetProjectId:"shared:knife-01",command:{op:"MODEL.INSPECT"}};
  const capabilities={"MODEL.INSPECT":{status:"implemented",mutates:false}};
- assert.equal(validateRemoteCommandEnvelope(base,{activeProjectId:"shared:knife-01",capabilities}).valid,true);
- assert.equal(validateRemoteCommandEnvelope(base,{activeProjectId:"other",capabilities}).valid,false);
- assert.equal(validateRemoteCommandEnvelope({...base,expiresAt:"2020-01-01T00:00:00Z"},{activeProjectId:"shared:knife-01",capabilities}).valid,false);
- assert.equal(validateRemoteCommandEnvelope({...base,command:{op:"DELETE.ALL"}},{activeProjectId:"shared:knife-01",capabilities}).valid,false);
+ assert.equal(validateRemoteCommandEnvelope(base,{capabilities}).valid,true);
+ assert.equal(validateRemoteCommandEnvelope(base,{activeProjectId:"some-other-open-model",capabilities}).valid,true);
+ assert.equal(validateRemoteCommandEnvelope({...base,targetProjectId:""},{capabilities}).valid,false);
+ assert.equal(validateRemoteCommandEnvelope({...base,expiresAt:"2020-01-01T00:00:00Z"},{capabilities}).valid,false);
+ assert.equal(validateRemoteCommandEnvelope({...base,command:{op:"DELETE.ALL"}},{capabilities}).valid,false);
 });
 
 
