@@ -151,6 +151,7 @@ import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
 import {mirrorWorldForgeGeometry} from "./worldforge-mirror-geometry.mjs?v=1";
 import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=33-mirror-apply";
+import {readWorldForgeCommandHistory,saveWorldForgeCommandHistory} from "./worldforge-command-history.mjs?v=1";
 
 const $=id=>document.getElementById(id),trace=$('trace'),ctx=trace.getContext('2d'),status=$('status'),B=window.BABYLON;
 let worldForgeLearningStorePromise=null,worldForgeFeedbackCache=[];
@@ -2028,13 +2029,23 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
  }
  throw new Error('Нет обработчика для '+op);
 }
+const worldForgeCommandHistoryMemory=new Map();
+function recordWorldForgeCommandHistory(command,result,startedAt){
+ const modelId=typeof activeModelId==='string'&&activeModelId.trim()?activeModelId.trim():null;
+ const memoryKey=modelId||'__unassigned__';
+ const storageKey=modelId?'worldforge-command-history:'+modelId:null;
+ const existing=storageKey?readWorldForgeCommandHistory(localStorage,storageKey):(worldForgeCommandHistoryMemory.get(memoryKey)||[]);
+ const next=[...existing,{at:startedAt,command,result}];
+ const saved=saveWorldForgeCommandHistory(localStorage,storageKey,next);
+ worldForgeCommandHistoryMemory.set(memoryKey,saved.history);
+}
 window.worldForgeCommandCenter=Object.freeze({
  schema:WORLDFORGE_COMMAND_SCHEMA,version:WORLDFORGE_COMMAND_DB_VERSION,
  help:()=>({templates:WORLDFORGE_COMMAND_TEMPLATES,capabilities:WORLDFORGE_COMMAND_CAPABILITIES}),
  template:id=>getWorldForgeCommandTemplate(id),
  catalog:modelId=>WORLDFORGE_PART_CATALOG[String(modelId||activeModelId||'').toLowerCase().includes('tec9')?'tec9':String(modelId||'').toLowerCase()]||null,
- execute:async command=>{const startedAt=new Date().toISOString();try{const result=await executeWorldForgeCommand(command);const key='worldforge-command-history:'+activeModelId;let history=[];try{history=JSON.parse(localStorage.getItem(key)||'[]')}catch{}history.push({at:startedAt,command,result:{ok:result?.ok!==false,summary:result?.command||result?.target||command.op,error:result?.error||null}});localStorage.setItem(key,JSON.stringify(history.slice(-200)));return result;}catch(error){const key='worldforge-command-history:'+activeModelId;let history=[];try{history=JSON.parse(localStorage.getItem(key)||'[]')}catch{}history.push({at:startedAt,command,result:{ok:false,error:error.message}});localStorage.setItem(key,JSON.stringify(history.slice(-200)));throw error;}},
- history:()=>{const key='worldforge-command-history:'+activeModelId;try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}},
+ execute:async command=>{const startedAt=new Date().toISOString();try{const result=await executeWorldForgeCommand(command);recordWorldForgeCommandHistory(command,{ok:result?.ok!==false,summary:result?.command||result?.target||command.op,error:result?.error||null},startedAt);return result;}catch(error){recordWorldForgeCommandHistory(command,{ok:false,error:error?.message||String(error)},startedAt);throw error;}},
+ history:()=>{const modelId=typeof activeModelId==='string'&&activeModelId.trim()?activeModelId.trim():null;const key=modelId?'worldforge-command-history:'+modelId:null;return key?readWorldForgeCommandHistory(localStorage,key):(worldForgeCommandHistoryMemory.get('__unassigned__')||[])},
  listParts:()=>worldForgeCommandPartRecords(),
  listGroups:()=>worldForgeCommandManifest().groups
 });
@@ -2920,7 +2931,7 @@ async importGLBBase64(base64,name="WorldForge restored project",metadata={}){
  if(Array.isArray(metadata.mfgReferenceUrls))root.metadata={...(root.metadata||{}),worldForge:{...(root.metadata?.worldForge||{}),mfgReferenceUrls:metadata.mfgReferenceUrls}};
  if(metadata.mfgEvidence&&typeof metadata.mfgEvidence==="object"){activeMfgEvidence={modelId:activeModelId,...metadata.mfgEvidence,referenceSetVerified:metadata.mfgEvidence.referenceSetVerified===true,referenceCount:Number(metadata.mfgEvidence.referenceCount)||0,referenceVerifications:metadata.mfgEvidence.referenceVerifications||{},referenceSilhouetteChecks:metadata.mfgEvidence.referenceSilhouetteChecks||{}};window.__WORLDFORGE_MFG_EVIDENCE__=activeMfgEvidence;root.metadata={...(root.metadata||{}),worldForge:{...(root.metadata?.worldForge||{}),mfgEvidence:metadata.mfgEvidence}};}
  if(metadata.commandManifest?.schema===WORLDFORGE_COMMAND_SCHEMA){const manifest=createWorldForgeCommandManifest(activeModelId,metadata.commandManifest);worldForgeCommandManifests.set(activeModelId,manifest);try{localStorage.setItem(worldForgeCommandStorageKey(activeModelId),JSON.stringify(manifest));}catch{}}
- if(Array.isArray(metadata.commandHistory)){try{localStorage.setItem('worldforge-command-history:'+activeModelId,JSON.stringify(metadata.commandHistory.slice(-200)));}catch{}}
+ if(Array.isArray(metadata.commandHistory)){const historyKey=typeof activeModelId==='string'&&activeModelId.trim()?'worldforge-command-history:'+activeModelId.trim():null;const saved=saveWorldForgeCommandHistory(localStorage,historyKey,metadata.commandHistory);worldForgeCommandHistoryMemory.set(activeModelId||'__unassigned__',saved.history);}
  repairWorldForgeMaterials(root.getChildMeshes(false));
  if(Array.isArray(metadata.semanticModel?.components)){for(const component of metadata.semanticModel.components){const mesh=root.getChildMeshes(false).find(item=>item.name===component.meshName);if(mesh){mesh.metadata={...(mesh.metadata||{}),worldForgeSemantic:{id:component.id,label:component.label,aliases:component.aliases||[],role:component.role||"unclassified",axisRoles:component.axisRoles||null,surfaces:component.surfaces||["left","right","top","bottom","front","back"],dimensions:component.dimensions||null,labels:component.labels||[]}};for(const label of component.labels||[]){const labelMesh=root.getChildMeshes(false).find(item=>item.name==="WF_LABEL:"+component.id+":"+label.side);if(labelMesh)labelMesh.metadata={...(labelMesh.metadata||{}),worldForgeSemanticLabel:label};}}}}
  if(Array.isArray(metadata.spatialJoints))root.metadata={...(root.metadata||{}),worldForgeJoints:metadata.spatialJoints};if(metadata.spatialFrame)root.metadata={...(root.metadata||{}),worldForgeSpatialFrame:metadata.spatialFrame};if(Array.isArray(metadata.semanticHistory))root.metadata={...(root.metadata||{}),worldForgeSemanticHistory:metadata.semanticHistory,worldForgeSemanticRevision:metadata.semanticModel?.revision||1};
