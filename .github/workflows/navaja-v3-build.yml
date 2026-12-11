@@ -33,6 +33,11 @@ jobs:
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
 
+      - name: Sync authoring branch with latest MAIN before saving the model
+        run: |
+          git fetch origin main
+          git merge --no-edit origin/main
+
       - name: Run Modeler regression tests
         run: npm test
 
