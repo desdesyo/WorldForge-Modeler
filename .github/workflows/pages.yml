@@ -2,6 +2,8 @@ name: Publish WorldForge Modeler
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'logs/command-bridge/**'
   workflow_dispatch:
 permissions:
   contents: read
