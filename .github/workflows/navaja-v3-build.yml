@@ -1,0 +1,58 @@
+name: Navaja v3 Reference Build
+
+on:
+  push:
+    branches:
+      - feature/navaja-v3-rebuild
+
+permissions:
+  contents: write
+
+concurrency:
+  group: navaja-v3-reference-build
+  cancel-in-progress: false
+
+jobs:
+  build-reference-driven-knife:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout reference-driven build branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install browser automation
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run Modeler regression tests
+        run: npm test
+
+      - name: Execute Navaja v3 through typed Modeler commands and save a new MAIN version
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          WORLDFORGE_PROJECT_ID: knife-01
+          WORLDFORGE_COMMAND_FILE: docs/navaja-v3-command.json
+          WORLDFORGE_APPROVE_REFERENCE_STAGE: "true"
+        run: node scripts/worldforge-github-runner.mjs
+
+      - name: Upload Navaja v3 multi-view evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: navaja-v3-reference-evidence-${{ github.run_id }}
+          path: |
+            artifacts/worldforge-command/
+            artifacts/worldforge-project/knife-01/
+          if-no-files-found: ignore
+          retention-days: 14
