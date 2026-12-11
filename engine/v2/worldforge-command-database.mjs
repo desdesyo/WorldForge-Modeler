@@ -121,6 +121,7 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"batch.run",command:"BATCH.RUN",label:"Групповая последовательность",category:"batch",template:{op:"BATCH.RUN",commands:[{op:"PART.SELECT",target:"receiver"},{op:"INSPECT.COMPONENT",target:"receiver"}]},description:"Выполнить заранее валидированный список команд по порядку; остановиться на первой ошибке."},
  {id:"material.texture",command:"MATERIAL.TEXTURE",label:"Нанести текстуру по UV",category:"materials",template:{op:"MATERIAL.TEXTURE",uv:{x:0.5,y:0.5},channel:"albedo",color:"#ffffff",radius:12,opacity:0.85,softness:0.7},description:"Нанести мазок на активный материал по UV-координатам: albedo, AO, roughness, metallic или маска слоя."},
  {id:"inspect.render",command:"INSPECT.RENDER",label:"Снять контрольный кадр",category:"inspection",template:{op:"INSPECT.RENDER"},description:"Получить PNG контрольного кадра текущего viewport с размерами и данными активной камеры."},
+ {id:"geometry.delete",command:"GEOMETRY.DELETE",label:"Удалить выбранные меши активного проекта",category:"geometry",template:{op:"GEOMETRY.DELETE",target:"all"},description:"Удаляет только меши активного model root через типизированную команду; применяется при полной замене геометрии с сохранением предыдущей версии проекта."},
  {id:"geometry.create-mesh",command:"GEOMETRY.CREATE_MESH",label:"Создать авторский компонент из проверенной геометрии",category:"geometry",template:{op:"GEOMETRY.CREATE_MESH",name:"Authored component",positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],material:{color:"#777777",roughness:0.65,metallic:0.2}},description:"Создаёт отдельный компонент только по явной проверенной геометрии, переданной в типизированной команде; лимиты вершин/треугольников и атрибутов проверяются до изменения сцены."},
  {id:"geometry.boolean",command:"GEOMETRY.BOOLEAN",label:"Булева операция над мешами",category:"geometry",template:{op:"GEOMETRY.BOOLEAN",target:"mesh_A",tool:"mesh_B",operation:"subtract"},description:"BSP CSG: union, subtract или intersect. Создаёт отдельный результат, исходники сохраняет."},
  {id:"geometry.remesh",command:"GEOMETRY.REMESH",label:"Равномерная перестройка сетки",category:"geometry",template:{op:"GEOMETRY.REMESH",target:"mesh_A",targetEdgeLength:0.08,iterations:3,smoothing:0.12},description:"Перестраивает триангуляцию через согласованное разбиение общих рёбер и опциональное сглаживание, сохраняя исходный меш."},
@@ -190,6 +191,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "AUDIT.GEOMETRY":{status:"implemented",mutates:false},
  "BATCH.RUN":{status:"implemented",mutates:true},
  "GEOMETRY.DEFORM":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
+ "GEOMETRY.DELETE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.CREATE_MESH":{status:"implemented",mutates:true,stage:["blockout","primary-forms","details"]},
  "GEOMETRY.BOOLEAN":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.REMESH":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
@@ -263,6 +265,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "GEOMETRY.STACK.DISCARD":[],
   "GEOMETRY.STACK.REFRESH":[],
   "GEOMETRY.DEFORM":["target","space","deformMode","region","vector","pivot","falloff"],
+  "GEOMETRY.DELETE":["target"],
   "GEOMETRY.CREATE_MESH":["name","positions","indices","uvs","colors","material","position","rotationDeg","groupId","maxVertices","maxTriangles"],
   "GEOMETRY.BOOLEAN":["target","tool","operation","maxTriangles"],
   "GEOMETRY.REMESH":["target","targetEdgeLength","iterations","smoothing","maxTriangles"],
@@ -394,6 +397,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(command.maxTriangles!==undefined&&(!Number.isInteger(command.maxTriangles)||command.maxTriangles<1||command.maxTriangles>80000))throw new RangeError("MIRROR_APPLY maxTriangles must be 1..80000.");
   if(command.name!==undefined&&(typeof command.name!=="string"||!command.name.trim()||command.name.length>120))throw new TypeError("MIRROR_APPLY name must be 1..120 characters.");
  }
+ if(op==="GEOMETRY.DELETE"&&!(typeof command.target==="string"&&command.target.trim()))throw new TypeError("GEOMETRY.DELETE requires a target mesh name or all.");
  if(op==="GEOMETRY.CREATE_MESH"){
   if(typeof command.name!=="string"||!command.name.trim()||command.name.length>120)throw new TypeError("CREATE_MESH requires a non-empty name up to 120 characters.");
   if(!Array.isArray(command.positions)||command.positions.length<9||command.positions.length%3||!command.positions.every(Number.isFinite))throw new TypeError("CREATE_MESH positions must be a finite xyz array with at least three vertices.");
