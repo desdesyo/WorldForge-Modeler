@@ -10874,6 +10874,48 @@
       "op": "AUTHORING.STAGE.COMPLETE",
       "stage": "technical-review",
       "note": "Typed mesh audit requested for every authored component; finite coordinates and triangle indices must pass before export."
+    },
+    {
+      "op": "VIEW.SET_CAMERA",
+      "alpha": 1.5707963267948966,
+      "beta": 0.2,
+      "radius": 3.7,
+      "target": {
+        "x": 0.17,
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "op": "INSPECT.RENDER"
+    },
+    {
+      "op": "VIEW.SET_CAMERA",
+      "alpha": 1.5707963267948966,
+      "beta": 2.941592653589793,
+      "radius": 3.7,
+      "target": {
+        "x": 0.17,
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "op": "INSPECT.RENDER"
+    },
+    {
+      "op": "VIEW.SET_CAMERA",
+      "alpha": 1.05,
+      "beta": 0.82,
+      "radius": 3.7,
+      "target": {
+        "x": 0.17,
+        "y": 0,
+        "z": 0
+      }
+    },
+    {
+      "op": "INSPECT.RENDER"
     }
   ]
 }
