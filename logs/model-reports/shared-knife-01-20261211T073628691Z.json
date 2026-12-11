@@ -1,0 +1,2102 @@
+{
+  "schema": "solo.worldforge.model-inspection/v1",
+  "projectId": "shared:knife-01",
+  "modelId": "shared:knife-01",
+  "command": "MODEL.INSPECT",
+  "checkedAt": "2026-12-11T07:36:28.690Z",
+  "report": {
+    "ok": true,
+    "modelId": "shared:knife-01",
+    "commandSchema": "solo.worldforge.command/v1",
+    "commandDbVersion": "3.1.0",
+    "coordinateFrame": {
+      "right": "+X",
+      "up": "+Y",
+      "forward": "+Z",
+      "units": "metres"
+    },
+    "parts": [
+      {
+        "id": null,
+        "label": "Navaja v3 · ergonomic contoured grip core",
+        "meshName": "Navaja v3 · ergonomic contoured grip core",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 127,
+        "vertices": 110,
+        "triangles": 216,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · forged iridescent blade with bevel cross-section",
+        "meshName": "Navaja v3 · forged iridescent blade with bevel cross-section",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 130,
+        "vertices": 100,
+        "triangles": 188,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · black grip scale playside",
+        "meshName": "Navaja v3 · black grip scale playside",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 133,
+        "vertices": 72,
+        "triangles": 140,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · sculpted satin steel handle inlay playside",
+        "meshName": "Navaja v3 · sculpted satin steel handle inlay playside",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 136,
+        "vertices": 72,
+        "triangles": 140,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · inlay highlight rail A",
+        "meshName": "Navaja v3 · inlay highlight rail A",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 139,
+        "vertices": 58,
+        "triangles": 112,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · grip microtexture A",
+        "meshName": "Navaja v3 · grip microtexture A",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 142,
+        "vertices": 175,
+        "triangles": 140,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · black grip scale backside",
+        "meshName": "Navaja v3 · black grip scale backside",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 145,
+        "vertices": 72,
+        "triangles": 140,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · sculpted satin steel handle inlay backside",
+        "meshName": "Navaja v3 · sculpted satin steel handle inlay backside",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 148,
+        "vertices": 72,
+        "triangles": 140,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · inlay highlight rail B",
+        "meshName": "Navaja v3 · inlay highlight rail B",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 151,
+        "vertices": 58,
+        "triangles": 112,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · grip microtexture B",
+        "meshName": "Navaja v3 · grip microtexture B",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 154,
+        "vertices": 175,
+        "triangles": 140,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · cutting-edge bevel highlight front",
+        "meshName": "Navaja v3 · cutting-edge bevel highlight front",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 157,
+        "vertices": 58,
+        "triangles": 112,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · spine bevel highlight front",
+        "meshName": "Navaja v3 · spine bevel highlight front",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 160,
+        "vertices": 50,
+        "triangles": 96,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · cutting-edge bevel highlight reverse",
+        "meshName": "Navaja v3 · cutting-edge bevel highlight reverse",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 163,
+        "vertices": 58,
+        "triangles": 112,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · spine bevel highlight reverse",
+        "meshName": "Navaja v3 · spine bevel highlight reverse",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 166,
+        "vertices": 50,
+        "triangles": 96,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · pivot collar",
+        "meshName": "Navaja v3 · pivot collar",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 169,
+        "vertices": 50,
+        "triangles": 96,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · pivot bearing ring",
+        "meshName": "Navaja v3 · pivot bearing ring",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 172,
+        "vertices": 50,
+        "triangles": 96,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · pivot screw head",
+        "meshName": "Navaja v3 · pivot screw head",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 175,
+        "vertices": 34,
+        "triangles": 64,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · pivot screw slot front",
+        "meshName": "Navaja v3 · pivot screw slot front",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 178,
+        "vertices": 8,
+        "triangles": 12,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · pivot screw slot reverse",
+        "meshName": "Navaja v3 · pivot screw slot reverse",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 181,
+        "vertices": 8,
+        "triangles": 12,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · handle fastener A1",
+        "meshName": "Navaja v3 · handle fastener A1",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 184,
+        "vertices": 26,
+        "triangles": 48,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · handle fastener A2",
+        "meshName": "Navaja v3 · handle fastener A2",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 187,
+        "vertices": 26,
+        "triangles": 48,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · handle fastener A3",
+        "meshName": "Navaja v3 · handle fastener A3",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 190,
+        "vertices": 26,
+        "triangles": 48,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · thumb stud front",
+        "meshName": "Navaja v3 · thumb stud front",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 193,
+        "vertices": 34,
+        "triangles": 64,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · handle fastener B1",
+        "meshName": "Navaja v3 · handle fastener B1",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 196,
+        "vertices": 26,
+        "triangles": 48,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · handle fastener B2",
+        "meshName": "Navaja v3 · handle fastener B2",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 199,
+        "vertices": 26,
+        "triangles": 48,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · handle fastener B3",
+        "meshName": "Navaja v3 · handle fastener B3",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 202,
+        "vertices": 26,
+        "triangles": 48,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · thumb stud reverse",
+        "meshName": "Navaja v3 · thumb stud reverse",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 205,
+        "vertices": 34,
+        "triangles": 64,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · pivot screw center",
+        "meshName": "Navaja v3 · pivot screw center",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 208,
+        "vertices": 26,
+        "triangles": 48,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · satin-steel rear bolster",
+        "meshName": "Navaja v3 · satin-steel rear bolster",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 211,
+        "vertices": 34,
+        "triangles": 64,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · lanyard eyelet",
+        "meshName": "Navaja v3 · lanyard eyelet",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 214,
+        "vertices": 160,
+        "triangles": 320,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v3 · six satin-steel grip-hole bezels",
+        "meshName": "Navaja v3 · six satin-steel grip-hole bezels",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 217,
+        "vertices": 432,
+        "triangles": 864,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v4 · scalloped satin-steel side plate playside",
+        "meshName": "Navaja v4 · scalloped satin-steel side plate playside",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 220,
+        "vertices": 38,
+        "triangles": 72,
+        "visible": true
+      },
+      {
+        "id": null,
+        "label": "Navaja v4 · scalloped satin-steel side plate reverse",
+        "meshName": "Navaja v4 · scalloped satin-steel side plate reverse",
+        "aliases": [],
+        "group": null,
+        "uniqueId": 223,
+        "vertices": 38,
+        "triangles": 72,
+        "visible": true
+      }
+    ],
+    "meshes": [
+      {
+        "name": "Navaja v3 · ergonomic contoured grip core",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -0.07000000029802322,
+            "y": -0.0860000029206276,
+            "z": -0.1340000033378601
+          },
+          "max": {
+            "x": 1.2599999904632568,
+            "y": 0.0860000029206276,
+            "z": 0.1379999965429306
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.2599999904632568,
+            "y": -0.0860000029206276,
+            "z": -0.1340000033378601
+          },
+          "max": {
+            "x": 0.07000000029802322,
+            "y": 0.0860000029206276,
+            "z": 0.1379999965429306
+          }
+        },
+        "dimensions": {
+          "x": 1.32999999076128,
+          "y": 0.1720000058412552,
+          "z": 0.2719999998807907
+        },
+        "vertices": 110,
+        "triangles": 216,
+        "material": "Navaja v3 · ergonomic contoured grip core · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · forged iridescent blade with bevel cross-section",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -1.600000023841858,
+            "y": -0.041999999433755875,
+            "z": -0.18700000643730164
+          },
+          "max": {
+            "x": 0.07999999821186066,
+            "y": 0.041999999433755875,
+            "z": 0.22300000488758087
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.07999999821186066,
+            "y": -0.041999999433755875,
+            "z": -0.18700000643730164
+          },
+          "max": {
+            "x": 1.600000023841858,
+            "y": 0.041999999433755875,
+            "z": 0.22300000488758087
+          }
+        },
+        "dimensions": {
+          "x": 1.6800000220537186,
+          "y": 0.08399999886751175,
+          "z": 0.4100000113248825
+        },
+        "vertices": 100,
+        "triangles": 188,
+        "material": "Navaja v3 · forged iridescent blade with bevel cross-section · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · black grip scale playside",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0.079,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.07999999821186066,
+            "y": -0.004000000189989805,
+            "z": -0.05765071138739586
+          },
+          "max": {
+            "x": 1.1699999570846558,
+            "y": 0.004000000189989805,
+            "z": 0.06182468309998512
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.1699999570846558,
+            "y": 0.07500000344589353,
+            "z": -0.05765071138739586
+          },
+          "max": {
+            "x": -0.07999999821186066,
+            "y": 0.08300000382587314,
+            "z": 0.06182468309998512
+          }
+        },
+        "dimensions": {
+          "x": 1.089999958872795,
+          "y": 0.00800000037997961,
+          "z": 0.11947539448738098
+        },
+        "vertices": 72,
+        "triangles": 140,
+        "material": "Navaja v3 · black grip scale playside · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · sculpted satin steel handle inlay playside",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0.079,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.11999999731779099,
+            "y": -0.003000000026077032,
+            "z": -0.017173299565911293
+          },
+          "max": {
+            "x": 1.1200000047683716,
+            "y": 0.003000000026077032,
+            "z": 0.051542822271585464
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.1200000047683716,
+            "y": 0.0760000036098063,
+            "z": -0.017173299565911293
+          },
+          "max": {
+            "x": -0.11999999731779099,
+            "y": 0.08200000366196036,
+            "z": 0.051542822271585464
+          }
+        },
+        "dimensions": {
+          "x": 1.0000000074505806,
+          "y": 0.006000000052154064,
+          "z": 0.06871612183749676
+        },
+        "vertices": 72,
+        "triangles": 140,
+        "material": "Navaja v3 · sculpted satin steel handle inlay playside · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · inlay highlight rail A",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0.088,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.11999999731779099,
+            "y": -0.0017999999690800905,
+            "z": 0.005160000175237656
+          },
+          "max": {
+            "x": 1.1200000047683716,
+            "y": 0.0017999999690800905,
+            "z": 0.03590000048279762
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.1200000047683716,
+            "y": 0.08619999955408275,
+            "z": 0.005160000175237656
+          },
+          "max": {
+            "x": -0.11999999731779099,
+            "y": 0.08979999949224293,
+            "z": 0.03590000048279762
+          }
+        },
+        "dimensions": {
+          "x": 1.0000000074505806,
+          "y": 0.003599999938160181,
+          "z": 0.030740000307559967
+        },
+        "vertices": 58,
+        "triangles": 112,
+        "material": "Navaja v3 · inlay highlight rail A · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · grip microtexture A",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.27399998903274536,
+            "y": 0.07800000160932541,
+            "z": -0.057999998331069946
+          },
+          "max": {
+            "x": 1.1260000467300415,
+            "y": 0.08299999684095383,
+            "z": 0.057999998331069946
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.1260000467300415,
+            "y": 0.07800000160932541,
+            "z": -0.057999998331069946
+          },
+          "max": {
+            "x": -0.27399998903274536,
+            "y": 0.08299999684095383,
+            "z": 0.057999998331069946
+          }
+        },
+        "dimensions": {
+          "x": 0.8520000576972961,
+          "y": 0.004999995231628418,
+          "z": 0.11599999666213989
+        },
+        "vertices": 175,
+        "triangles": 140,
+        "material": "Navaja v3 · grip microtexture A · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · black grip scale backside",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": -0.079,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.07999999821186066,
+            "y": -0.004000000189989805,
+            "z": -0.05765071138739586
+          },
+          "max": {
+            "x": 1.1699999570846558,
+            "y": 0.004000000189989805,
+            "z": 0.06182468309998512
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.1699999570846558,
+            "y": -0.08300000382587314,
+            "z": -0.05765071138739586
+          },
+          "max": {
+            "x": -0.07999999821186066,
+            "y": -0.07500000344589353,
+            "z": 0.06182468309998512
+          }
+        },
+        "dimensions": {
+          "x": 1.089999958872795,
+          "y": 0.00800000037997961,
+          "z": 0.11947539448738098
+        },
+        "vertices": 72,
+        "triangles": 140,
+        "material": "Navaja v3 · black grip scale backside · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · sculpted satin steel handle inlay backside",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": -0.079,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.11999999731779099,
+            "y": -0.003000000026077032,
+            "z": -0.017173299565911293
+          },
+          "max": {
+            "x": 1.1200000047683716,
+            "y": 0.003000000026077032,
+            "z": 0.051542822271585464
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.1200000047683716,
+            "y": -0.08200000366196036,
+            "z": -0.017173299565911293
+          },
+          "max": {
+            "x": -0.11999999731779099,
+            "y": -0.0760000036098063,
+            "z": 0.051542822271585464
+          }
+        },
+        "dimensions": {
+          "x": 1.0000000074505806,
+          "y": 0.006000000052154064,
+          "z": 0.06871612183749676
+        },
+        "vertices": 72,
+        "triangles": 140,
+        "material": "Navaja v3 · sculpted satin steel handle inlay backside · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · inlay highlight rail B",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": -0.088,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.11999999731779099,
+            "y": -0.0017999999690800905,
+            "z": 0.005160000175237656
+          },
+          "max": {
+            "x": 1.1200000047683716,
+            "y": 0.0017999999690800905,
+            "z": 0.03590000048279762
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.1200000047683716,
+            "y": -0.08979999949224293,
+            "z": 0.005160000175237656
+          },
+          "max": {
+            "x": -0.11999999731779099,
+            "y": -0.08619999955408275,
+            "z": 0.03590000048279762
+          }
+        },
+        "dimensions": {
+          "x": 1.0000000074505806,
+          "y": 0.003599999938160181,
+          "z": 0.030740000307559967
+        },
+        "vertices": 58,
+        "triangles": 112,
+        "material": "Navaja v3 · inlay highlight rail B · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · grip microtexture B",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.27399998903274536,
+            "y": -0.08299999684095383,
+            "z": -0.057999998331069946
+          },
+          "max": {
+            "x": 1.1260000467300415,
+            "y": -0.07800000160932541,
+            "z": 0.057999998331069946
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.1260000467300415,
+            "y": -0.08299999684095383,
+            "z": -0.057999998331069946
+          },
+          "max": {
+            "x": -0.27399998903274536,
+            "y": -0.07800000160932541,
+            "z": 0.057999998331069946
+          }
+        },
+        "dimensions": {
+          "x": 0.8520000576972961,
+          "y": 0.004999995231628418,
+          "z": 0.11599999666213989
+        },
+        "vertices": 175,
+        "triangles": 140,
+        "material": "Navaja v3 · grip microtexture B · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · cutting-edge bevel highlight front",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0.01,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -1.4800000190734863,
+            "y": -0.001500000013038516,
+            "z": -0.18359999358654022
+          },
+          "max": {
+            "x": 0.019999999552965164,
+            "y": 0.001500000013038516,
+            "z": -0.062199998646974564
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.019999999552965164,
+            "y": 0.008499999763444066,
+            "z": -0.18359999358654022
+          },
+          "max": {
+            "x": 1.4800000190734863,
+            "y": 0.011499999789521098,
+            "z": -0.062199998646974564
+          }
+        },
+        "dimensions": {
+          "x": 1.5000000186264515,
+          "y": 0.003000000026077032,
+          "z": 0.12139999493956566
+        },
+        "vertices": 58,
+        "triangles": 112,
+        "material": "Navaja v3 · cutting-edge bevel highlight front · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · spine bevel highlight front",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0.01,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -1.399999976158142,
+            "y": -0.001500000013038516,
+            "z": 0.08789999783039093
+          },
+          "max": {
+            "x": -0.019999999552965164,
+            "y": 0.001500000013038516,
+            "z": 0.20280000567436218
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": 0.019999999552965164,
+            "y": 0.008499999763444066,
+            "z": 0.08789999783039093
+          },
+          "max": {
+            "x": 1.399999976158142,
+            "y": 0.011499999789521098,
+            "z": 0.20280000567436218
+          }
+        },
+        "dimensions": {
+          "x": 1.379999976605177,
+          "y": 0.003000000026077032,
+          "z": 0.11490000784397125
+        },
+        "vertices": 50,
+        "triangles": 96,
+        "material": "Navaja v3 · spine bevel highlight front · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · cutting-edge bevel highlight reverse",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": -0.01,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -1.4800000190734863,
+            "y": -0.001500000013038516,
+            "z": -0.18359999358654022
+          },
+          "max": {
+            "x": 0.019999999552965164,
+            "y": 0.001500000013038516,
+            "z": -0.062199998646974564
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.019999999552965164,
+            "y": -0.011499999789521098,
+            "z": -0.18359999358654022
+          },
+          "max": {
+            "x": 1.4800000190734863,
+            "y": -0.008499999763444066,
+            "z": -0.062199998646974564
+          }
+        },
+        "dimensions": {
+          "x": 1.5000000186264515,
+          "y": 0.003000000026077032,
+          "z": 0.12139999493956566
+        },
+        "vertices": 58,
+        "triangles": 112,
+        "material": "Navaja v3 · cutting-edge bevel highlight reverse · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · spine bevel highlight reverse",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": -0.01,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -1.399999976158142,
+            "y": -0.001500000013038516,
+            "z": 0.08789999783039093
+          },
+          "max": {
+            "x": -0.019999999552965164,
+            "y": 0.001500000013038516,
+            "z": 0.20280000567436218
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": 0.019999999552965164,
+            "y": -0.011499999789521098,
+            "z": 0.08789999783039093
+          },
+          "max": {
+            "x": 1.399999976158142,
+            "y": -0.008499999763444066,
+            "z": 0.20280000567436218
+          }
+        },
+        "dimensions": {
+          "x": 1.379999976605177,
+          "y": 0.003000000026077032,
+          "z": 0.11490000784397125
+        },
+        "vertices": 50,
+        "triangles": 96,
+        "material": "Navaja v3 · spine bevel highlight reverse · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · pivot collar",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -0.06800000369548798,
+            "y": -0.0949999988079071,
+            "z": -0.061000000685453415
+          },
+          "max": {
+            "x": 0.07800000160932541,
+            "y": 0.0949999988079071,
+            "z": 0.08500000089406967
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.07800000160932541,
+            "y": -0.0949999988079071,
+            "z": -0.061000000685453415
+          },
+          "max": {
+            "x": 0.06800000369548798,
+            "y": 0.0949999988079071,
+            "z": 0.08500000089406967
+          }
+        },
+        "dimensions": {
+          "x": 0.14600000530481339,
+          "y": 0.1899999976158142,
+          "z": 0.1460000015795231
+        },
+        "vertices": 50,
+        "triangles": 96,
+        "material": "Navaja v3 · pivot collar · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · pivot bearing ring",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -0.04399999976158142,
+            "y": -0.10249999910593033,
+            "z": -0.03700000047683716
+          },
+          "max": {
+            "x": 0.05400000140070915,
+            "y": 0.10249999910593033,
+            "z": 0.061000000685453415
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.05400000140070915,
+            "y": -0.10249999910593033,
+            "z": -0.03700000047683716
+          },
+          "max": {
+            "x": 0.04399999976158142,
+            "y": 0.10249999910593033,
+            "z": 0.061000000685453415
+          }
+        },
+        "dimensions": {
+          "x": 0.09800000116229057,
+          "y": 0.20499999821186066,
+          "z": 0.09800000116229057
+        },
+        "vertices": 50,
+        "triangles": 96,
+        "material": "Navaja v3 · pivot bearing ring · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · pivot screw head",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -0.023000000044703484,
+            "y": -0.10899999737739563,
+            "z": -0.01600000075995922
+          },
+          "max": {
+            "x": 0.032999999821186066,
+            "y": 0.10899999737739563,
+            "z": 0.03999999910593033
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.032999999821186066,
+            "y": -0.10899999737739563,
+            "z": -0.01600000075995922
+          },
+          "max": {
+            "x": 0.023000000044703484,
+            "y": 0.10899999737739563,
+            "z": 0.03999999910593033
+          }
+        },
+        "dimensions": {
+          "x": 0.05599999986588955,
+          "y": 0.21799999475479126,
+          "z": 0.05599999986588955
+        },
+        "vertices": 34,
+        "triangles": 64,
+        "material": "Navaja v3 · pivot screw head · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · pivot screw slot front",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -0.017000000923871994,
+            "y": 0.11100000143051147,
+            "z": 0.00800000037997961
+          },
+          "max": {
+            "x": 0.027000000700354576,
+            "y": 0.11400000005960464,
+            "z": 0.01600000075995922
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.027000000700354576,
+            "y": 0.11100000143051147,
+            "z": 0.00800000037997961
+          },
+          "max": {
+            "x": 0.017000000923871994,
+            "y": 0.11400000005960464,
+            "z": 0.01600000075995922
+          }
+        },
+        "dimensions": {
+          "x": 0.04400000162422657,
+          "y": 0.00299999862909317,
+          "z": 0.00800000037997961
+        },
+        "vertices": 8,
+        "triangles": 12,
+        "material": "Navaja v3 · pivot screw slot front · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · pivot screw slot reverse",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -0.017000000923871994,
+            "y": -0.11400000005960464,
+            "z": 0.00800000037997961
+          },
+          "max": {
+            "x": 0.027000000700354576,
+            "y": -0.11100000143051147,
+            "z": 0.01600000075995922
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.027000000700354576,
+            "y": -0.11400000005960464,
+            "z": 0.00800000037997961
+          },
+          "max": {
+            "x": 0.017000000923871994,
+            "y": -0.11100000143051147,
+            "z": 0.01600000075995922
+          }
+        },
+        "dimensions": {
+          "x": 0.04400000162422657,
+          "y": 0.00299999862909317,
+          "z": 0.00800000037997961
+        },
+        "vertices": 8,
+        "triangles": 12,
+        "material": "Navaja v3 · pivot screw slot reverse · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · handle fastener A1",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.2630000114440918,
+            "y": -0.0949999988079071,
+            "z": -0.004999999888241291
+          },
+          "max": {
+            "x": 0.296999990940094,
+            "y": 0.0949999988079071,
+            "z": 0.028999999165534973
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.296999990940094,
+            "y": -0.0949999988079071,
+            "z": -0.004999999888241291
+          },
+          "max": {
+            "x": -0.2630000114440918,
+            "y": 0.0949999988079071,
+            "z": 0.028999999165534973
+          }
+        },
+        "dimensions": {
+          "x": 0.0339999794960022,
+          "y": 0.1899999976158142,
+          "z": 0.033999999053776264
+        },
+        "vertices": 26,
+        "triangles": 48,
+        "material": "WF CMD Navaja recessed grip hole A1 · knife-01",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · handle fastener A2",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.6050000190734863,
+            "y": -0.0949999988079071,
+            "z": -0.008999999612569809
+          },
+          "max": {
+            "x": 0.6349999904632568,
+            "y": 0.0949999988079071,
+            "z": 0.020999999716877937
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.6349999904632568,
+            "y": -0.0949999988079071,
+            "z": -0.008999999612569809
+          },
+          "max": {
+            "x": -0.6050000190734863,
+            "y": 0.0949999988079071,
+            "z": 0.020999999716877937
+          }
+        },
+        "dimensions": {
+          "x": 0.029999971389770508,
+          "y": 0.1899999976158142,
+          "z": 0.029999999329447746
+        },
+        "vertices": 26,
+        "triangles": 48,
+        "material": "WF CMD Navaja recessed grip hole A2 · knife-01",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · handle fastener A3",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.9649999737739563,
+            "y": -0.0949999988079071,
+            "z": -0.01899999938905239
+          },
+          "max": {
+            "x": 0.9950000047683716,
+            "y": 0.0949999988079071,
+            "z": 0.010999999940395355
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.9950000047683716,
+            "y": -0.0949999988079071,
+            "z": -0.01899999938905239
+          },
+          "max": {
+            "x": -0.9649999737739563,
+            "y": 0.0949999988079071,
+            "z": 0.010999999940395355
+          }
+        },
+        "dimensions": {
+          "x": 0.030000030994415283,
+          "y": 0.1899999976158142,
+          "z": 0.029999999329447746
+        },
+        "vertices": 26,
+        "triangles": 48,
+        "material": "WF CMD Navaja recessed grip hole A3 · knife-01",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · thumb stud front",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -0.1289999932050705,
+            "y": -0.07999999821186066,
+            "z": 0.09399999678134918
+          },
+          "max": {
+            "x": -0.08100000023841858,
+            "y": 0.07999999821186066,
+            "z": 0.1420000046491623
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": 0.08100000023841858,
+            "y": -0.07999999821186066,
+            "z": 0.09399999678134918
+          },
+          "max": {
+            "x": 0.1289999932050705,
+            "y": 0.07999999821186066,
+            "z": 0.1420000046491623
+          }
+        },
+        "dimensions": {
+          "x": 0.047999992966651917,
+          "y": 0.1599999964237213,
+          "z": 0.04800000786781311
+        },
+        "vertices": 34,
+        "triangles": 64,
+        "material": "Navaja v3 · thumb stud front · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · handle fastener B1",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.2630000114440918,
+            "y": -0.0949999988079071,
+            "z": -0.004999999888241291
+          },
+          "max": {
+            "x": 0.296999990940094,
+            "y": 0.0949999988079071,
+            "z": 0.028999999165534973
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.296999990940094,
+            "y": -0.0949999988079071,
+            "z": -0.004999999888241291
+          },
+          "max": {
+            "x": -0.2630000114440918,
+            "y": 0.0949999988079071,
+            "z": 0.028999999165534973
+          }
+        },
+        "dimensions": {
+          "x": 0.0339999794960022,
+          "y": 0.1899999976158142,
+          "z": 0.033999999053776264
+        },
+        "vertices": 26,
+        "triangles": 48,
+        "material": "WF CMD Navaja recessed grip hole B1 · knife-01",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · handle fastener B2",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.6050000190734863,
+            "y": -0.0949999988079071,
+            "z": -0.008999999612569809
+          },
+          "max": {
+            "x": 0.6349999904632568,
+            "y": 0.0949999988079071,
+            "z": 0.020999999716877937
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.6349999904632568,
+            "y": -0.0949999988079071,
+            "z": -0.008999999612569809
+          },
+          "max": {
+            "x": -0.6050000190734863,
+            "y": 0.0949999988079071,
+            "z": 0.020999999716877937
+          }
+        },
+        "dimensions": {
+          "x": 0.029999971389770508,
+          "y": 0.1899999976158142,
+          "z": 0.029999999329447746
+        },
+        "vertices": 26,
+        "triangles": 48,
+        "material": "WF CMD Navaja recessed grip hole B2 · knife-01",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · handle fastener B3",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.9649999737739563,
+            "y": -0.0949999988079071,
+            "z": -0.01899999938905239
+          },
+          "max": {
+            "x": 0.9950000047683716,
+            "y": 0.0949999988079071,
+            "z": 0.010999999940395355
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.9950000047683716,
+            "y": -0.0949999988079071,
+            "z": -0.01899999938905239
+          },
+          "max": {
+            "x": -0.9649999737739563,
+            "y": 0.0949999988079071,
+            "z": 0.010999999940395355
+          }
+        },
+        "dimensions": {
+          "x": 0.030000030994415283,
+          "y": 0.1899999976158142,
+          "z": 0.029999999329447746
+        },
+        "vertices": 26,
+        "triangles": 48,
+        "material": "WF CMD Navaja recessed grip hole B3 · knife-01",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · thumb stud reverse",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -0.1289999932050705,
+            "y": -0.07999999821186066,
+            "z": 0.09399999678134918
+          },
+          "max": {
+            "x": -0.08100000023841858,
+            "y": 0.07999999821186066,
+            "z": 0.1420000046491623
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": 0.08100000023841858,
+            "y": -0.07999999821186066,
+            "z": 0.09399999678134918
+          },
+          "max": {
+            "x": 0.1289999932050705,
+            "y": 0.07999999821186066,
+            "z": 0.1420000046491623
+          }
+        },
+        "dimensions": {
+          "x": 0.047999992966651917,
+          "y": 0.1599999964237213,
+          "z": 0.04800000786781311
+        },
+        "vertices": 34,
+        "triangles": 64,
+        "material": "Navaja v3 · thumb stud reverse · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · pivot screw center",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -0.004000000189989805,
+            "y": -0.11249999701976776,
+            "z": 0.003000000026077032
+          },
+          "max": {
+            "x": 0.014000000432133675,
+            "y": 0.11249999701976776,
+            "z": 0.020999999716877937
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -0.014000000432133675,
+            "y": -0.11249999701976776,
+            "z": 0.003000000026077032
+          },
+          "max": {
+            "x": 0.004000000189989805,
+            "y": 0.11249999701976776,
+            "z": 0.020999999716877937
+          }
+        },
+        "dimensions": {
+          "x": 0.01800000062212348,
+          "y": 0.22499999403953552,
+          "z": 0.017999999690800905
+        },
+        "vertices": 26,
+        "triangles": 48,
+        "material": "Navaja v3 · pivot screw center · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · satin-steel rear bolster",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -1.2999999523162842,
+            "y": -0.05000000074505806,
+            "z": -0.07100000232458115
+          },
+          "max": {
+            "x": -1.1799999475479126,
+            "y": 0.05000000074505806,
+            "z": 0.061000000685453415
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.2999999523162842,
+            "y": -0.05000000074505806,
+            "z": -0.07100000232458115
+          },
+          "max": {
+            "x": -1.1799999475479126,
+            "y": 0.05000000074505806,
+            "z": 0.061000000685453415
+          }
+        },
+        "dimensions": {
+          "x": 0.12000000476837158,
+          "y": 0.10000000149011612,
+          "z": 0.13200000301003456
+        },
+        "vertices": 34,
+        "triangles": 64,
+        "material": "Navaja v3 · satin-steel rear bolster · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · lanyard eyelet",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -1.3009999990463257,
+            "y": -0.03799999877810478,
+            "z": -0.0430000014603138
+          },
+          "max": {
+            "x": -1.2890000343322754,
+            "y": 0.03799999877810478,
+            "z": 0.032999999821186066
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.3009999990463257,
+            "y": -0.03799999877810478,
+            "z": -0.0430000014603138
+          },
+          "max": {
+            "x": -1.2890000343322754,
+            "y": 0.03799999877810478,
+            "z": 0.032999999821186066
+          }
+        },
+        "dimensions": {
+          "x": 0.011999964714050293,
+          "y": 0.07599999755620956,
+          "z": 0.07600000128149986
+        },
+        "vertices": 160,
+        "triangles": 320,
+        "material": "Navaja v3 · lanyard eyelet · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v3 · six satin-steel grip-hole bezels",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": -1.0010000467300415,
+            "y": -0.09673205018043518,
+            "z": -0.02500000037252903
+          },
+          "max": {
+            "x": -0.2590000033378601,
+            "y": 0.09673205018043518,
+            "z": 0.032999999821186066
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.0010000467300415,
+            "y": -0.09673205018043518,
+            "z": -0.02500000037252903
+          },
+          "max": {
+            "x": -0.2590000033378601,
+            "y": 0.09673205018043518,
+            "z": 0.032999999821186066
+          }
+        },
+        "dimensions": {
+          "x": 0.7420000433921814,
+          "y": 0.19346410036087036,
+          "z": 0.058000000193715096
+        },
+        "vertices": 432,
+        "triangles": 864,
+        "material": "Navaja v3 · six satin-steel grip-hole bezels · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v4 · scalloped satin-steel side plate playside",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.11999999731779099,
+            "y": 0.08100000023841858,
+            "z": -0.054999999701976776
+          },
+          "max": {
+            "x": 1.100000023841858,
+            "y": 0.08699999749660492,
+            "z": 0.05400000140070915
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.100000023841858,
+            "y": 0.08100000023841858,
+            "z": -0.054999999701976776
+          },
+          "max": {
+            "x": -0.11999999731779099,
+            "y": 0.08699999749660492,
+            "z": 0.05400000140070915
+          }
+        },
+        "dimensions": {
+          "x": 0.9800000265240669,
+          "y": 0.00599999725818634,
+          "z": 0.10900000110268593
+        },
+        "vertices": 38,
+        "triangles": 72,
+        "material": "Navaja v4 · scalloped satin-steel side plate playside · authored PBR",
+        "visible": true
+      },
+      {
+        "name": "Navaja v4 · scalloped satin-steel side plate reverse",
+        "semantic": null,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationDeg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "localBounds": {
+          "min": {
+            "x": 0.11999999731779099,
+            "y": -0.08699999749660492,
+            "z": -0.054999999701976776
+          },
+          "max": {
+            "x": 1.100000023841858,
+            "y": -0.08100000023841858,
+            "z": 0.05400000140070915
+          }
+        },
+        "worldBounds": {
+          "min": {
+            "x": -1.100000023841858,
+            "y": -0.08699999749660492,
+            "z": -0.054999999701976776
+          },
+          "max": {
+            "x": -0.11999999731779099,
+            "y": -0.08100000023841858,
+            "z": 0.05400000140070915
+          }
+        },
+        "dimensions": {
+          "x": 0.9800000265240669,
+          "y": 0.00599999725818634,
+          "z": 0.10900000110268593
+        },
+        "vertices": 38,
+        "triangles": 72,
+        "material": "Navaja v4 · scalloped satin-steel side plate reverse · authored PBR",
+        "visible": true
+      }
+    ]
+  }
+}
