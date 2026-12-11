@@ -52,6 +52,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           WORLDFORGE_PROJECT_ID: tec9-r4-authored-independent-v2
           WORLDFORGE_TEST_FIXTURE: "true"
+          WORLDFORGE_APPROVE_REFERENCE_STAGE: "true"
         run: node scripts/worldforge-github-runner.mjs
       - name: Upload fixture report and render
         if: always()
