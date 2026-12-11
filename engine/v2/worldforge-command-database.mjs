@@ -115,6 +115,7 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"material.assign",command:"MATERIAL.ASSIGN",label:"Назначить PBR-материал",category:"materials",template:{op:"MATERIAL.ASSIGN",target:"receiver",name:"matte-polymer",baseColor:"#25282b",roughness:0.72,metallic:0.12},description:"Назначить физически описанный материал с явными Base Color, Roughness и Metallic."},
  {id:"inspect.component",command:"INSPECT.COMPONENT",label:"Измерить деталь",category:"inspection",template:{op:"INSPECT.COMPONENT",target:"barrel"},description:"Получить размеры, мировой bounding box, transform, mesh/triangle count."},
  {id:"inspect.group",command:"INSPECT.GROUP",label:"Проверить сборку",category:"inspection",template:{op:"INSPECT.GROUP",target:"upper-assembly"},description:"Проверить все детали группы и их пространственные отношения."},
+ {id:"view.set-camera",command:"VIEW.SET_CAMERA",label:"Установить ракурс камеры",category:"inspection",template:{op:"VIEW.SET_CAMERA",alpha:1.57,beta:0.2,radius:3.6,target:{x:0,y:0,z:0}},description:"Типизированно задаёт безопасный ракурс ArcRotateCamera для воспроизводимых фронтальных, обратных и перспективных кадров."},
  {id:"view.frame",command:"VIEW.FRAME",label:"Навести камеру на деталь",category:"inspection",template:{op:"VIEW.FRAME",target:"receiver"},description:"Навести активную камеру на bounding box выбранной детали или группы."},
  {id:"audit.geometry",command:"AUDIT.GEOMETRY",label:"Проверить геометрию",category:"quality",template:{op:"AUDIT.GEOMETRY",target:"all"},description:"Проверить конечность координат, индексы, размеры и бюджет геометрии."},
  {id:"batch.run",command:"BATCH.RUN",label:"Групповая последовательность",category:"batch",template:{op:"BATCH.RUN",commands:[{op:"PART.SELECT",target:"receiver"},{op:"INSPECT.COMPONENT",target:"receiver"}]},description:"Выполнить заранее валидированный список команд по порядку; остановиться на первой ошибке."},
@@ -185,6 +186,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "INSPECT.COMPONENT":{status:"implemented",mutates:false},
  "INSPECT.GROUP":{status:"implemented",mutates:false},
  "VIEW.FRAME":{status:"implemented",mutates:false},
+ "VIEW.SET_CAMERA":{status:"implemented",mutates:false},
  "AUDIT.GEOMETRY":{status:"implemented",mutates:false},
  "BATCH.RUN":{status:"implemented",mutates:true},
  "GEOMETRY.DEFORM":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
@@ -274,6 +276,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "INSPECT.COMPONENT":["target"],
   "INSPECT.GROUP":["target"],
   "VIEW.FRAME":["target"],
+  "VIEW.SET_CAMERA":["alpha","beta","radius","target"],
   "AUDIT.GEOMETRY":["target"],
   "BATCH.RUN":["commands"]
  }[op];
@@ -319,6 +322,12 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(op==="AUTHORING.STAGE.COMPLETE"){
   if(!["references","blockout","primary-forms","details","technical-review","visual-review"].includes(command.stage))throw new TypeError("Unknown authoring stage.");
   if(typeof command.note!=="string"||command.note.trim().length<12||command.note.length>1000)throw new TypeError("AUTHORING.STAGE.COMPLETE requires a meaningful note (12..1000 characters).");
+ }
+ if(op==="VIEW.SET_CAMERA"){
+  if(!Number.isFinite(command.alpha)||Math.abs(command.alpha)>Math.PI*8)throw new RangeError("VIEW.SET_CAMERA alpha must be finite and bounded.");
+  if(!Number.isFinite(command.beta)||command.beta<0.1||command.beta>Math.PI-0.1)throw new RangeError("VIEW.SET_CAMERA beta must be between 0.1 and PI-0.1.");
+  if(!Number.isFinite(command.radius)||command.radius<0.2||command.radius>100)throw new RangeError("VIEW.SET_CAMERA radius must be 0.2..100.");
+  if(!plain(command.target)||!["x","y","z"].every(axis=>Number.isFinite(command.target[axis])))throw new TypeError("VIEW.SET_CAMERA target must contain finite x/y/z.");
  }
  if(op==="MODEL.ROOT.SCALE"){
   if(!plain(command.scale)||!["x","y","z"].every(axis=>Number.isFinite(command.scale[axis])&&command.scale[axis]>0))throw new TypeError("MODEL.ROOT.SCALE requires positive finite x/y/z scale values.");
