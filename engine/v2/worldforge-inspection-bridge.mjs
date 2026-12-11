@@ -22,10 +22,10 @@ export function createInspectionReportPath(projectId,stamp){
  return "logs/model-reports/"+slug+"-"+stamp+".json";
 }
 
-export function validateRemoteCommandEnvelope(envelope,{activeProjectId,capabilities,now=Date.now()}={}){
+export function validateRemoteCommandEnvelope(envelope,{capabilities,now=Date.now()}={}){
  if(!envelope||envelope.schema!=="solo.worldforge.remote-command/v1"||envelope.status!=="pending")return {valid:false,reason:"Неверная схема или статус команды."};
  if(typeof envelope.commandId!=="string"||!COMMAND_ID_PATTERN.test(envelope.commandId))return {valid:false,reason:"Неверный ID команды."};
- if(typeof activeProjectId!=="string"||envelope.targetProjectId!==activeProjectId)return {valid:false,reason:"Команда адресована другой модели. Открой нужный проект."};
+ if(typeof envelope.targetProjectId!=="string"||!PROJECT_ID_PATTERN.test(envelope.targetProjectId))return {valid:false,reason:"В команде не указан корректный адресный проект."};
  if(envelope.expiresAt){const expiry=Date.parse(envelope.expiresAt);if(!Number.isFinite(expiry)||now>expiry)return {valid:false,reason:"Срок команды истёк или дата повреждена."};}
  const inspect=command=>{
   if(!command||typeof command!=="object"||Array.isArray(command)||typeof command.op!=="string")return "Команда имеет неверный формат.";
