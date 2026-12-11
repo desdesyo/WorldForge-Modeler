@@ -288,6 +288,16 @@ test("reference-driven authoring commands validate references and ordered stage 
  assert.throws(()=>validateWorldForgeCommand({op:"AUTHORING.STAGE.COMPLETE",stage:"invented",note:"This is long enough."}),/Unknown authoring stage/);
 });
 
+test("typed reference URL import is restricted to the two supplied Navaja photos",()=>{
+ const playside={op:"AUTHORING.REFERENCES.IMPORT_URL",url:"https://raw.githubusercontent.com/desdesyo/CSS-Bot-Community/main/logs/playside.png",name:"playside.png",referenceId:"navaja-playside",referenceUse:"Navaja v3 playside reference"};
+ const backside={...playside,url:"https://raw.githubusercontent.com/desdesyo/CSS-Bot-Community/main/logs/backside.png",name:"backside.png",referenceId:"navaja-backside"};
+ assert.equal(validateWorldForgeCommand(playside).ok,true);
+ assert.equal(validateWorldForgeCommand(backside).ok,true);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[playside.op].mutates,true);
+ assert.throws(()=>validateWorldForgeCommand({...playside,url:"https://example.com/playside.png"}),/allowlist/);
+ assert.throws(()=>validateWorldForgeCommand({...playside,referenceId:"../unsafe"}),/safe deterministic/);
+});
+
 test("AUTHORING.REFERENCES.LIST exposes saved reference IDs without leaking image blobs",()=>{
  const command={op:"AUTHORING.REFERENCES.LIST"};
  assert.equal(validateWorldForgeCommand(command).ok,true);
