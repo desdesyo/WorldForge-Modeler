@@ -1,6 +1,12 @@
 {
   "schema": "solo.worldforge.remote-command/v1",
-  "status": "idle",
-  "command": null,
-  "updatedAt": "2026-12-11T05:39:58.639Z"
+  "status": "pending",
+  "commandId": "inspect-knife-01-001",
+  "targetProjectId": "knife-01",
+  "issuedAt": "2026-12-11T06:00:00.000Z",
+  "expiresAt": "2026-12-12T06:00:00.000Z",
+  "approvalRequired": true,
+  "command": {
+    "op": "MODEL.INSPECT"
+  }
 }
