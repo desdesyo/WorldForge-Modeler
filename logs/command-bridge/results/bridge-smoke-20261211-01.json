@@ -1,0 +1,13 @@
+{
+  "schema": "solo.worldforge.remote-result/v1",
+  "commandId": "bridge-smoke-20261211-01",
+  "targetProjectId": "shared:knife-01",
+  "startedAt": "2026-12-11T09:35:48.511Z",
+  "completedAt": "2026-12-11T09:35:51.053Z",
+  "status": "failed",
+  "command": {
+    "op": "MODEL.INSPECT"
+  },
+  "result": null,
+  "error": "Failed to execute 'setItem' on 'Storage': Setting the value of 'worldforge-command-history:null' exceeded the quota."
+}
