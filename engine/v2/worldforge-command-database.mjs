@@ -69,6 +69,7 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"project.import-glb",command:"PROJECT.IMPORT_GLB",label:"Импортировать GLB в активную сессию",category:"workflow",template:{op:"PROJECT.IMPORT_GLB",base64:"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",name:"Imported project",metadata:{}},description:"Импортирует GLB в активную рабочую сессию через валидированный типизированный обработчик; поддерживает рабочие копии и изолированные тестовые модели."},
  {id:"project.checkpoint.restore",command:"PROJECT.CHECKPOINT.RESTORE",label:"Восстановить checkpoint проекта",category:"workflow",template:{op:"PROJECT.CHECKPOINT.RESTORE",checkpoint:{schemaVersion:1,modelId:"project-id"}},description:"Восстанавливает checkpoint только если его projectId совпадает с активным проектом."},
  {id:"authoring.references.list",command:"AUTHORING.REFERENCES.LIST",label:"Список сохранённых референсов",category:"references",template:{op:"AUTHORING.REFERENCES.LIST"},description:"Возвращает ID, имя, тип, размер и доступные сведения об источнике сохранённых изображений, чтобы выбрать точные referenceIds для плана."},
+ {id:"authoring.references.import-url",command:"AUTHORING.REFERENCES.IMPORT_URL",label:"Импортировать референс из разрешённого GitHub-источника",category:"references",template:{op:"AUTHORING.REFERENCES.IMPORT_URL",url:"https://raw.githubusercontent.com/desdesyo/CSS-Bot-Community/main/logs/playside.png",name:"playside.png",referenceId:"navaja-playside",referenceUse:"Navaja v3 geometry reference"},description:"Загружает разрешённое исходное фото в локальную библиотеку, фиксируя URL, имя и назначение; источник проверяется allowlist."},
  {id:"authoring.plan.create",command:"AUTHORING.PLAN.CREATE",label:"Создать план моделирования по референсам",category:"workflow",template:{op:"AUTHORING.PLAN.CREATE",planId:"knife-01",objectName:"Охотничий нож",objectType:"hand-authored-prop",referenceIds:["reference-id-1","reference-id-2"],units:"metres",coordinateFrame:{right:"+X",up:"+Y",forward:"+Z"}},description:"Создаёт план на основе двух и более уже сохранённых изображений. В provenance фиксируются SHA-256, источник, лицензия (unknown если не указана), размеры и назначение; фото не подменяются текстовыми описаниями."},
  {id:"authoring.plan.inspect",command:"AUTHORING.PLAN.INSPECT",label:"Проверить план и текущий этап",category:"workflow",template:{op:"AUTHORING.PLAN.INSPECT"},description:"Показывает текущую стадию, сохранённые источники, отпечатки геометрии, аудиты и неизменяемые квитанции этапов."},
  {id:"authoring.stage.complete",command:"AUTHORING.STAGE.COMPLETE",label:"Зафиксировать завершение этапа",category:"workflow",template:{op:"AUTHORING.STAGE.COMPLETE",stage:"blockout",note:"Пропорции проверены по сохранённым референсам."},description:"Закрывает только текущий этап по порядку. Геометрические этапы требуют нового реального fingerprint; технический этап запускает live audit; этапы референсов и визуальной приёмки требуют явного подтверждения в диалоге."},
@@ -135,6 +136,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "PROJECT.IMPORT_GLB":{status:"implemented",mutates:true},
  "PROJECT.CHECKPOINT.RESTORE":{status:"implemented",mutates:true,stage:"current-only"},
  "AUTHORING.REFERENCES.LIST":{status:"implemented",mutates:false},
+ "AUTHORING.REFERENCES.IMPORT_URL":{status:"implemented",mutates:true},
  "AUTHORING.PLAN.CREATE":{status:"implemented",mutates:true},
  "AUTHORING.PLAN.INSPECT":{status:"implemented",mutates:false},
  "AUTHORING.STAGE.COMPLETE":{status:"implemented",mutates:true,stage:"current-only"},
@@ -213,6 +215,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "PROJECT.IMPORT_GLB":["base64","name","metadata"],
   "PROJECT.CHECKPOINT.RESTORE":["checkpoint"],
   "AUTHORING.REFERENCES.LIST":[],
+  "AUTHORING.REFERENCES.IMPORT_URL":["url","name","referenceId","referenceUse"],
   "AUTHORING.PLAN.CREATE":["planId","objectName","objectType","referenceIds","units","coordinateFrame"],
   "AUTHORING.PLAN.INSPECT":[],
   "AUTHORING.STAGE.COMPLETE":["stage","note"],
@@ -296,6 +299,14 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
  if(op==="PROJECT.CREATE"){
   if(typeof command.modelId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(command.modelId))throw new TypeError("PROJECT.CREATE requires a safe modelId (2–80 characters).");
   if(typeof command.name!=="string"||!command.name.trim()||command.name.length>120)throw new TypeError("PROJECT.CREATE requires a name (1–120 characters).");
+ }
+ if(op==="AUTHORING.REFERENCES.IMPORT_URL"){
+  let url;try{url=new URL(command.url)}catch{throw new TypeError("AUTHORING.REFERENCES.IMPORT_URL requires a valid HTTPS source URL.");}
+  const allowed=url.protocol==="https:"&&url.hostname==="raw.githubusercontent.com"&&url.pathname==="/desdesyo/CSS-Bot-Community/main/logs/"+(url.pathname.endsWith("/playside.png")?"playside.png":"backside.png")&&["playside.png","backside.png"].includes(url.pathname.split("/").pop());
+  if(!allowed)throw new TypeError("Reference URL is outside the approved Navaja source-photo allowlist.");
+  if(typeof command.name!=="string"||!command.name.trim()||command.name.length>120)throw new TypeError("Reference import requires a name up to 120 characters.");
+  if(typeof command.referenceId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(command.referenceId))throw new TypeError("Reference import requires a safe deterministic referenceId.");
+  if(command.referenceUse!==undefined&&(typeof command.referenceUse!=="string"||command.referenceUse.length>240))throw new TypeError("referenceUse must be a string up to 240 characters.");
  }
  if(op==="AUTHORING.PLAN.CREATE"){
   if(typeof command.planId!=="string"||!command.planId.trim()||command.planId.length>100)throw new TypeError("AUTHORING.PLAN.CREATE requires planId.");
