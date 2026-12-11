@@ -2111,10 +2111,12 @@ window.worldForgeCommandCenter=Object.freeze({
    status('проверяю адресата '+envelope.targetProjectId+' · '+envelope.commandId);
    const targetProjectId=String(envelope.targetProjectId).replace(/^shared:/,'');
    const selectedProjectId=String(activeModelId||'').replace(/^shared:/,'');
-   if(envelope.command.op!=='PROJECT.CREATE'&&envelope.command.op!=='PROJECT.OPEN_SHARED'&&selectedProjectId!==targetProjectId){
+   const currentProjectIsReadOnly=!!document.getElementById('worldForgeSharedViewBanner');
+   if(envelope.command.op!=='PROJECT.CREATE'&&envelope.command.op!=='PROJECT.OPEN_SHARED'&&(selectedProjectId!==targetProjectId||currentProjectIsReadOnly)){
     const opened=await window.worldForgeCommandCenter.execute({op:'PROJECT.OPEN_SHARED',projectId:targetProjectId,version:'latest'});
     const loadedProjectId=String(activeModelId||'').replace(/^shared:/,'');
-    if(!opened?.ok||loadedProjectId!==targetProjectId||!activeModelRoot)throw new Error('Не удалось открыть адресный проект '+envelope.targetProjectId+'; текущий выбор не изменён наугад.');
+    const stillReadOnly=!!document.getElementById('worldForgeSharedViewBanner');
+    if(!opened?.ok||loadedProjectId!==targetProjectId||!activeModelRoot||stillReadOnly)throw new Error('Не удалось открыть адресный проект '+envelope.targetProjectId+' в редактируемой сессии; команда не применена к другой модели.');
    }
    status('выполняю '+envelope.command.op+' · '+envelope.commandId+' · '+envelope.targetProjectId);
    const result=await window.worldForgeCommandCenter.execute(envelope.command);
