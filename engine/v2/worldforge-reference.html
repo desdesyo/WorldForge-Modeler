@@ -1997,8 +1997,7 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
  }
  if(op==='VIEW.SET_CAMERA'){
   const camera=scene.activeCamera;if(!camera?.setTarget||!('alpha'in camera)||!('beta'in camera)||!('radius'in camera))throw new Error('VIEW.SET_CAMERA requires an active ArcRotateCamera.');
-  camera.alpha=command.alpha;camera.beta=command.beta;camera.radius=command.radius;camera.setTarget(new B.Vector3(command.target.x,command.target.y,command.target.z));
-  camera.rebuildAnglesAndRadius?.();scene.render();
+  camera.alpha=command.alpha;camera.beta=command.beta;camera.radius=command.radius;camera.setTarget(new B.Vector3(command.target.x,command.target.y,command.target.z));scene.render();
   return {ok:true,command:op,camera:{alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:{x:command.target.x,y:command.target.y,z:command.target.z}}};
  }
  if(op==='VIEW.FRAME'){
