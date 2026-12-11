@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createInspectionEnvelope,encodeUtf8Base64,createInspectionReportPath,validateRemoteCommandEnvelope} from "./worldforge-inspection-bridge.mjs";
+import {createInspectionEnvelope,encodeUtf8Base64,createInspectionReportPath,validateRemoteCommandEnvelope,createRemoteResultPath,createRemoteResultEnvelope} from "./worldforge-inspection-bridge.mjs";
 
 test("inspection envelope preserves full report and selected project identity",()=>{
  const report={meshes:[{name:"рукоять"}],passed:true};
@@ -26,4 +26,18 @@ test("remote bridge rejects wrong model, expired and unimplemented commands",()=
  assert.equal(validateRemoteCommandEnvelope(base,{activeProjectId:"other",capabilities}).valid,false);
  assert.equal(validateRemoteCommandEnvelope({...base,expiresAt:"2020-01-01T00:00:00Z"},{activeProjectId:"shared:knife-01",capabilities}).valid,false);
  assert.equal(validateRemoteCommandEnvelope({...base,command:{op:"DELETE.ALL"}},{activeProjectId:"shared:knife-01",capabilities}).valid,false);
+});
+
+
+test("remote result path is command-scoped and rejects unsafe IDs",()=>{
+ assert.equal(createRemoteResultPath("command_12345"),"logs/command-bridge/results/command_12345.json");
+ assert.throws(()=>createRemoteResultPath("../inbox"));
+});
+
+test("remote result envelope carries execution result and failure state",()=>{
+ const command={op:"MODEL.INSPECT"};
+ assert.deepEqual(createRemoteResultEnvelope({commandId:"command_12345",targetProjectId:"shared:knife-01",command,result:{ok:true},status:"completed",startedAt:"2026-12-11T00:00:00Z",completedAt:"2026-12-11T00:00:02Z"}),{
+  schema:"solo.worldforge.remote-result/v1",commandId:"command_12345",targetProjectId:"shared:knife-01",startedAt:"2026-12-11T00:00:00Z",completedAt:"2026-12-11T00:00:02Z",status:"completed",command,result:{ok:true},error:null
+ });
+ assert.throws(()=>createRemoteResultEnvelope({commandId:"bad",targetProjectId:"shared:knife-01",command}));
 });
