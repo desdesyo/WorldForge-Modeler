@@ -381,12 +381,29 @@ async function runDirectModelerCommand({ page, before, profile, pageErrors, comm
   const result = await page.evaluate(async value => window.worldForgeCommandCenter.execute(value), command);
   if (result?.ok === false) throw new Error("Modeler rejected command: " + JSON.stringify(result));
   let commandResult = result;
-  if (typeof result?.imageDataUrl === "string" && result.imageDataUrl.startsWith("data:image/png;base64,")) {
-    await mkdir("artifacts/worldforge-command", { recursive: true });
-    const imageBytes = Buffer.from(result.imageDataUrl.split(",")[1], "base64");
-    if (imageBytes.length < 100 || imageBytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") throw new Error("INSPECT.RENDER returned an invalid PNG payload.");
-    await writeFile("artifacts/worldforge-command/render.png", imageBytes);
-    commandResult = { ...result, imageDataUrl: undefined, renderArtifact: "artifacts/worldforge-command/render.png", imageBytes: imageBytes.length };
+  const renderResults = result?.imageDataUrl ? [result] : (result?.results || []).map(item => item?.result).filter(item => typeof item?.imageDataUrl === "string");
+  const renderNames = ["front", "reverse", "three-quarter"];
+  const renderEvidence = {};
+  if (renderResults.length) {
+    const artifactDir = path.resolve("artifacts/worldforge-command");
+    const renderDir = path.join(projectDir, "renders");
+    await mkdir(artifactDir, { recursive: true });
+    await mkdir(renderDir, { recursive: true });
+    for (let index = 0; index < renderResults.length; index++) {
+      const item = renderResults[index];
+      if (!item.imageDataUrl.startsWith("data:image/png;base64,")) throw new Error("INSPECT.RENDER returned an unsupported image payload.");
+      const imageBytes = Buffer.from(item.imageDataUrl.split(",")[1], "base64");
+      if (imageBytes.length < 100 || imageBytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") throw new Error("INSPECT.RENDER returned an invalid PNG payload.");
+      const name = renderNames[index] || `view-${index + 1}`;
+      const fileName = name + ".png";
+      await writeFile(path.join(artifactDir, fileName), imageBytes);
+      await writeFile(path.join(renderDir, fileName), imageBytes);
+      renderEvidence[name] = { bytes: imageBytes.length, width: item.width || 360, height: item.height || 360, modelId: projectId, path: "renders/" + fileName };
+    }
+    const strip = item => { if (!item) return item; const { imageDataUrl, ...clean } = item; return clean; };
+    commandResult = result?.results
+      ? { ...result, results: result.results.map(entry => ({ ...entry, result: strip(entry.result) })) }
+      : strip(result);
   }
   if (!audit.mutates) {
     await writeSummary({ status: "command-readonly-passed", before, result: { completedStage: { action: command.op }, payload: commandResult }, command, pageErrors });
@@ -402,7 +419,7 @@ async function runDirectModelerCommand({ page, before, profile, pageErrors, comm
     throw new Error("Command export does not match the selected project; checkpoint was not saved.");
   }
   const after = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
-  const wrappedResult = { completedStage: { action: "COMMAND:" + command.op }, commandResult };
+  const wrappedResult = { completedStage: { action: "COMMAND:" + command.op }, commandResult, ...(Object.keys(renderEvidence).length ? { renderEvidence } : {}) };
   await persistMainCheckpoint({ model, before, after, result: wrappedResult, pageErrors });
   await writeSummary({ status: "command-saved-to-main", before, after, result: wrappedResult, command, pageErrors });
   console.log("Verified modeler command saved as a new checkpoint for selected project on MAIN:", projectId);
@@ -627,6 +644,7 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
     metadata: {
       ...(metadata.metadata || {}),
       ...model.metadata,
+      ...(result.renderEvidence ? { renderEvidence: result.renderEvidence } : {}),
       mfgCheckpoint: { schemaVersion: 1, path: "automation/checkpoint.json", lowPolyAsset: model.checkpoint.lowPolyBase64 ? "automation/low-poly.glb" : null, savedAt: now, currentStage: after.currentStage, completed: after.completed, total: after.total }
     }
   };
