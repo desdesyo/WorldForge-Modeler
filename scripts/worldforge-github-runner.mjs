@@ -616,6 +616,14 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
   const metadata = JSON.parse(await readFile(metadataFile, "utf8"));
   const index = JSON.parse(await readFile(indexFile, "utf8"));
   const currentVersion = Number(metadata.version) || 1;
+  let historicalAuthoringMetadata = null;
+  for (let version = currentVersion; version >= 1; version--) {
+    const candidate = path.join(projectDir, "versions", "v" + String(version).padStart(4, "0") + ".json");
+    if (!existsSync(candidate)) continue;
+    try { const parsed = JSON.parse(await readFile(candidate, "utf8")); if (parsed.metadata?.authoringPlan?.id) { historicalAuthoringMetadata = parsed.metadata; break; } } catch {}
+  }
+  const preservedAuthoringPlan = metadata.metadata?.authoringPlan?.id ? metadata.metadata.authoringPlan : historicalAuthoringMetadata?.authoringPlan;
+  const preservedReferenceProvenance = metadata.metadata?.referenceProvenance?.length ? metadata.metadata.referenceProvenance : historicalAuthoringMetadata?.referenceProvenance;
   const previousTag = "v" + String(currentVersion).padStart(4, "0");
   const previousGlb = path.join(projectDir, "versions", previousTag + ".glb");
   const previousJson = path.join(projectDir, "versions", previousTag + ".json");
@@ -657,9 +665,9 @@ async function persistMainCheckpoint({ model, before, after, result, pageErrors 
       ...model.metadata,
       ...(result.renderEvidence ? { renderEvidence: result.renderEvidence } : {}),
       ...(result.geometryAudit ? { geometryAudit: result.geometryAudit, meshCount: result.geometryAudit.reports.length } : {}),
-      ...((result.authoringPlan || model.metadata.authoringPlan || metadata.metadata?.authoringPlan) ? { authoringPlan: result.authoringPlan || model.metadata.authoringPlan || metadata.metadata.authoringPlan } : {}),
+      ...((result.authoringPlan || model.metadata.authoringPlan || preservedAuthoringPlan) ? { authoringPlan: result.authoringPlan || model.metadata.authoringPlan || preservedAuthoringPlan } : {}),
       ...((model.metadata.authoringPlanState || metadata.metadata?.authoringPlanState) ? { authoringPlanState: model.metadata.authoringPlanState || metadata.metadata.authoringPlanState } : {}),
-      ...((result.referenceProvenance || model.metadata.referenceProvenance || metadata.metadata?.referenceProvenance) ? { referenceProvenance: result.referenceProvenance || model.metadata.referenceProvenance || metadata.metadata.referenceProvenance, sourceReferences: (result.referenceProvenance || model.metadata.referenceProvenance || metadata.metadata.referenceProvenance).map(item => item.sourceUrl).filter(Boolean) } : {}),
+      ...((result.referenceProvenance || model.metadata.referenceProvenance || preservedReferenceProvenance) ? { referenceProvenance: result.referenceProvenance || model.metadata.referenceProvenance || preservedReferenceProvenance, sourceReferences: (result.referenceProvenance || model.metadata.referenceProvenance || preservedReferenceProvenance).map(item => item.sourceUrl).filter(Boolean) } : {}),
       mfgCheckpoint: { schemaVersion: 1, path: "automation/checkpoint.json", lowPolyAsset: model.checkpoint.lowPolyBase64 ? "automation/low-poly.glb" : null, savedAt: now, currentStage: after.currentStage, completed: after.completed, total: after.total }
     }
   };
