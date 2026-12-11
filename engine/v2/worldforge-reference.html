@@ -105,7 +105,7 @@ import {evaluateSpatialAssembly,validateAnchor,validateJoint,evaluateTriangleMes
 import {createBallpointPen} from "./worldforge-pen-model.mjs?v=20261204-profile-rings";
 import {createCommandOnlyWorkspaceFacade,worldForgeCommandOnlyError} from "./worldforge-command-only-policy.mjs?v=2";
 import {uploadReportFile} from "./worldforge-upload-pipeline.mjs";
-import {createInspectionEnvelope,encodeUtf8Base64,createInspectionReportPath,validateRemoteCommandEnvelope} from "./worldforge-inspection-bridge.mjs?v=1";
+import {createInspectionEnvelope,encodeUtf8Base64,createInspectionReportPath,validateRemoteCommandEnvelope,createRemoteResultPath,createRemoteResultEnvelope} from "./worldforge-inspection-bridge.mjs?v=2";
 import {createMP5A3R4Meshes} from "./worldforge-mp5a3-r4.mjs?v=20261204-rounded-stock";
 import {createAK74Model} from "./worldforge-ak74.mjs?v=20261205-solid-stock-opaque-r3";
 import {createTec9Model} from "./worldforge-tec9.mjs?v=2-attachment-bridges";
@@ -2066,41 +2066,72 @@ window.worldForgeCommandCenter=Object.freeze({
   finally{button.disabled=false;}
  });
 })();
-/* Universal remote command bridge: typed commands with visible mobile approval; no token required for local result display. */
+/* Universal two-way remote command bridge. One-time opt-in enables hands-off execution; every command stays project-scoped and capability-checked. */
 (()=>{
  const inboxUrl='https://raw.githubusercontent.com/desdesyo/WorldForge-Modeler/main/logs/command-bridge/inbox.json';
- const lastKey='wf_remote_last_executed_v2';
+ const lastKey='wf_remote_last_executed_v3';
+ const autoKey='wf_remote_auto_execute_v1';
  let busy=false,pending=null;
  const output=$('worldForgeCommandOutput');
  const panel=$('worldForgeCommandCenterPanel');
  const status=message=>{if(output)output.textContent='REMOTE BRIDGE · '+message;};
  const controls=document.createElement('div');
- controls.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0';
+ controls.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0';
  const approve=document.createElement('button');
- approve.type='button';approve.textContent='Проверяю очередь…';
+ approve.type='button';approve.textContent='Выполнить команду';
  approve.style.cssText='padding:10px 14px;border-radius:8px;border:1px solid #65a6a0;background:#123b40;color:#fff;font-weight:700;display:none';
+ const auto=document.createElement('button');
+ auto.type='button';
+ auto.style.cssText='padding:10px 14px;border-radius:8px;border:1px solid #65a6a0;background:#19313a;color:#fff;font-weight:700';
  const copy=document.createElement('button');
  copy.type='button';copy.textContent='Скопировать отчёт';
  copy.style.cssText='padding:10px 14px;border-radius:8px;border:1px solid #65a6a0;background:#19313a;color:#fff;display:none';
- controls.append(approve,copy);
+ controls.append(auto,approve,copy);
  if(panel&&output)output.insertAdjacentElement('beforebegin',controls);
  let reportText='';
+ const autoEnabled=()=>localStorage.getItem(autoKey)==='1';
+ const refreshAuto=()=>{auto.textContent=autoEnabled()?'Удалённое управление: ВКЛ':'Удалённое управление: ВЫКЛ';auto.setAttribute('aria-pressed',String(autoEnabled()));};
+ refreshAuto();
  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText);copy.textContent='Отчёт скопирован';}catch{copy.textContent='Выдели текст отчёта ниже и скопируй';}});
- approve.addEventListener('click',async()=>{
-  if(busy||!pending)return;busy=true;approve.disabled=true;
-  const envelope=pending;const command=envelope.command;
+ const publishResult=async payload=>{
+  const path=createRemoteResultPath(payload.commandId);
+  const serialized=JSON.stringify(payload,null,2)+'\n';
+  const upload=token=>uploadReportFile({apiUrl:'https://api.github.com/repos/desdesyo/WorldForge-Modeler/contents',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'},path,content:encodeUtf8Base64(serialized),message:'Remote command result '+payload.commandId,branch:'main',retries:3,timeoutMs:20000});
+  let token=await getWorldForgeGithubToken(),result;
+  try{result=await upload(token);}catch(error){if(!/GitHub отклонил токен или права/.test(String(error?.message||error)))throw error;token=await getWorldForgeGithubToken(true);result=await upload(token);}
+  if(!result?.content?.path)throw new Error('GitHub не подтвердил сохранение результата.');
+  return path;
+ };
+ const executeEnvelope=async envelope=>{
+  if(busy||!envelope)return;
+  busy=true;approve.disabled=true;
+  const startedAt=new Date().toISOString();
+  let payload;
   try{
-   status('выполняю '+command.op+' · '+envelope.commandId);
-   const result=await window.worldForgeCommandCenter.execute(command);
-   const payload={schema:'solo.worldforge.remote-result/v1',commandId:envelope.commandId,targetProjectId:envelope.targetProjectId,completedAt:new Date().toISOString(),status:result?.ok===false?'partial':'completed',command,result,error:null};
-   reportText=JSON.stringify(payload,null,2);
-   localStorage.setItem(lastKey,envelope.commandId);
-   output.textContent='ГОТОВО · '+command.op+'\n\n'+reportText;
-   approve.style.display='none';copy.style.display='inline-block';copy.textContent='Скопировать отчёт';
+   status('выполняю '+envelope.command.op+' · '+envelope.commandId);
+   const result=await window.worldForgeCommandCenter.execute(envelope.command);
+   payload=createRemoteResultEnvelope({commandId:envelope.commandId,targetProjectId:envelope.targetProjectId,command:envelope.command,result,status:result?.ok===false?'partial':'completed',startedAt});
   }catch(error){
-   output.textContent='ОШИБКА КОМАНДЫ\n'+(error?.message||String(error));
-   approve.disabled=false;approve.textContent='Повторить '+command.op;
-  }finally{busy=false;}
+   payload=createRemoteResultEnvelope({commandId:envelope.commandId,targetProjectId:envelope.targetProjectId,command:envelope.command,error:error?.message||String(error),status:'failed',startedAt});
+  }
+  localStorage.setItem(lastKey,envelope.commandId);
+  reportText=JSON.stringify(payload,null,2);
+  if(output)output.textContent=(payload.status==='failed'?'ОШИБКА КОМАНДЫ':'КОМАНДА ВЫПОЛНЕНА')+'\n\n'+reportText;
+  copy.style.display='inline-block';copy.textContent='Скопировать отчёт';
+  try{
+   const path=await publishResult(payload);
+   status((payload.status==='failed'?'ошибка команды; ':'выполнено; ')+'результат отправлен в GitHub: '+path);
+  }catch(error){
+   status('команда обработана, но обратная отправка не удалась: '+(error?.message||String(error)));
+  }
+  pending=null;approve.style.display='none';approve.disabled=false;busy=false;
+ };
+ approve.addEventListener('click',()=>executeEnvelope(pending));
+ auto.addEventListener('click',()=>{
+  const enabled=!autoEnabled();
+  localStorage.setItem(autoKey,enabled?'1':'0');refreshAuto();
+  status(enabled?'автоматическое выполнение разрешено для выбранного проекта':'автоматическое выполнение выключено');
+  if(enabled&&pending)executeEnvelope(pending);
  });
  const poll=async()=>{
   if(busy||pending)return;
@@ -2112,14 +2143,20 @@ window.worldForgeCommandCenter=Object.freeze({
    if(!validation.valid){status(validation.reason);return;}
    const id=String(envelope.commandId);if(localStorage.getItem(lastKey)===id)return;
    pending=envelope;
-   approve.textContent='Выполнить '+envelope.command.op;
-   approve.disabled=false;approve.style.display='inline-block';
-   status('команда готова · проект '+activeModelId+' · нажми кнопку «Выполнить»');
+   if(autoEnabled()){
+    approve.style.display='none';
+    status('получена команда '+envelope.command.op+' · выполняю автоматически');
+    await executeEnvelope(envelope);
+   }else{
+    approve.textContent='Выполнить '+envelope.command.op;
+    approve.disabled=false;approve.style.display='inline-block';
+    status('команда готова · проект '+activeModelId+' · включи удалённое управление для автоисполнения или подтверди команду');
+   }
   }catch(error){status('ожидание очереди · '+(error?.message||String(error)));}
  };
  status('подключение · проект '+String(activeModelId||'не выбран'));
  poll();window.setInterval(poll,5000);
- window.worldForgeRemoteBridge=Object.freeze({status:()=>({active:true,projectId:activeModelId,pendingCommand:pending?.commandId||null}),poll});
+ window.worldForgeRemoteBridge=Object.freeze({status:()=>({active:true,projectId:activeModelId,pendingCommand:pending?.commandId||null,autoExecute:autoEnabled()}),poll,executePending:()=>executeEnvelope(pending),enableAuto:()=>{localStorage.setItem(autoKey,'1');refreshAuto();}});
 })();
 $('worldForgeCommandCapabilities').textContent='База '+WORLDFORGE_COMMAND_DB_VERSION+' · '+WORLDFORGE_COMMAND_TEMPLATES.length+' шаблонов · реализовано '+Object.values(WORLDFORGE_COMMAND_CAPABILITIES).filter(item=>item.status==='implemented').length+' команд · заблокированные операции не имитируются.';
 $('worldForgeExecuteCommand').addEventListener('click',async()=>{
