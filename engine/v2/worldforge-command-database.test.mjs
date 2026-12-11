@@ -260,6 +260,14 @@ test("Weld and Fill Holes are first-class validated geometry commands",()=>{
 });
 
  
+test("GEOMETRY.DELETE is a typed, active-project replacement command",()=>{
+ const command={op:"GEOMETRY.DELETE",target:"all"};
+ assert.equal(validateWorldForgeCommand(command).ok,true);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[command.op].mutates,true);
+ assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===command.op));
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.DELETE"}),/requires a target/);
+});
+
 test("CREATE_MESH is a typed, bounded component authoring command",()=>{
  const valid={op:"GEOMETRY.CREATE_MESH",name:"knife blade test",positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,2],uvs:[0,0,1,0,0,1],colors:[1,0,0,1,0,1,0,1,0,0,1,1],material:{color:"#778899",roughness:.4,metallic:.7},position:{x:0,y:0,z:0},rotationDeg:{x:0,y:0,z:0}};
  assert.equal(validateWorldForgeCommand(valid).ok,true);
