@@ -420,7 +420,7 @@ async function runDirectModelerCommand({ page, before, profile, pageErrors, comm
   }
   const after = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
   const childResults = (result?.results || []).map(item => item?.result).filter(Boolean);
-  const geometryAudit = childResults.find(item => item.command === "AUDIT.GEOMETRY" && Array.isArray(item.reports));
+  const geometryAudit = childResults.find(item => typeof item.passed === "boolean" && Array.isArray(item.reports));
   const planResult = [...childResults].reverse().find(item => item.plan?.id);
   const referenceResult = childResults.find(item => Array.isArray(item.referenceProvenance));
   const wrappedResult = {
