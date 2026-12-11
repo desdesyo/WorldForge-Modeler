@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: navaja-v3-reference-build
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-reference-driven-knife:
