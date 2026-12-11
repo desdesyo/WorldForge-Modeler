@@ -2030,6 +2030,28 @@ window.worldForgeCommandCenter=Object.freeze({
  listParts:()=>worldForgeCommandPartRecords(),
  listGroups:()=>worldForgeCommandManifest().groups
 });
+/* Mobile-first visible inspection action: works without opening the side drawer or GitHub settings. */
+(()=>{
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent='ПРОВЕРИТЬ МОДЕЛЬ';
+ button.setAttribute('aria-label','Проверить открытую модель');
+ button.style.cssText='position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99999;padding:12px 16px;border:1px solid #8bd8cb;border-radius:10px;background:#123b40;color:#fff;font:700 13px system-ui;box-shadow:0 4px 18px #0008;touch-action:manipulation';
+ const result=document.createElement('pre');
+ result.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:99998;max-height:32vh;overflow:auto;display:none;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;border:1px solid #8bd8cb;border-radius:9px;background:#071923f2;color:#e9fffa;font:11px/1.4 monospace';
+ result.setAttribute('aria-live','polite');
+ document.body.append(button,result);
+ button.addEventListener('click',async()=>{
+  button.disabled=true;button.textContent='ПРОВЕРЯЮ…';result.style.display='block';
+  try{
+   if(!window.worldForgeCommandCenter?.execute)throw new Error('Командный центр ещё не загрузился. Обнови страницу.');
+   const report=await window.worldForgeCommandCenter.execute({op:'MODEL.INSPECT'});
+   result.textContent='ОТЧЁТ MODEL.INSPECT · '+String(activeModelId||'проект не определён')+'\n\n'+JSON.stringify(report,null,2);
+   button.textContent='ПРОВЕРКА ГОТОВА';
+  }catch(error){result.textContent='ОШИБКА: '+(error?.message||String(error));button.textContent='ПОВТОРИТЬ ПРОВЕРКУ';}
+  finally{button.disabled=false;}
+ });
+})();
 /* Universal remote command bridge: typed commands with visible mobile approval; no token required for local result display. */
 (()=>{
  const inboxUrl='https://raw.githubusercontent.com/desdesyo/WorldForge-Modeler/main/logs/command-bridge/inbox.json';
