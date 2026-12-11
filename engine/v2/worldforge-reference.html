@@ -1751,6 +1751,15 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   refreshMfgMethodPanel();invalidateMfgDerivedEvidence('applied mirror geometry');
   return {ok:true,command:op,source:source.name,name:mesh.name,vertices:result.vertices,triangles:result.triangles,seamVertices:result.seamVertices,uv0:!!result.uvs,vertexColors:!!result.colors,sourcePreservedHidden:true,createdThrough:'typed-command-center'};
  }
+ if(op==='GEOMETRY.DELETE'){
+  assertWorldForgeCommandGeometryStage();
+  const targets=resolveWorldForgeCommandTargets(command.target);
+  if(!targets.length)throw new Error('GEOMETRY.DELETE did not resolve any active-project meshes.');
+  for(const mesh of targets){let node=mesh;while(node&&node!==activeModelRoot)node=node.parent;if(node!==activeModelRoot)throw new Error('GEOMETRY.DELETE refused a mesh outside the active model root: '+mesh.name);}
+  const removed=targets.map(mesh=>mesh.name);for(const mesh of targets)mesh.dispose(false,true);
+  invalidateMfgDerivedEvidence('typed geometry replacement');
+  return {ok:true,command:op,modelId:activeModelId,removedCount:removed.length,removedNames:removed,createdThrough:'typed-command-center'};
+ }
  if(op==='GEOMETRY.CREATE_MESH'){
   assertWorldForgeCommandGeometryStage();
   const vertexCount=command.positions.length/3,triangleCount=command.indices.length/3;
