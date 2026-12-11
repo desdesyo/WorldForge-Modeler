@@ -2108,7 +2108,15 @@ window.worldForgeCommandCenter=Object.freeze({
   const startedAt=new Date().toISOString();
   let payload;
   try{
-   status('выполняю '+envelope.command.op+' · '+envelope.commandId);
+   status('проверяю адресата '+envelope.targetProjectId+' · '+envelope.commandId);
+   const targetProjectId=String(envelope.targetProjectId).replace(/^shared:/,'');
+   const selectedProjectId=String(activeModelId||'').replace(/^shared:/,'');
+   if(envelope.command.op!=='PROJECT.CREATE'&&envelope.command.op!=='PROJECT.OPEN_SHARED'&&selectedProjectId!==targetProjectId){
+    const opened=await window.worldForgeCommandCenter.execute({op:'PROJECT.OPEN_SHARED',projectId:targetProjectId,version:'latest'});
+    const loadedProjectId=String(activeModelId||'').replace(/^shared:/,'');
+    if(!opened?.ok||loadedProjectId!==targetProjectId||!activeModelRoot)throw new Error('Не удалось открыть адресный проект '+envelope.targetProjectId+'; текущий выбор не изменён наугад.');
+   }
+   status('выполняю '+envelope.command.op+' · '+envelope.commandId+' · '+envelope.targetProjectId);
    const result=await window.worldForgeCommandCenter.execute(envelope.command);
    payload=createRemoteResultEnvelope({commandId:envelope.commandId,targetProjectId:envelope.targetProjectId,command:envelope.command,result,status:result?.ok===false?'partial':'completed',startedAt});
   }catch(error){
@@ -2130,7 +2138,7 @@ window.worldForgeCommandCenter=Object.freeze({
  auto.addEventListener('click',()=>{
   const enabled=!autoEnabled();
   localStorage.setItem(autoKey,enabled?'1':'0');refreshAuto();
-  status(enabled?'автоматическое выполнение разрешено для выбранного проекта':'автоматическое выполнение выключено');
+  status(enabled?'автоматическое выполнение разрешено для адресного проекта каждой команды':'автоматическое выполнение выключено');
   if(enabled&&pending)executeEnvelope(pending);
  });
  const poll=async()=>{
@@ -2139,7 +2147,7 @@ window.worldForgeCommandCenter=Object.freeze({
    const response=await fetch(inboxUrl+'?v='+Date.now(),{cache:'no-store',credentials:'omit'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const envelope=await response.json();
-   const validation=validateRemoteCommandEnvelope(envelope,{activeProjectId:activeModelId,capabilities:window.worldForgeCommandCenter?.help?.().capabilities});
+   const validation=validateRemoteCommandEnvelope(envelope,{capabilities:window.worldForgeCommandCenter?.help?.().capabilities});
    if(!validation.valid){status(validation.reason);return;}
    const id=String(envelope.commandId);if(localStorage.getItem(lastKey)===id)return;
    pending=envelope;
@@ -2150,13 +2158,13 @@ window.worldForgeCommandCenter=Object.freeze({
    }else{
     approve.textContent='Выполнить '+envelope.command.op;
     approve.disabled=false;approve.style.display='inline-block';
-    status('команда готова · проект '+activeModelId+' · включи удалённое управление для автоисполнения или подтверди команду');
+    status('команда готова · адресат '+envelope.targetProjectId+' · включи удалённое управление для автоисполнения или подтверди команду');
    }
   }catch(error){status('ожидание очереди · '+(error?.message||String(error)));}
  };
- status('подключение · проект '+String(activeModelId||'не выбран'));
+ status('подключение · адресат команды определяется по targetProjectId; текущий выбор модели не ограничивает мост');
  poll();window.setInterval(poll,5000);
- window.worldForgeRemoteBridge=Object.freeze({status:()=>({active:true,projectId:activeModelId,pendingCommand:pending?.commandId||null,autoExecute:autoEnabled()}),poll,executePending:()=>executeEnvelope(pending),enableAuto:()=>{localStorage.setItem(autoKey,'1');refreshAuto();}});
+ window.worldForgeRemoteBridge=Object.freeze({status:()=>({active:true,selectedProjectId:activeModelId,targetProjectId:pending?.targetProjectId||null,pendingCommand:pending?.commandId||null,autoExecute:autoEnabled()}),poll,executePending:()=>executeEnvelope(pending),enableAuto:()=>{localStorage.setItem(autoKey,'1');refreshAuto();}});
 })();
 $('worldForgeCommandCapabilities').textContent='База '+WORLDFORGE_COMMAND_DB_VERSION+' · '+WORLDFORGE_COMMAND_TEMPLATES.length+' шаблонов · реализовано '+Object.values(WORLDFORGE_COMMAND_CAPABILITIES).filter(item=>item.status==='implemented').length+' команд · заблокированные операции не имитируются.';
 $('worldForgeExecuteCommand').addEventListener('click',async()=>{
