@@ -1420,6 +1420,12 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   return {ok:true,command:op,...opened};
  }
  if(!activeModelRoot||!activeModelId)throw new Error('Открой модель перед отправкой команды.');
+ if(op==='PROJECT.CAMERA.SAVE'){
+  if(!activeModelRoot||!scene.activeCamera?.setTarget)throw new Error('PROJECT.CAMERA.SAVE requires an active project and ArcRotateCamera.');
+  const camera=scene.activeCamera,cameraState={alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:{x:camera.target.x,y:camera.target.y,z:camera.target.z}};
+  activeModelRoot.metadata={...(activeModelRoot.metadata||{}),worldForge:{...(activeModelRoot.metadata?.worldForge||{}),savedCameraPreset:cameraState}};
+  return {ok:true,command:op,modelId:activeModelId,camera:cameraState};
+ }
  if(op==='PROJECT.SAVE'){
   if(!worldForgeWorkspaceInternal)throw new Error('Internal project persistence adapter is unavailable.');
   const [glb,checkpoint,metadata]=await Promise.all([worldForgeWorkspaceInternal.exportGLBBase64(),worldForgeWorkspaceInternal.exportMfgCheckpoint(),worldForgeWorkspaceInternal.getRemoteStateMetadata()]);
