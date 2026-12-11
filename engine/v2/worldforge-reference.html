@@ -116,7 +116,7 @@ import {applySurfaceBrush,collectEditableGeometry,restoreSurfaceSnapshots,create
 import {createNaturalAssetMesh} from './worldforge-natural-assets.mjs?v=2';
 import {WORLDFORGE_MATERIAL_PRESETS,createProceduralMaterial,applyMaterialToMeshes,getPickUV,paintTextureAtUV,paintPbrChannelAtUV,captureTexturePixels,restoreTexturePixels,exportTextureDataUrl,createProceduralNormalTexture,createProceduralOrmTexture,createMaterialLayerStack,paintMaterialMaskAtUV,saveWorldForgeMaterial,listWorldForgeMaterials,getWorldForgeMaterial,createMaterialFromDataUrl} from './worldforge-material-authoring.mjs?v=2-material-library';
 import {searchCommonsImages,lookupCommonsImageByTitle} from './worldforge-reference-search.mjs';
-import {listWorldForgeReferences,saveWorldForgeReferences} from './worldforge-reference-store.mjs?v=2-mfg-reference-intake';
+import {listWorldForgeReferences,saveWorldForgeReferences,importWorldForgeReferenceFromUrl} from './worldforge-reference-store.mjs?v=3-navaja-reference-intake';
 import {createWorldForgeAuthoringPlan,appendWorldForgeStageReceipt,inspectWorldForgeAuthoringPlan,fingerprintAuthoringGeometry,invalidateWorldForgeAuthoringQuality as invalidateAuthoringPlanQuality} from './worldforge-authoring-plan.mjs?v=1-reference-driven-stage-runner';
 import {evaluateModelMeshes,assertModelExportable,inspectMaterialQuality,inspectTransparentLayerIntersections,repairWorldForgeMaterials,repairWorldForgeGeometry,analyzeRenderedView} from './worldforge-quality-gate.mjs?v=16-explicit-foliage-category';
 import {compareReferenceFrames} from './worldforge-reference-critic.mjs?v=4-variant-aware';
@@ -1436,6 +1436,10 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
  if(op==='AUTHORING.REFERENCES.LIST'){
   const references=await listWorldForgeReferences();
   return {ok:true,command:op,count:references.length,references:references.map(item=>({id:item.id,name:item.name,mimeType:item.type,size:item.size,createdAt:item.createdAt,sourceUrl:item.sourceUrl||null,sourceTitle:item.sourceTitle||null,referenceUse:item.referenceUse||null,provenance:item.sourceUrl?'url-import':'user-uploaded'}))};
+ }
+ if(op==='AUTHORING.REFERENCES.IMPORT_URL'){
+  const reference=await importWorldForgeReferenceFromUrl(command.url,{name:command.name,id:command.referenceId,referenceUse:command.referenceUse||'model-reference'});
+  return {ok:true,command:op,reference:{id:reference.id,name:reference.name,type:reference.type,size:reference.size,sourceUrl:reference.sourceUrl,sourceTitle:reference.sourceTitle,referenceUse:reference.referenceUse}};
  }
  if(op==='AUTHORING.PLAN.CREATE'){
   const existing=getActiveWorldForgeAuthoringPlan();
