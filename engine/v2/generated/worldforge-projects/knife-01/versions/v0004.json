@@ -45840,7 +45840,7 @@
     },
     "mfgCheckpoint": {
       "schemaVersion": 1,
-      "path": "automation/checkpoint.json",
+      "path": "versions/v0004.checkpoint.json",
       "lowPolyAsset": null,
       "savedAt": "2026-12-11T05:13:47.965Z",
       "currentStage": "method",
