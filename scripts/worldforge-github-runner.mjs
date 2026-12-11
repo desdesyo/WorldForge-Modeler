@@ -80,7 +80,10 @@ try {
   if (process.env.WORLDFORGE_TEST_FIXTURE === "true") {
     await runGeometryFixtureTest({ page, pageErrors, checkpoint });
   } else {
-  const commandJson = (process.env.WORLDFORGE_COMMAND_JSON || "").trim();
+  const commandFile = (process.env.WORLDFORGE_COMMAND_FILE || "").trim();
+  const resolvedCommandFile = commandFile ? path.resolve(process.cwd(), commandFile) : null;
+  if (resolvedCommandFile && !resolvedCommandFile.startsWith(process.cwd() + path.sep)) throw new Error("WORLDFORGE_COMMAND_FILE must remain inside the checked-out repository.");
+  const commandJson = resolvedCommandFile ? (await readFile(resolvedCommandFile, "utf8")).trim() : (process.env.WORLDFORGE_COMMAND_JSON || "").trim();
   if (commandJson) {
     await runDirectModelerCommand({ page, before, profile, pageErrors, commandJson });
   } else if (process.env.WORLDFORGE_RUN_MODE === "tec9-reference-copy") {
@@ -340,7 +343,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
 }
 
 async function runDirectModelerCommand({ page, before, profile, pageErrors, commandJson }) {
-  if (commandJson.length > 32768) throw new Error("Command JSON exceeds the 32 KB safety limit.");
+  if (commandJson.length > 200000) throw new Error("Command JSON exceeds the 200 KB safety limit.");
   let command;
   try { command = JSON.parse(commandJson); }
   catch (error) { throw new Error("WORLDFORGE_COMMAND_JSON is not valid JSON: " + error.message); }
