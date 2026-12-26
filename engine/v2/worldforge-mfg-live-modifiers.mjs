@@ -1,4 +1,4 @@
-import { buildMirroredGeometry, buildLoopSubdivisionGeometry, buildBeveledGeometry, buildMfgMaterialGroups } from "./worldforge-mfg-geometry-tools.mjs";
+import { buildMirroredGeometry, buildLoopSubdivisionGeometry, buildBeveledGeometry, buildMfgMaterialGroups } from "./worldforge-mfg-geometry-tools.mjs?v=3-uv-material-bevel";
 
 const finite = Number.isFinite;
 const axes = new Set(["x","y","z"]);
