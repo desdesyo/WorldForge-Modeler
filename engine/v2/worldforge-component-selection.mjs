@@ -46,7 +46,7 @@ export function findNearestProjectedComponent({mode,projectedVertices,triangleIn
    const a=triangleIndices[i],b=triangleIndices[(i+1)%3],p=point(a),q=point(b);if(!p||!q)continue;
    const dx=q.x-p.x,dy=q.y-p.y,den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,((x-p.x)*dx+(y-p.y)*dy)/den)):0;
    const d=Math.hypot(x-(p.x+dx*t),y-(p.y+dy*t));
-   if(!best||d<best.distance)best={indices:[Math.min(a,b),Math.max(a,b)],distance:d};
+   if(!best||d<best.distance)best={indices:[Math.min(a,b),Math.max(a,b)],edgeSlot:i,distance:d};
   }
   return best&&best.distance<=tolerance?best:null;
  }
