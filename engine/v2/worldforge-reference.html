@@ -1884,7 +1884,8 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   assertWorldForgeCommandGeometryStage();
   const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length!==1)throw new Error('INSET применяется к одному mesh за команду.');
   const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices();
-  const insetBuilder=command.mode==="region"?buildFaceRegionInsetGeometry:buildFaceInsetGeometry;\n  const data=insetBuilder(positions,indices,{faceIndices:command.faceIndices,width:command.width,clampOverlap:command.clampOverlap??true,maxTriangles:command.maxTriangles??250000,planarityTolerance:command.planarityTolerance??1e-5});
+  const insetBuilder=command.mode==="region"?buildFaceRegionInsetGeometry:buildFaceInsetGeometry;
+  const data=insetBuilder(positions,indices,{faceIndices:command.faceIndices,width:command.width,clampOverlap:command.clampOverlap??true,maxTriangles:command.maxTriangles??250000,planarityTolerance:command.planarityTolerance??1e-5});
   const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · INSET',operation:data.operation});
   source.metadata={...(source.metadata||{}),worldForgeInsetHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;resultMesh.isVisible=true;
   refreshMfgMethodPanel();invalidateMfgDerivedEvidence('face inset');
