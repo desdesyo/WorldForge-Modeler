@@ -127,13 +127,13 @@ function addBookcase(a,name,center){
 function addDesk(a,name,center){
   const [x,y,z]=center;
   a.box(name+"_top",[2.1,.14,1.05],[x,y+1.05,z],MATERIAL.wood,{conceptId:"architecture.table",role:"desk-top"});
-  for(const [dx,dz] of [[-.88,-.38],[.88,-.38],[-.88,.38],[.88,.38]]) a.box(name+"_leg",[.12,1.0,.12],[x+dx,y+.5,z+dz],MATERIAL.darkWood,{conceptId:"architecture.table",role:"desk-leg"});
+  for(const [index,[dx,dz]] of [[-.88,-.38],[.88,-.38],[-.88,.38],[.88,.38]].entries()) a.box(name+"_leg_"+index,[.12,1.0,.12],[x+dx,y+.5,z+dz],MATERIAL.darkWood,{conceptId:"architecture.table",role:"desk-leg"});
 }
 function addChair(a,name,center){
   const [x,y,z]=center;
   a.box(name+"_seat",[.72,.13,.72],[x,y+.48,z],MATERIAL.wood,{conceptId:"architecture.chair",role:"seat"});
   a.box(name+"_back",[.72,.95,.12],[x,y+.96,z-.3],MATERIAL.darkWood,{conceptId:"architecture.chair",role:"backrest"});
-  for(const [dx,dz] of [[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]]) a.box(name+"_leg",[.09,.48,.09],[x+dx,y+.24,z+dz],MATERIAL.darkWood,{conceptId:"architecture.chair",role:"leg"});
+  for(const [index,[dx,dz]] of [[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]].entries()) a.box(name+"_leg_"+index,[.09,.48,.09],[x+dx,y+.24,z+dz],MATERIAL.darkWood,{conceptId:"architecture.chair",role:"leg"});
 }
 function addBench(a,name,center){
   const [x,y,z]=center;
