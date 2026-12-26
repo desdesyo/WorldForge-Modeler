@@ -98,6 +98,18 @@ Uses a sampled signed distance field and marching-tetrahedra zero-isosurface ext
 - Requires a closed two-manifold source and verifies the result remains closed-manifold. UV0 is not transferred.
 - The source mesh is retained and hidden; a separate result mesh is created.
 
+## GEOMETRY.COMPONENT_TRANSFORM
+
+```json
+{"op":"GEOMETRY.COMPONENT_TRANSFORM","target":"editable-mesh","vertexIndices":[2,5,8],"mode":"translate","vector":{"x":0.1,"y":0,"z":0}}
+```
+
+- Accepts explicit zero-based vertex indices from one target mesh.
+- `mode` is `translate`, `scale`, or `rotate`; vector values are local-space units, scale factors, or rotation degrees around X/Y/Z.
+- Scale and rotation use the selected vertices' centroid as the default pivot; an explicit `pivot` overrides it.
+- Preserves vertex count and triangle indices. Invalid, duplicate, or out-of-range indices and non-finite transforms are rejected.
+- The source mesh is retained and hidden; a separate result mesh is created. UV0 is not transferred.
+
 ## GEOMETRY.BEVEL
 
 ```json
