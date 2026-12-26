@@ -9,8 +9,9 @@ function validateGeometry(positions,indices){
  for(const index of indices)if(!Number.isInteger(Number(index))||index<0||index>=count)throw new RangeError("Mesh contains an invalid triangle index.");
 }
 const edgeKey=(a,b)=>a<b?a+":"+b:b+":"+a;
+export function buildMfgMaterialGroups(faceMaterials){if(!faceMaterials)return null;const groups=[];for(let i=0;i<faceMaterials.length;){const materialIndex=Number(faceMaterials[i]);let end=i+1;while(end<faceMaterials.length&&Number(faceMaterials[end])===materialIndex)end++;groups.push({materialIndex,indexStart:i*3,indexCount:(end-i)*3});i=end;}return groups;}
 
-export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=120000,segments=1,profile=.5,selectedEdges=null,clampOverlap=true,angleThresholdDeg=1}={}){
+export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=120000,segments=1,profile=.5,selectedEdges=null,clampOverlap=true,angleThresholdDeg=1,uvs=null,faceMaterials=null,bevelMaterialIndex=null}={}){
  validateGeometry(positions,indices);
  if(!finite(width)||width<=0)throw new RangeError("Bevel width must be a positive finite distance.");
  if(!Number.isInteger(segments)||segments<1||segments>8)throw new RangeError("Bevel segments must be 1..8.");
@@ -18,8 +19,12 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  if(typeof clampOverlap!=="boolean")throw new TypeError("Bevel clampOverlap must be boolean.");
  if(!finite(angleThresholdDeg)||angleThresholdDeg<0||angleThresholdDeg>179)throw new RangeError("Bevel angleThresholdDeg must be 0..179.");
  if(!Number.isInteger(maxTriangles)||maxTriangles<1)throw new RangeError("Bevel maxTriangles must be a positive integer.");
- const count=positions.length/3,point=id=>[Number(positions[id*3]),Number(positions[id*3+1]),Number(positions[id*3+2])],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],length=a=>Math.hypot(...a),norm=a=>{const l=length(a);return l>1e-12?mul(a,1/l):[0,0,0];},key=(a,b)=>a<b?a+":"+b:b+":"+a;
- const faces=[],edges=new Map(),vertexNormals=Array.from({length:count},()=>[]);
+ const count=positions.length/3;
+ if(uvs!==null&&((!Array.isArray(uvs)&&!ArrayBuffer.isView(uvs))||uvs.length!==count*2||!Array.from(uvs).every(v=>finite(Number(v)))))throw new RangeError("Bevel UV0 must contain two finite values per source vertex.");
+ if(faceMaterials!==null&&((!Array.isArray(faceMaterials)&&!ArrayBuffer.isView(faceMaterials))||faceMaterials.length!==indices.length/3||!Array.from(faceMaterials).every(v=>Number.isInteger(Number(v))&&Number(v)>=0)))throw new RangeError("Bevel faceMaterials must contain one non-negative material index per source triangle.");
+ if(bevelMaterialIndex!==null&&(!Number.isInteger(bevelMaterialIndex)||bevelMaterialIndex<0))throw new RangeError("Bevel bevelMaterialIndex must be a non-negative integer.");
+ const point=id=>[Number(positions[id*3]),Number(positions[id*3+1]),Number(positions[id*3+2])],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],length=a=>Math.hypot(...a),norm=a=>{const l=length(a);return l>1e-12?mul(a,1/l):[0,0,0];},key=(a,b)=>a<b?a+":"+b:b+":"+a;
+ const faces=[],edges=new Map(),vertexNormals=Array.from({length:count},()=>[]),vertexMaterials=Array.from({length:count},()=>[]);
  for(let f=0;f<indices.length;f+=3){
   const ids=[Number(indices[f]),Number(indices[f+1]),Number(indices[f+2])],p=ids.map(point),normal=norm(cross(sub(p[1],p[0]),sub(p[2],p[0])));
   if(length(normal)<.99)throw new Error("Bevel blocked: degenerate triangle.");
