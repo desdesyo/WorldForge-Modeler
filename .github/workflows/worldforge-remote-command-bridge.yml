@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'logs/command-bridge/inbox.json'
       - 'logs/command-bridge/inbox/*.json'
   workflow_dispatch:
 
