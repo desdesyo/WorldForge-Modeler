@@ -253,7 +253,7 @@ export function compileWorldForgeSceneAuthoringPlan({ semanticInterpretation, wo
   const rootId=safeId((planId||"worldforge-"+sceneId)+"-root");
   const commands=[{op:"SCENE.OBJECT.CREATE",objectId:rootId,name:semanticInterpretation.scene.label,parentId:null}];
   for(let i=0;i<author.meshes.length;i++){
-    const mesh=author.meshes[i],objectId=safeId(rootId+"-"+i+"-"+mesh.name),componentId=safeId(objectId+"-mesh");
+    const mesh=author.meshes[i],objectId=safeId(rootId+"-object-"+i),componentId=safeId(rootId+"-component-"+i);
     commands.push({op:"SCENE.OBJECT.CREATE",objectId,name:mesh.name,parentId:rootId});
     commands.push({op:"GEOMETRY.CREATE_MESH",name:mesh.name,positions:mesh.positions,indices:mesh.indices,material:mesh.material,position:{x:mesh.position[0],y:mesh.position[1],z:mesh.position[2]},rotationDeg:{x:mesh.rotation[0],y:mesh.rotation[1],z:mesh.rotation[2]}});
     commands.push({op:"SCENE.COMPONENT.ATTACH",componentId,objectId,type:"mesh",meshName:mesh.name,metadata:{conceptId:mesh.conceptId,role:mesh.role,inferred:mesh.inferred,authoringSkillVersion:WORLD_FORGE_SCENE_SKILL_VERSION}});
