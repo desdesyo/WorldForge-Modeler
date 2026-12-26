@@ -232,3 +232,10 @@ Mesh components attach only to an existing mesh resolved by one exact, unique na
 Scene transactions are atomic for scene-document operations and collapse the whole committed group into one Undo entry. The bounded history is stored with the per-model scene document in checkpoint metadata. A new edit after Undo clears the redo branch. Revision numbers remain monotonic.
 
 Important scope limit: this is structural scene history, not yet a universal undo journal for geometry-buffer mutations, modifier application, sculpt strokes, material painting or heterogeneous BATCH.RUN. Those operations must not be advertised as covered by SCENE.UNDO/REDO until their own transaction adapters are integrated and tested.
+
+
+## Bevel UV0 and material submeshes
+
+GEOMETRY.BEVEL preserves continuous UV0: source face patches use barycentric UV interpolation, edge strips interpolate between both adjacent face UV coordinates, and vertex caps use the average UV of their boundary ring. If a welded output position would require two different UV values (a discontinuous seam), the operation fails closed with an explicit seam error rather than silently corrupting the UV layout. Split-vertex seam support remains a known limitation.
+
+Source face material indices are read from Babylon SubMeshes and retained on face patches. Generated bevel strips inherit the first adjacent face material; caps use the most frequent incident face material with a stable lowest-index tie break. An optional non-negative GEOMETRY.BEVEL bevelMaterialIndex overrides generated bevel/cap material assignment and must refer to an existing source MultiMaterial slot. The live preview and Apply rebuild Babylon SubMeshes from the resulting per-face material groups.
