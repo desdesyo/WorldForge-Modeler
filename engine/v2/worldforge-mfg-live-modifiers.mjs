@@ -1,4 +1,4 @@
-import { buildMirroredGeometry, buildLoopSubdivisionGeometry, buildBeveledGeometry } from "./worldforge-mfg-geometry-tools.mjs";
+import { buildMirroredGeometry, buildLoopSubdivisionGeometry, buildBeveledGeometry, buildMfgMaterialGroups } from "./worldforge-mfg-geometry-tools.mjs";
 
 const finite = Number.isFinite;
 const axes = new Set(["x","y","z"]);
@@ -9,6 +9,7 @@ function validate(data) {
   if (!data?.positions?.length || data.positions.length%3 || !data.indices?.length || data.indices.length%3) throw new TypeError("Modifier stack requires indexed triangle geometry.");
   const count=data.positions.length/3;
   if (!data.positions.every(finite) || !data.indices.every(i=>Number.isInteger(i)&&i>=0&&i<count)) throw new RangeError("Modifier stack source geometry is invalid.");
+  if(data.faceMaterials&&(data.faceMaterials.length!==data.indices.length/3||!data.faceMaterials.every(i=>Number.isInteger(i)&&i>=0)))throw new RangeError("Modifier stack face-material assignments are invalid.");
 }
 function appendGeometry(target, source, dx=0,dy=0,dz=0, reverse=false) {
   const base=target.positions.length/3;
@@ -18,6 +19,7 @@ function appendGeometry(target, source, dx=0,dy=0,dz=0, reverse=false) {
     if(reverse) target.indices.push(a,c,b); else target.indices.push(a,b,c);
   }
   if(target.uvs&&source.uvs) target.uvs.push(...source.uvs);
+  if(target.faceMaterials&&source.faceMaterials) target.faceMaterials.push(...source.faceMaterials);
 }
 
 function deformGeometry(data, modifier) {
@@ -56,18 +58,18 @@ function deformGeometry(data, modifier) {
 
 export function evaluateMfgModifierStack(baseGeometry, modifiers, {maxTriangles=120000}={}) {
   validate(baseGeometry);
-  let data={positions:Array.from(baseGeometry.positions),indices:Array.from(baseGeometry.indices),uvs:baseGeometry.uvs?Array.from(baseGeometry.uvs):null};
+  let data={positions:Array.from(baseGeometry.positions),indices:Array.from(baseGeometry.indices),uvs:baseGeometry.uvs?Array.from(baseGeometry.uvs):null,faceMaterials:baseGeometry.faceMaterials?Array.from(baseGeometry.faceMaterials):null};
   for(const modifier of modifiers||[]) {
     if(modifier.enabled===false) continue;
     if(modifier.type==="rounding") {
-      data=buildBeveledGeometry(data.positions,data.indices,{width:Number(modifier.width??0.02),segments:modifier.segments??1,profile:modifier.profile??.5,selectedEdges:modifier.selectedEdges??null,clampOverlap:modifier.clampOverlap??true,angleThresholdDeg:modifier.angleThresholdDeg??1,maxTriangles});
+      data=buildBeveledGeometry(data.positions,data.indices,{width:Number(modifier.width??0.02),segments:modifier.segments??1,profile:modifier.profile??.5,selectedEdges:modifier.selectedEdges??null,clampOverlap:modifier.clampOverlap??true,angleThresholdDeg:modifier.angleThresholdDeg??1,uvs:data.uvs,faceMaterials:data.faceMaterials,bevelMaterialIndex:modifier.bevelMaterialIndex??null,maxTriangles});
     } else if(modifier.type==="subdivision") {
       const levels=Math.max(1,Math.min(3,Math.floor(modifier.levels||1)));
-      for(let i=0;i<levels;i++) data=buildLoopSubdivisionGeometry(data.positions,data.indices,{maxTriangles,uvs:data.uvs});
+      for(let i=0;i<levels;i++) data=buildLoopSubdivisionGeometry(data.positions,data.indices,{maxTriangles,uvs:data.uvs,faceMaterials:data.faceMaterials});
     } else if(modifier.type==="mirror") {
       const axis=modifier.axis||"x",offset=Number(modifier.offset||0);
       if(!axes.has(axis)||!finite(offset)) throw new RangeError("Mirror modifier parameters are invalid.");
-      const reflected=buildMirroredGeometry(data.positions,data.indices,{axis,offset,uvs:data.uvs});
+      const reflected=buildMirroredGeometry(data.positions,data.indices,{axis,offset,uvs:data.uvs,faceMaterials:data.faceMaterials});
       const combined={positions:Array.from(data.positions),indices:Array.from(data.indices),uvs:data.uvs?Array.from(data.uvs):null};
       appendGeometry(combined,reflected,0,0,0,false); data=combined;
     } else if(modifier.type==="array") {
@@ -82,7 +84,7 @@ export function evaluateMfgModifierStack(baseGeometry, modifiers, {maxTriangles=
     if(data.indices.length/3>maxTriangles) throw new RangeError("Modifier stack exceeds the triangle budget.");
   }
   validate(data);
-  return {...data,vertexCount:data.positions.length/3,triangleCount:data.indices.length/3};
+  return {...data,materialGroups:buildMfgMaterialGroups(data.faceMaterials),vertexCount:data.positions.length/3,triangleCount:data.indices.length/3};
 }
 
 export function createMfgLiveModifierStack(B, scene, source, {maxTriangles=120000,onUpdate=()=>{}}={}) {
