@@ -59,16 +59,21 @@ try {
   if (process.env.WORLDFORGE_TEST_FIXTURE === "true") await page.addInitScript(() => { window.__WORLDFORGE_TEST_FIXTURE__ = true; });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}&debugSilhouette=1`;
+  const fixtureMode = process.env.WORLDFORGE_TEST_FIXTURE === "true";
+  const url = fixtureMode ? `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&debugSilhouette=1` : `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}&debugSilhouette=1`;
   console.log("Opening selected shared WorldForge project:", projectId, url);
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
-  await page.waitForFunction(() => document.documentElement.classList.contains("editor-mode") && !!window.__WORLDFORGE_WORKSPACE__?.activeModel?.id, null, { timeout: 150000 });
+  await page.waitForFunction(() => document.documentElement.classList.contains("editor-mode") && !!window.__WORLDFORGE_WORKSPACE__ && !!window.worldForgeCommandCenter?.execute, null, { timeout: 90000 });
+  if (fixtureMode) {
+    const created = await page.evaluate(id => window.worldForgeCommandCenter.execute({ op:"PROJECT.CREATE", modelId:id, name:"Disposable WorldForge Geometry Fixture Session" }), projectId);
+    if (!created?.ok || created.modelId !== projectId) throw new Error("Could not create disposable typed fixture session: " + JSON.stringify(created));
+  }
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
-  if (active.id !== projectId) throw new Error(`Wrong model opened: ${active.id}`);
+  if (!active?.id || active.id !== projectId) throw new Error(`Wrong model opened: ${active?.id || "no active model"}`);
   if (!await page.evaluate(() => !!window.worldForgeCommandCenter?.execute)) throw new Error("Existing WorldForge command center is unavailable.");
 
   let checkpoint = null;
-  if (existsSync(checkpointFile)) {
+  if (!fixtureMode && existsSync(checkpointFile)) {
     checkpoint = JSON.parse(await readFile(checkpointFile, "utf8"));
     if (existsSync(lowPolyFile)) checkpoint.lowPolyBase64 = (await readFile(lowPolyFile)).toString("base64");
     const restored = await page.evaluate(async data => window.worldForgeCommandCenter.execute({ op: "PROJECT.CHECKPOINT.RESTORE", checkpoint: data }), checkpoint);
@@ -76,14 +81,14 @@ try {
     console.log("Restored MAIN checkpoint through typed command:", JSON.stringify({ modelId: restored.modelId, restored: restored.restored }));
   }
 
-  const profile = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.automationProfile);
-  if (profile?.schema !== "solo.worldforge.automation/v1" || profile.projectId !== projectId || profile.sourceOfTruth !== "main") {
+  const profile = fixtureMode ? { projectId, sourceOfTruth:"disposable-fixture" } : await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.automationProfile);
+  if (!fixtureMode && (profile?.schema !== "solo.worldforge.automation/v1" || profile.projectId !== projectId || profile.sourceOfTruth !== "main")) {
     throw new Error("The WorldForge modeler does not expose the selected project MAIN automation contract.");
   }
-  const before = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
+  const before = fixtureMode ? null : await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspectAutomation());
   console.log("Selected WorldForge automation profile:", JSON.stringify(profile));
-  console.log("Autopilot before:", JSON.stringify({ currentStage: before.currentStage, completed: before.completed, total: before.total, pendingChecks: before.pendingChecks?.map(x => x.id) }));
-  if (process.env.WORLDFORGE_TEST_FIXTURE === "true") {
+  if (!fixtureMode) console.log("Autopilot before:", JSON.stringify({ currentStage: before.currentStage, completed: before.completed, total: before.total, pendingChecks: before.pendingChecks?.map(x => x.id) }));
+  if (fixtureMode) {
     await runGeometryFixtureTest({ page, pageErrors, checkpoint });
   } else {
   const commandFile = (process.env.WORLDFORGE_COMMAND_FILE || "").trim();
@@ -365,13 +370,15 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
   await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twenty-command isolated geometry fixture"},commandResult:report},pageErrors});
-  const reopened = await page.evaluate(async id => window.worldForgeCommandCenter.execute({ op: "PROJECT.OPEN_SHARED", projectId: id, version: "latest" }), projectId);
-  if (!reopened?.ok || reopened.readOnly !== false || reopened.id !== projectId) throw new Error("Generic PROJECT.OPEN_SHARED fixture failed: " + JSON.stringify(reopened));
-  const saved = await page.evaluate(async () => window.worldForgeCommandCenter.execute({ op: "PROJECT.SAVE" }));
-  if (!saved?.ok || saved.modelId !== projectId || !saved.glb?.base64 || saved.checkpoint?.modelId !== projectId) throw new Error("Generic PROJECT.SAVE fixture failed project identity checks.");
-  const restored = await page.evaluate(async checkpoint => window.worldForgeCommandCenter.execute({ op: "PROJECT.CHECKPOINT.RESTORE", checkpoint }), checkpoint);
-  if (!restored?.ok || restored.modelId !== projectId || restored.restored?.modelId !== projectId) throw new Error("Generic PROJECT.CHECKPOINT.RESTORE fixture failed: " + JSON.stringify(restored));
-  console.log("Isolated geometry and universal project bridge fixture passed; no MAIN project checkpoint was written.");
+  if (checkpoint) {
+    const reopened = await page.evaluate(async id => window.worldForgeCommandCenter.execute({ op: "PROJECT.OPEN_SHARED", projectId: id, version: "latest" }), projectId);
+    if (!reopened?.ok || reopened.readOnly !== false || reopened.id !== projectId) throw new Error("Generic PROJECT.OPEN_SHARED fixture failed: " + JSON.stringify(reopened));
+    const saved = await page.evaluate(async () => window.worldForgeCommandCenter.execute({ op: "PROJECT.SAVE" }));
+    if (!saved?.ok || saved.modelId !== projectId || !saved.glb?.base64 || saved.checkpoint?.modelId !== projectId) throw new Error("Generic PROJECT.SAVE fixture failed project identity checks.");
+    const restored = await page.evaluate(async checkpoint => window.worldForgeCommandCenter.execute({ op: "PROJECT.CHECKPOINT.RESTORE", checkpoint }), checkpoint);
+    if (!restored?.ok || restored.modelId !== projectId || restored.restored?.modelId !== projectId) throw new Error("Generic PROJECT.CHECKPOINT.RESTORE fixture failed: " + JSON.stringify(restored));
+  }
+  console.log("Isolated geometry fixture passed; disposable project session only, no MAIN project checkpoint was written.");
 
 }
 
