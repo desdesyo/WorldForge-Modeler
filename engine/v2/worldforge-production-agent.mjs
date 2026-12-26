@@ -1,6 +1,7 @@
 // SOLO WorldForge Production Agent.
 // Routes requests only to real, explicitly supported authoring specialists.
 import { getMandatoryMfgExecutionSteps } from "./worldforge-modeling-pipeline.mjs?v=20261207-pipeline-v3";
+import { interpretWorldForgeDescription } from "./worldforge-gamer-language.mjs";
 // Unknown tasks are blocked instead of being silently replaced with procedural primitives.
 export const WORLDFORGE_PRODUCTION_AGENT_VERSION = "2.0.0";
 
@@ -44,6 +45,7 @@ function mfgExecutionSteps(modelId) {
 
 export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null } = {}) {
   const request = String(prompt || "").trim();
+  const semanticInterpretation = interpretWorldForgeDescription(request);
   if (!request) return { status: "blocked", reason: "Опиши объект или операцию.", route: "none", plan: [] };
   if (!Number.isInteger(referenceCount) || referenceCount < 0 || referenceCount > 20) {
     throw new RangeError("Количество референсов должно быть целым числом от 0 до 20.");
