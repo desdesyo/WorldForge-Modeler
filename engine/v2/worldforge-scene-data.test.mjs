@@ -165,3 +165,32 @@ test("explicit rollback leaves revision and history unchanged", () => {
   assert.equal(s.getSnapshot().objects.length, 1);
   assert.equal(s.canUndo, false);
 });
+
+
+test("updates object and component records without leaking caller-owned data", () => {
+  const s = store();
+  const data = { vertices: 12, tags: ["authored"] };
+  s.transact("Update records", tx => {
+    tx.updateObject("object-root", { name: "Updated root", metadata: { locked: true } });
+    tx.updateComponent("component-mesh", { data });
+  });
+  data.tags.push("mutated-after-commit");
+  const scene = s.getSnapshot();
+  assert.equal(scene.objects[0].name, "Updated root");
+  assert.deepEqual(scene.components[0].data.tags, ["authored"]);
+});
+
+test("component deletion protects dependencies unless cascade is explicit", () => {
+  const s = store();
+  s.transact("Link component", tx => {
+    tx.createObject({ id: "object-target", name: "Target" });
+    tx.addDependency({
+      id: "dep-component", from: { kind: "component", id: "component-mesh" },
+      to: { kind: "object", id: "object-target" }, relation: "drives"
+    });
+  });
+  assert.throws(() => s.transact("Unsafe component delete", tx => tx.deleteComponent("component-mesh")), /participates in dependencies/);
+  s.transact("Cascade component delete", tx => tx.deleteComponent("component-mesh", { cascade: true }));
+  assert.equal(s.getSnapshot().components.length, 0);
+  assert.equal(s.getSnapshot().dependencies.length, 0);
+});
