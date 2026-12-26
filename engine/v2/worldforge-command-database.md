@@ -1,4 +1,4 @@
-# WorldForge Command Database v2.7
+# WorldForge Command Database v2.8
 
 The modeler exposes a stable typed command API. Agents send structured commands; they do not improvise UI clicks, button coordinates, or undocumented parameters.
 
@@ -207,3 +207,8 @@ await worldForgeCommandCenter.execute({
 ## Acceptance evidence
 
 The isolated browser fixture exercises fourteen typed operations on a disposable GLB, writes a JSON command report and a PNG render, and captures a fourteen-view contact sheet. Technical command success is reported separately from visual QA: the current contact sheet is generated, but structural blockers on Quad Remesh, live Bevel and Extrude remain open for review. The fixture never edits TEC-9 R4 or writes the main checkpoint.
+
+
+### Multi-face Inset
+
+`GEOMETRY.INSET` accepts one or more unique triangle indices in `faceIndices`. The typed command validator no longer restricts the operation to one triangle. Duplicate indices are rejected before execution; the geometry backend performs per-face width clamping and closed-manifold verification.
