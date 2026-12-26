@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {analyzeWorldForgeMeshTopology} from './worldforge-mesh-topology.mjs';
+const tetra={positions:[0,0,0,1,0,0,0,1,0,0,0,1],indices:[0,2,1,0,1,3,1,2,3,2,0,3]};
+test('closed tetrahedron reports manifold topology, normals and volume',()=>{const r=analyzeWorldForgeMeshTopology(tetra);assert.equal(r.closed,true);assert.equal(r.manifold,true);assert.equal(r.counts.components,1);assert.equal(r.boundaryEdges.length,0);assert.ok(Math.abs(Math.abs(r.signedVolume)-1/6)<1e-9);assert.equal(r.faceNormals.length,4);assert.equal(r.vertexNormals.length,4);});
+test('open triangle reports three boundary edges and correct bounds',()=>{const r=analyzeWorldForgeMeshTopology({positions:[0,0,0,2,0,0,0,3,0],indices:[0,1,2]});assert.equal(r.closed,false);assert.equal(r.boundaryEdges.length,3);assert.deepEqual(r.bounds,{min:[0,0,0],max:[2,3,0]});});
+test('disconnected triangles are reported as separate components',()=>{const r=analyzeWorldForgeMeshTopology({positions:[0,0,0,1,0,0,0,1,0,3,0,0,4,0,0,3,1,0],indices:[0,1,2,3,4,5]});assert.equal(r.counts.components,2);assert.equal(r.components.length,2);});
+test('three faces sharing an edge are reported as non-manifold',()=>{const r=analyzeWorldForgeMeshTopology({positions:[0,0,0,1,0,0,0,1,0,0,-1,0,0,0,1],indices:[0,1,2,1,0,3,0,1,4]});assert.equal(r.nonManifoldEdges.length,1);assert.equal(r.manifold,false);});
+test('rejects invalid topology buffers',()=>{assert.throws(()=>analyzeWorldForgeMeshTopology({positions:[0,0,0],indices:[]}),/positions/);assert.throws(()=>analyzeWorldForgeMeshTopology({positions:[0,0,0,1,0,0,0,1,0],indices:[0,1,4]}),/indices/);});
