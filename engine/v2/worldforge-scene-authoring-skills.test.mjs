@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { interpretWorldForgeDescription } from "./worldforge-gamer-language.mjs";
 import { buildWorldForgeGraduationWorkOrder } from "./worldforge-graduation-contract.mjs";
 import { WORLD_FORGE_SCENE_SKILL_IDS, compileWorldForgeSceneAuthoringPlan } from "./worldforge-scene-authoring-skills.mjs";
+import { validateWorldForgeCommand } from "./worldforge-command-database.mjs";
 
 function compile(prompt, planId) {
   const semanticInterpretation=interpretWorldForgeDescription(prompt);
@@ -54,5 +55,17 @@ test("all scene geometry stays within typed command budgets and unique scene IDs
   assert.ok(meshCommands.every(c=>c.positions.length/3<=20000&&c.indices.length/3<=40000));
   assert.equal(plan.commands.filter(c=>c.op==="SCENE.OBJECT.CREATE").length,plan.expected.objectCount);
   assert.equal(plan.commands.filter(c=>c.op==="SCENE.COMPONENT.ATTACH").length,plan.expected.meshCount);
+ }
+});
+
+test("every compiled scene mutation is accepted by the canonical WorldForge command schema",()=>{
+ for(const [prompt,id] of [
+  ["Создай библиотеку с читальным залом","schema-library"],
+  ["Построй жилой двор с одноэтажными домами","schema-yard"],
+  ["Создай RPG-деревню с таверной и кузницей","schema-village"]
+ ]){
+  const {plan}=compile(prompt,id);
+  assert.equal(plan.status,"ready");
+  for(const command of plan.commands) assert.doesNotThrow(()=>validateWorldForgeCommand(command),command.op+" "+(command.name||command.objectId||""));
  }
 });
