@@ -293,8 +293,10 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   const discardedBevel=await execute({op:"GEOMETRY.STACK.DISCARD"});
   if(!discardedBevel?.ok||!discardedBevel.discarded)throw new Error("Disposable Bevel stack did not discard cleanly: "+JSON.stringify(discardedBevel));
   await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable before Edge Slide."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
+  const selectedEdgeSlideCommand=await page.evaluate(()=>window.worldForgeComponentSelectionApi.buildCommand({op:"GEOMETRY.LOOP_CUT",slide:.1,maxTriangles:50000}));
   await page.locator("#componentSlideButton").click();
-  await page.waitForFunction(()=>/EDGE SLIDE выполнен|EDGE SLIDE:/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:15000});
+  try{await page.waitForFunction(()=>/EDGE SLIDE выполнен|EDGE SLIDE:/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:15000});}
+  catch(error){const diagnostic=await page.evaluate(()=>({status:document.getElementById("componentSelectionStatus")?.textContent||"",selection:window.worldForgeComponentSelectionApi?.selection,lastResult:window.worldForgeLastEdgeOperationResult}));throw new Error(error.message+"; Edge Slide UI diagnostics="+JSON.stringify({selectedEdgeSlideCommand,diagnostic}));}
   const edgeSlideStatus=await page.locator("#componentSelectionStatus").innerText();
   if(!edgeSlideStatus.includes("EDGE SLIDE выполнен"))throw new Error("Selected Edge Slide button failed: "+edgeSlideStatus);
   const edgeSlide=await page.evaluate(()=>window.worldForgeLastEdgeOperationResult);
