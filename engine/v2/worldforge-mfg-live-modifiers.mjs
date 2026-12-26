@@ -11,6 +11,22 @@ function validate(data) {
   if (!data.positions.every(finite) || !data.indices.every(i=>Number.isInteger(i)&&i>=0&&i<count)) throw new RangeError("Modifier stack source geometry is invalid.");
   if(data.faceMaterials&&(data.faceMaterials.length!==data.indices.length/3||!data.faceMaterials.every(i=>Number.isInteger(i)&&i>=0)))throw new RangeError("Modifier stack face-material assignments are invalid.");
 }
+function readFaceMaterials(mesh,triangleCount){
+ const result=Array(triangleCount).fill(0);
+ for(const subMesh of mesh.subMeshes||[]){
+  const start=Math.max(0,Math.floor(Number(subMesh.indexStart||0)/3)),count=Math.max(0,Math.floor(Number(subMesh.indexCount||0)/3)),materialIndex=Number(subMesh.materialIndex||0);
+  for(let face=start;face<Math.min(result.length,start+count);face++)result[face]=materialIndex;
+ }
+ const slots=mesh.material?.subMaterials?.length||0;
+ if(slots&&result.some(index=>index>=slots))throw new RangeError("Source submesh refers to a missing MultiMaterial slot.");
+ return result;
+}
+function applyMaterialGroups(B,mesh,groups,vertexCount){
+ if(!groups)return;
+ if(typeof B.SubMesh!=="function")throw new Error("Babylon SubMesh support is required to preserve material assignments.");
+ mesh.subMeshes=[];
+ for(const group of groups)new B.SubMesh(group.materialIndex,0,vertexCount,group.indexStart,group.indexCount,mesh);
+}
 function appendGeometry(target, source, dx=0,dy=0,dz=0, reverse=false) {
   const base=target.positions.length/3;
   for(let i=0;i<source.positions.length;i+=3) target.positions.push(source.positions[i]+dx,source.positions[i+1]+dy,source.positions[i+2]+dz);
@@ -91,10 +107,7 @@ export function createMfgLiveModifierStack(B, scene, source, {maxTriangles=12000
   if(!B?.Mesh||!B?.VertexData||!scene||!source?.getVerticesData||!source?.getIndices) throw new TypeError("Babylon scene and source mesh are required.");
   const positionKind=B.VertexBuffer?.PositionKind||"position",uvKind=B.VertexBuffer?.UVKind||"uv";
   const base={positions:Array.from(source.getVerticesData(positionKind)||[]),indices:Array.from(source.getIndices()||[]),uvs:source.getVerticesData(uvKind)?Array.from(source.getVerticesData(uvKind)):null};
-  base.faceMaterials=Array(base.indices.length/3).fill(0);
-  for(const subMesh of source.subMeshes||[]){const start=Math.max(0,Math.floor(Number(subMesh.indexStart||0)/3)),count=Math.max(0,Math.floor(Number(subMesh.indexCount||0)/3)),materialIndex=Number(subMesh.materialIndex||0);for(let face=start;face<Math.min(base.faceMaterials.length,start+count);face++)base.faceMaterials[face]=materialIndex;}
-  const materialSlots=source.material?.subMaterials?.length||0;
-  if(materialSlots&&base.faceMaterials.some(index=>index>=materialSlots))throw new RangeError("Source submesh refers to a missing MultiMaterial slot.");
+  base.faceMaterials=readFaceMaterials(source,base.indices.length/3);
   validate(base);
   const modifiers=[]; let preview=null,disposed=false,applying=false;
   const rebuild=()=>{
@@ -125,7 +138,7 @@ export function createMfgLiveModifierStack(B, scene, source, {maxTriangles=12000
     remove(id) {const i=modifiers.findIndex(m=>m.id===id);if(i<0)return false;const [item]=modifiers.splice(i,1);try{rebuild();}catch(error){modifiers.splice(i,0,item);rebuild();throw error;}return true;},
     move(id,direction) {const i=modifiers.findIndex(m=>m.id===id),j=i+direction;if(i<0||j<0||j>=modifiers.length)return false;[modifiers[i],modifiers[j]]=[modifiers[j],modifiers[i]];try{rebuild();}catch(error){[modifiers[i],modifiers[j]]=[modifiers[j],modifiers[i]];rebuild();throw error;}return true;},
     refreshSource() {
-      base.positions=Array.from(source.getVerticesData(positionKind)||[]);base.indices=Array.from(source.getIndices()||[]);const uv=source.getVerticesData(uvKind);base.uvs=uv?Array.from(uv):null;validate(base);return rebuild();
+      base.positions=Array.from(source.getVerticesData(positionKind)||[]);base.indices=Array.from(source.getIndices()||[]);const uv=source.getVerticesData(uvKind);base.uvs=uv?Array.from(uv):null;base.faceMaterials=readFaceMaterials(source,base.indices.length/3);validate(base);return rebuild();
     },
     rebuild,
     apply() {
