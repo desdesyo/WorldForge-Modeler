@@ -1019,7 +1019,7 @@ async function runWorldForgeProductionAgent(){
  const button=$('runProductionAgent'),label=$('productionAgentStatus'),prompt=$('productionAgentPrompt').value.trim();
  button.disabled=true;button.textContent='МОДЕЛЕР АНАЛИЗИРУЕТ ОПИСАНИЕ…';
  try{
-  if(/охотнич[а-яё]*\\s+нож|hunting\\s+knife/i.test(prompt)){
+  if(/охотнич[а-яё]*\s+нож|hunting\s+knife/i.test(prompt)){
    if(!window.worldForgeCommandCenter?.execute)throw new Error('Типизированный командный центр недоступен.');
    const libraryReferences=await listWorldForgeReferences();
    const references=libraryReferences.filter(item=>/knife|охотнич/i.test(String(item.name||'')+' '+String(item.referenceUse||'')));
