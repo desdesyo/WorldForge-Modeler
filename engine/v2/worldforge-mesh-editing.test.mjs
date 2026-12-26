@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {transformWorldForgeMesh,reverseWorldForgeMeshWinding,weldWorldForgeMeshVertices,removeWorldForgeDegenerateTriangles,compactWorldForgeMesh} from './worldforge-mesh-editing.mjs';
+const mesh={positions:[0,0,0,1,0,0,0,1,0,0,0,0,9,9,9],indices:[0,1,2]};
+test('transforms authored positions and preserves valid triangle winding',()=>{const r=transformWorldForgeMesh(mesh,[2,0,0,0,0,3,0,0,0,0,4,0,5,6,7,1]);assert.deepEqual(r.positions.slice(0,3),[5,6,7]);assert.deepEqual(r.indices,mesh.indices);});
+test('negative determinant transform reverses triangle winding',()=>{const r=transformWorldForgeMesh(mesh,[-1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);assert.deepEqual(r.indices,[0,2,1]);});
+test('rejects singular transform matrix',()=>assert.throws(()=>transformWorldForgeMesh(mesh,[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]),/singular/));
+test('welds near-duplicate vertices and removes collapsed faces',()=>{const r=weldWorldForgeMeshVertices({positions:[0,0,0,1,0,0,0,1,0,0.0000001,0,0],indices:[0,1,2,3,1,2]},{epsilon:1e-5});assert.equal(r.positions.length/3,3);assert.equal(r.indices.length,3);assert.equal(r.weld.removedDegenerateTriangles,1);});
+test('degenerate cleanup returns a new buffer and preserves source',()=>{const src={positions:[0,0,0,1,0,0,2,0,0,0,1,0],indices:[0,1,2,0,1,3]};const r=removeWorldForgeDegenerateTriangles(src);assert.deepEqual(r.indices,[0,1,3]);assert.equal(src.indices.length,6);});
+test('compaction removes unused vertices and remaps indices',()=>{const r=compactWorldForgeMesh(mesh);assert.equal(r.positions.length,9);assert.deepEqual(r.indices,[0,1,2]);assert.equal(r.compaction.removedUnusedVertices,2);});
+test('winding reversal is non-destructive',()=>{const r=reverseWorldForgeMeshWinding(mesh);assert.deepEqual(r.indices,[0,2,1]);assert.deepEqual(mesh.indices,[0,1,2]);});
