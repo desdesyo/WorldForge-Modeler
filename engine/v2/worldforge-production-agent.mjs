@@ -58,7 +58,7 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, reference
         route: "reference-driven-command-reconstruction",
         method: "typed-authoring-plan",
         specialist,
-        question: "Для авторской реконструкции нужны минимум два сохранённых референса одного предмета. Сохрани разные ракурсы в библиотеку референсов.",
+        question: "Для авторской реконструкции нужны минимум два сохранённых ракурса одного ножа. Сохрани их в библиотеку; в имени файла или назначении укажи «knife» либо «охотничий нож», чтобы не смешать их с фотографиями других объектов.",
         requiredReferenceCount: 2,
         plan: [],
         geometryGenerated: false
