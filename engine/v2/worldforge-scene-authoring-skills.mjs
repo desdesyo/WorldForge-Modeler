@@ -147,6 +147,12 @@ function addTree(a,name,center){
   const indices=[0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,1,1,6,5,1,5,4,1,4,3,1,3,2,2,3,4,2,4,5,2,5,6];
   a.mesh(name+"_crown",positions,indices,MATERIAL.grass,[x,y+2,z],[0,0,0],"environment.tree","low-poly-canopy");
 }
+function addDeskLamp(a,name,center){
+  const [x,y,z]=center;
+  a.cylinder(name+"_base",.16,.07,[x,y+.035,z],MATERIAL.metal,{conceptId:"architecture.lamp",role:"lamp-base"});
+  a.cylinder(name+"_stem",.035,.42,[x,y+.28,z],MATERIAL.metal,{conceptId:"architecture.lamp",role:"lamp-stem"});
+  a.cylinder(name+"_shade",.2,.22,[x,y+.58,z],{color:"#c8ad78",roughness:.36,metallic:.08},{conceptId:"architecture.lamp",role:"lamp-shade"});
+}
 function addStreetlight(a,name,center){
   a.cylinder(name+"_pole",.07,3.8,[center[0],center[1]+1.9,center[2]],MATERIAL.metal,{conceptId:"environment.streetlight",role:"lamp-post"});
   a.box(name+"_head",[.5,.18,.38],[center[0],center[1]+3.85,center[2]],{color:"#d5bd83",roughness:.28,metallic:.12},{conceptId:"environment.streetlight",role:"lamp-head"});
@@ -162,7 +168,9 @@ function addLibrary(a){
   const w=14,d=10,h=4.8,t=.22;
   a.box("library_floor",[w,.24,d],[0,.12,0],MATERIAL.wood,{conceptId:"architecture.floor",role:"reading-floor"});
   // Enclosed room with an open-top inspection view and a genuine entrance opening.
-  a.box("library_back_wall",[w,h,t],[0,h/2,-d/2],MATERIAL.plaster,{conceptId:"architecture.wall",role:"room-wall"});
+  for(const [i,x] of [-4.3,0,4.3].entries()) addPanelX(a,"library_back_wall_window_"+i,4.3,h,t,[x,h/2,-d/2],MATERIAL.plaster,{opening:[1.7,1.9],conceptId:"architecture.wall",role:"window-wall"});
+  a.box("library_back_wall_edge_L",[.55,h,t],[-6.725,h/2,-d/2],MATERIAL.plaster,{conceptId:"architecture.wall",role:"window-wall-edge"});
+  a.box("library_back_wall_edge_R",[.55,h,t],[6.725,h/2,-d/2],MATERIAL.plaster,{conceptId:"architecture.wall",role:"window-wall-edge"});
   a.box("library_left_wall",[t,h,d],[-w/2,h/2,0],MATERIAL.plaster,{conceptId:"architecture.wall",role:"room-wall"});
   a.box("library_right_wall",[t,h,d],[w/2,h/2,0],MATERIAL.plaster,{conceptId:"architecture.wall",role:"room-wall"});
   addPanelX(a,"library_front_wall",w,h,t,[0,h/2,d/2],MATERIAL.plaster,{opening:[1.5,2.5],conceptId:"architecture.wall",role:"entry-wall"});
@@ -173,7 +181,7 @@ function addLibrary(a){
     addChair(a,"library_chair_"+i,[p[0],p[1],p[2]+.95]);
     addChair(a,"library_chair_"+i+"_opposite",[p[0],p[1],p[2]-.95]);
   }
-  for(const x of [-4,0,4]) addStreetlight(a,"library_lamp_"+x,[x,0,-.2]);
+  for(const [i,p] of [[-2.2,.24,1.0],[2.2,.24,1.0],[-2.2,.24,3.1],[2.2,.24,3.1]].entries()) addDeskLamp(a,"library_desk_lamp_"+i,[p[0],p[1]+1.12,p[2]]);
 }
 function addCourtyard(a){
   const homes=[
