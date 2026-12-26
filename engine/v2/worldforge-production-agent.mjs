@@ -42,11 +42,80 @@ function mfgExecutionSteps(modelId) {
   return getMandatoryMfgExecutionSteps(modelId);
 }
 
-export function planWorldForgeProduction({ prompt, referenceCount = 0, activeModelId = null } = {}) {
+export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null } = {}) {
   const request = String(prompt || "").trim();
   if (!request) return { status: "blocked", reason: "Опиши объект или операцию.", route: "none", plan: [] };
-  if (!Number.isInteger(referenceCount) || referenceCount < 0 || referenceCount > 12) {
-    throw new RangeError("Количество референсов должно быть целым числом от 0 до 12.");
+  if (!Number.isInteger(referenceCount) || referenceCount < 0 || referenceCount > 20) {
+    throw new RangeError("Количество референсов должно быть целым числом от 0 до 20.");
+  }
+
+  const huntingKnifeRequest = /охотнич[а-яё]*\\s+нож|hunting\\s+knife/i.test(request);
+  if (huntingKnifeRequest && CREATE_INTENT.test(request)) {
+    const specialist = { id: "hunting-knife", label: "Охотничий нож" };
+    if (referenceCount < 2) {
+      return {
+        status: "needs_input",
+        route: "reference-driven-command-reconstruction",
+        method: "typed-authoring-plan",
+        specialist,
+        question: "Для авторской реконструкции нужны минимум два сохранённых референса одного предмета. Сохрани разные ракурсы в библиотеку референсов.",
+        requiredReferenceCount: 2,
+        plan: [],
+        geometryGenerated: false
+      };
+    }
+    if (!Array.isArray(referenceIds) || referenceIds.length !== referenceCount ||
+        referenceIds.some(id => typeof id !== "string" || !id.trim()) ||
+        new Set(referenceIds).size !== referenceIds.length) {
+      return {
+        status: "needs_input",
+        route: "reference-driven-command-reconstruction",
+        method: "typed-authoring-plan",
+        specialist,
+        question: "Нужны точные ID сохранённых фотографий. Сначала выполни AUTHORING.REFERENCES.LIST; текстовые описания не заменяют сами изображения.",
+        requiredReferenceCount: 2,
+        plan: [],
+        geometryGenerated: false
+      };
+    }
+    if (typeof activeModelId !== "string" || !/^[a-z0-9][a-z0-9._-]{1,79}$/i.test(activeModelId)) {
+      return {
+        status: "needs_input",
+        route: "reference-driven-command-reconstruction",
+        method: "typed-authoring-plan",
+        specialist,
+        question: "Сначала открой отдельный редактируемый проект для охотничьего ножа. Существующие принятые модели не используются как черновик.",
+        requiredReferenceCount: 2,
+        plan: [],
+        geometryGenerated: false
+      };
+    }
+    const resolvedPlanId = typeof planId === "string" && planId.trim()
+      ? planId.trim()
+      : "hunting-knife-" + activeModelId;
+    if (resolvedPlanId.length > 100) throw new RangeError("planId must be at most 100 characters.");
+    const command = {
+      op: "AUTHORING.PLAN.CREATE",
+      planId: resolvedPlanId,
+      objectName: "Охотничий нож",
+      objectType: "non-functional-game-prop",
+      referenceIds: [...referenceIds],
+      units: "millimetres",
+      coordinateFrame: { right: "+X", up: "+Y", forward: "+Z" }
+    };
+    return {
+      status: "ready",
+      route: "reference-driven-command-reconstruction",
+      method: "typed-authoring-plan",
+      specialist,
+      object: { id: specialist.id, label: specialist.label, type: "non-functional-game-prop" },
+      plan: [command],
+      commands: [command],
+      nextStage: "references",
+      humanApprovalRequired: true,
+      geometryGenerated: false,
+      reason: "Создан будет только provenance-aware план. Геометрия не генерируется автоматически и может изменяться только последующими типизированными командами после проверки референсов."
+    };
   }
 
   const p90Request = /\bp[ -]?90\b/i.test(request) || /пи[ -]?90/i.test(request);
