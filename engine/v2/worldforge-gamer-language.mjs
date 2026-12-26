@@ -99,7 +99,7 @@ const DESCRIPTORS = [
   { id: "style.military", label: "военный", aliases: ["военный", "армейский", "тактический", "military", "tactical"] }
 ];
 
-const russianStem = token => token.replace(/(?:ого|его|ому|ему|ыми|ими|ами|ями|ах|ях|ов|ев|ый|ий|ая|яя|ое|ее|ые|ие|ую|юю|ым|им|ой|ей|ом|ем|ых|их|ам|ям|у|а|ы|и|е|о)$/u, "");
+const russianStem = token => token.replace(/(?:ого|его|ому|ему|ыми|ими|ами|ями|ах|ях|ов|ев|ый|ий|ая|яя|ое|ее|ые|ие|ую|юю|ым|им|ой|ей|ом|ем|ых|их|ам|ям|у|а|ы|и|е|о|я|ю|ь)$/u, "");
 const tokenMatches = (token, aliasToken) => {
   if (token === aliasToken) return true;
   if (!/[а-я]/u.test(aliasToken) || aliasToken.length < 4) return false;
@@ -129,7 +129,7 @@ const RELATIONS = [
   { id: "along", aliases: ["вдоль", "по линии", "along"] },
   { id: "in-front-of", aliases: ["перед", "перед домом", "перед зданием", "in front of"] },
   { id: "behind", aliases: ["за", "позади", "behind"] },
-  { id: "beside", aliases: ["сбоку от", "по бокам", "рядом", "beside"] },
+  { id: "beside", aliases: ["сбоку от", "по бокам", "beside"] },
   { id: "opposite", aliases: ["напротив", "по другую сторону", "opposite", "across from"] },
   { id: "surrounded-by", aliases: ["окружен", "окружена", "окружено", "вокруг", "surrounded by"] },
   { id: "connected-to", aliases: ["соединен с", "соединена с", "соединено с", "соединяет", "connected to", "connects to"] },
