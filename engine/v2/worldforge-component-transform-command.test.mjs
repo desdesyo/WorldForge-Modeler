@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getWorldForgeCommandTemplate,validateWorldForgeCommand} from "../engine/v2/worldforge-command-database.mjs";
+import {getWorldForgeCommandTemplate,validateWorldForgeCommand} from "./worldforge-command-database.mjs";
 
 test("component transform is registered as a mutating geometry operation",()=>{
  const cap=validateWorldForgeCommand({op:"GEOMETRY.COMPONENT_TRANSFORM",target:"mesh_A",vertexIndices:[0,2],mode:"translate",vector:{x:1,y:0,z:-2}});
