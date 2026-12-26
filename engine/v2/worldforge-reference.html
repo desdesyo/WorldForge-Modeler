@@ -1654,7 +1654,11 @@ function syncWorldForgeSceneGraph(document){
  while(pending.length){
   const index=pending.findIndex(item=>item.parentId===null||worldForgeSceneNodes.has(item.parentId));
   if(index<0)throw new Error("Scene hierarchy could not be ordered; a parent is missing or cyclic.");
-  const item=pending.splice(index,1)[0],node=new B.TransformNode("WF_SCENE_OBJECT:"+item.id,scene);
+  const item=pending.splice(index,1)[0],nodeName="WF_SCENE_OBJECT:"+item.id;
+  let node=scene.getTransformNodeByName?.(nodeName)||null,cursor=node;
+  while(cursor&&cursor!==activeModelRoot)cursor=cursor.parent;
+  if(cursor!==activeModelRoot)node=null;
+  if(!node)node=new B.TransformNode(nodeName,scene);
   node.parent=item.parentId?worldForgeSceneNodes.get(item.parentId):activeModelRoot;
   worldForgeSceneNodes.set(item.id,node);
  }
