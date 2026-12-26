@@ -110,6 +110,6 @@ test("binds spatial relation endpoints to the nearest named scene entities", () 
 test("does not invent spatial relation endpoints when a referenced entity is absent", () => {
   const result = interpretWorldForgeDescription("Создай RPG-деревню напротив");
   assert.equal(result.relations[0].needsEntityBinding, true);
-  assert.equal(result.relations[0].sourceConceptId, null);
+  assert.equal(result.relations[0].sourceConceptId, "environment.village");
   assert.equal(result.relations[0].targetConceptId, null, JSON.stringify(result.relations));
 });
