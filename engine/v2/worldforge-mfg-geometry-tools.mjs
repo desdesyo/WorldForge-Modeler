@@ -142,7 +142,8 @@ export function buildMirroredGeometry(positions,indices,{axis="x",offset=0,uvs=n
  const faces=[];
  for(let i=0;i<indices.length;i+=3)faces.push(Number(indices[i]),Number(indices[i+2]),Number(indices[i+1]));
  if(uvs&&uvs.length!==(out.length/3)*2)throw new RangeError("Mirror UV0 count must match the source vertices.");
- return {positions:out,indices:faces,uvs:uvs?Array.from(uvs):null,vertexCount:out.length/3,triangleCount:faces.length/3,axis,offset};
+ if(faceMaterials&&faceMaterials.length!==faces.length/3)throw new RangeError("Mirror faceMaterials count must match source triangles.");
+ return {positions:out,indices:faces,uvs:uvs?Array.from(uvs):null,faceMaterials:faceMaterials?Array.from(faceMaterials):null,materialGroups:buildMfgMaterialGroups(faceMaterials),vertexCount:out.length/3,triangleCount:faces.length/3,axis,offset};
 }
 export function buildArrayOffsets({count=3,axis="x",spacing=1}={}){
  if(!Number.isInteger(count)||count<2||count>32)throw new RangeError("Array count must be an integer from 2 to 32.");
