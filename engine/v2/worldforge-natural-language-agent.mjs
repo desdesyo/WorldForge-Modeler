@@ -83,7 +83,7 @@ const ARCHETYPES=[
  {id:"table",names:["стол","desk","table"]},{id:"chair",names:["стул","кресл","chair"]},{id:"stool",names:["табурет","stool"]},
  {id:"mug",names:["кружк","чашк","mug","cup"]},{id:"bottle",names:["бутыл","bottle"]},{id:"vase",names:["ваз","vase"]},
  {id:"monitor",names:["монитор","диспле","monitor"]},{id:"lamp",names:["ламп","светильник","lamp"]},
- {id:"shelf",names:["полк","стеллаж","shelf"]},{id:"box",names:["коробк","ящик","box","crate"]}
+ {id:"shelf",names:["полк","стеллаж","shelf"]},{id:"box",names:["коробк","box","crate"]}
 ];
 const matchesObjectName=(text,name)=>/^[a-z]/i.test(name)
  ? new RegExp("(^|[^a-z0-9])"+name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])","i").test(text)
@@ -98,7 +98,7 @@ export function analyzeWorldForgeRequest({prompt,activeModelId=null}={}){
  const color=colorRules.find(([pattern])=>pattern.test(lower))?.[1]||"#80502e";
  const parts=buildObject(type,color);
  const unitScale=(match)=>match?Number(match[1].replace(",","."))*(/мм|mm/i.test(match[2]||"")?.001:/см|cm/i.test(match[2]||"")?.01:1):null;
- const dimensionPatterns={x:/(?:ширин[а-яё]*|width)\\s*(\\d+(?:[.,]\\d+)?)\\s*(мм|см|м|mm|cm|m)?/i,y:/(?:высот[а-яё]*|height)\\s*(\\d+(?:[.,]\\d+)?)\\s*(мм|см|м|mm|cm|m)?/i,z:/(?:глубин[а-яё]*|длин[а-яё]*|depth|length)\\s*(\\d+(?:[.,]\\d+)?)\\s*(мм|см|м|mm|cm|m)?/i};
+ const dimensionPatterns={x:/(?:ширин[а-яё]*|width)\s*(\d+(?:[.,]\d+)?)\s*(мм|см|м|mm|cm|m)?/i,y:/(?:высот[а-яё]*|height)\s*(\d+(?:[.,]\d+)?)\s*(мм|см|м|mm|cm|m)?/i,z:/(?:глубин[а-яё]*|длин[а-яё]*|depth|length)\s*(\d+(?:[.,]\d+)?)\s*(мм|см|м|mm|cm|m)?/i};
  const dimension=(axis)=>unitScale(request.match(dimensionPatterns[axis]));
  const wood=material(color,"wood"),metal=material("#737d88","metal");
  const baseline={table:{x:1.35,y:.805,z:.78},desk:{x:1.35,y:.805,z:.78},chair:{x:.52,y:1.16,z:.52},stool:{x:.64,y:.57,z:.64},mug:{x:.32,y:.28,z:.32},bottle:{x:.24,y:.52,z:.24},vase:{x:.44,y:.63,z:.44},monitor:{x:.72,y:.9,z:.22},lamp:{x:.4,y:.8,z:.4},shelf:{x:.9,y:.92,z:.3},box:{x:.72,y:.58,z:.52}}[type];
@@ -107,7 +107,7 @@ export function analyzeWorldForgeRequest({prompt,activeModelId=null}={}){
  for(const part of parts){for(const axis of ["x","y","z"])part.position[axis]=round(part.position[axis]*factors[axis]);const p=part.geometry.positions;for(let i=0;i<p.length;i+=3){p[i]=round(p[i]*factors.x);p[i+1]=round(p[i+1]*factors.y);p[i+2]=round(p[i+2]*factors.z);}}
  const addAttachment=(name,g,position,mat=wood)=>parts.push(component(name,g,position,mat));
  if(type==="chair"&&/подлокотник|arm ?rest/i.test(lower)){for(const x of [-.31,.31])addAttachment(x<0?"Левый подлокотник":"Правый подлокотник",box(.075,.065,.48),{x,y:.72,z:0},wood);}
- if((type==="table"||type==="desk")&&/ящик|выдвижн|drawer/i.test(lower)){const countMatch=lower.match(/(\\d+)\\s*(?:ящик|drawer)|(?:ящик|drawer)[а-яё\\s]*(\\d+)/i);const count=clamp(Number(countMatch?.[1]||countMatch?.[2]||1),1,4);for(let n=0;n<count;n++)addAttachment("Выдвижной ящик "+(n+1),box(.34,.13,.32),{x:(n-(count-1)/2)*.38,y:.64,z:-.18},wood);}
+ if((type==="table"||type==="desk")&&/ящик|выдвижн|drawer/i.test(lower)){const countMatch=lower.match(/(\d+)\s*(?:ящик|drawer)|(?:ящик|drawer)[а-яё\s]*(\d+)/i);const count=clamp(Number(countMatch?.[1]||countMatch?.[2]||1),1,4);for(let n=0;n<count;n++)addAttachment("Выдвижной ящик "+(n+1),box(.34,.13,.32),{x:(n-(count-1)/2)*.38,y:.64,z:-.18},wood);}
  if(type==="box"&&/ручк|handle/i.test(lower))addAttachment("Ручка крышки",box(.16,.035,.045),{x:0,y:.58,z:-.02},metal);
  const width=requested.x,height=requested.y,depth=requested.z;
  return {status:"ready",engine:"native-semantic-decomposition",version:WORLDFORGE_NL_AGENT_VERSION,intent:activeModelId?"author-or-extend-active-project":"create-authored-object",request,object:{id:type,label:found[0].names[0],color,dimensions:{width:width||null,height:height||null,depth:depth||null}},plan:{goal:"Create "+type+" as a named multi-component model",components:parts.map(p=>({name:p.name,vertices:p.geometry.positions.length/3,triangles:p.geometry.indices.length/3,position:p.position,material:p.material})),steps:["understand","decompose","build-blockout","build-components","inspect","audit","critique","accept"]},commands:parts.map(part=>({op:"GEOMETRY.CREATE_MESH",name:part.name,positions:part.geometry.positions,indices:part.geometry.indices,material:part.material,position:part.position})),expected:{componentCount:parts.length,componentNames:parts.map(p=>p.name),minimumTriangles:parts.reduce((n,p)=>n+p.geometry.indices.length/3,0)}};
