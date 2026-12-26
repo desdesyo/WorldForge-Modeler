@@ -173,3 +173,11 @@ Status: initial scene authoring execution is implemented; graduation remains inc
 - Physical light simulation, UV/material quality, collision/navigation, full topology acceptance, 14-view capture, save/reopen round-trip and Android/human visual acceptance are not yet proven by this implementation.
 - No live browser scene has been generated in this development turn; the code path and test fixtures are being validated on the PR branch.
 
+
+
+### Live browser execution checkpoint
+- Playwright executed the library scene skill through the real WorldForge command center in a disposable project.
+- 164 indexed meshes were created; scene graph inspection and live geometry audit both passed.
+- Evidence: Geometry Fixture #52007639841 on HEAD `c23ddbfa3fd9a448511577fb1c53384b258fdb03`.
+- Latest code HEAD `fd31137f3c1c1bea682543157ab9e5965ed9f7a4`: Modeler tests #52007788812 PASS (527/527); Geometry Fixture #52007788831 is still running.
+- This is a technical browser acceptance for one library scene, not visual/human acceptance or graduation. No MAIN project checkpoint was written.
