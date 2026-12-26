@@ -54,7 +54,7 @@
       "priority": "P1",
       "status": "LIMITED",
       "name": "Geometric Bevel",
-      "acceptance": "PASS with known limitation: live GEOMETRY.BEVEL auto-selects hard feature edges (1° default) and skips coplanar triangulation diagonals; explicit selected vertex-index edge pairs; shared overlap-clamped offsets; 1..8 segments; profile bulge; explicit vertex-cap boundary loops; closed-manifold output. 340/340 tests pass. Isolated browser command on cube: live modifier, 3 segments, 108 triangles, no page errors; R4 unchanged. UV0 and material-submesh transfer are not implemented; closed two-manifold source required."
+      "acceptance": "PASS with known limitation: live GEOMETRY.BEVEL auto-selects hard feature edges (1° default) and skips coplanar triangulation diagonals; explicit selected vertex-index edge pairs; shared overlap-clamped offsets; 1..8 segments; profile bulge; explicit vertex-cap boundary loops; closed-manifold output. Continuous UV0 is transferred by barycentric face mapping and edge-strip interpolation; discontinuous UV seams fail closed instead of being corrupted. Source face material indices are preserved; generated bevel strips inherit the adjacent face slot, caps use the dominant incident slot, and optional bevelMaterialIndex overrides both. Preview and Apply rebuild Babylon SubMeshes. Browser fixture verifies UV0 and three material slots. Closed two-manifold source required."
     },
     {
       "id": "extrude-inset",
