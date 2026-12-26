@@ -13,7 +13,7 @@ test("remote command requires an existing project and implemented typed operatio
  assert.equal(shared.valid,true);
  assert.equal(shared.projectId,"knife-01");
  assert.match(validateRemoteCommandForRunner(envelope,{capabilities,projectIds:[]}).reason,/does not exist/);
- assert.match(validateRemoteCommandForRunner({...envelope,command:{op:"DELETE.ALL"}},{capabilities,projectIds:["knife-01"]}).reason,/not registered/);
+ assert.match(validateRemoteCommandForRunner({...envelope,command:{op:"DELETE.ALL"}},{capabilities,projectIds:["knife-01"]}).reason,/не зарегистрирована/);
 });
 
 test("remote command rejects unsafe project IDs and project creation",()=>{
