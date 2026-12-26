@@ -163,7 +163,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
     create("WF_TEST_QUAD", {x:0,y:0,z:1.6});
     create("WF_TEST_BEVEL", {x:1.6,y:1.6,z:0});
     create("WF_TEST_EXTRUDE", {x:-1.6,y:1.6,z:0});
-    create("WF_TEST_INSET", {x:0,y:-1.6,z:0});
+    create("WF_TEST_INSET", {x:0,y:-1.6,z:0});\n    create("WF_TEST_REGION_INSET", {x:0,y:-3.2,z:0});
     const createCustom = (name, p, ix, position) => {
       const mesh = new B.Mesh(name, scene), data = new B.VertexData();
       data.positions = p.slice(); data.indices = ix.slice();
@@ -254,7 +254,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   if (!bevel.ok || !bevel.live || bevel.triangles <= 12) throw new Error("Bevel fixture failed geometry/segment checks: " + JSON.stringify(bevel));
   const extrude = await execute({ op:"GEOMETRY.EXTRUDE", target:"WF_TEST_EXTRUDE", faceIndices:[0], distance:.15, maxTriangles:50000 });
   if (!extrude.topology?.isClosedManifold || extrude.boundaryEdges !== 3 || extrude.triangles <= 12) throw new Error("Extrude fixture failed manifold/cap checks: " + JSON.stringify(extrude));
-  const inset = await execute({ op:"GEOMETRY.INSET", target:"WF_TEST_INSET", faceIndices:[0,1], width:.05, clampOverlap:true, maxTriangles:50000 });\n  const regionInset = await execute({ op:"GEOMETRY.INSET", target:"WF_TEST_INSET", faceIndices:[0,1], mode:"region", width:.05, clampOverlap:true, maxTriangles:50000 });\n  if (!regionInset.topology?.isClosedManifold || regionInset.triangles !== 20 || regionInset.selectedFaces !== 2 || regionInset.operation !== "connected-region-inset" || regionInset.boundaryEdges !== 4) throw new Error("Connected Region Inset fixture failed boundary/cap/manifold checks: " + JSON.stringify(regionInset));
+  const inset = await execute({ op:"GEOMETRY.INSET", target:"WF_TEST_INSET", faceIndices:[0,1], width:.05, clampOverlap:true, maxTriangles:50000 });\n  const regionInset = await execute({ op:"GEOMETRY.INSET", target:"WF_TEST_REGION_INSET", faceIndices:[0,1], mode:"region", width:.05, clampOverlap:true, maxTriangles:50000 });\n  if (!regionInset.topology?.isClosedManifold || regionInset.triangles !== 20 || regionInset.selectedFaces !== 2 || regionInset.operation !== "connected-region-inset" || regionInset.boundaryEdges !== 4) throw new Error("Connected Region Inset fixture failed boundary/cap/manifold checks: " + JSON.stringify(regionInset));
   if (!inset.topology?.isClosedManifold || inset.triangles <= 12 || inset.selectedFaces !== 2 || inset.operation !== "individual-faces-inset") throw new Error("Multi-face Inset fixture failed manifold/selection/offset checks: " + JSON.stringify(inset));
   const bridge = await execute({ op:"GEOMETRY.BRIDGE_LOOPS", target:"WF_TEST_BRIDGE", segments:2, twist:1, maxTriangles:50000, maxVertices:50000 });
   if (!bridge.topology?.isClosedManifold || bridge.sourceBoundaryLoops !== 2 || bridge.resultBoundaryLoops !== 0 || bridge.quads !== 16) throw new Error("Bridge Loops fixture failed resample/manifold checks: " + JSON.stringify(bridge));
