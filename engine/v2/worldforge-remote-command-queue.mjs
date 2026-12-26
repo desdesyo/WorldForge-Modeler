@@ -7,7 +7,9 @@ export function validateRemoteCommandForRunner(envelope,{capabilities,projectIds
  if(!checked.valid)return checked;
  if(!PROJECT_ID.test(envelope.targetProjectId))return {valid:false,reason:"Project ID is not supported by the pinned runner."};
  if(!projectIds.includes(envelope.targetProjectId))return {valid:false,reason:"Target project does not exist in the shared Modeler library."};
- if(envelope.command.op==="PROJECT.CREATE")return {valid:false,reason:"Remote mailbox commands edit an existing shared project; project creation uses the separate creation workflow."};
+ const forbidden=new Set(["PROJECT.CREATE","PROJECT.OPEN_SHARED","PROJECT.CHECKPOINT.RESTORE"]);
+ const containsForbidden=command=>command?.op==="BATCH.RUN"?Array.isArray(command.commands)&&command.commands.some(containsForbidden):forbidden.has(command?.op);
+ if(containsForbidden(envelope.command))return {valid:false,reason:"Remote mailbox commands cannot create, switch, or restore project identity; use the dedicated project workflow."};
  return {valid:true,reason:null,resultPath:createRemoteResultPath(envelope.commandId)};
 }
 
