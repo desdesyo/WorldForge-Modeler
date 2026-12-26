@@ -63,9 +63,21 @@ const DESCRIPTORS = [
   { id: "style.military", label: "военный", aliases: ["военный", "армейский", "тактический", "military", "tactical"] }
 ];
 
+const russianStem = token => token.replace(/(?:ого|его|ому|ему|ыми|ими|ами|ями|ах|ях|ов|ев|ый|ий|ая|яя|ое|ее|ые|ие|ую|юю|ым|им|ой|ей|ом|ем|ых|их|ам|ям|у|а|ы|и|е|о)$/u, "");
+const tokenMatches = (token, aliasToken) => {
+  if (token === aliasToken) return true;
+  if (!/[а-я]/u.test(aliasToken) || aliasToken.length < 4) return false;
+  const stem = russianStem(aliasToken);
+  return stem.length >= 3 && token.startsWith(stem) && token.length - stem.length <= 6;
+};
 const phraseMatch = (text, alias) => {
-  const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-  return new RegExp("(^|\\s)" + escaped + "(?=$|\\s|[0-9])", "u").test(text);
+  const words = text.split(" ").filter(Boolean);
+  const target = normalizeGamerText(alias).split(" ").filter(Boolean);
+  if (!target.length) return false;
+  for (let start = 0; start <= words.length - target.length; start++) {
+    if (target.every((word, index) => tokenMatches(words[start + index], word))) return true;
+  }
+  return false;
 };
 const hasAny = (text, words) => words.some(word => phraseMatch(text, word));
 
