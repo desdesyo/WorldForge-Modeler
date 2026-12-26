@@ -352,5 +352,5 @@ test("GEOMETRY.INSET exposes a typed connected-region mode without changing the 
  assert.equal(validateWorldForgeCommand({...individual,mode:"region",planarityTolerance:.0001}).ok,true);
  assert.throws(()=>validateWorldForgeCommand({...individual,mode:"other"}),/mode must be individual or region/i);
  assert.throws(()=>validateWorldForgeCommand({...individual,mode:"region",faceIndices:[0]}),/at least two selected faces/i);
- assert.throws(()=>validateWorldForgeCommand({...individual,planarityTolerance:.5}),/does not accept field/i);
+ assert.throws(()=>validateWorldForgeCommand({...individual,mode:"region",planarityTolerance:.5}),/planarityTolerance must be in/i);
 });
