@@ -30,7 +30,8 @@ test("Babylon live stack updates preview immediately, preserves source until App
  class Mesh{constructor(name){this.name=name;this.position=vec();this.rotation=vec();this.scaling={x:1,y:1,z:1,copyFrom(v){Object.assign(this,v);}};this.isVisible=true;this.uniqueId=1;this.subMeshes=[];}dispose(){this.disposed=true;}setVerticesData(k,v){this.buffers??={};this.buffers[k]=Array.from(v);}setIndices(v){this.indices=Array.from(v);}refreshBoundingInfo(){}}
  class VertexData{applyToMesh(mesh){mesh.buffers={position:this.positions,normal:this.normals,uv:this.uvs};mesh.indices=this.indices;}}
  VertexData.ComputeNormals=(p,i,n)=>{for(let k=0;k<p.length;k++)n[k]=0;};
- class SubMesh{constructor(materialIndex,verticesStart,verticesCount,indexStart,indexCount,mesh){this.materialIndex=materialIndex;this.verticesStart=verticesStart;this.verticesCount=verticesCount;this.indexStart=indexStart;this.indexCount=indexCount;mesh.subMeshes.push(this);}}\n const B={Mesh,VertexData,SubMesh,VertexBuffer:{PositionKind:"position",UVKind:"uv",NormalKind:"normal"}};
+ class SubMesh{constructor(materialIndex,verticesStart,verticesCount,indexStart,indexCount,mesh){this.materialIndex=materialIndex;this.verticesStart=verticesStart;this.verticesCount=verticesCount;this.indexStart=indexStart;this.indexCount=indexCount;mesh.subMeshes.push(this);}}
+ const B={Mesh,VertexData,SubMesh,VertexBuffer:{PositionKind:"position",UVKind:"uv",NormalKind:"normal"}};
  const scene={},source=new Mesh("source");source.material={};source.parent={};source.getVerticesData=k=>k==="position"?square.positions:k==="uv"?square.uvs:null;source.getIndices=()=>square.indices;
  let updates=0;const stack=createMfgLiveModifierStack(B,scene,source,{onUpdate:()=>updates++});
  const id=stack.add("subdivision",{levels:1});
