@@ -360,15 +360,16 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   if(!persistedUndo.changed||persistedUndo.document.objects.length!==0||!persistedRedo.changed||persistedRedo.document.objects.length!==2)throw new Error("Persisted scene Undo/Redo failed after reload.");
   const attachedParent = await page.evaluate(()=>window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_BEVEL")?.parent?.name);
   if(attachedParent!=="WF_SCENE_OBJECT:fixture-mesh-object")throw new Error("Scene component did not attach to its object node: "+attachedParent);
+  const baselineX=await page.evaluate(()=>{const mesh=window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_BEVEL");mesh.computeWorldMatrix(true);return mesh.getAbsolutePosition().x;});
   await execute({op:"SCENE.OBJECT.TRANSFORM",objectId:"fixture-assembly",transform:{position:{x:1,y:0,z:0},rotation:{x:0,y:0,z:0},scale:{x:1,y:1,z:1}}});
   const movedX=await page.evaluate(()=>{const mesh=window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_BEVEL");mesh.computeWorldMatrix(true);return mesh.getAbsolutePosition().x;});
-  if(movedX<.9)throw new Error("Parent object transform did not propagate to attached geometry: "+movedX);
+  if(movedX<baselineX+.9)throw new Error("Parent object transform did not propagate to attached geometry: "+JSON.stringify({baselineX,movedX}));
   const undone = await execute({op:"SCENE.UNDO"});
   const undoneX=await page.evaluate(()=>{const mesh=window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_BEVEL");mesh.computeWorldMatrix(true);return mesh.getAbsolutePosition().x;});
-  if(!undone.changed||undoneX>.1)throw new Error("Scene Undo did not restore the previous object transform: "+JSON.stringify({undone,undoneX}));
+  if(!undone.changed||Math.abs(undoneX-baselineX)>.1)throw new Error("Scene Undo did not restore the previous object transform: "+JSON.stringify({undone,baselineX,undoneX}));
   const redone = await execute({op:"SCENE.REDO"});
   const redoneX=await page.evaluate(()=>{const mesh=window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_BEVEL");mesh.computeWorldMatrix(true);return mesh.getAbsolutePosition().x;});
-  if(!redone.changed||redoneX<.9)throw new Error("Scene Redo did not restore the committed object transform: "+JSON.stringify({redone,redoneX}));
+  if(!redone.changed||redoneX<baselineX+.9)throw new Error("Scene Redo did not restore the committed object transform: "+JSON.stringify({redone,baselineX,redoneX}));
   await execute({op:"SCENE.COMPONENT.DETACH",componentId:"fixture-mesh-component"});
   await execute({op:"SCENE.OBJECT.DELETE",objectId:"fixture-mesh-object"});
   await execute({op:"SCENE.OBJECT.DELETE",objectId:"fixture-assembly"});
@@ -377,7 +378,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   const rolledBack=await execute({op:"SCENE.TRANSACTION.ROLLBACK",transactionId:"fixture-rollback-tx"});
   const sceneAfter=await execute({op:"SCENE.INSPECT"});
   if(rolledBack.document.objects.some(item=>item.id==="fixture-rollback-object")||sceneAfter.document.objects.length!==0||sceneAfter.document.components.length!==0)throw new Error("Scene rollback/delete left an unexpected object or component.");
-  const sceneFixture={objectsCreated:2,componentsAttached:1,transactionCommands:"atomic",undo:undone.changed,redo:redone.changed,persistedUndo:persistedUndo.changed,persistedRedo:persistedRedo.changed,metadataRoundTrip:true,transformPropagated:movedX>=.9,rollbackPassed:true,history:sceneAfter.history};
+  const sceneFixture={objectsCreated:2,componentsAttached:1,transactionCommands:"atomic",undo:undone.changed,redo:redone.changed,persistedUndo:persistedUndo.changed,persistedRedo:persistedRedo.changed,metadataRoundTrip:true,transformPropagated:movedX>=baselineX+.9,rollbackPassed:true,history:sceneAfter.history};
 
   const mirrorSource = await execute({op:"GEOMETRY.CREATE_MESH",name:"WF_TEST_MIRROR_HALF",positions:[0,0,0,0,1,0,0,0,1,.5,.5,.5],indices:[0,1,3,1,2,3,2,0,3],material:{color:"#8d9aa8",roughness:.45,metallic:.5},position:{x:1.5,y:.6,z:0}});
   if(mirrorSource.vertices!==4||mirrorSource.triangles!==3) throw new Error("Mirror source fixture creation failed: "+JSON.stringify(mirrorSource));
