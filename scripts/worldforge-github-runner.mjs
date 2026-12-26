@@ -121,7 +121,8 @@ try {
       throw new Error("Library scene skill did not produce an executable typed plan: " + JSON.stringify({status:scenePlan.status,route:scenePlan.route,reason:scenePlan.reason}));
     }
     const sceneExecution = await executeWorldForgeSceneAuthoringPlan(scenePlan.sceneAuthoringPlan, {
-      execute: command => page.evaluate(value => window.worldForgeCommandCenter.execute(value), command)
+      execute: command => page.evaluate(value => window.worldForgeCommandCenter.execute(value), command),
+      executeBatch: commands => page.evaluate(values => window.worldForgeCommandCenter.execute({op:"BATCH.RUN",commands:values}), commands)
     });
     if (!sceneExecution.completed || sceneExecution.status !== "authored_awaiting_visual_review") {
       throw new Error("Live browser library authoring failed typed scene/geometry evidence: " + JSON.stringify({status:sceneExecution.status,error:sceneExecution.error,blockers:sceneExecution.blockers,completedCommandCount:sceneExecution.completedCommandCount,createdMeshes:sceneExecution.createdMeshes?.length}));
