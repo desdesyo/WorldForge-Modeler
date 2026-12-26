@@ -131,6 +131,7 @@ export function createMfgLiveModifierStack(B, scene, source, {maxTriangles=12000
     source, get preview(){return preview;}, get modifiers(){return modifiers.map(m=>({...m}));},
     add(type,params={}) {
       if(!["mirror","subdivision","rounding","array","deform"].includes(type)) throw new RangeError("Unsupported live modifier type.");
+      if(params.bevelMaterialIndex!==undefined&&params.bevelMaterialIndex!==null){const slots=source.material?.subMaterials?.length||1;if(!Number.isInteger(params.bevelMaterialIndex)||params.bevelMaterialIndex<0||params.bevelMaterialIndex>=slots)throw new RangeError("Bevel material slot is outside the source material list.");}
       const item={id:"mfg-mod-"+(typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),type,enabled:true,axis:params.axis||"x",offset:Number(params.offset||0),levels:Math.max(1,Math.min(3,Math.floor(params.levels||1))),count:Math.max(2,Math.min(32,Math.floor(params.count||3))),spacing:Number(params.spacing??.12),width:Number(params.width??.02),bevelMaterialIndex:params.bevelMaterialIndex??null,deformMode:params.deformMode||"translate",region:params.region?structuredClone(params.region):null,vector:params.vector?structuredClone(params.vector):{x:0,y:0,z:0},pivot:params.pivot?structuredClone(params.pivot):{x:0,y:0,z:0},falloff:Number(params.falloff||0)};
       modifiers.push(item);try{rebuild();}catch(error){modifiers.pop();throw error;}return item.id;
     },
