@@ -481,7 +481,7 @@ async function runWorldForgeSelectedVertexTransform(mode){
   const result=await executeWorldForgeCommand(command);
   window.worldForgeLastComponentTransformResult=result;
   worldForgeComponentSelection=null;clearWorldForgeComponentMarkers();updateWorldForgeComponentSelectionStatus();
-  $('componentSelectionStatus').textContent=mode.toUpperCase()+' выполнен · '+result.selectedVertices+' вершин · '+result.triangles+' треугольников. Исходник сохранён.';
+  const operationLabel=mode==='translate'?'MOVE':mode.toUpperCase();$('componentSelectionStatus').textContent=operationLabel+' выполнен · '+result.selectedVertices+' вершин · '+result.triangles+' треугольников. Исходник сохранён.';
  }catch(error){$('componentSelectionStatus').textContent=mode.toUpperCase()+': '+error.message;}
 }
 $('componentMoveButton').addEventListener('click',()=>runWorldForgeSelectedVertexTransform('translate'));
