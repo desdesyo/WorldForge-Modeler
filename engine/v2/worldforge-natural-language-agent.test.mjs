@@ -31,7 +31,7 @@ test("independent width, height and depth constraints scale only their matching 
  assert.deepEqual(plan.object.dimensions,{width:1.2,height:.9,depth:.6});
  const top=plan.commands.find(command=>command.name==="Столешница");
  assert.ok(Math.abs(Math.max(...top.positions.filter((_,i)=>i%3===0))-0.6)<1e-6);
- assert.ok(Math.abs(Math.max(...top.positions.filter((_,i)=>i%3===1))-0.045)<1e-6);
+ assert.ok(Math.abs(Math.max(...top.positions.filter((_,i)=>i%3===1))-0.045*(.9/.805))<1e-6);
  assert.ok(Math.abs(Math.max(...top.positions.filter((_,i)=>i%3===2))-0.03)<1e-6);
 });
 test("semantic attachments are composed from natural language and included in the contract",()=>{
