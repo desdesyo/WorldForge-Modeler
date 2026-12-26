@@ -107,14 +107,14 @@ function buildFreeformAssembly(request,color){
  if(!matches.length)return null;
  const parts=[];let previousEnd=0,previousPosition={x:0,y:0,z:0},sequence=0;
  for(const entry of matches){
-  const between=lower.slice(previousEnd,entry.index);let anchor={...previousPosition};
+  const between=lower.slice(previousEnd,entry.index);const relationText=between+" "+lower.slice(entry.index+entry.length,matches[matches.indexOf(entry)+1]?.index??lower.length);let anchor={...previousPosition};
   if(parts.length){
-   if(/сверху|над\b|выше|above|on top/.test(between))anchor={x:previousPosition.x,y:previousPosition.y+.72,z:previousPosition.z};
-   else if(/снизу|под\b|ниже|below|under/.test(between))anchor={x:previousPosition.x,y:previousPosition.y-.72,z:previousPosition.z};
-   else if(/слева|левее|left/.test(between))anchor={x:previousPosition.x-.72,y:previousPosition.y,z:previousPosition.z};
-   else if(/справа|правее|right/.test(between))anchor={x:previousPosition.x+.72,y:previousPosition.y,z:previousPosition.z};
-   else if(/спереди|перед\b|front/.test(between))anchor={x:previousPosition.x,y:previousPosition.y,z:previousPosition.z-.72};
-   else if(/сзади|за\b|back/.test(between))anchor={x:previousPosition.x,y:previousPosition.y,z:previousPosition.z+.72};
+   if(/сверху|над\b|выше|above|on top/.test(relationText))anchor={x:previousPosition.x,y:previousPosition.y+.72,z:previousPosition.z};
+   else if(/снизу|под\b|ниже|below|under/.test(relationText))anchor={x:previousPosition.x,y:previousPosition.y-.72,z:previousPosition.z};
+   else if(/слева|левее|left/.test(relationText))anchor={x:previousPosition.x-.72,y:previousPosition.y,z:previousPosition.z};
+   else if(/справа|правее|right/.test(relationText))anchor={x:previousPosition.x+.72,y:previousPosition.y,z:previousPosition.z};
+   else if(/спереди|перед\b|front/.test(relationText))anchor={x:previousPosition.x,y:previousPosition.y,z:previousPosition.z-.72};
+   else if(/сзади|за\b|back/.test(relationText))anchor={x:previousPosition.x,y:previousPosition.y,z:previousPosition.z+.72};
    else anchor={x:previousPosition.x+.85,y:previousPosition.y,z:previousPosition.z};
   }
   for(let n=0;n<entry.count;n++){
