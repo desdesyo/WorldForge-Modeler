@@ -2071,7 +2071,7 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · LOOP CUT',operation:'loop-cut-edge-slide'});
   source.metadata={...(source.metadata||{}),worldForgeLoopCutHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;resultMesh.isVisible=true;
   refreshMfgMethodPanel();invalidateMfgDerivedEvidence('loop cut / edge slide');
-  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,cutEdgeCount:data.cutEdgeCount,loopEdges:data.loopEdges,automaticLoop:data.automaticLoop,splitTriangles:data.splitTriangles,slide:data.slide,edgePosition:data.edgePosition,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,cutEdgeCount:data.cutEdgeCount,seedEdge:command.seedEdge||null,loopEdges:data.loopEdges,automaticLoop:data.automaticLoop,splitTriangles:data.splitTriangles,slide:data.slide,edgePosition:data.edgePosition,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
  }
  if(op==='GEOMETRY.SEPARATE'){
   assertWorldForgeCommandGeometryStage();
