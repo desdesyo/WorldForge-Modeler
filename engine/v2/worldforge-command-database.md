@@ -212,3 +212,23 @@ The isolated browser fixture exercises fourteen typed operations on a disposable
 ### Multi-face Inset
 
 `GEOMETRY.INSET` accepts one or more unique triangle indices in `faceIndices`. The typed command validator no longer restricts the operation to one triangle. Duplicate indices are rejected before execution; the geometry backend performs per-face width clamping and closed-manifold verification.
+
+
+## Stable Scene Graph and Structural Transactions
+
+The scene document is project-scoped and stores stable object IDs, parent links, local transforms (rotation in degrees), component IDs, exact mesh references and directed dependencies. Parent and dependency cycles, duplicate IDs, dangling references and inconsistent ownership are rejected.
+
+Available typed commands:
+
+- SCENE.INSPECT
+- SCENE.OBJECT.CREATE, RENAME, REPARENT, TRANSFORM, DELETE
+- SCENE.COMPONENT.ATTACH, SCENE.COMPONENT.DETACH
+- SCENE.DEPENDENCY.ADD, SCENE.DEPENDENCY.REMOVE
+- SCENE.TRANSACTION.BEGIN, COMMIT, ROLLBACK
+- SCENE.UNDO, SCENE.REDO
+
+Mesh components attach only to an existing mesh resolved by one exact, unique name. No primitive, procedural mesh or fallback geometry is created. Empty scene objects are TransformNodes and contain no placeholder geometry. Deletion is fail-closed: objects with children, components or dependency references must be cleaned up first.
+
+Scene transactions are atomic for scene-document operations and collapse the whole committed group into one Undo entry. The bounded history is stored with the per-model scene document in checkpoint metadata. A new edit after Undo clears the redo branch. Revision numbers remain monotonic.
+
+Important scope limit: this is structural scene history, not yet a universal undo journal for geometry-buffer mutations, modifier application, sculpt strokes, material painting or heterogeneous BATCH.RUN. Those operations must not be advertised as covered by SCENE.UNDO/REDO until their own transaction adapters are integrated and tested.
