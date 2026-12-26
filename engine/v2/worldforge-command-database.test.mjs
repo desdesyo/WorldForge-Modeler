@@ -344,3 +344,13 @@ test("MIRROR_APPLY validates a bounded symmetry operation",()=>{
  assert.throws(()=>validateWorldForgeCommand({...valid,tolerance:0}),/tolerance/);
  assert.throws(()=>validateWorldForgeCommand({...valid,extra:true}),/does not accept field/);
 });
+
+test("GEOMETRY.INSET exposes a typed connected-region mode without changing the individual default",()=>{
+ const individual={op:"GEOMETRY.INSET",target:"cube",faceIndices:[0,1],width:.05};
+ assert.equal(validateWorldForgeCommand(individual).ok,true);
+ assert.equal(validateWorldForgeCommand({...individual,mode:"region"}).ok,true);
+ assert.equal(validateWorldForgeCommand({...individual,mode:"region",planarityTolerance:.0001}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({...individual,mode:"other"}),/mode must be individual or region/i);
+ assert.throws(()=>validateWorldForgeCommand({...individual,mode:"region",faceIndices:[0]}),/at least two selected faces/i);
+ assert.throws(()=>validateWorldForgeCommand({...individual,planarityTolerance:.5}),/does not accept field/i);
+});
