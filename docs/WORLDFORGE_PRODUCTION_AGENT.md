@@ -45,6 +45,18 @@ P90 is the first MFG pipeline acceptance task. The MFG stage-evidence gate remai
 
 The same stage gate applies to P90, TEC-9, AK-74 and MP5A3. A creation request cannot bypass the command-only guard or incomplete MFG stages to obtain an inspectable candidate or final acceptance.
 
+## Reference-driven hunting-knife command route
+
+A request to create a hunting-knife game prop now follows a separate reference-gated path:
+
+1. Require at least two saved photographs and their exact library IDs.
+2. Require an active, separate editable project; do not use an accepted asset as a draft.
+3. Create or inspect a typed `AUTHORING.PLAN` with SHA-256 reference provenance and millimetre units.
+4. Stop at the explicit human reference-approval gate before any geometry mutation.
+5. Subsequent geometry must be authored only through typed WorldForge commands. No local primitive builder, photo-relief shortcut, generated placeholder, or direct Babylon.js mutation is used by this route.
+
+This is the command-plan intake layer, not a completed hunting-knife asset. It deliberately creates no geometry. Blockout, primary forms, detailing, topology/UV/PBR, visual comparison and runtime acceptance remain separate work and must not be reported complete until their evidence exists.
+
 ## Acceptance boundaries
 
 A technical PASS means the chosen specialist ran, geometry/material/visibility checks passed, and the GLB round-trip was verified before shared-library publication. It does **not** mean GTA VI / AAA artistic quality has been established. Artistic similarity still needs reference-based multi-view evaluation and human visual acceptance.
