@@ -11,7 +11,7 @@ const SPECIALISTS = Object.freeze([
   { id: "ak74", label: "АК-74", patterns: [/\bak[ -]?74\b/i, /ак[ -]?74/i] },
   { id: "mp5a3-r4", label: "MP5A3", patterns: [/\bmp5(?:a3)?\b/i, /мп5/i] },
   { id: "cat-figurine", label: "Статуэтка кошки", patterns: [/кошк|кот[а-яё]* фигур|cat figurine/i] },
-  { id: "cottage", label: "Коттедж", patterns: [/коттедж|дом|cottage|house|здани[ея]/i] },
+  { id: "cottage", label: "Коттедж", patterns: [/коттедж|(?:^|[^а-яё])дом(?:а)?(?:$|[^а-яё])|cottage|house/i] },
   { id: "tarrhun-bottle", label: "Бутылка тархуна", patterns: [/тархун|бутылк[а-яё]*|bottle/i] },
   { id: "gaming-monitor", label: "Игровой монитор", patterns: [/монитор|monitor|display/i] },
   { id: "car-wheel", label: "Автомобильное колесо", patterns: [/колес[оа]|wheel|шина|tire/i] },
