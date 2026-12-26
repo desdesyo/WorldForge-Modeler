@@ -222,11 +222,13 @@ function extractRelations(text, objects) {
         evidence: cue.alias,
         sourceConceptId: before?.conceptId ?? null,
         targetConceptId: after?.conceptId ?? null,
-        needsEntityBinding: !before || !after || before.conceptId === after.conceptId
+        needsEntityBinding: !before || !after || before.conceptId === after.conceptId,
+        _sourcePosition: cue.span.start
       });
     }
   }
-  return relations;
+  relations.sort((a,b)=>a._sourcePosition-b._sourcePosition);
+  return relations.map(({_sourcePosition,...relation})=>relation);
 }
 
 function resolveAmbiguousMagazine(text) {
