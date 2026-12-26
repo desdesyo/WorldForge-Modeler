@@ -6,7 +6,12 @@ const envelope={schema:"solo.worldforge.remote-command/v1",status:"pending",comm
 const capabilities={"MODEL.INSPECT":{status:"implemented",mutates:false},"PROJECT.CREATE":{status:"implemented",mutates:true}};
 
 test("remote command requires an existing project and implemented typed operation",()=>{
- assert.equal(validateRemoteCommandForRunner(envelope,{capabilities,projectIds:["knife-01"]}).valid,true);
+ const direct=validateRemoteCommandForRunner(envelope,{capabilities,projectIds:["knife-01"]});
+ assert.equal(direct.valid,true);
+ assert.equal(direct.projectId,"knife-01");
+ const shared=validateRemoteCommandForRunner({...envelope,targetProjectId:"shared:knife-01"},{capabilities,projectIds:["knife-01"]});
+ assert.equal(shared.valid,true);
+ assert.equal(shared.projectId,"knife-01");
  assert.match(validateRemoteCommandForRunner(envelope,{capabilities,projectIds:[]}).reason,/does not exist/);
  assert.match(validateRemoteCommandForRunner({...envelope,command:{op:"DELETE.ALL"}},{capabilities,projectIds:["knife-01"]}).reason,/not registered/);
 });
