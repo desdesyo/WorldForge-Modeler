@@ -37,8 +37,10 @@ async function prepare(){
   const file=path.join(inbox,name);
   let envelope;
   try{envelope=await readJson(file);}catch(error){console.error("Skipping unreadable inbox item",name,error.message);continue;}
-  const resultPath=path.join(results,envelope?.commandId?envelope.commandId+".json":"");
-  if(!envelope?.commandId||await exists(resultPath))continue;
+  const safeCommandId=typeof envelope?.commandId==="string"&&/^[A-Za-z0-9_-]{8,80}$/.test(envelope.commandId);
+  if(!safeCommandId){console.error("Skipping inbox item with invalid command ID:",name);continue;}
+  const resultPath=path.join(results,envelope.commandId+".json");
+  if(await exists(resultPath))continue;
   const check=validateRemoteCommandForRunner(envelope,{capabilities:WORLDFORGE_COMMAND_CAPABILITIES,projectIds});
   if(!check.valid){
    const failed={schema:"solo.worldforge.remote-result/v1",commandId:String(envelope.commandId||name.replace(/\.json$/,"")),targetProjectId:String(envelope.targetProjectId||"invalid"),startedAt:now(),completedAt:now(),status:"failed",command:envelope.command||{op:"INVALID"},result:null,error:check.reason};
