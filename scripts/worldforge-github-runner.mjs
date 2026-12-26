@@ -833,5 +833,9 @@ async function writeSummary(data) {
     "The original R4 model, checkpoint, and derived low-poly artifact are preserved under their versioned history paths."
   ].filter(Boolean);
   if (summary) await writeFile(summary, lines.join("\n") + "\n");
+  const machineSummary = { ...data, projectId: data.projectId || projectId, remoteCommandId: process.env.WORLDFORGE_REMOTE_COMMAND_ID || null, recordedAt: new Date().toISOString() };
+  const machineSummaryDir = path.resolve("artifacts/worldforge-command");
+  await mkdir(machineSummaryDir, { recursive: true });
+  await writeFile(path.join(machineSummaryDir, "runner-summary.json"), JSON.stringify(machineSummary, null, 2) + "\n");
   console.log(lines.join("\n"));
 }
