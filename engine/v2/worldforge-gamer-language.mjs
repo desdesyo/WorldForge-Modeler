@@ -82,7 +82,7 @@ const phraseMatch = (text, alias) => {
 const hasAny = (text, words) => words.some(word => phraseMatch(text, word));
 
 function resolveAmbiguousMagazine(text) {
-  const weaponContext = hasAny(text, ["патрон", "пуля", "оружие", "автомат", "винтовка", "пистолет", "обойма", "рожок"]);
+  const weaponContext = hasAny(text, ["патрон", "пуля", "оружие", "автомат", "калаш", "ak", "винтовка", "пистолет", "обойма", "рожок"]);
   const retailContext = hasAny(text, ["товар", "покупка", "касса", "витрина", "магазин оружия"]);
   if (weaponContext && !retailContext) return "weapon.magazine";
   if (retailContext && !weaponContext) return null;
