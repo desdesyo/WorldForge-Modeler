@@ -79,6 +79,57 @@ function buildObject(type,color){
  }else return null;
  return parts;
 }
+
+function sphere(radius=.3,rings=12,segments=24){
+ const p=[],i=[];
+ for(let y=0;y<=rings;y++){const v=y/rings*Math.PI;for(let x=0;x<=segments;x++){const u=x/segments*Math.PI*2;p.push(radius*Math.sin(v)*Math.cos(u),radius*Math.cos(v),radius*Math.sin(v)*Math.sin(u));}}
+ for(let y=0;y<rings;y++)for(let x=0;x<segments;x++){const a=y*(segments+1)+x,b=a+segments+1;i.push(a,b,a+1,a+1,b,b+1);}
+ return {positions:p,indices:i};
+}
+const primitiveSpecs=[
+ {id:"cube",pattern:/куб[а-яё]*|брусок[а-яё]*|box(?:es)?/gi,label:"Куб",make:()=>box(.6,.6,.6)},
+ {id:"cylinder",pattern:/цилиндр[а-яё]*|cylinder[ s]?/gi,label:"Цилиндр",make:()=>cylinder(.3,.6,24)},
+ {id:"sphere",pattern:/сфер[а-яё]*|шар[а-яё]*|sphere/gi,label:"Сфера",make:()=>sphere(.3)},
+ {id:"cone",pattern:/конус[а-яё]*|cone/gi,label:"Конус",make:()=>lathe([[0,0],[.3,.6],[.01,.6]],24)},
+ {id:"ring",pattern:/кольц[а-яё]*|тор[а-яё]*|ring|torus/gi,label:"Кольцо",make:()=>torus(.24,.06,32,12)}
+];
+const numberWords={один:1,одна:1,одно:1,одну:1,два:2,две:2,три:3,четыре:4,пять:5,шесть:6};
+function parseCountBefore(text,index){
+ const prefix=text.slice(Math.max(0,index-24),index);
+ const match=prefix.match(/(?:^|\s)(\d+|один|одна|одно|одну|два|две|три|четыре|пять|шесть)\s+(?:больш(?:ой|их)|маленьк(?:ий|их))?\s*$/i);
+ if(!match)return 1;
+ return clamp(Number(match[1])||numberWords[match[1].toLowerCase()]||1,1,8);
+}
+function buildFreeformAssembly(request,color){
+ const lower=request.toLowerCase(),matches=[];
+ for(const spec of primitiveSpecs){for(const match of lower.matchAll(spec.pattern))matches.push({spec,index:match.index,length:match[0].length,count:parseCountBefore(lower,match.index)});}
+ matches.sort((a,b)=>a.index-b.index);
+ if(!matches.length)return null;
+ const parts=[];let previousEnd=0,previousPosition={x:0,y:0,z:0},sequence=0;
+ for(const entry of matches){
+  const between=lower.slice(previousEnd,entry.index);let anchor={...previousPosition};
+  if(parts.length){
+   if(/сверху|над\b|выше|above|on top/.test(between))anchor={x:previousPosition.x,y:previousPosition.y+.72,z:previousPosition.z};
+   else if(/снизу|под\b|ниже|below|under/.test(between))anchor={x:previousPosition.x,y:previousPosition.y-.72,z:previousPosition.z};
+   else if(/слева|левее|left/.test(between))anchor={x:previousPosition.x-.72,y:previousPosition.y,z:previousPosition.z};
+   else if(/справа|правее|right/.test(between))anchor={x:previousPosition.x+.72,y:previousPosition.y,z:previousPosition.z};
+   else if(/спереди|перед\b|front/.test(between))anchor={x:previousPosition.x,y:previousPosition.y,z:previousPosition.z-.72};
+   else if(/сзади|за\b|back/.test(between))anchor={x:previousPosition.x,y:previousPosition.y,z:previousPosition.z+.72};
+   else anchor={x:previousPosition.x+.85,y:previousPosition.y,z:previousPosition.z};
+  }
+  for(let n=0;n<entry.count;n++){
+   const position={x:round(anchor.x+(entry.count>1?(n-(entry.count-1)/2)*.12:0)),y:round(anchor.y),z:round(anchor.z)};
+   const name=entry.count>1?entry.spec.label+" "+(++sequence):entry.spec.label+(parts.length?" "+(++sequence):"");
+   parts.push(component(name,entry.spec.make(),position,material(color,"wood")));previousPosition=position;
+  }
+  previousEnd=entry.index+entry.length;
+ }
+ return parts;
+}
+function makeAssemblyPlan(request,parts,color){
+ return {status:"ready",engine:"native-semantic-decomposition",version:WORLDFORGE_NL_AGENT_VERSION,intent:"create-authored-assembly",request,object:{id:"assembly",label:"Произвольная конструкция",color,dimensions:{width:null,height:null,depth:null}},plan:{goal:"Compose a freeform assembly from primitive geometry and spatial relations",components:parts.map(p=>({name:p.name,vertices:p.geometry.positions.length/3,triangles:p.geometry.indices.length/3,position:p.position,material:p.material})),steps:["understand","parse-primitives","resolve-spatial-relations","build-components","inspect","audit","critique","accept"]},commands:parts.map(part=>({op:"GEOMETRY.CREATE_MESH",name:part.name,positions:part.geometry.positions,indices:part.geometry.indices,material:part.material,position:part.position})),expected:{componentCount:parts.length,componentNames:parts.map(p=>p.name),minimumTriangles:parts.reduce((n,p)=>n+p.geometry.indices.length/3,0)}};
+}
+
 const ARCHETYPES=[
  {id:"table",names:["стол","desk","table"]},{id:"chair",names:["стул","кресл","chair"]},{id:"stool",names:["табурет","stool"]},
  {id:"mug",names:["кружк","чашк","mug","cup"]},{id:"bottle",names:["бутыл","bottle"]},{id:"vase",names:["ваз","vase"]},
@@ -93,7 +144,8 @@ export function analyzeWorldForgeRequest({prompt,activeModelId=null}={}){
  const request=cleanText(prompt);if(!request)return {status:"needs_input",question:"Опиши, что нужно создать или изменить."};
  const lower=request.toLowerCase();
  const found=ARCHETYPES.filter(item=>item.names.some(name=>matchesObjectName(lower,name)));
- if(found.length!==1)return {status:"needs_input",question:found.length?"Уточни, какой именно объект моделировать.":"Пока не распознал тип объекта. Уточни название предмета или добавь референс.",recognized:found.map(x=>x.id)};
+ if(found.length===0){const color=colorRules.find(([pattern])=>pattern.test(lower))?.[1]||"#80502e";const parts=buildFreeformAssembly(request,color);return parts?makeAssemblyPlan(request,parts,color):{status:"needs_input",question:"Не распознал объект или геометрические элементы. Назови предмет либо примитивы: куб, цилиндр, сфера, конус, кольцо."};}
+ if(found.length!==1)return {status:"needs_input",question:"Уточни, какой именно объект моделировать.",recognized:found.map(x=>x.id)};
  const type=found[0].id;
  const color=colorRules.find(([pattern])=>pattern.test(lower))?.[1]||"#80502e";
  const parts=buildObject(type,color);
