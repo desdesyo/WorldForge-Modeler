@@ -65,7 +65,7 @@ export function validateWorldForgeSceneDocument(document) {
   for (const component of document.components) {
     if (!plain(component)) throw new TypeError("Scene component must be an object.");
     requireId(component.id, "component.id");
-    if (components.has(component.id)) throw new RangeError("Duplicate scene component ID: " + component.id);
+    if (objects.has(component.id) || components.has(component.id)) throw new RangeError("Duplicate scene entity ID: " + component.id);
     requireId(component.objectId, "component.objectId");
     if (!objects.has(component.objectId)) throw new RangeError("Component " + component.id + " references missing object " + component.objectId + ".");
     if (typeof component.type !== "string" || !component.type.trim()) throw new TypeError("Component type is required.");
@@ -187,10 +187,10 @@ export function applyWorldForgeSceneCommand(document, command) {
   } else if (op === "SCENE.COMPONENT.DETACH") {
     const id = requireId(command.componentId, "componentId");
     const component = findComponent(next, id);
+    if (next.dependencies.some(item => item.from === id || item.to === id)) throw new Error("Cannot detach a component that is still referenced by dependencies; remove those dependencies first.");
     const object = findObject(next, component.objectId);
     object.componentIds = object.componentIds.filter(value => value !== id);
     next.components = next.components.filter(item => item.id !== id);
-    next.dependencies = next.dependencies.filter(item => item.from !== id && item.to !== id);
   } else if (op === "SCENE.DEPENDENCY.ADD") {
     const id = requireId(command.dependencyId, "dependencyId");
     if (next.dependencies.some(item => item.id === id)) throw new RangeError("Dependency ID already exists: " + id);
