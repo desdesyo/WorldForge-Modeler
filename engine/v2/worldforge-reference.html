@@ -148,7 +148,7 @@ import {analyzeWorldForgeRequest,critiqueWorldForgeResult} from './worldforge-na
 import {planWorldForgeProduction,getWorldForgeSpecialists} from './worldforge-production-agent.mjs?v=2-mfg-stage-executor';
 import {createWorldForgeBackendRegistry,createWorldForgeExecutionTask,WORLDFORGE_EXECUTION_SCHEMA,WORLDFORGE_CAPABILITIES} from './worldforge-execution-contract.mjs?v=1-provider-neutral';
 import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,createMfgLowPolyVariant,unwrapMfgTriangleAtlas,captureMfgSnapshot,persistMfgSnapshot,listMfgSnapshots} from './worldforge-mfg-workflow.mjs?v=4-inplace-restore';
-import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=2-shared-bevel-topology';
+import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=3-uv-material-bevel';
 import {buildQuadricDecimateGeometry} from './worldforge-mfg-decimate.mjs?v=1-qem';
 import {buildDualContouringQuadRemeshGeometry} from './worldforge-mfg-quad-remesh.mjs?v=1-dual-contouring-qef';
 import {buildFaceExtrudeGeometry,buildFaceInsetGeometry,buildFaceRegionInsetGeometry} from './worldforge-mfg-face-operations.mjs?v=3-region-inset';
@@ -158,7 +158,7 @@ import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry
 import {inspectMfgTopology as inspectMfgGeometryTopology,assertMfgClosedManifold} from './worldforge-mfg-topology.mjs?v=1';
 import {buildWeldVerticesGeometry,buildFillBoundaryHoleGeometry} from './worldforge-mfg-topology-edit.mjs?v=1-weld-fill-holes';
 import {buildSeparateConnectedComponentsGeometry,buildSplitSelectedFacesGeometry,buildJoinMeshGeometries} from './worldforge-mfg-components.mjs?v=1-components-operations';
-import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=2-region-deform';
+import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=3-uv-material-bevel';
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
  import {prepareWorldForgeImportMetadata} from "./worldforge-project-import-metadata.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
@@ -1366,7 +1366,7 @@ function mfgRenderLiveModifierStack(){
 function mfgAddLiveModifierOperation(args={}){
  assertWorldForgeCommandGeometryStage();
  const stack=mfgEnsureLiveModifierStack(),type=args.operation||$('mfgLiveModifierType').value;
- const id=stack.add(type,{axis:args.axis||$('mfgGeometryAxis').value,offset:Number(args.offset??$('mfgLiveOffset').value),levels:Number(args.levels??$('mfgLiveLevels').value),width:Number(args.width??$('mfgLiveWidth').value),segments:Number(args.segments??1),profile:Number(args.profile??.5),selectedEdges:args.selectedEdges??null,clampOverlap:args.clampOverlap??true,angleThresholdDeg:Number(args.angleThresholdDeg??1),count:Number(args.count??$('mfgGeometryArrayCount').value),spacing:Number(args.spacing??$('mfgGeometrySpacing').value),deformMode:args.deformMode,region:args.region,vector:args.vector,pivot:args.pivot,falloff:args.falloff});
+ const id=stack.add(type,{axis:args.axis||$('mfgGeometryAxis').value,offset:Number(args.offset??$('mfgLiveOffset').value),levels:Number(args.levels??$('mfgLiveLevels').value),width:Number(args.width??$('mfgLiveWidth').value),segments:Number(args.segments??1),profile:Number(args.profile??.5),selectedEdges:args.selectedEdges??null,clampOverlap:args.clampOverlap??true,angleThresholdDeg:Number(args.angleThresholdDeg??1),bevelMaterialIndex:args.bevelMaterialIndex??null,count:Number(args.count??$('mfgGeometryArrayCount').value),spacing:Number(args.spacing??$('mfgGeometrySpacing').value),deformMode:args.deformMode,region:args.region,vector:args.vector,pivot:args.pivot,falloff:args.falloff});
  activeMfgSelectedModifier=id;mfgRenderLiveModifierStack();return {ok:true,live:true,id,type,source:activeMfgLiveSource.name,modifiers:stack.modifiers.length,triangles:Math.floor(stack.preview.getTotalIndices()/3)};
 }
 function mfgUpdateSelectedLiveModifier(){

@@ -374,8 +374,29 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   const quad = await execute({ op:"GEOMETRY.QUAD_REMESH", target:"WF_TEST_QUAD", cellSize:.2, bandWidth:4, maxSamples:5000, maxQuads:10000, maxDistanceTests:100000, maxRayTests:100000, preserveSharpFeatures:true, featureAngleDeg:45 });
   if (!quad.topology?.isClosedManifold || !quad.quads || quad.triangles !== quad.quads*2 || quad.quadRatio < .99) throw new Error("Quad Remesh fixture failed quad/manifold checks: " + JSON.stringify(quad));
   await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
-  const bevel = await execute({ op:"GEOMETRY.BEVEL", target:"WF_TEST_BEVEL", width:.02, segments:3, profile:.5, clampOverlap:true, angleThresholdDeg:1 });
+  const bevelSetup=await page.evaluate(()=>{
+    const ref=window.__WORLDFORGE_REFERENCE__,mesh=ref.activeModelRoot.getChildMeshes(false).find(item=>item.name==="WF_TEST_BEVEL"),B=window.BABYLON;
+    if(!mesh)throw new Error("Bevel fixture source mesh is missing.");
+    const positions=mesh.getVerticesData(B.VertexBuffer.PositionKind),indices=mesh.getIndices(),uvs=[];
+    for(let i=0;i<positions.length;i+=3)uvs.push(positions[i],positions[i+1]);
+    mesh.setVerticesData(B.VertexBuffer.UVKind,uvs,true);
+    const multi=new B.MultiMaterial("WF_TEST_BEVEL_MULTI",ref.scene);
+    multi.subMaterials=[new B.StandardMaterial("WF_BEVEL_MAT_0",ref.scene),new B.StandardMaterial("WF_BEVEL_MAT_1",ref.scene),new B.StandardMaterial("WF_BEVEL_MAT_CAP",ref.scene)];
+    mesh.material=multi;mesh.subMeshes=[];
+    const split=Math.floor(indices.length/6)*3;
+    new B.SubMesh(0,0,mesh.getTotalVertices(),0,split,mesh);
+    new B.SubMesh(1,0,mesh.getTotalVertices(),split,indices.length-split,mesh);
+    return {uvCount:uvs.length,triangles:indices.length/3,sourceMaterials:mesh.subMeshes.map(item=>item.materialIndex)};
+  });
+  const bevel = await execute({ op:"GEOMETRY.BEVEL", target:"WF_TEST_BEVEL", width:.02, segments:3, profile:.5, clampOverlap:true, angleThresholdDeg:1,bevelMaterialIndex:2 });
   if (!bevel.ok || !bevel.live || bevel.triangles <= 12) throw new Error("Bevel fixture failed geometry/segment checks: " + JSON.stringify(bevel));
+  const bevelAttributes=await page.evaluate(()=>{
+    const preview=window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_BEVEL · LIVE MODIFIERS");
+    if(!preview)throw new Error("Bevel preview mesh is missing.");
+    const uv=preview.getVerticesData(window.BABYLON.VertexBuffer.UVKind),position=preview.getVerticesData(window.BABYLON.VertexBuffer.PositionKind);
+    return {uvCount:uv?.length||0,vertexCount:(position?.length||0)/3,materialSlots:preview.material?.subMaterials?.length||0,subMeshMaterials:preview.subMeshes.map(item=>item.materialIndex)};
+  });
+  if(bevelAttributes.uvCount!==bevelAttributes.vertexCount*2||!bevelAttributes.subMeshMaterials.includes(2)||!bevelAttributes.subMeshMaterials.includes(0)||!bevelAttributes.subMeshMaterials.includes(1))throw new Error("Bevel did not preserve UV0 and material submeshes: "+JSON.stringify({bevelSetup,bevelAttributes}));
   const extrude = await execute({ op:"GEOMETRY.EXTRUDE", target:"WF_TEST_EXTRUDE", faceIndices:[0], distance:.15, maxTriangles:50000 });
   if (!extrude.topology?.isClosedManifold || extrude.boundaryEdges !== 3 || extrude.triangles <= 12) throw new Error("Extrude fixture failed manifold/cap checks: " + JSON.stringify(extrude));
   const inset = await execute({ op:"GEOMETRY.INSET", target:"WF_TEST_INSET", faceIndices:[0,1], width:.05, clampOverlap:true, maxTriangles:50000 });

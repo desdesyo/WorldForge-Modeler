@@ -107,6 +107,8 @@ test("command lookup returns detached templates",()=>{
 test("typed transform, geometry, material and batch commands validate",()=>{
  assert.equal(validateWorldForgeCommand({op:"TRANSFORM.APPLY",target:"barrel",space:"local",position:{x:0,y:0,z:1},rotationDeg:{x:0,y:0,z:0},scale:{x:1,y:1,z:1}}).ok,true);
  assert.equal(validateWorldForgeCommand({op:"GEOMETRY.BEVEL",target:"receiver",width:.02}).ok,true);
+ assert.equal(validateWorldForgeCommand({op:"GEOMETRY.BEVEL",target:"receiver",width:.02,bevelMaterialIndex:2}).ok,true);
+ assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.BEVEL",target:"receiver",width:.02,bevelMaterialIndex:-1}),/non-negative integer/i);
  assert.equal(validateWorldForgeCommand({op:"GEOMETRY.SUBDIVIDE",target:"receiver",levels:2}).ok,true);
  assert.equal(validateWorldForgeCommand({op:"MATERIAL.ASSIGN",target:"receiver",name:"steel",baseColor:"#777777",roughness:.4,metallic:.8}).ok,true);
  assert.equal(validateWorldForgeCommand({op:"BATCH.RUN",commands:[{op:"PART.SELECT",target:"receiver"},{op:"INSPECT.COMPONENT",target:"receiver"}]}).ok,true);

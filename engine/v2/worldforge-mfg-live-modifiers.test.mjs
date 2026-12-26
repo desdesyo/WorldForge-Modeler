@@ -27,10 +27,11 @@ test("disabled modifiers are skipped and reordering changes the evaluated result
 
 test("Babylon live stack updates preview immediately, preserves source until Apply, and can discard",()=>{
  const vec=()=>({x:0,y:0,z:0,copyFrom(v){this.x=v.x;this.y=v.y;this.z=v.z;}});
- class Mesh{constructor(name){this.name=name;this.position=vec();this.rotation=vec();this.scaling={x:1,y:1,z:1,copyFrom(v){Object.assign(this,v);}};this.isVisible=true;this.uniqueId=1;}dispose(){this.disposed=true;}setVerticesData(k,v){this.buffers??={};this.buffers[k]=Array.from(v);}setIndices(v){this.indices=Array.from(v);}refreshBoundingInfo(){}}
+ class Mesh{constructor(name){this.name=name;this.position=vec();this.rotation=vec();this.scaling={x:1,y:1,z:1,copyFrom(v){Object.assign(this,v);}};this.isVisible=true;this.uniqueId=1;this.subMeshes=[];}dispose(){this.disposed=true;}setVerticesData(k,v){this.buffers??={};this.buffers[k]=Array.from(v);}setIndices(v){this.indices=Array.from(v);}refreshBoundingInfo(){}}
  class VertexData{applyToMesh(mesh){mesh.buffers={position:this.positions,normal:this.normals,uv:this.uvs};mesh.indices=this.indices;}}
  VertexData.ComputeNormals=(p,i,n)=>{for(let k=0;k<p.length;k++)n[k]=0;};
- const B={Mesh,VertexData,VertexBuffer:{PositionKind:"position",UVKind:"uv",NormalKind:"normal"}};
+ class SubMesh{constructor(materialIndex,verticesStart,verticesCount,indexStart,indexCount,mesh){this.materialIndex=materialIndex;this.verticesStart=verticesStart;this.verticesCount=verticesCount;this.indexStart=indexStart;this.indexCount=indexCount;mesh.subMeshes.push(this);}}
+ const B={Mesh,VertexData,SubMesh,VertexBuffer:{PositionKind:"position",UVKind:"uv",NormalKind:"normal"}};
  const scene={},source=new Mesh("source");source.material={};source.parent={};source.getVerticesData=k=>k==="position"?square.positions:k==="uv"?square.uvs:null;source.getIndices=()=>square.indices;
  let updates=0;const stack=createMfgLiveModifierStack(B,scene,source,{onUpdate:()=>updates++});
  const id=stack.add("subdivision",{levels:1});
@@ -83,4 +84,27 @@ test("region deformation validates selection bounds and supports scale and rotat
  const rotated=evaluateMfgModifierStack(square,[{type:"deform",deformMode:"rotate",region:{shape:"sphere",center:{x:0,y:0,z:0},radius:2},vector:{x:0,y:0,z:90},pivot:{x:0,y:0,z:0},falloff:0}]);
  assert.ok(Math.abs(rotated.positions[3])<1e-8);
  assert.ok(Math.abs(rotated.positions[4]-1)<1e-8);
+});
+
+test("live bevel preview and Apply preserve UV0 and MultiMaterial submesh assignments",()=>{
+ const vec=()=>({x:0,y:0,z:0,copyFrom(v){this.x=v.x;this.y=v.y;this.z=v.z;}});
+ class Mesh{constructor(name){this.name=name;this.position=vec();this.rotation=vec();this.scaling={x:1,y:1,z:1,copyFrom(v){Object.assign(this,v);}};this.isVisible=true;this.subMeshes=[];}dispose(){this.disposed=true;}getVerticesData(k){return this.buffers?.[k]||null;}getIndices(){return this.indices||[];}setVerticesData(k,v){this.buffers??={};this.buffers[k]=Array.from(v);}setIndices(v){this.indices=Array.from(v);}refreshBoundingInfo(){}}
+ class VertexData{applyToMesh(mesh){mesh.buffers={position:this.positions,normal:this.normals,uv:this.uvs};mesh.indices=this.indices;}}
+ VertexData.ComputeNormals=(p,i,n)=>{for(let k=0;k<p.length;k++)n[k]=0;};
+ class SubMesh{constructor(materialIndex,verticesStart,verticesCount,indexStart,indexCount,mesh){this.materialIndex=materialIndex;this.indexStart=indexStart;this.indexCount=indexCount;mesh.subMeshes.push(this);}}
+ const B={Mesh,VertexData,SubMesh,VertexBuffer:{PositionKind:"position",UVKind:"uv",NormalKind:"normal"}};
+ const p=[1,1,1,-1,-1,1,-1,1,-1,1,-1,-1],ix=[0,2,1,0,1,3,0,3,2,1,2,3],uv=[0,0,1,0,1,1,0,1];
+ const source=new Mesh("multi-material-source");source.material={subMaterials:[{id:0},{id:1},{id:2}]};source.parent={};
+ source.buffers={position:p,uv};source.indices=ix;
+ source.subMeshes=[{materialIndex:0,indexStart:0,indexCount:6},{materialIndex:1,indexStart:6,indexCount:6}];
+ const stack=createMfgLiveModifierStack(B,{},source);
+ stack.add("rounding",{width:.04,segments:2,bevelMaterialIndex:2});
+ const preview=stack.preview;
+ assert.equal(preview.buffers.uv.length,preview.buffers.position.length/3*2);
+ assert.deepEqual(new Set(preview.subMeshes.map(item=>item.materialIndex)),new Set([0,1,2]));
+ stack.apply();
+ assert.equal(source.buffers.uv.length,source.buffers.position.length/3*2);
+ assert.deepEqual(new Set(source.subMeshes.map(item=>item.materialIndex)),new Set([0,1,2]));
+ assert.equal(source.material.subMaterials.length,3);
+ assert.throws(()=>createMfgLiveModifierStack(B,{},source).add("rounding",{width:.04,bevelMaterialIndex:3}),/outside the source material list/i);
 });
