@@ -2012,9 +2012,10 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices(),uvs=source.getVerticesData(B.VertexBuffer.UVKind),colors=source.getVerticesData(B.VertexBuffer.ColorKind);
   const data=buildComponentTransformGeometry(positions,indices,{vertexIndices:command.vertexIndices,mode:command.mode,vector:command.vector,pivot:command.pivot??null,uvs:uvs??null,colors:colors??null,maxTriangles:command.maxTriangles??250000});
   const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · '+command.mode.toUpperCase(),operation:'selected-component-'+command.mode});
-  source.metadata={...(source.metadata||{}),worldForgeComponentTransformHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;resultMesh.isVisible=true;
+  source.metadata={...(source.metadata||{}),worldForgeComponentTransformHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};
   refreshMfgMethodPanel();invalidateMfgDerivedEvidence('selected component '+command.mode);
-  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,selectedVertices:data.selectedVertices,mode:data.mode,pivot:data.pivot,vector:data.vector,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true,uvPreserved:data.uvPreserved,colorsPreserved:data.colorsPreserved};
+  source.isVisible=false;resultMesh.isVisible=true;
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,selectedVertices:data.selectedVertices,mode:data.mode,pivot:data.pivot,vector:data.vector,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true,sourceHidden:source.isVisible===false,uvPreserved:data.uvPreserved,colorsPreserved:data.colorsPreserved};
  }
  if(op==='GEOMETRY.EXTRUDE'){
   assertWorldForgeCommandGeometryStage();
