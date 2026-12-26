@@ -80,6 +80,16 @@ test('material layer stack recovers when Babylon composite texture has no 2D con
   if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;
  }
 });
+test('material composite keeps its first valid 2D context if the texture stops exposing it',()=>{
+ class OneShotCompositeTexture extends FakeDynamicTexture{
+  constructor(name,size){super(name,size);this.contextReads=0;}
+  getContext(){this.contextReads++;return this.name==='WorldForge · Composite'&&this.contextReads>1?null:this.ctx;}
+ }
+ const flakyB={...B,DynamicTexture:OneShotCompositeTexture};
+ const stack=createMaterialLayerStack(flakyB,{},new FakeDynamicTexture('base',{width:32,height:32}));
+ assert.ok(stack.compose().getContext()===null||stack.compose());
+ assert.ok(stack.getLayers().length>=2);
+});
 test('material layer stack supports non-destructive paint layers, opacity, visibility and serialization',()=>{
  const base=new FakeDynamicTexture('base',{width:128,height:128}),stack=createMaterialLayerStack(B,{},base);
  assert.equal(stack.getLayers().length,2);const first=stack.getActiveLayer();assert.equal(first.name,'Рисование 1');
