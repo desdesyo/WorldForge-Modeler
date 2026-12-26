@@ -50,7 +50,7 @@ await new Promise(resolve => server.listen(port, "127.0.0.1", resolve));
 
 let browser;
 try {
-  browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
+  browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--no-proxy-server", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport: { width: 1600, height: 1100 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   page.on("dialog", dialog => {
@@ -68,6 +68,10 @@ try {
   page.on("requestfailed", request => failedRequests.push({url:request.url(),error:request.failure()?.errorText||"unknown"}));
   const fixtureMode = process.env.WORLDFORGE_TEST_FIXTURE === "true";
   const url = fixtureMode ? `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&debugSilhouette=1` : `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}&debugSilhouette=1`;
+  const smoke = await fetch(url);
+  const smokeBody = await smoke.text();
+  console.log("WorldForge local HTTP smoke:", JSON.stringify({status:smoke.status,contentType:smoke.headers.get("content-type"),bytes:smokeBody.length,hasTitle:smokeBody.includes("SOLO — Универсальный синий 3D-модельер")}));
+  if (!smoke.ok || !smokeBody.includes("<html")) throw new Error("Local WorldForge HTTP server did not return the modeler document.");
   console.log("Opening selected shared WorldForge project:", projectId, url);
   const navigationResponse = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
   console.log("WorldForge navigation response:", JSON.stringify({status:navigationResponse?.status()??null,url:page.url(),contentType:navigationResponse?.headers()?.["content-type"]??null}));
