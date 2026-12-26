@@ -37,6 +37,8 @@ on:
       - "engine/v2/worldforge-command-database.mjs"
       - "engine/v2/worldforge-authoring-plan.mjs"
       - "engine/v2/worldforge-authoring-plan.test.mjs"
+      - "engine/v2/worldforge-production-agent.mjs"
+      - "engine/v2/worldforge-production-agent.test.mjs"
       - "docs/WORLDFORGE_AUTHORING_PLAN.md"
       - "AGENTS.md"
       - "engine/v2/worldforge-mfg-live-modifiers.mjs"
