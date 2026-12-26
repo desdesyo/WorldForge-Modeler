@@ -194,3 +194,24 @@ test("component deletion protects dependencies unless cascade is explicit", () =
   assert.equal(s.getSnapshot().components.length, 0);
   assert.equal(s.getSnapshot().dependencies.length, 0);
 });
+
+
+test("reparents objects and removes dependency records by stable identifier", () => {
+  const s = store();
+  s.transact("Prepare hierarchy", tx => {
+    tx.createObject({ id: "object-parent", name: "Parent" });
+    tx.createObject({ id: "object-child", name: "Child", parentId: "object-root" });
+    tx.addDependency({
+      id: "dep-to-remove", from: { kind: "object", id: "object-child" },
+      to: { kind: "object", id: "object-parent" }, relation: "references"
+    });
+  });
+  s.transact("Reparent and unlink", tx => {
+    tx.updateObject("object-child", { parentId: "object-parent" });
+    assert.equal(tx.removeDependency("dep-to-remove"), true);
+    assert.equal(tx.removeDependency("dep-to-remove"), false);
+  });
+  const scene = s.getSnapshot();
+  assert.equal(scene.objects.find(item => item.id === "object-child").parentId, "object-parent");
+  assert.equal(scene.dependencies.length, 0);
+});
