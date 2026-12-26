@@ -152,7 +152,8 @@ export function buildArrayOffsets({count=3,axis="x",spacing=1}={}){
 export function buildLoopSubdivisionGeometry(positions,indices,{maxTriangles=120000,uvs=null,faceMaterials=null}={}){
  validateGeometry(positions,indices);
  const oldCount=positions.length/3,triangles=indices.length/3;
- if(uvs&&uvs.length!==oldCount*2)throw new RangeError("Loop subdivision UV0 count must match the source vertices.");\n if(faceMaterials&&faceMaterials.length!==triangles)throw new RangeError("Loop subdivision faceMaterials count must match source triangles.");
+ if(uvs&&uvs.length!==oldCount*2)throw new RangeError("Loop subdivision UV0 count must match the source vertices.");
+ if(faceMaterials&&faceMaterials.length!==triangles)throw new RangeError("Loop subdivision faceMaterials count must match source triangles.");
  if(!Number.isInteger(maxTriangles)||maxTriangles<triangles*4)throw new RangeError("Subdivision exceeds the configured triangle budget.");
  const edges=new Map(),neighbors=Array.from({length:oldCount},()=>new Set()),boundary=Array.from({length:oldCount},()=>new Set());
  const faces=[];
@@ -188,12 +189,13 @@ export function buildLoopSubdivisionGeometry(positions,indices,{maxTriangles=120
   if(outputUvs){const u=Number(uvs[a*2]),v=Number(uvs[a*2+1]),u2=Number(uvs[b*2]),v2=Number(uvs[b*2+1]);outputUvs.push((u+u2)/2,(v+v2)/2);}
   edgeIndices.set(key,id);
  }
- const outIndices=[];
- for(const [a,b,c] of faces){
-  const ab=edgeIndices.get(edgeKey(a,b)),bc=edgeIndices.get(edgeKey(b,c)),ca=edgeIndices.get(edgeKey(c,a));
+ const outIndices=[],outFaceMaterials=faceMaterials?[]:null;
+ for(let faceIndex=0;faceIndex<faces.length;faceIndex++){
+  const [a,b,c]=faces[faceIndex],ab=edgeIndices.get(edgeKey(a,b)),bc=edgeIndices.get(edgeKey(b,c)),ca=edgeIndices.get(edgeKey(c,a));
   outIndices.push(a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca);
+  if(outFaceMaterials)for(let child=0;child<4;child++)outFaceMaterials.push(Number(faceMaterials[faceIndex]));
  }
- return {positions:output,indices:outIndices,uvs:outputUvs,vertexCount:output.length/3,triangleCount:outIndices.length/3,subdivision:"Loop",levels:1};
+ return {positions:output,indices:outIndices,uvs:outputUvs,faceMaterials:outFaceMaterials,materialGroups:buildMfgMaterialGroups(outFaceMaterials),vertexCount:output.length/3,triangleCount:outIndices.length/3,subdivision:"Loop",levels:1};
 }
 export function createMfgGeometryVariant(B,scene,source,{operation="mirror",axis="x",offset=0,count=3,spacing=1,maxTriangles=120000}={}){
  if(!B?.Mesh||!B?.VertexData||!scene||!source?.getVerticesData||!source?.getIndices)throw new TypeError("Babylon.js scene and source mesh are required.");
