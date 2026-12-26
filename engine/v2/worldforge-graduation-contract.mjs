@@ -69,6 +69,17 @@ export function buildWorldForgeGraduationWorkOrder(semanticInterpretation, { ava
     throw new TypeError("availableSkills must be an array of non-empty skill IDs.");
   }
 
+  if (semanticInterpretation.requiresClarification || semanticInterpretation.status === "ambiguous") {
+    return {
+      schema: WORLD_FORGE_GRADUATION_SCHEMA,
+      status: "needs_input",
+      geometryGenerated: false,
+      blockers: ["A critical semantic ambiguity must be resolved before authoring."],
+      tasks: [],
+      requiredSkills: [],
+      missingSkills: []
+    };
+  }
   const scene = semanticInterpretation.scene;
   if (!scene || !Array.isArray(scene.components) || !scene.components.length) {
     return {
@@ -76,17 +87,6 @@ export function buildWorldForgeGraduationWorkOrder(semanticInterpretation, { ava
       status: "needs_scene_understanding",
       geometryGenerated: false,
       blockers: ["The description has no recognized scene composition."],
-      tasks: [],
-      requiredSkills: [],
-      missingSkills: []
-    };
-  }
-  if (semanticInterpretation.requiresClarification || semanticInterpretation.status === "ambiguous") {
-    return {
-      schema: WORLD_FORGE_GRADUATION_SCHEMA,
-      status: "needs_input",
-      geometryGenerated: false,
-      blockers: ["A critical semantic ambiguity must be resolved before authoring."],
       tasks: [],
       requiredSkills: [],
       missingSkills: []
