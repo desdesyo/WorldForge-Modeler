@@ -340,6 +340,35 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
   const created = await execute({ op:"GEOMETRY.CREATE_MESH", name:"WF_TEST_TYPED_CREATE", positions:[0,0,0, .4,0,0, 0,.3,0], indices:[0,1,2], uvs:[0,0,1,0,0,1], colors:[.2,.8,.1,1, 1,.4,.05,1, .2,.8,.1,1], material:{color:"#d4d7dc",roughness:.5,metallic:.3}, position:{x:0,y:.6,z:0} });
   if (created.vertices !== 3 || created.triangles !== 1 || !created.uv0 || !created.vertexColors || created.createdThrough !== "typed-command-center") throw new Error("Typed mesh creation fixture failed: " + JSON.stringify(created));
+  const sceneBefore = await execute({op:"SCENE.INSPECT"});
+  if(sceneBefore.document.modelId!==active.id||sceneBefore.counts.objectCount!==0)throw new Error("Scene document did not initialize for the disposable project: "+JSON.stringify(sceneBefore));
+  await execute({op:"SCENE.TRANSACTION.BEGIN",transactionId:"fixture-scene-tx",label:"Create test assembly"});
+  await execute({op:"SCENE.OBJECT.CREATE",objectId:"fixture-assembly",name:"Fixture Assembly"});
+  await execute({op:"SCENE.OBJECT.CREATE",objectId:"fixture-mesh-object",name:"Fixture Mesh",parentId:"fixture-assembly"});
+  await execute({op:"SCENE.COMPONENT.ATTACH",componentId:"fixture-mesh-component",objectId:"fixture-mesh-object",type:"mesh",meshName:"WF_TEST_TYPED_CREATE"});
+  const sceneCommitted = await execute({op:"SCENE.TRANSACTION.COMMIT",transactionId:"fixture-scene-tx"});
+  if(sceneCommitted.document.objects.length!==2||sceneCommitted.document.components.length!==1||sceneCommitted.history.undo.length!==1)throw new Error("Scene transaction did not commit as one atomic undo step: "+JSON.stringify(sceneCommitted));
+  const attachedParent = await page.evaluate(()=>window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_TYPED_CREATE")?.parent?.name);
+  if(attachedParent!=="WF_SCENE_OBJECT:fixture-mesh-object")throw new Error("Scene component did not attach to its object node: "+attachedParent);
+  await execute({op:"SCENE.OBJECT.TRANSFORM",objectId:"fixture-assembly",transform:{position:{x:1,y:0,z:0},rotation:{x:0,y:0,z:0},scale:{x:1,y:1,z:1}}});
+  const movedX=await page.evaluate(()=>{const mesh=window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_TYPED_CREATE");mesh.computeWorldMatrix(true);return mesh.getAbsolutePosition().x;});
+  if(movedX<.9)throw new Error("Parent object transform did not propagate to attached geometry: "+movedX);
+  const undone = await execute({op:"SCENE.UNDO"});
+  const undoneX=await page.evaluate(()=>{const mesh=window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_TYPED_CREATE");mesh.computeWorldMatrix(true);return mesh.getAbsolutePosition().x;});
+  if(!undone.changed||undoneX>.1)throw new Error("Scene Undo did not restore the previous object transform: "+JSON.stringify({undone,undoneX}));
+  const redone = await execute({op:"SCENE.REDO"});
+  const redoneX=await page.evaluate(()=>{const mesh=window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_TYPED_CREATE");mesh.computeWorldMatrix(true);return mesh.getAbsolutePosition().x;});
+  if(!redone.changed||redoneX<.9)throw new Error("Scene Redo did not restore the committed object transform: "+JSON.stringify({redone,redoneX}));
+  await execute({op:"SCENE.COMPONENT.DETACH",componentId:"fixture-mesh-component"});
+  await execute({op:"SCENE.OBJECT.DELETE",objectId:"fixture-mesh-object"});
+  await execute({op:"SCENE.OBJECT.DELETE",objectId:"fixture-assembly"});
+  await execute({op:"SCENE.TRANSACTION.BEGIN",transactionId:"fixture-rollback-tx",label:"Rollback fixture object"});
+  await execute({op:"SCENE.OBJECT.CREATE",objectId:"fixture-rollback-object",name:"Must Roll Back"});
+  const rolledBack=await execute({op:"SCENE.TRANSACTION.ROLLBACK",transactionId:"fixture-rollback-tx"});
+  const sceneAfter=await execute({op:"SCENE.INSPECT"});
+  if(rolledBack.document.objects.some(item=>item.id==="fixture-rollback-object")||sceneAfter.document.objects.length!==0||sceneAfter.document.components.length!==0)throw new Error("Scene rollback/delete left an unexpected object or component.");
+  const sceneFixture={objectsCreated:2,componentsAttached:1,transactionCommands:"atomic",undo:undone.changed,redo:redone.changed,transformPropagated:movedX>=.9,rollbackPassed:true,history:sceneAfter.history};
+
   const mirrorSource = await execute({op:"GEOMETRY.CREATE_MESH",name:"WF_TEST_MIRROR_HALF",positions:[0,0,0,0,1,0,0,0,1,.5,.5,.5],indices:[0,1,3,1,2,3,2,0,3],material:{color:"#8d9aa8",roughness:.45,metallic:.5},position:{x:1.5,y:.6,z:0}});
   if(mirrorSource.vertices!==4||mirrorSource.triangles!==3) throw new Error("Mirror source fixture creation failed: "+JSON.stringify(mirrorSource));
   const mirror = await execute({op:"GEOMETRY.MIRROR_APPLY",target:"WF_TEST_MIRROR_HALF",axis:"x",offset:0,tolerance:.00001,maxTriangles:80000,name:"WF_TEST_MIRROR_FULL"});
@@ -455,16 +484,17 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
       {op:"GEOMETRY.STACK.DISCARD",passed:true,discarded:discardedBevel.discarded},
       {op:"GEOMETRY.LOOP_CUT",passed:true,source:edgeSlide.source,resultMesh:edgeSlide.resultMesh,seedEdge:edgeSlide.seedEdge,cutEdgeCount:edgeSlide.cutEdgeCount,slide:edgeSlide.slide,sourcePreserved:edgeSlide.sourcesPreserved,topologyPreserved:edgeSlide.topology?.isClosedManifold??null},
       {op:"MATERIAL.TEXTURE",passed:true,channel:texture.channel,uv:texture.uv,material:texture.material},
-      {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount}
+      {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount},
+      {op:"SCENE.GRAPH+TRANSACTIONS",passed:true,...sceneFixture}
     ],
     visualQA:{viewCount:visualQA.viewCount,requiredViewCount:visualQA.requiredViewCount,passed:visualQA.passed,artisticSimilarity:visualQA.artisticSimilarity,blockers:visualQA.blockers,warnings:visualQA.warnings,contactSheet:"visual-contact-sheet.png"},
     pageErrors:[...pageErrors],r4Modified:false,mainCheckpointWritten:false
   };
   if (visualQA.viewCount !== 14) throw new Error("Visual QA must capture all fourteen required views.");
-  if (report.commands.length !== 24) throw new Error("Geometry fixture evidence must contain all twenty-four executed commands.");
+  if (report.commands.length !== 25) throw new Error("Geometry fixture evidence must contain all twenty-five summarized command groups.");
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
-  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twenty-four-command isolated geometry fixture"},commandResult:report},pageErrors});
+  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twenty-five-group isolated geometry and scene-graph fixture"},commandResult:report},pageErrors});
   if (checkpoint) {
     const reopened = await page.evaluate(async id => window.worldForgeCommandCenter.execute({ op: "PROJECT.OPEN_SHARED", projectId: id, version: "latest" }), projectId);
     if (!reopened?.ok || reopened.readOnly !== false || reopened.id !== projectId) throw new Error("Generic PROJECT.OPEN_SHARED fixture failed: " + JSON.stringify(reopened));
