@@ -27,6 +27,6 @@ test("face selection builds typed Extrude and Inset commands",()=>{
 test("projected vertex and edge picking use a bounded screen-space tolerance",()=>{
  const projectedVertices=[{x:0,y:0},{x:100,y:0},{x:100,y:100}];
  assert.deepEqual(findNearestProjectedComponent({mode:"vertex",projectedVertices,triangleIndices:[0,1,2],x:4,y:3}),{indices:[0],distance:5});
- assert.deepEqual(findNearestProjectedComponent({mode:"edge",projectedVertices,triangleIndices:[0,1,2],x:50,y:4}),{indices:[0,1],distance:4});
+ assert.deepEqual(findNearestProjectedComponent({mode:"edge",projectedVertices,triangleIndices:[0,1,2],x:50,y:4}),{indices:[0,1],edgeSlot:0,distance:4});
  assert.equal(findNearestProjectedComponent({mode:"vertex",projectedVertices,triangleIndices:[0,1,2],x:50,y:50}),null);
 });
