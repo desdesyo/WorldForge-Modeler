@@ -2,6 +2,8 @@
   "schema": "solo.worldforge.remote-claim/v1",
   "commandId": "chatgpt-smoke-20261227-001",
   "targetProjectId": "shared:knife-01",
-  "status": "executing",
-  "claimedAt": "2026-12-26T17:27:21.639Z"
+  "status": "failed",
+  "claimedAt": "2026-12-26T17:27:21.639Z",
+  "completedAt": "2026-12-26T17:27:25.318Z",
+  "resultPath": "logs/command-bridge/results/chatgpt-smoke-20261227-001.json"
 }
