@@ -6,6 +6,7 @@ import {validateRemoteCommandForRunner,createRemoteCommandCompletion} from "../e
 
 const root=process.cwd();
 const inbox=path.join(root,"logs/command-bridge/inbox");
+const legacyInbox=path.join(root,"logs/command-bridge/inbox.json");
 const results=path.join(root,"logs/command-bridge/results");
 const claims=path.join(root,"logs/command-bridge/claims");
 const artifacts=path.join(root,"artifacts");
@@ -33,8 +34,9 @@ async function prepare(){
  await mkdir(inbox,{recursive:true});await mkdir(results,{recursive:true});await mkdir(claims,{recursive:true});await mkdir(artifacts,{recursive:true});
  const projectIds=await loadProjectIds();
  const names=(await readdir(inbox)).filter(name=>name.endsWith(".json")).sort();
- for(const name of names){
-  const file=path.join(inbox,name);
+ const files=[...(await exists(legacyInbox)?[legacyInbox]:[]),...names.map(name=>path.join(inbox,name))];
+ for(const file of files){
+  const name=path.basename(file);
   let envelope;
   try{envelope=await readJson(file);}catch(error){console.error("Skipping unreadable inbox item",name,error.message);continue;}
   const safeCommandId=typeof envelope?.commandId==="string"&&/^[A-Za-z0-9_-]{8,80}$/.test(envelope.commandId);
@@ -56,7 +58,7 @@ async function prepare(){
   await writeFile(envelopeFile,JSON.stringify(envelope,null,2)+"\n");
   await requireAppend(process.env.GITHUB_OUTPUT,"has_command","true");
   await requireAppend(process.env.GITHUB_OUTPUT,"command_id",envelope.commandId);
-  await requireAppend(process.env.GITHUB_OUTPUT,"project_id",envelope.targetProjectId);
+  await requireAppend(process.env.GITHUB_OUTPUT,"project_id",check.projectId);
   console.log("Prepared remote WorldForge command",envelope.commandId,envelope.targetProjectId,envelope.command.op);
   return;
  }
