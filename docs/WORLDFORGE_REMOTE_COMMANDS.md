@@ -46,4 +46,4 @@ The workflow uses its scoped GitHub Actions token. No personal token is stored i
 
 Read-only commands return inspection data without creating a new model version. Mutating commands never report success before the Modeler and audit gates pass.
 
-Inbox files are immutable requests. The matching result file is the idempotency record; resubmitting the same command ID does not execute it twice.
+Inbox files are immutable requests. A claim is committed before browser execution, and the matching result is committed after completion. Existing claims/results are never executed twice; a claim without a result indicates an interrupted run and requires explicit recovery rather than an unsafe automatic retry.
