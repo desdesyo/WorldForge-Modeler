@@ -183,6 +183,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
     const tetraPositions=[0,0,0, 1,0,0, 0,1,0, 0,0,1],tetraIndices=[0,2,1,0,1,3,0,3,2,1,2,3];
     createCustom("WF_TEST_COMPONENTS",[...tetraPositions,...tetraPositions.map((v,i)=>v+(i%3===0?3:0))],[...tetraIndices,...tetraIndices.map(i=>i+4)],{x:0,y:0,z:0});
     createCustom("WF_TEST_LOOP_CUT",tetraPositions,tetraIndices,{x:0,y:1.6,z:1.6});
+    createCustom("WF_TEST_SELECTION",tetraPositions,tetraIndices,{x:0,y:0,z:3.2});
     create("WF_TEST_SPLIT",{x:1.6,y:1.6,z:1.6});
     createCustom("WF_TEST_JOIN_A",tetraPositions,tetraIndices,{x:0,y:0,z:0});
     createCustom("WF_TEST_JOIN_B",tetraPositions.map((v,i)=>v+(i%3===0?2:0)),tetraIndices,{x:0,y:0,z:0});
@@ -205,7 +206,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
   if (active?.id !== "worldforge-geometry-test-fixture") throw new Error("Isolated geometry fixture did not become the active model.");
   const names = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspect().meshes.map(mesh => mesh.name));
-  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_C","WF_TEST_D","WF_TEST_E","WF_TEST_F","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE","WF_TEST_QUAD","WF_TEST_BEVEL","WF_TEST_EXTRUDE","WF_TEST_INSET","WF_TEST_BRIDGE","WF_TEST_WELD","WF_TEST_FILL","WF_TEST_COMPONENTS","WF_TEST_LOOP_CUT","WF_TEST_SPLIT","WF_TEST_JOIN_A","WF_TEST_JOIN_B"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
+  for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_C","WF_TEST_D","WF_TEST_E","WF_TEST_F","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE","WF_TEST_QUAD","WF_TEST_BEVEL","WF_TEST_EXTRUDE","WF_TEST_INSET","WF_TEST_BRIDGE","WF_TEST_WELD","WF_TEST_FILL","WF_TEST_COMPONENTS","WF_TEST_LOOP_CUT","WF_TEST_SELECTION","WF_TEST_SPLIT","WF_TEST_JOIN_A","WF_TEST_JOIN_B"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
 
   await page.evaluate(() => { const panel=document.getElementById("modelMaterialPanel"); if(panel)panel.open=true; document.getElementById("createModelMaterial")?.click(); });
   await page.waitForFunction(() => /Можно рисовать|Материал не создан/.test(document.getElementById("modelMaterialStatus")?.textContent || ""), null, { timeout: 60000 });
@@ -217,6 +218,29 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
     if (!result || result.ok === false) throw new Error(command.op + " returned a failed result: " + JSON.stringify(result));
     return result;
   };
+  const selectionTargets = await page.evaluate(() => {
+    const B=window.BABYLON,scene=window.__WORLDFORGE_REFERENCE__.scene,camera=window.__WORLDFORGE_REFERENCE__.camera,mesh=scene.getMeshByName("WF_TEST_SELECTION"),canvas=document.getElementById("view"),rect=canvas.getBoundingClientRect(),engine=scene.getEngine();
+    if(!mesh)throw new Error("Component selection fixture mesh is unavailable.");
+    mesh.computeWorldMatrix(true);
+    const positions=mesh.getVerticesData(B.VertexBuffer.PositionKind),indices=mesh.getIndices(),viewport=camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight());
+    const project=id=>{const o=id*3,local=new B.Vector3(positions[o],positions[o+1],positions[o+2]),world=B.Vector3.TransformCoordinates(local,mesh.getWorldMatrix()),p=B.Vector3.Project(world,B.Matrix.Identity(),scene.getTransformMatrix(),viewport);return {x:rect.left+p.x*rect.width/engine.getRenderWidth(),y:rect.top+p.y*rect.height/engine.getRenderHeight()};};
+    return Array.from({length:indices.length/3},(_,face)=>{const ids=[indices[face*3],indices[face*3+1],indices[face*3+2]],p=ids.map(project);return {face,center:{x:(p[0].x+p[1].x+p[2].x)/3,y:(p[0].y+p[1].y+p[2].y)/3},vertices:p,edges:p.map((a,i)=>({x:(a.x+p[(i+1)%3].x)/2,y:(a.y+p[(i+1)%3].y)/2}))};});
+  });
+  let componentPick=null;
+  await page.locator('[data-component-mode="vertex"]').click();
+  for(const face of selectionTargets){for(const point of face.vertices){await page.mouse.click(point.x,point.y);componentPick=await page.evaluate(()=>window.worldForgeComponentSelectionApi?.selection||null);if(componentPick?.mode==="vertex"&&componentPick.meshName==="WF_TEST_SELECTION")break;}if(componentPick?.mode==="vertex"&&componentPick.meshName==="WF_TEST_SELECTION")break;}
+  if(componentPick?.mode!=="vertex"||componentPick.indices.length!==1)throw new Error("Vertex viewport selection failed: "+JSON.stringify(componentPick));
+  await page.locator('[data-component-mode="edge"]').click();componentPick=null;
+  for(const face of selectionTargets){for(const point of face.edges){await page.mouse.click(point.x,point.y);componentPick=await page.evaluate(()=>window.worldForgeComponentSelectionApi?.selection||null);if(componentPick?.mode==="edge"&&componentPick.meshName==="WF_TEST_SELECTION")break;}if(componentPick?.mode==="edge"&&componentPick.meshName==="WF_TEST_SELECTION")break;}
+  if(componentPick?.mode!=="edge"||componentPick.indices.length!==1)throw new Error("Edge viewport selection failed: "+JSON.stringify(componentPick));
+  await page.locator('[data-component-mode="face"]').click();componentPick=null;
+  for(const face of selectionTargets){await page.mouse.click(face.center.x,face.center.y);componentPick=await page.evaluate(()=>window.worldForgeComponentSelectionApi?.selection||null);if(componentPick?.mode==="face"&&componentPick.meshName==="WF_TEST_SELECTION")break;}
+  if(componentPick?.mode!=="face"||componentPick.indices.length!==1)throw new Error("Face viewport selection failed: "+JSON.stringify(componentPick));
+  const selectedFaceCommand=await page.evaluate(()=>window.worldForgeComponentSelectionApi.buildCommand({op:"GEOMETRY.INSET",width:.04,mode:"individual"}));
+  if(selectedFaceCommand.op!=="GEOMETRY.INSET"||selectedFaceCommand.target!=="WF_TEST_SELECTION"||selectedFaceCommand.faceIndices.length!==1)throw new Error("Selection-to-typed-command bridge failed: "+JSON.stringify(selectedFaceCommand));
+  await page.locator("#componentInsetButton").click();
+  await page.waitForFunction(()=>/INSET выполнен/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:60000});
+  console.log("Viewport component selection PASS:",JSON.stringify({vertex:"selected",edge:"selected",face:componentPick.indices,typedCommand:selectedFaceCommand.op,operationStatus:await page.locator("#componentSelectionStatus").innerText()}));
   await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
   const created = await execute({ op:"GEOMETRY.CREATE_MESH", name:"WF_TEST_TYPED_CREATE", positions:[0,0,0, .4,0,0, 0,.3,0], indices:[0,1,2], uvs:[0,0,1,0,0,1], colors:[.2,.8,.1,1, 1,.4,.05,1, .2,.8,.1,1], material:{color:"#d4d7dc",roughness:.5,metallic:.3}, position:{x:0,y:.6,z:0} });
   if (created.vertices !== 3 || created.triangles !== 1 || !created.uv0 || !created.vertexColors || created.createdThrough !== "typed-command-center") throw new Error("Typed mesh creation fixture failed: " + JSON.stringify(created));
