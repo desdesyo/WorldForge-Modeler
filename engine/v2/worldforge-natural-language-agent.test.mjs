@@ -24,3 +24,21 @@ test("Russian colors and explicit dimensions become model parameters",()=>{
  const top=sized.commands.find(command=>command.name==="Столешница");
  assert.ok(top.positions.some(value=>Math.abs(value)===0.6));
 });
+
+test("independent width, height and depth constraints scale only their matching axes",()=>{
+ const plan=analyzeWorldForgeRequest({prompt:"Сделай стол шириной 120 см высотой 90 см глубиной 60 см"});
+ assert.equal(plan.status,"ready");
+ assert.deepEqual(plan.object.dimensions,{width:1.2,height:.9,depth:.6});
+ const top=plan.commands.find(command=>command.name==="Столешница");
+ assert.ok(Math.abs(Math.max(...top.positions.filter((_,i)=>i%3===0))-0.6)<1e-6);
+ assert.ok(Math.abs(Math.max(...top.positions.filter((_,i)=>i%3===1))-0.045)<1e-6);
+ assert.ok(Math.abs(Math.max(...top.positions.filter((_,i)=>i%3===2))-0.03)<1e-6);
+});
+test("semantic attachments are composed from natural language and included in the contract",()=>{
+ const chair=analyzeWorldForgeRequest({prompt:"Сделай деревянный стул с подлокотниками"});
+ assert.equal(chair.status,"ready");
+ assert.ok(chair.expected.componentNames.includes("Левый подлокотник"));
+ assert.ok(chair.expected.componentNames.includes("Правый подлокотник"));
+ const table=analyzeWorldForgeRequest({prompt:"Сделай стол с двумя выдвижными ящиками"});
+ assert.equal(table.expected.componentNames.filter(name=>name.startsWith("Выдвижной ящик")).length,2);
+});
