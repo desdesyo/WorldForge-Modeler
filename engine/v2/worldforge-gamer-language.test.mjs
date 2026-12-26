@@ -91,3 +91,25 @@ test("extracts spatial relation intent without inventing exact coordinates", () 
   assert.ok(result.relations.some(item => item.type === "near"));
   assert.ok(result.relations.every(item => item.needsEntityBinding === false));
 });
+
+
+test("binds spatial relation endpoints to the nearest named scene entities", () => {
+  const opposite = interpretWorldForgeDescription("Создай RPG-деревню с таверной напротив кузницы");
+  assert.equal(opposite.relations[0].type, "opposite");
+  assert.equal(opposite.relations[0].sourceConceptId, "architecture.tavern");
+  assert.equal(opposite.relations[0].targetConceptId, "architecture.smithy");
+  assert.equal(opposite.relations[0].needsEntityBinding, false);
+
+  const behind = interpretWorldForgeDescription("Создай деревню, река за деревней");
+  assert.equal(behind.relations[0].type, "behind");
+  assert.equal(behind.relations[0].sourceConceptId, "environment.river");
+  assert.equal(behind.relations[0].targetConceptId, "environment.village");
+  assert.equal(behind.relations[0].needsEntityBinding, false);
+});
+
+test("does not invent spatial relation endpoints when a referenced entity is absent", () => {
+  const result = interpretWorldForgeDescription("Создай RPG-деревню напротив");
+  assert.equal(result.relations[0].needsEntityBinding, true);
+  assert.equal(result.relations[0].sourceConceptId, null);
+  assert.equal(result.relations[0].targetConceptId, null);
+});
