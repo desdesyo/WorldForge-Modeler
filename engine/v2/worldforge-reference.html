@@ -145,7 +145,7 @@ import {bakeStaticMeshesToAtlas,commitBakedReplacement,restoreBakedReplacement} 
 import {publishGeneratedAsset} from './worldforge-bridge.mjs?v=8-blueprint-contract';
 import {createWorldForgeToolRegistry,runWorldForgePlan,CAT_FIGURINE_AUTONOMOUS_PLAN,WORLD_FORGE_EMPTY_ARGS} from './worldforge-agent-orchestrator.mjs?v=2';
 import {analyzeWorldForgeRequest,critiqueWorldForgeResult} from './worldforge-natural-language-agent.mjs?v=1-native-reasoning';
-import {planWorldForgeProduction,getWorldForgeSpecialists} from './worldforge-production-agent.mjs?v=2-mfg-stage-executor';
+import {planWorldForgeProduction,getWorldForgeSpecialists} from './worldforge-production-agent.mjs?v=3-reference-knife-command-plan';
 import {createWorldForgeBackendRegistry,createWorldForgeExecutionTask,WORLDFORGE_EXECUTION_SCHEMA,WORLDFORGE_CAPABILITIES} from './worldforge-execution-contract.mjs?v=1-provider-neutral';
 import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,createMfgLowPolyVariant,unwrapMfgTriangleAtlas,captureMfgSnapshot,persistMfgSnapshot,listMfgSnapshots} from './worldforge-mfg-workflow.mjs?v=4-inplace-restore';
 import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=3-uv-material-bevel';
@@ -1019,6 +1019,37 @@ async function runWorldForgeProductionAgent(){
  const button=$('runProductionAgent'),label=$('productionAgentStatus'),prompt=$('productionAgentPrompt').value.trim();
  button.disabled=true;button.textContent='МОДЕЛЕР АНАЛИЗИРУЕТ ОПИСАНИЕ…';
  try{
+  if(/охотнич[а-яё]*\s+нож|hunting\s+knife/i.test(prompt)){
+   if(!window.worldForgeCommandCenter?.execute)throw new Error('Типизированный командный центр недоступен.');
+   const libraryReferences=await listWorldForgeReferences();
+   const references=libraryReferences.filter(item=>/knife|охотнич/i.test(String(item.name||'')+' '+String(item.referenceUse||'')));
+   const modelId=String(activeModelId||'').replace(/^shared:/i,'');
+   const knifePlan=planWorldForgeProduction({
+    prompt,referenceCount:references.length,referenceIds:references.map(item=>item.id),
+    activeModelId:modelId,
+    planId:modelId?'hunting-knife-'+modelId:undefined
+   });
+   window.__WORLDFORGE_PRODUCTION_AGENT__={version:'2.1.0-reference-command-plan',request:prompt,plan:knifePlan,status:knifePlan.status,startedAt:new Date().toISOString(),steps:[],geometryGenerated:false};
+   if(knifePlan.status!=='ready'){
+    label.textContent='НУЖНО УТОЧНЕНИЕ: '+(knifePlan.question||knifePlan.reason||'Нужны референсы и отдельный проект.');
+    button.textContent='НУЖНЫ РЕФЕРЕНСЫ';return;
+   }
+   if(!activeModelRoot)throw new Error('Открой отдельный проект ножа перед созданием авторского плана.');
+   const currentPlan=activeModelRoot.metadata?.worldForge?.authoringPlan;
+   let authoringResult;
+   if(currentPlan&&inspectWorldForgeAuthoringPlan(currentPlan).status!=='complete'){
+    if(currentPlan.objectName!=='Охотничий нож'||currentPlan.objectType!=='non-functional-game-prop')throw new Error('В активном проекте уже есть незавершённый план «'+currentPlan.objectName+'». Сначала заверши его; параллельные планы запрещены.');
+    authoringResult=await window.worldForgeCommandCenter.execute({op:'AUTHORING.PLAN.INSPECT'});
+   }else{
+    authoringResult=await window.worldForgeCommandCenter.execute(knifePlan.commands[0]);
+   }
+   const state=authoringResult.plan||authoringResult;
+   window.__WORLDFORGE_PRODUCTION_AGENT__.status='awaiting-reference-approval';
+   window.__WORLDFORGE_PRODUCTION_AGENT__.authoringPlan=state;
+   window.__WORLDFORGE_PRODUCTION_AGENT__.commandResult=authoringResult;
+   label.textContent='ПЛАН ПОДГОТОВЛЕН · '+references.length+' референса(ов). Геометрия не создавалась. Следующий этап — изучение происхождения фотографий и явное подтверждение пользователем.';
+   button.textContent='ПЛАН ПОДГОТОВЛЕН';return;
+  }
   const plan=analyzeWorldForgeRequest({prompt,activeModelId});
   window.__WORLDFORGE_PRODUCTION_AGENT__={version:'2.0.0-native',request:prompt,plan,status:plan.status,startedAt:new Date().toISOString(),steps:[]};
   if(plan.status!=='ready'){

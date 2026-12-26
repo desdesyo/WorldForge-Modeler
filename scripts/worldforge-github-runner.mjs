@@ -254,6 +254,33 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   const names = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.inspect().meshes.map(mesh => mesh.name));
   for (const required of ["WF_TEST_A","WF_TEST_B","WF_TEST_C","WF_TEST_D","WF_TEST_E","WF_TEST_F","WF_TEST_REMESH","WF_TEST_VOXEL","WF_TEST_SDF","WF_TEST_DECIMATE","WF_TEST_QUAD","WF_TEST_BEVEL","WF_TEST_EXTRUDE","WF_TEST_INSET","WF_TEST_BRIDGE","WF_TEST_WELD","WF_TEST_FILL","WF_TEST_COMPONENTS","WF_TEST_LOOP_CUT","WF_TEST_SELECTION","WF_TEST_SPLIT","WF_TEST_JOIN_A","WF_TEST_JOIN_B"]) if (!names.includes(required)) throw new Error("Fixture mesh missing after GLB round-trip: " + required);
 
+  const knifeGateBefore = await page.evaluate(() => ({
+    history: window.worldForgeCommandCenter?.history?.()?.length ?? 0,
+    modelId: window.__WORLDFORGE_WORKSPACE__?.activeModel?.id ?? null,
+    meshCount: window.__WORLDFORGE_WORKSPACE__?.inspect?.()?.meshes?.length ?? 0
+  }));
+  await page.locator("#drawerHeader").click();
+  await page.locator("#productionAgentPrompt").fill("Создай охотничий нож");
+  await page.locator("#runProductionAgent").click();
+  await page.waitForFunction(() => window.__WORLDFORGE_PRODUCTION_AGENT__?.plan?.route === "reference-driven-command-reconstruction" && window.__WORLDFORGE_PRODUCTION_AGENT__?.status === "needs_input", null, { timeout: 30000 });
+  const knifeGateAfter = await page.evaluate(() => ({
+    status: window.__WORLDFORGE_PRODUCTION_AGENT__?.status,
+    route: window.__WORLDFORGE_PRODUCTION_AGENT__?.plan?.route,
+    geometryGenerated: window.__WORLDFORGE_PRODUCTION_AGENT__?.geometryGenerated,
+    question: window.__WORLDFORGE_PRODUCTION_AGENT__?.plan?.question,
+    history: window.worldForgeCommandCenter?.history?.()?.length ?? 0,
+    modelId: window.__WORLDFORGE_WORKSPACE__?.activeModel?.id ?? null,
+    meshCount: window.__WORLDFORGE_WORKSPACE__?.inspect?.()?.meshes?.length ?? 0
+  }));
+  if (knifeGateAfter.status !== "needs_input" || knifeGateAfter.route !== "reference-driven-command-reconstruction" ||
+      knifeGateAfter.geometryGenerated !== false || knifeGateAfter.history !== knifeGateBefore.history ||
+      knifeGateAfter.modelId !== knifeGateBefore.modelId || knifeGateAfter.meshCount !== knifeGateBefore.meshCount) {
+    throw new Error("Hunting-knife authoring gate mutated the fixture or failed to request references: " + JSON.stringify({before:knifeGateBefore,after:knifeGateAfter}));
+  }
+  await writeFile(path.join(artifact, "hunting-knife-command-plan-gate.json"), JSON.stringify({schema:"worldforge.knife-plan-fixture/v1",fixtureModelId:knifeGateAfter.modelId,...knifeGateAfter,commandHistoryDelta:knifeGateAfter.history-knifeGateBefore.history,geometryMutation:false}, null, 2) + "\n");
+  console.log("Reference-driven hunting knife command gate PASS:", JSON.stringify(knifeGateAfter));
+  await page.locator("#productionAgentPrompt").fill("");
+
   await page.evaluate(() => { const panel=document.getElementById("modelMaterialPanel"); if(panel)panel.open=true; document.getElementById("createModelMaterial")?.click(); });
   await page.waitForFunction(() => /Можно рисовать|Материал не создан/.test(document.getElementById("modelMaterialStatus")?.textContent || ""), null, { timeout: 60000 });
   const materialStatus = await page.locator("#modelMaterialStatus").innerText();
