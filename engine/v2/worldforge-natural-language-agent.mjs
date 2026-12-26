@@ -5,10 +5,10 @@ export const WORLDFORGE_NL_AGENT_VERSION="1.0.0";
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const round=v=>Math.round(v*10000)/10000;
 const colorRules=[
- [/\b(?:красн\w*|red)\b/i,"#b83232"],[/\b(?:син\w*|blue)\b/i,"#285a9b"],[/\b(?:зел[её]н\w*|green)\b/i,"#39764b"],
- [/\b(?:бел\w*|white)\b/i,"#e8e8e4"],[/\b(?:ч[её]рн\w*|black)\b/i,"#20242a"],[/\b(?:ж[её]лт\w*|yellow)\b/i,"#d4ad32"],
- [/\b(?:сер\w*|grey|gray)\b/i,"#777d84"],[/\b(?:коричнев\w*|деревян\w*|wooden|wood)\b/i,"#80502e"],
- [/\b(?:металлическ\w*|металл\w*|metal)\b/i,"#737d88"],[/\b(?:стеклян\w*|стекл\w*|glass)\b/i,"#8dbcc8"]
+ [/красн[а-яё]*|red/i,"#b83232"],[/син[а-яё]*|blue/i,"#285a9b"],[/зел[её]н[а-яё]*|green/i,"#39764b"],
+ [/бел[а-яё]*|white/i,"#e8e8e4"],[/ч[её]рн[а-яё]*|black/i,"#20242a"],[/ж[её]лт[а-яё]*|yellow/i,"#d4ad32"],
+ [/сер[а-яё]*|grey|gray/i,"#777d84"],[/коричнев[а-яё]*|деревян[а-яё]*|wooden|wood/i,"#80502e"],
+ [/металлическ[а-яё]*|металл[а-яё]*|metal/i,"#737d88"],[/стеклян[а-яё]*|стекл[а-яё]*|glass/i,"#8dbcc8"]
 ];
 function box(w,h,d){
  const x=w/2,y=h/2,z=d/2;
@@ -99,7 +99,7 @@ export function analyzeWorldForgeRequest({prompt,activeModelId=null}={}){
  const parts=buildObject(type,color);
  const dims=request.match(/(?:ширин\w*|width)\s*(\d+(?:[.,]\d+)?)\s*(мм|см|м|mm|cm|m)?/i);
  const width=dims?Number(dims[1].replace(",","."))*(/мм|mm/i.test(dims[2]||"")?.001:/см|cm/i.test(dims[2]||"")?.01:1):null;
- if(width&&width>0&&width<10){const factor=width/(type==="table"?1.35:type==="chair"?.52:type==="stool"?.64:type==="mug"?.32:type==="bottle"?.24:type==="vase"?.44:type==="monitor"?.72:type==="lamp"?.4:type==="shelf"?.9:.72);for(const part of parts)part.position.x=round(part.position.x*factor);for(const part of parts){part.geometry.positions=part.geometry.positions.map(v=>round(v*factor));}}
+ if(width&&width>0&&width<10){const factor=width/(type==="table"?1.35:type==="chair"?.52:type==="stool"?.64:type==="mug"?.32:type==="bottle"?.24:type==="vase"?.44:type==="monitor"?.72:type==="lamp"?.4:type==="shelf"?.9:.72);for(const part of parts){part.position.x=round(part.position.x*factor);part.position.y=round(part.position.y*factor);part.position.z=round(part.position.z*factor);part.geometry.positions=part.geometry.positions.map(v=>round(v*factor));}}
  return {status:"ready",engine:"native-semantic-decomposition",version:WORLDFORGE_NL_AGENT_VERSION,intent:activeModelId?"author-or-extend-active-project":"create-authored-object",request,object:{id:type,label:found[0].names[0],color,width:width||null},plan:{goal:"Create "+type+" as a named multi-component model",components:parts.map(p=>({name:p.name,vertices:p.geometry.positions.length/3,triangles:p.geometry.indices.length/3,position:p.position,material:p.material})),steps:["understand","decompose","build-blockout","build-components","inspect","audit","critique","accept"]},commands:parts.map(part=>({op:"GEOMETRY.CREATE_MESH",name:part.name,positions:part.geometry.positions,indices:part.geometry.indices,material:part.material,position:part.position})),expected:{componentCount:parts.length,componentNames:parts.map(p=>p.name),minimumTriangles:parts.reduce((n,p)=>n+p.geometry.indices.length/3,0)}};
 }
 export function critiqueWorldForgeResult(plan,{createdNames=[],audit=null}={}){
