@@ -138,7 +138,7 @@ import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,creat
 import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=2-shared-bevel-topology';
 import {buildQuadricDecimateGeometry} from './worldforge-mfg-decimate.mjs?v=1-qem';
 import {buildDualContouringQuadRemeshGeometry} from './worldforge-mfg-quad-remesh.mjs?v=1-dual-contouring-qef';
-import {buildFaceExtrudeGeometry,buildFaceInsetGeometry} from './worldforge-mfg-face-operations.mjs?v=1-face-operations';
+import {buildFaceExtrudeGeometry,buildFaceInsetGeometry} from './worldforge-mfg-face-operations.mjs?v=2-multi-face-inset';
 import {buildBridgeEdgeLoopsGeometry} from './worldforge-mfg-bridge-loops.mjs?v=1-resampled-bridge';
 import {buildLoopCutGeometry} from './worldforge-mfg-loop-cut.mjs?v=2-auto-loop-traversal';
 import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry,buildSdfRemeshGeometry,createMfgGeometryResult} from './worldforge-csg-remesh.mjs?v=3-binary-voxel-sdf-remesh';
@@ -1885,10 +1885,10 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   const targets=resolveWorldForgeCommandTargets(command.target);if(targets.length!==1)throw new Error('INSET применяется к одному mesh за команду.');
   const source=targets[0],positions=source.getVerticesData(B.VertexBuffer.PositionKind),indices=source.getIndices();
   const data=buildFaceInsetGeometry(positions,indices,{faceIndices:command.faceIndices,width:command.width,clampOverlap:command.clampOverlap??true,maxTriangles:command.maxTriangles??250000});
-  const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · INSET',operation:'single-face-inset'});
+  const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · INSET',operation:data.operation});
   source.metadata={...(source.metadata||{}),worldForgeInsetHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;resultMesh.isVisible=true;
   refreshMfgMethodPanel();invalidateMfgDerivedEvidence('face inset');
-  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,faceIndex:data.faceIndex,width:data.width,requestedWidth:data.requestedWidth,clamped:data.clamped,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,faceIndex:data.faceIndex,faceIndices:data.faceIndices,selectedFaces:data.selectedFaces,width:data.width,requestedWidth:data.requestedWidth,clamped:data.clamped,clampedFaces:data.clampedFaces,faceResults:data.faceResults,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
  }
  if(op==='GEOMETRY.BRIDGE_LOOPS'){
   assertWorldForgeCommandGeometryStage();
