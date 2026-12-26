@@ -122,3 +122,18 @@ test("undo and redo revisions remain monotonic and history survives serializatio
   assert.ok(redo.revision > undo2.revision);
   assert.equal(redo.objects.length, 1);
 });
+
+test("object and component IDs share one stable entity namespace", () => {
+  const doc = applyWorldForgeSceneCommand(empty(), { op: "SCENE.OBJECT.CREATE", objectId: "same-id", name: "Object" });
+  assert.throws(() => applyWorldForgeSceneCommand(doc, { op: "SCENE.COMPONENT.ATTACH", componentId: "same-id", objectId: "same-id", type: "locator" }), /already exists/i);
+});
+
+test("component detach refuses to silently discard dependency edges", () => {
+  let doc = applyWorldForgeSceneCommand(empty(), { op: "SCENE.OBJECT.CREATE", objectId: "body", name: "Body" });
+  doc = applyWorldForgeSceneCommand(doc, { op: "SCENE.COMPONENT.ATTACH", componentId: "mesh-body", objectId: "body", type: "mesh", meshName: "body_mesh" });
+  doc = applyWorldForgeSceneCommand(doc, { op: "SCENE.OBJECT.CREATE", objectId: "detail", name: "Detail" });
+  doc = applyWorldForgeSceneCommand(doc, { op: "SCENE.DEPENDENCY.ADD", dependencyId: "detail-needs-body", from: "detail", to: "mesh-body", kind: "requires" });
+  assert.throws(() => applyWorldForgeSceneCommand(doc, { op: "SCENE.COMPONENT.DETACH", componentId: "mesh-body" }), /remove those dependencies/i);
+  assert.equal(doc.components.length, 1);
+  assert.equal(doc.dependencies.length, 1);
+});
