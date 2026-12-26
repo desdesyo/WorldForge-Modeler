@@ -43,9 +43,32 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
   side.a=side.start===edge.a?start:end;side.b=side.end===edge.b?end:start;
  }
  const boundsMin=[Infinity,Infinity,Infinity],boundsMax=[-Infinity,-Infinity,-Infinity];for(let i=0;i<positions.length;i+=3)for(let k=0;k<3;k++){boundsMin[k]=Math.min(boundsMin[k],Number(positions[i+k]));boundsMax[k]=Math.max(boundsMax[k],Number(positions[i+k]));}
- const epsilon=Math.max(1e-10,length(sub(boundsMax,boundsMin))*1e-8),out={positions:[],indices:[]},vertexMap=new Map();
- const vertex=p=>{const k=p.map(v=>Math.round(v/epsilon)).join(",");if(vertexMap.has(k))return vertexMap.get(k);const id=out.positions.length/3;out.positions.push(...p);vertexMap.set(k,id);return id;};
- const tri=(a,b,c)=>{const ia=vertex(a),ib=vertex(b),ic=vertex(c);if(ia===ib||ib===ic||ic===ia)return;const pa=out.positions.slice(ia*3,ia*3+3),pb=out.positions.slice(ib*3,ib*3+3),pc=out.positions.slice(ic*3,ic*3+3);if(length(cross(sub(pb,pa),sub(pc,pa)))<epsilon*epsilon)return;out.indices.push(ia,ib,ic);if(out.indices.length/3>maxTriangles)throw new RangeError("Bevel exceeds the triangle budget.");};
+ const epsilon=Math.max(1e-10,length(sub(boundsMax,boundsMin))*1e-8),out={positions:[],indices:[],uvs:uvs?[]:null,faceMaterials:faceMaterials?[]:null},vertexMap=new Map();
+ const positionKey=p=>p.map(v=>Math.round(v/epsilon)).join(",");
+ const faceUv=(face,p)=>{
+  if(!uvs)return null;
+  const [a,b,d]=face.ids.map(point),v0=sub(b,a),v1=sub(d,a),v2=sub(p,a),d00=dot(v0,v0),d01=dot(v0,v1),d11=dot(v1,v1),d20=dot(v2,v0),d21=dot(v2,v1),den=d00*d11-d01*d01;
+  if(Math.abs(den)<1e-14)throw new Error("Bevel cannot transfer UV0 from a degenerate source face.");
+  const v=(d11*d20-d01*d21)/den,w=(d00*d21-d01*d20)/den,u=1-v-w,[ia,ib,ic]=face.ids;
+  return [Number(uvs[ia*2])*u+Number(uvs[ib*2])*v+Number(uvs[ic*2])*w,Number(uvs[ia*2+1])*u+Number(uvs[ib*2+1])*v+Number(uvs[ic*2+1])*w];
+ };
+ const vertex=(p,uv=null)=>{
+  const k=positionKey(p);
+  if(vertexMap.has(k)){
+   const id=vertexMap.get(k);
+   if(out.uvs){if(!uv)uv=out.uvs.slice(id*2,id*2+2);if(Math.abs(out.uvs[id*2]-uv[0])>1e-5||Math.abs(out.uvs[id*2+1]-uv[1])>1e-5)throw new Error("Bevel cannot preserve a discontinuous UV seam on shared indexed output; split the seam before beveling.");}
+   return id;
+  }
+  if(out.uvs&&!uv)throw new Error("Bevel could not map a generated vertex to source UV0.");
+  const id=out.positions.length/3;out.positions.push(...p);if(out.uvs)out.uvs.push(Number(uv[0]),Number(uv[1]));vertexMap.set(k,id);return id;
+ };
+ const tri=(a,b,c,ua=null,ub=null,uc=null,materialIndex=0)=>{
+  const ia=vertex(a,ua),ib=vertex(b,ub),ic=vertex(c,uc);if(ia===ib||ib===ic||ic===ia)return;
+  const pa=out.positions.slice(ia*3,ia*3+3),pb=out.positions.slice(ib*3,ib*3+3),pc=out.positions.slice(ic*3,ic*3+3);
+  if(length(cross(sub(pb,pa),sub(pc,pa)))<epsilon*epsilon)return;
+  out.indices.push(ia,ib,ic);if(out.faceMaterials)out.faceMaterials.push(materialIndex);
+  if(out.indices.length/3>maxTriangles)throw new RangeError("Bevel exceeds the triangle budget.");
+ };
  // Inset polygon for each face.
  for(const face of faces){const ring=[];for(let i=0;i<3;i++){ring.push(face.edgePoints[i].start,face.edgePoints[i].end);}const unique=[];for(const p of ring)if(!unique.length||length(sub(p,unique[unique.length-1]))>epsilon)unique.push(p);if(unique.length>1&&length(sub(unique[0],unique[unique.length-1]))<=epsilon)unique.pop();if(unique.length<3)throw new Error("Bevel face inset collapsed; reduce width or enable overlap clamping.");const center=mul(unique.reduce((sum,p)=>add(sum,p),[0,0,0]),1/unique.length);for(let i=0;i<unique.length;i++)tri(center,unique[i],unique[(i+1)%unique.length]);}
  const vertexBoundary=Array.from({length:count},()=>[]);
