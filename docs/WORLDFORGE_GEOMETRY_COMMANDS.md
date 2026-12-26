@@ -108,7 +108,7 @@ Uses a sampled signed distance field and marching-tetrahedra zero-isosurface ext
 - `mode` is `translate`, `scale`, or `rotate`; vector values are local-space units, scale factors, or rotation degrees around X/Y/Z.
 - Scale and rotation use the selected vertices' centroid as the default pivot; an explicit `pivot` overrides it.
 - Preserves vertex count and triangle indices. Invalid, duplicate, or out-of-range indices and non-finite transforms are rejected.
-- The source mesh is retained and hidden; a separate result mesh is created. UV0 is not transferred.
+- Preserves UV0 and vertex colors when present because vertex and triangle topology is unchanged. The source mesh is retained and hidden; a separate result mesh is created.
 
 ## GEOMETRY.BEVEL
 
