@@ -581,7 +581,8 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
       expected:scenePlan.sceneAuthoringPlan.expected,
       execution:{status:sceneExecution.status,completed:sceneExecution.completed,geometryGenerated:sceneExecution.geometryGenerated,typedCommandsOnly:sceneExecution.typedCommandsOnly,createdMeshes:sceneExecution.createdMeshes.length,sceneReport:sceneExecution.sceneReport,geometryReport:{passed:sceneExecution.geometryReport.passed,meshReports:sceneExecution.geometryReport.audit.reports.length}},
       visualApproval:"not-performed"
-    },null,2)+"\\n");
+    },null,2)+"\n");
+    if (pageErrors.length) throw new Error("Browser page errors during live scene authoring: "+pageErrors.join("; "));
     console.log("Live typed library scene authoring fixture PASS:", JSON.stringify({meshCount:sceneExecution.createdMeshes.length,scene:scenePlan.sceneAuthoringPlan.scene.id,sceneGraph:sceneExecution.sceneReport.passed,geometryAudit:sceneExecution.geometryReport.passed}));
   }
 
