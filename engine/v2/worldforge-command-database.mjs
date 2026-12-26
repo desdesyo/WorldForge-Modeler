@@ -254,7 +254,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "GEOMETRY.LOOP_CUT":["target","loopEdges","seedEdge","slide","maxTriangles","maxLoopEdges","maxSearchStates"],
   "GEOMETRY.BEVEL":["target","width","segments","profile","selectedEdges","clampOverlap","angleThresholdDeg"],
   "GEOMETRY.EXTRUDE":["target","faceIndices","distance","maxTriangles"],
-  "GEOMETRY.INSET":["target","faceIndices","width","clampOverlap","maxTriangles"],
+  "GEOMETRY.INSET":["target","faceIndices","width","clampOverlap","maxTriangles","mode","planarityTolerance"],
   "GEOMETRY.BRIDGE_LOOPS":["target","loopA","loopB","segments","twist","maxTriangles","maxVertices"],
   "GEOMETRY.SUBDIVIDE":["target","levels"],
   "GEOMETRY.MIRROR":["target","axis","offset"],
