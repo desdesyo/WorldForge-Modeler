@@ -20,7 +20,7 @@ test("creates stable scene objects and validates parent hierarchy", () => {
 test("rejects duplicate IDs, missing parents and hierarchy cycles atomically", () => {
   let doc = applyWorldForgeSceneCommand(empty(), { op: "SCENE.OBJECT.CREATE", objectId: "a", name: "A" });
   doc = applyWorldForgeSceneCommand(doc, { op: "SCENE.OBJECT.CREATE", objectId: "b", name: "B", parentId: "a" });
-  assert.throws(() => applyWorldForgeSceneCommand(doc, { op: "SCENE.OBJECT.CREATE", objectId: "a", name: "Duplicate" }), /already exists/i);
+  assert.throws(() => applyWorldForgeSceneCommand(doc, { op: "SCENE.OBJECT.CREATE", objectId: "a", name: "Duplicate" }), /duplicate scene entity/i);
   assert.throws(() => applyWorldForgeSceneCommand(doc, { op: "SCENE.OBJECT.CREATE", objectId: "c", name: "C", parentId: "missing" }), /not found/i);
   assert.throws(() => applyWorldForgeSceneCommand(doc, { op: "SCENE.OBJECT.REPARENT", objectId: "a", parentId: "b" }), /cycle/i);
   assert.equal(doc.objects[0].parentId, null);
