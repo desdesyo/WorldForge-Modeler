@@ -54,7 +54,7 @@ jobs:
       - name: Run eighteen real commands on isolated test model
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
-          WORLDFORGE_PROJECT_ID: tec9-r4-authored-independent-v2
+          WORLDFORGE_PROJECT_ID: worldforge-geometry-fixture-session
           WORLDFORGE_TEST_FIXTURE: "true"
           WORLDFORGE_APPROVE_REFERENCE_STAGE: "true"
         run: node scripts/worldforge-github-runner.mjs
