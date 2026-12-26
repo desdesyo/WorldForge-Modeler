@@ -13,7 +13,10 @@ test("remote command requires an existing project and implemented typed operatio
 
 test("remote command rejects unsafe project IDs and project creation",()=>{
  assert.equal(validateRemoteCommandForRunner({...envelope,targetProjectId:"../main"},{capabilities,projectIds:["../main"]}).valid,false);
- assert.match(validateRemoteCommandForRunner({...envelope,command:{op:"PROJECT.CREATE"}},{capabilities,projectIds:["knife-01"]}).reason,/creation workflow/);
+ assert.match(validateRemoteCommandForRunner({...envelope,command:{op:"PROJECT.CREATE"}},{capabilities,projectIds:["knife-01"]}).reason,/cannot create, switch, or restore/);
+ const batch={op:"BATCH.RUN",commands:[{op:"MODEL.INSPECT"},{op:"PROJECT.OPEN_SHARED",projectId:"other"}]};
+ const batchCapabilities={...capabilities,"BATCH.RUN":{status:"implemented",mutates:true},"PROJECT.OPEN_SHARED":{status:"implemented",mutates:true}};
+ assert.match(validateRemoteCommandForRunner({...envelope,command:batch},{capabilities:batchCapabilities,projectIds:["knife-01"]}).reason,/cannot create, switch, or restore/);
 });
 
 test("remote command completion distinguishes verified success from failure",()=>{
