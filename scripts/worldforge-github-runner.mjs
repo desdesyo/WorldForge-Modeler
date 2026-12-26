@@ -432,6 +432,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
       {op:"GEOMETRY.LOOP_CUT",passed:true,source:loopCut.source,resultMesh:loopCut.resultMesh,vertices:loopCut.vertices,triangles:loopCut.triangles,seedEdge:loopSeed,cutEdgeCount:loopCut.cutEdgeCount,automaticLoop:loopCut.automaticLoop,slide:loopCut.slide,closedManifold:loopCut.topology.isClosedManifold,sourcesPreserved:loopCut.sourcesPreserved},
       {op:"GEOMETRY.COMPONENT_TRANSFORM",passed:true,source:componentTransform.source,resultMesh:componentTransform.resultMesh,selectedVertices:componentTransform.selectedVertices,mode:componentTransform.mode,sourcePreserved:true,topologyPreserved:componentTransform.topology?.isClosedManifold??null,uvPreserved:componentTransform.uvPreserved},
       {op:"GEOMETRY.BEVEL",passed:true,source:componentEdgeBevel.source,type:componentEdgeBevel.type,modifiers:componentEdgeBevel.modifiers,discarded:discardedBevel.discarded},
+      {op:"GEOMETRY.STACK.DISCARD",passed:true,discarded:discardedBevel.discarded},
       {op:"GEOMETRY.LOOP_CUT",passed:true,source:edgeSlide.source,resultMesh:edgeSlide.resultMesh,seedEdge:edgeSlide.seedEdge,cutEdgeCount:edgeSlide.cutEdgeCount,slide:edgeSlide.slide,sourcePreserved:edgeSlide.sourcesPreserved,topologyPreserved:edgeSlide.topology?.isClosedManifold??null},
       {op:"MATERIAL.TEXTURE",passed:true,channel:texture.channel,uv:texture.uv,material:texture.material},
       {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount}
@@ -440,10 +441,10 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
     pageErrors:[...pageErrors],r4Modified:false,mainCheckpointWritten:false
   };
   if (visualQA.viewCount !== 14) throw new Error("Visual QA must capture all fourteen required views.");
-  if (report.commands.length !== 23) throw new Error("Geometry fixture evidence must contain all twenty-three executed commands.");
+  if (report.commands.length !== 24) throw new Error("Geometry fixture evidence must contain all twenty-four executed commands.");
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
-  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twenty-three-command isolated geometry fixture"},commandResult:report},pageErrors});
+  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twenty-four-command isolated geometry fixture"},commandResult:report},pageErrors});
   if (checkpoint) {
     const reopened = await page.evaluate(async id => window.worldForgeCommandCenter.execute({ op: "PROJECT.OPEN_SHARED", projectId: id, version: "latest" }), projectId);
     if (!reopened?.ok || reopened.readOnly !== false || reopened.id !== projectId) throw new Error("Generic PROJECT.OPEN_SHARED fixture failed: " + JSON.stringify(reopened));
