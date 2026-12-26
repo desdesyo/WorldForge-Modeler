@@ -479,6 +479,7 @@ async function runWorldForgeSelectedVertexTransform(mode){
   const vector=mode==='scale'?{x:read('componentTransformX',1),y:read('componentTransformY',1),z:read('componentTransformZ',1)}:{x:read('componentTransformX',0),y:read('componentTransformY',0),z:read('componentTransformZ',0)};
   const command={op:'GEOMETRY.COMPONENT_TRANSFORM',target:selection.meshName,vertexIndices:[...selection.indices],mode,vector,maxTriangles:250000};
   const result=await executeWorldForgeCommand(command);
+  window.worldForgeLastComponentTransformResult=result;
   worldForgeComponentSelection=null;clearWorldForgeComponentMarkers();updateWorldForgeComponentSelectionStatus();
   $('componentSelectionStatus').textContent=mode.toUpperCase()+' выполнен · '+result.selectedVertices+' вершин · '+result.triangles+' треугольников. Исходник сохранён.';
  }catch(error){$('componentSelectionStatus').textContent=mode.toUpperCase()+': '+error.message;}
