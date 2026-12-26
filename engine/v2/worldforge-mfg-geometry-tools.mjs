@@ -30,8 +30,8 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
   if(length(normal)<.99)throw new Error("Bevel blocked: degenerate triangle.");
   const center=mul(p.reduce((sum,v)=>add(sum,v),[0,0,0]),1/3);
   const safe=Math.min(...[0,1,2].map(i=>length(sub(p[(i+1)%3],p[i]))*.45),...[0,1,2].map(i=>{const a=p[(i+1)%3],b=p[(i+2)%3];return Math.abs(dot(sub(p[i],a),norm(cross(sub(b,a),normal))))*.45;}));
-  const face={ids,normal,center,safe,edgePoints:[]},fi=faces.length;faces.push(face);
-  for(const id of ids)vertexNormals[id].push(normal);
+  const fi=faces.length,materialIndex=faceMaterials?Number(faceMaterials[fi]):0,face={ids,normal,center,safe,edgePoints:[],index:fi,materialIndex};faces.push(face);
+  for(const id of ids){vertexNormals[id].push(normal);vertexMaterials[id].push(materialIndex);}
   for(let i=0;i<3;i++){const a=ids[i],b=ids[(i+1)%3],k=key(a,b),edge=edges.get(k)||{a:Math.min(a,b),b:Math.max(a,b),sides:[]};edge.sides.push({face:fi,start:a,end:b,corner:i,next:(i+1)%3});edges.set(k,edge);}
  }
  for(const edge of edges.values())if(edge.sides.length!==2)throw new Error("Bevel requires a closed two-manifold mesh; open or non-manifold edges must be repaired first.");
