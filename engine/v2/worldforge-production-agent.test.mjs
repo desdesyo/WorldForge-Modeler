@@ -102,12 +102,12 @@ test("unsupported gamer slang still receives a structured semantic interpretatio
 
 test("unsupported architecture and environment requests retain whole-scene semantics in the production planner", () => {
   const library = planWorldForgeProduction({ prompt: "Создай библиотеку с читальным залом и книжными стеллажами" });
-  assert.equal(library.route, "unsupported");
+  assert.equal(library.route, "scene-authoring-capabilities-missing");
   assert.equal(library.semanticInterpretation.scene.id, "scene.library");
   assert.ok(library.semanticInterpretation.scene.components.some(item => item.conceptId === "architecture.bookcase"));
 
   const courtyard = planWorldForgeProduction({ prompt: "Построй жилой двор с одноэтажными зданиями" });
-  assert.equal(courtyard.route, "unsupported");
+  assert.equal(courtyard.route, "scene-authoring-capabilities-missing");
   assert.equal(courtyard.semanticInterpretation.scene.id, "scene.residential-courtyard");
   assert.ok(courtyard.semanticInterpretation.scene.components.some(item => item.conceptId === "constraint.storeys" && item.value === 1));
 });
