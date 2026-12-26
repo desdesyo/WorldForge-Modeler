@@ -17,7 +17,7 @@ function readFaceMaterials(mesh,triangleCount){
   const start=Math.max(0,Math.floor(Number(subMesh.indexStart||0)/3)),count=Math.max(0,Math.floor(Number(subMesh.indexCount||0)/3)),materialIndex=Number(subMesh.materialIndex||0);
   for(let face=start;face<Math.min(result.length,start+count);face++)result[face]=materialIndex;
  }
- const slots=mesh.material?.subMaterials?.length||0;
+ const slots=mesh.material?(mesh.material.subMaterials?.length||1):0;
  if(slots&&result.some(index=>index>=slots))throw new RangeError("Source submesh refers to a missing MultiMaterial slot.");
  return result;
 }
