@@ -39,6 +39,8 @@ on:
       - "engine/v2/worldforge-command-database.md"
       - "scripts/worldforge-github-runner.mjs"
       - ".github/workflows/worldforge-geometry-fixture.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
