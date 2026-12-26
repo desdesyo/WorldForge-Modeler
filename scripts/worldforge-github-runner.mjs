@@ -254,8 +254,8 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   if (!bevel.ok || !bevel.live || bevel.triangles <= 12) throw new Error("Bevel fixture failed geometry/segment checks: " + JSON.stringify(bevel));
   const extrude = await execute({ op:"GEOMETRY.EXTRUDE", target:"WF_TEST_EXTRUDE", faceIndices:[0], distance:.15, maxTriangles:50000 });
   if (!extrude.topology?.isClosedManifold || extrude.boundaryEdges !== 3 || extrude.triangles <= 12) throw new Error("Extrude fixture failed manifold/cap checks: " + JSON.stringify(extrude));
-  const inset = await execute({ op:"GEOMETRY.INSET", target:"WF_TEST_INSET", faceIndices:[0], width:.05, clampOverlap:true, maxTriangles:50000 });
-  if (!inset.topology?.isClosedManifold || inset.triangles <= 12) throw new Error("Inset fixture failed manifold/offset checks: " + JSON.stringify(inset));
+  const inset = await execute({ op:"GEOMETRY.INSET", target:"WF_TEST_INSET", faceIndices:[0,1], width:.05, clampOverlap:true, maxTriangles:50000 });
+  if (!inset.topology?.isClosedManifold || inset.triangles <= 12 || inset.selectedFaces !== 2 || inset.operation !== "individual-faces-inset") throw new Error("Multi-face Inset fixture failed manifold/selection/offset checks: " + JSON.stringify(inset));
   const bridge = await execute({ op:"GEOMETRY.BRIDGE_LOOPS", target:"WF_TEST_BRIDGE", segments:2, twist:1, maxTriangles:50000, maxVertices:50000 });
   if (!bridge.topology?.isClosedManifold || bridge.sourceBoundaryLoops !== 2 || bridge.resultBoundaryLoops !== 0 || bridge.quads !== 16) throw new Error("Bridge Loops fixture failed resample/manifold checks: " + JSON.stringify(bridge));
   const loopSeed = await page.evaluate(() => { const mesh=window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_LOOP_CUT"); const ix=mesh?.getIndices(); if(!ix||ix.length<2)throw new Error("Loop Cut fixture seed edge is unavailable."); return [ix[0],ix[1]]; });
