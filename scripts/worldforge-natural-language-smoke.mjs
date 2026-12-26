@@ -38,13 +38,14 @@ try{
    error:window.__WORLDFORGE_PRODUCTION_AGENT__?.error||null,
    critique:state.critique||null,
    audit:state.audit||null,
+   camera:state.camera||null,
    names:window.__WORLDFORGE_REFERENCE__?.activeModelRoot?.getChildMeshes?.(false)?.map(mesh=>mesh.name)||[],
    activeModelId:window.__WORLDFORGE_WORKSPACE__?.activeModel?.id||null
   };
  });
  const expected=["Столешница","Левая передняя ножка","Правая передняя ножка","Левая задняя ножка","Правая задняя ножка","Поперечина"];
  const missing=expected.filter(name=>!result.names.includes(name));
- if(result.status!=="completed"||result.critique?.passed!==true||!result.audit?.passed||missing.length)throw new Error("Natural-language browser smoke failed: "+JSON.stringify({result,missing,pageErrors}));
+ if(result.status!=="completed"||result.critique?.passed!==true||!result.audit?.passed||!result.camera||result.camera.beta>=Math.PI/2||missing.length)throw new Error("Natural-language browser smoke failed: "+JSON.stringify({result,missing,pageErrors}));
  await page.screenshot({path:path.join(artifact,"worldforge-natural-language-table.png"),fullPage:true});
  await import("node:fs/promises").then(fs=>fs.writeFile(path.join(artifact,"result.json"),JSON.stringify({...result,expected,pageErrors},null,2)+"\n"));
  console.log(JSON.stringify({status:"passed",activeModelId:result.activeModelId,components:expected.length,triangles:result.audit.reports.filter(item=>expected.includes(item.mesh)).reduce((sum,item)=>sum+item.triangles,0),pageErrors},null,2));
