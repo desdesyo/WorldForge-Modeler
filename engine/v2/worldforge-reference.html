@@ -1722,7 +1722,10 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
    return {ok:true,command:op,modelId:activeModelId,...result,history:history.history()};
   }
   if(op==="SCENE.TRANSACTION.COMMIT"){
-   const document=history.commit(command.transactionId),counts=syncWorldForgeSceneGraph(document);
+   let document;
+   try{document=history.commit(command.transactionId);}
+   catch(error){syncWorldForgeSceneGraph(history.snapshot());throw error;}
+   const counts=syncWorldForgeSceneGraph(document);
    return {ok:true,command:op,modelId:activeModelId,document,counts,history:history.history()};
   }
   if(op==="SCENE.TRANSACTION.ROLLBACK"){
