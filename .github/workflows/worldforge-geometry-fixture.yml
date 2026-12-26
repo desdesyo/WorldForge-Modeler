@@ -24,6 +24,12 @@ on:
       - "engine/v2/COMPONENT_SELECTION.md"
       - "scripts/worldforge-github-runner.mjs"
       - "engine/v2/worldforge-reference.html"
+      - "engine/v2/worldforge-mfg-geometry-tools.mjs"
+      - "engine/v2/worldforge-mfg-geometry-tools.test.mjs"
+      - "engine/v2/worldforge-mfg-live-modifiers.mjs"
+      - "engine/v2/worldforge-mfg-live-modifiers.test.mjs"
+      - "engine/v2/worldforge-command-database.mjs"
+      - "engine/v2/worldforge-command-database.test.mjs"
       - "engine/v2/worldforge-scene-document.mjs"
       - "engine/v2/worldforge-scene-document.test.mjs"
       - "engine/v2/worldforge-command-database.test.mjs"
@@ -59,7 +65,7 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
-      - name: Run isolated geometry and scene graph transaction fixtures
+      - name: Run isolated geometry, bevel-attribute and scene graph fixtures
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
           WORLDFORGE_PROJECT_ID: worldforge-geometry-fixture-session
