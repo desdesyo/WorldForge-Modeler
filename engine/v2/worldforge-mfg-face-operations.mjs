@@ -36,17 +36,48 @@ export function buildFaceExtrudeGeometry(positions,indices,{faceIndices,distance
  return {positions:outPositions,indices:outIndices,uvs:null,vertexCount:outPositions.length/3,triangleCount:outIndices.length/3,selectedFaces:selected.size,boundaryEdges,distance,operation:"face-region-extrude",uvPreserved:false};
 }
 export function buildFaceInsetGeometry(positions,indices,{faceIndices,width=.05,maxTriangles=250000,clampOverlap=true}={}){
- validate(positions,indices,maxTriangles);if(!finite(width)||width<=0)throw new RangeError("Inset width must be positive.");if(typeof clampOverlap!=="boolean")throw new TypeError("clampOverlap must be boolean.");
- const faces=faceData(positions,indices),selected=validateFaceSelection(faceIndices,faces.length,{exactlyOne:true}),faceIndex=[...selected][0],face=faces[faceIndex],p=face.ids.map(id=>[positions[id*3],positions[id*3+1],positions[id*3+2]]),edges=p.map((a,i)=>{const b=p[(i+1)%3],dir=norm(sub(b,a)),inward=norm(cross(face.normal,dir));return {a,b,dir,inward,length:length(sub(b,a))};}),area=length(cross(sub(p[1],p[0]),sub(p[2],p[0])))*.5,perimeter=edges.reduce((s,e)=>s+e.length,0),inradius=2*area/perimeter,maxSafe=inradius*.9;
- let actualWidth=width,clamped=false;if(clampOverlap&&actualWidth>maxSafe){actualWidth=maxSafe;clamped=true;}if(actualWidth>=maxSafe&&!clampOverlap)throw new RangeError("Inset width exceeds triangle inradius; enable clampOverlap or reduce width.");
- const lines=edges.map(e=>({p:add(e.a,mul(e.inward,actualWidth)),d:e.dir})),inset=[];
- for(let i=0;i<3;i++){const prev=lines[(i+2)%3],curr=lines[i],delta=sub(curr.p,prev.p),den=dot(cross(prev.d,curr.d),face.normal);if(Math.abs(den)<1e-10)throw new Error("Inset offset edges are parallel.");const t=dot(cross(delta,curr.d),face.normal)/den;inset.push(add(prev.p,mul(prev.d,t)));}
- const insetArea=length(cross(sub(inset[1],inset[0]),sub(inset[2],inset[0])))*.5;if(insetArea<1e-12)throw new Error("Inset collapsed to zero area.");
- const outPositions=Array.from(positions,Number),topIds=inset.map(p=>{const id=outPositions.length/3;outPositions.push(...p);return id;}),outIndices=[];
- for(let fi=0;fi<faces.length;fi++)if(fi!==faceIndex)outIndices.push(...faces[fi].ids);
- outIndices.push(...topIds);
- for(let i=0;i<3;i++){const a=face.ids[i],b=face.ids[(i+1)%3],ta=topIds[i],tb=topIds[(i+1)%3];outIndices.push(a,b,tb,a,tb,ta);}
+ validate(positions,indices,maxTriangles);
+ if(!finite(width)||width<=0)throw new RangeError("Inset width must be positive.");
+ if(typeof clampOverlap!=="boolean")throw new TypeError("Inset clampOverlap must be boolean.");
+ const faces=faceData(positions,indices),selected=validateFaceSelection(faceIndices,faces.length);
+ const outPositions=Array.from(positions,Number),outIndices=[],faceResults=[];
+ // Individual-face mode: each selected triangle receives its own inset ring.
+ for(let fi=0;fi<faces.length;fi++){
+  if(!selected.has(fi)){outIndices.push(...faces[fi].ids);continue;}
+  const face=faces[fi],p=face.ids.map(id=>[Number(positions[id*3]),Number(positions[id*3+1]),Number(positions[id*3+2])]);
+  const edges=p.map((a,i)=>{const b=p[(i+1)%3],dir=norm(sub(b,a)),inward=norm(cross(face.normal,dir));return {a,b,dir,inward,length:length(sub(b,a))};});
+  const area=length(cross(sub(p[1],p[0]),sub(p[2],p[0])))*.5;
+  const perimeter=edges.reduce((sum,e)=>sum+e.length,0),inradius=2*area/perimeter,maxSafe=inradius*.9;
+  let actualWidth=width,clamped=false;
+  if(clampOverlap&&actualWidth>maxSafe){actualWidth=maxSafe;clamped=true;}
+  if(actualWidth>=maxSafe&&!clampOverlap)throw new RangeError("Inset width exceeds triangle inradius; enable clampOverlap or reduce width.");
+  const lines=edges.map(e=>({p:add(e.a,mul(e.inward,actualWidth)),d:e.dir})),inset=[];
+  for(let i=0;i<3;i++){
+   const prev=lines[(i+2)%3],curr=lines[i],delta=sub(curr.p,prev.p),den=dot(cross(prev.d,curr.d),face.normal);
+   if(Math.abs(den)<1e-10)throw new Error("Inset offset edges are parallel.");
+   const t=dot(cross(delta,curr.d),face.normal)/den;
+   inset.push(add(prev.p,mul(prev.d,t)));
+  }
+  const insetArea=length(cross(sub(inset[1],inset[0]),sub(inset[2],inset[0])))*.5;
+  if(insetArea<1e-12)throw new Error("Inset collapsed to zero area.");
+  const topIds=inset.map(point=>{const id=outPositions.length/3;outPositions.push(...point);return id;});
+  outIndices.push(...topIds);
+  for(let i=0;i<3;i++){
+   const a=face.ids[i],b=face.ids[(i+1)%3],ta=topIds[i],tb=topIds[(i+1)%3];
+   outIndices.push(a,b,tb,a,tb,ta);
+  }
+  faceResults.push({faceIndex:fi,width:actualWidth,clamped});
+ }
  if(outIndices.length/3>maxTriangles)throw new RangeError("Inset output exceeds maxTriangles budget.");
  assertOutputClosed(outIndices);
- return {positions:outPositions,indices:outIndices,uvs:null,vertexCount:outPositions.length/3,triangleCount:outIndices.length/3,faceIndex,width:actualWidth,requestedWidth:width,clamped,operation:"single-face-inset",uvPreserved:false};
+ const widths=faceResults.map(x=>x.width),clampedFaces=faceResults.filter(x=>x.clamped).length;
+ return {
+  positions:outPositions,indices:outIndices,uvs:null,
+  vertexCount:outPositions.length/3,triangleCount:outIndices.length/3,
+  faceIndex:faceResults.length===1?faceResults[0].faceIndex:null,
+  faceIndices:[...selected],selectedFaces:selected.size,
+  width:widths.length&&widths.every(v=>Math.abs(v-widths[0])<1e-12)?widths[0]:null,
+  requestedWidth:width,clamped:clampedFaces>0,clampedFaces,faceResults,
+  operation:selected.size===1?"single-face-inset":"individual-faces-inset",uvPreserved:false
+ };
 }
