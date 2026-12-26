@@ -239,3 +239,13 @@ A capability moves to `IMPLEMENTED` only after:
 - Scene transactions group multiple structural edits into one undo step. Failed/invalid edits do not mutate the committed document. Undo/Redo history is bounded and persisted in project checkpoint metadata.
 - Browser fixture coverage includes real mesh parenting, parent transform propagation, Undo/Redo, component detach, empty-object deletion and transaction rollback.
 - Scope boundary: this history currently covers scene structure and object transforms only. It does NOT claim heterogeneous geometry-buffer Undo/Redo; the broader undo-redo roadmap item remains AUDIT_REQUIRED.
+
+
+## Bevel UV0 and material-submesh transfer — 2026-12-27
+
+- Bevel now accepts the source UV0 buffer and one material index per source triangle.
+- Face inset patches receive barycentrically interpolated UVs. Bevel strips interpolate UVs between the two adjacent source faces. Vertex caps receive a center UV averaged from their boundary ring.
+- Source face material slots are preserved. Generated strips inherit the first adjacent face slot; caps use the dominant incident slot (stable lowest-index tie break). Optional GEOMETRY.BEVEL bevelMaterialIndex overrides generated bevel/cap slots.
+- The live modifier stack reads Babylon source SubMeshes, rebuilds preview SubMeshes and writes the same groups when Apply bakes the modifier. Mirror, Array and Loop Subdivision carry face-material arrays forward.
+- UV seam limitation: output remains position-welded to preserve closed indexed topology. If one position requires different UV values, bevel rejects the operation explicitly rather than silently damaging the seam. Split-vertex UV seam support remains open.
+- Browser fixture adds UV0 to the disposable cube, assigns a 3-slot MultiMaterial, runs typed GEOMETRY.BEVEL with bevelMaterialIndex=2 and verifies UV0 length plus material slots 0/1/2 in the live preview.
