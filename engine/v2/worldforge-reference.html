@@ -1034,7 +1034,10 @@ async function runWorldForgeProductionAgent(){
     const createdProject=await window.worldForgeCommandCenter.execute({op:'PROJECT.CREATE',modelId,name:'WorldForge · '+sceneProductionPlan.sceneAuthoringPlan.scene.label});
     if(!createdProject?.ok||createdProject.modelId!==modelId)throw new Error('Не удалось создать отдельный проект для новой сцены: '+JSON.stringify(createdProject));
    }
-   const authored=await executeWorldForgeSceneAuthoringPlan(sceneProductionPlan.sceneAuthoringPlan,{execute:command=>window.worldForgeCommandCenter.execute(command)});
+   const authored=await executeWorldForgeSceneAuthoringPlan(sceneProductionPlan.sceneAuthoringPlan,{
+    execute:command=>window.worldForgeCommandCenter.execute(command),
+    executeBatch:commands=>window.worldForgeCommandCenter.execute({op:'BATCH.RUN',commands})
+   });
    window.__WORLDFORGE_PRODUCTION_AGENT__.execution=authored;
    window.__WORLDFORGE_PRODUCTION_AGENT__.geometryGenerated=authored.geometryGenerated===true;
    if(!authored.completed){
