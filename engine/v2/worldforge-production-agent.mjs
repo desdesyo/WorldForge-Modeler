@@ -189,6 +189,7 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, reference
         ? "Запрос подходит сразу нескольким готовым специалистам. Уточни один объект."
         : "Для этого объекта пока нет универсального генератора геометрии с нуля. Агент не будет подменять его примитивами или случайной процедурной геометрией.",
       specialist: null,
+      semanticInterpretation,
       plan: []
     };
   }
