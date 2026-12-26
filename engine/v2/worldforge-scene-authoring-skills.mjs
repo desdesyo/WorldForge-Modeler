@@ -46,9 +46,15 @@ class SceneMeshAuthor {
   cylinder(name, radius, height, center, material, options={}) {
     const segments=options.segments||12, positions=[], indices=[];
     for(let ring=0;ring<2;ring++) for(let i=0;i<segments;i++){
-      const a=i/segments*Math.PI*2; positions.push(Math.cos(a)*radius, (ring-.5)*height, Math.sin(a)*radius);
+      const angle=i/segments*Math.PI*2; positions.push(Math.cos(angle)*radius, (ring-.5)*height, Math.sin(angle)*radius);
     }
-    for(let i=0;i<segments;i++){const n=(i+1)%segments,a=i,b=n,c=segments+n,d=segments+i;indices.push(a,b,d,b,c,d);indices.push(0,d,c,0,c,b);}
+    const bottomCenter=positions.length/3;positions.push(0,-height/2,0);
+    const topCenter=positions.length/3;positions.push(0,height/2,0);
+    for(let i=0;i<segments;i++){
+      const next=(i+1)%segments,b0=i,b1=next,t0=segments+i,t1=segments+next;
+      indices.push(b0,b1,t0,b1,t1,t0);
+      indices.push(bottomCenter,b1,b0,topCenter,t0,t1);
+    }
     this.mesh(name,positions,indices,material,center,[0,0,0],options.conceptId||"environment.streetlight",options.role||"cylindrical-detail",options.inferred!==false);
   }
   roof(name,width,depth,wallTop,ridgeHeight,center,yaw,material,conceptId="architecture.house") {
@@ -58,8 +64,9 @@ class SceneMeshAuthor {
     this.box(name+"_slope_L",[length,.22,depth+.35],[-offset,wallTop+ridgeHeight/2,0],material,{rotation:[0,0,angle],conceptId,role:"pitched-roof"});
     this.box(name+"_slope_R",[length,.22,depth+.35],[offset,wallTop+ridgeHeight/2,0],material,{rotation:[0,0,-angle],conceptId,role:"pitched-roof"});
     const left=this.meshes[this.meshes.length-2],right=this.meshes[this.meshes.length-1];
-    left.position=rotateXZ(center[0]-offset,center[2],yaw).concat([center[1]+wallTop+ridgeHeight/2]).slice(0,3);
-    right.position=rotateXZ(center[0]+offset,center[2],yaw).concat([center[1]+wallTop+ridgeHeight/2]).slice(0,3);
+    const leftXZ=rotateXZ(-offset,0,yaw),rightXZ=rotateXZ(offset,0,yaw);
+    left.position=[center[0]+leftXZ[0],center[1]+wallTop+ridgeHeight/2,center[2]+leftXZ[1]];
+    right.position=[center[0]+rightXZ[0],center[1]+wallTop+ridgeHeight/2,center[2]+rightXZ[1]];
     left.rotation=[0,yaw,angle]; right.rotation=[0,yaw,-angle];
   }
 }
