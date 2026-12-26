@@ -231,13 +231,15 @@ export function createMaterialLayerStack(B,scene,baseTexture,{createDefaultLayer
  if(!baseTexture)throw new TypeError('A base texture is required for a material layer stack.');
  const size=baseTexture.getSize(),width=size.width,height=size.height;
  let compositeTexture=new B.DynamicTexture('WorldForge · Composite',{width,height},scene,false,B.Texture.TRILINEAR_SAMPLINGMODE);
- if(!compositeTexture.getContext?.()&&typeof document!=='undefined'){
+ let compositeContext=compositeTexture.getContext?.();
+ if(!compositeContext&&typeof document!=='undefined'){
   compositeTexture.dispose?.();
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
   if(!canvas.getContext?.('2d'))throw new Error('A 2D canvas is unavailable for the material composite.');
   compositeTexture=new B.DynamicTexture('WorldForge · Composite',canvas,scene,false,B.Texture.TRILINEAR_SAMPLINGMODE);
+  compositeContext=compositeTexture.getContext?.();
  }
- const compositeContext=compositeTexture.getContext?.();if(!compositeContext)throw new Error('The material composite texture has no 2D drawing context.');
+ if(!compositeContext)throw new Error('The material composite texture has no 2D drawing context.');
  compositeTexture.wrapU=B.Texture.WRAP_ADDRESSMODE;compositeTexture.wrapV=B.Texture.WRAP_ADDRESSMODE;compositeTexture.anisotropicFilteringLevel=4;
  const layers=[{id:'base',name:'Основа',texture:baseTexture,opacity:1,visible:true,locked:true}];
  let activeLayerId=null,sequence=1;
