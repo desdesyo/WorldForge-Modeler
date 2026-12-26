@@ -20,6 +20,18 @@ test("rotates selected vertices in XYZ order around explicit pivot",()=>{
  const out=buildComponentTransformGeometry(positions,indices,{vertexIndices:[1],mode:"rotate",vector:{x:0,y:0,z:90},pivot:{x:0,y:0,z:0}});
  assert.ok(Math.abs(out.positions[3])<1e-10);assert.ok(Math.abs(out.positions[4]-1)<1e-10);
 });
+test("preserves UV0 and vertex colors without mutating source buffers",()=>{
+ const uvs=[0,0,1,0,0,1,.5,.5],colors=[1,0,0,1,0,1,0,1,0,0,1,1,1,1,1,1];
+ const beforeUvs=uvs.slice(),beforeColors=colors.slice();
+ const out=buildComponentTransformGeometry(positions,indices,{vertexIndices:[0],vector:{x:.2,y:0,z:0},uvs,colors});
+ assert.deepEqual(out.uvs,uvs);assert.deepEqual(out.colors,colors);
+ assert.equal(out.uvPreserved,true);assert.equal(out.colorsPreserved,true);
+ assert.deepEqual(uvs,beforeUvs);assert.deepEqual(colors,beforeColors);
+});
+test("rejects malformed UV and vertex color buffers",()=>{
+ assert.throws(()=>buildComponentTransformGeometry(positions,indices,{vertexIndices:[0],uvs:[0,0]}),/two finite values per vertex/);
+ assert.throws(()=>buildComponentTransformGeometry(positions,indices,{vertexIndices:[0],colors:[1,0,0]}),/three or four finite values per vertex/);
+});
 test("rejects empty, duplicate and out-of-range selections",()=>{
  assert.throws(()=>buildComponentTransformGeometry(positions,indices,{vertexIndices:[]}),/non-empty/);
  assert.throws(()=>buildComponentTransformGeometry(positions,indices,{vertexIndices:[1,1]}),/duplicates/);
