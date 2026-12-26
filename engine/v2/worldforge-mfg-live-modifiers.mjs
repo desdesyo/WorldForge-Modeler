@@ -119,6 +119,7 @@ export function createMfgLiveModifierStack(B, scene, source, {maxTriangles=12000
     const normals=[];B.VertexData.ComputeNormals(data.positions,data.indices,normals);vd.normals=normals;
     if(data.uvs) vd.uvs=data.uvs;
     vd.applyToMesh(preview,true);
+    applyMaterialGroups(B,preview,data.materialGroups,data.vertexCount);
     preview.material=source.material||null;preview.parent=source.parent||null;
     for(const key of ["position","rotation","scaling"]) if(preview[key]?.copyFrom&&source[key]) preview[key].copyFrom(source[key]);
     preview.isVisible=true;preview.isPickable=source.isPickable;
@@ -148,6 +149,7 @@ export function createMfgLiveModifierStack(B, scene, source, {maxTriangles=12000
       applying=true;
       source.setVerticesData(positionKind,data.positions,true);
       source.setIndices(data.indices);
+      applyMaterialGroups(B,source,data.materialGroups,data.vertexCount);
       const normals=[];B.VertexData.ComputeNormals(data.positions,data.indices,normals);source.setVerticesData(B.VertexBuffer?.NormalKind||"normal",normals,true);
       if(data.uvs)source.setVerticesData(uvKind,data.uvs,true);else source.removeVerticesData?.(uvKind);
       source.refreshBoundingInfo?.();source.isVisible=true;
