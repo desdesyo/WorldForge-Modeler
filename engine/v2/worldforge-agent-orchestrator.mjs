@@ -111,7 +111,7 @@ export async function runWorldForgePlan({ registry, plan, maxSteps = 12, onStep 
   const accepted = toolResults.some(item => item.tool === "accept_artifact" && item.status === "ok" && item.result?.accepted === true);
   return {
     status: accepted ? "completed" : "needs_review",
-    message: accepted ? "Cat figurine passed the technical production and GLB handoff gates. Artistic similarity remains a separate human review." : "Technical acceptance was not established.",
+    message: accepted ? "WorldForge task passed its declared execution and technical acceptance gates." : "Technical acceptance was not established.",
     steps,
     tool_results: toolResults
   };
