@@ -348,6 +348,15 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   await execute({op:"SCENE.COMPONENT.ATTACH",componentId:"fixture-mesh-component",objectId:"fixture-mesh-object",type:"mesh",meshName:"WF_TEST_TYPED_CREATE"});
   const sceneCommitted = await execute({op:"SCENE.TRANSACTION.COMMIT",transactionId:"fixture-scene-tx"});
   if(sceneCommitted.document.objects.length!==2||sceneCommitted.document.components.length!==1||sceneCommitted.history.undo.length!==1)throw new Error("Scene transaction did not commit as one atomic undo step: "+JSON.stringify(sceneCommitted));
+  const sceneSaved=await execute({op:"PROJECT.SAVE"});
+  if(!sceneSaved?.metadata?.sceneDocument||sceneSaved.metadata.sceneDocument.objects.length!==2||sceneSaved.metadata.sceneHistory?.undo?.length!==1)throw new Error("PROJECT.SAVE omitted scene document or undo history: "+JSON.stringify({metadataKeys:Object.keys(sceneSaved?.metadata||{}),sceneDocument:sceneSaved?.metadata?.sceneDocument,sceneHistory:sceneSaved?.metadata?.sceneHistory}));
+  const sceneReload=await execute({op:"PROJECT.IMPORT_GLB",base64:sceneSaved.glb.base64,name:"WorldForge Scene Persistence Fixture",metadata:sceneSaved.metadata});
+  if(!sceneReload?.ok||sceneReload.modelId!==active.id)throw new Error("PROJECT.IMPORT_GLB did not restore scene identity: "+JSON.stringify(sceneReload));
+  const sceneRestored=await execute({op:"SCENE.INSPECT"});
+  if(sceneRestored.document.objects.length!==2||sceneRestored.document.components.length!==1||sceneRestored.history.undo.length!==1)throw new Error("Scene document or undo history did not survive GLB/project metadata round-trip: "+JSON.stringify(sceneRestored));
+  const persistedUndo=await execute({op:"SCENE.UNDO"});
+  const persistedRedo=await execute({op:"SCENE.REDO"});
+  if(!persistedUndo.changed||persistedUndo.document.objects.length!==0||!persistedRedo.changed||persistedRedo.document.objects.length!==2)throw new Error("Persisted scene Undo/Redo failed after reload.");
   const attachedParent = await page.evaluate(()=>window.__WORLDFORGE_REFERENCE__.scene.getMeshByName("WF_TEST_TYPED_CREATE")?.parent?.name);
   if(attachedParent!=="WF_SCENE_OBJECT:fixture-mesh-object")throw new Error("Scene component did not attach to its object node: "+attachedParent);
   await execute({op:"SCENE.OBJECT.TRANSFORM",objectId:"fixture-assembly",transform:{position:{x:1,y:0,z:0},rotation:{x:0,y:0,z:0},scale:{x:1,y:1,z:1}}});
@@ -367,7 +376,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   const rolledBack=await execute({op:"SCENE.TRANSACTION.ROLLBACK",transactionId:"fixture-rollback-tx"});
   const sceneAfter=await execute({op:"SCENE.INSPECT"});
   if(rolledBack.document.objects.some(item=>item.id==="fixture-rollback-object")||sceneAfter.document.objects.length!==0||sceneAfter.document.components.length!==0)throw new Error("Scene rollback/delete left an unexpected object or component.");
-  const sceneFixture={objectsCreated:2,componentsAttached:1,transactionCommands:"atomic",undo:undone.changed,redo:redone.changed,transformPropagated:movedX>=.9,rollbackPassed:true,history:sceneAfter.history};
+  const sceneFixture={objectsCreated:2,componentsAttached:1,transactionCommands:"atomic",undo:undone.changed,redo:redone.changed,persistedUndo:persistedUndo.changed,persistedRedo:persistedRedo.changed,metadataRoundTrip:true,transformPropagated:movedX>=.9,rollbackPassed:true,history:sceneAfter.history};
 
   const mirrorSource = await execute({op:"GEOMETRY.CREATE_MESH",name:"WF_TEST_MIRROR_HALF",positions:[0,0,0,0,1,0,0,0,1,.5,.5,.5],indices:[0,1,3,1,2,3,2,0,3],material:{color:"#8d9aa8",roughness:.45,metallic:.5},position:{x:1.5,y:.6,z:0}});
   if(mirrorSource.vertices!==4||mirrorSource.triangles!==3) throw new Error("Mirror source fixture creation failed: "+JSON.stringify(mirrorSource));
