@@ -36,7 +36,7 @@ try{
    error:window.__WORLDFORGE_PRODUCTION_AGENT__?.error||null,
    critique:state.critique||null,
    audit:state.audit||null,
-   names:window.__WORLDFORGE_WORKSPACE__?.activeModel?.root?.getChildMeshes?.(false)?.map(mesh=>mesh.name)||[],
+   names:window.__WORLDFORGE_REFERENCE__?.activeModelRoot?.getChildMeshes?.(false)?.map(mesh=>mesh.name)||[],
    activeModelId:window.__WORLDFORGE_WORKSPACE__?.activeModel?.id||null
   };
  });
