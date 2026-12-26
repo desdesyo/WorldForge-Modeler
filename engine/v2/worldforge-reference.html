@@ -148,7 +148,7 @@ import {analyzeWorldForgeRequest,critiqueWorldForgeResult} from './worldforge-na
 import {planWorldForgeProduction,getWorldForgeSpecialists} from './worldforge-production-agent.mjs?v=2-mfg-stage-executor';
 import {createWorldForgeBackendRegistry,createWorldForgeExecutionTask,WORLDFORGE_EXECUTION_SCHEMA,WORLDFORGE_CAPABILITIES} from './worldforge-execution-contract.mjs?v=1-provider-neutral';
 import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,createMfgLowPolyVariant,unwrapMfgTriangleAtlas,captureMfgSnapshot,persistMfgSnapshot,listMfgSnapshots} from './worldforge-mfg-workflow.mjs?v=4-inplace-restore';
-import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=2-shared-bevel-topology';
+import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=3-uv-material-bevel';
 import {buildQuadricDecimateGeometry} from './worldforge-mfg-decimate.mjs?v=1-qem';
 import {buildDualContouringQuadRemeshGeometry} from './worldforge-mfg-quad-remesh.mjs?v=1-dual-contouring-qef';
 import {buildFaceExtrudeGeometry,buildFaceInsetGeometry,buildFaceRegionInsetGeometry} from './worldforge-mfg-face-operations.mjs?v=3-region-inset';
@@ -158,7 +158,7 @@ import {buildBooleanGeometry,buildUniformRemeshGeometry,buildVoxelRemeshGeometry
 import {inspectMfgTopology as inspectMfgGeometryTopology,assertMfgClosedManifold} from './worldforge-mfg-topology.mjs?v=1';
 import {buildWeldVerticesGeometry,buildFillBoundaryHoleGeometry} from './worldforge-mfg-topology-edit.mjs?v=1-weld-fill-holes';
 import {buildSeparateConnectedComponentsGeometry,buildSplitSelectedFacesGeometry,buildJoinMeshGeometries} from './worldforge-mfg-components.mjs?v=1-components-operations';
-import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=2-region-deform';
+import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=3-uv-material-bevel';
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
  import {prepareWorldForgeImportMetadata} from "./worldforge-project-import-metadata.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
