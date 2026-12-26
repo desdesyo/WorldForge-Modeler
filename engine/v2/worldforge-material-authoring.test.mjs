@@ -65,6 +65,21 @@ test('paint brush maps UVs to texture pixels, wraps at edges and updates the tex
  const arcs=texture.ctx.calls.filter(x=>x[0]==='beginPath');assert.ok(arcs.length>=4,'edge brush should paint wrapped copies across both texture borders');
 });
 
+test('material layer stack recovers when Babylon composite texture has no 2D context',()=>{
+ const previousDocument=globalThis.document;
+ class NullCompositeTexture extends FakeDynamicTexture{
+  constructor(name,size){super(name,size);if(name==='WorldForge · Composite'&&typeof size.getContext!=='function')this.ctx=null;}
+ }
+ globalThis.document={createElement(tag){assert.equal(tag,'canvas');return {width:0,height:0,getContext(){return new FakeContext(this.width,this.height);}};}};
+ try{
+  const fallbackB={...B,DynamicTexture:NullCompositeTexture};
+  const stack=createMaterialLayerStack(fallbackB,{},new FakeDynamicTexture('base',{width:32,height:32}));
+  assert.ok(stack.getCompositeTexture().getContext(),'fallback canvas must provide a 2D drawing context');
+  assert.ok(stack.compose().getContext());
+ }finally{
+  if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;
+ }
+});
 test('material layer stack supports non-destructive paint layers, opacity, visibility and serialization',()=>{
  const base=new FakeDynamicTexture('base',{width:128,height:128}),stack=createMaterialLayerStack(B,{},base);
  assert.equal(stack.getLayers().length,2);const first=stack.getActiveLayer();assert.equal(first.name,'Рисование 1');
