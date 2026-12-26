@@ -39,9 +39,10 @@ export async function executeWorldForgeSceneAuthoringPlan(plan,{execute,maxComma
     return {status:"evidence_failed",completed:false,geometryGenerated:true,typedCommandsOnly:true,createdMeshes,results,
       error:error?.message||String(error),completionClaimAllowed:false};
   }
+  const sceneCounts=sceneInspection?.counts||sceneInspection;
   const scenePassed=sceneInspection?.ok===true &&
-    Number.isInteger(sceneInspection.objectCount) && sceneInspection.objectCount>=plan.expected.objectCount &&
-    Number.isInteger(sceneInspection.componentCount) && sceneInspection.componentCount>=plan.expected.meshCount;
+    Number.isInteger(sceneCounts.objectCount) && sceneCounts.objectCount>=plan.expected.objectCount &&
+    Number.isInteger(sceneCounts.componentCount) && sceneCounts.componentCount>=plan.expected.meshCount;
   const geometryPassed=audit?.ok===true&&audit.passed===true&&Array.isArray(audit.reports)&&
     audit.reports.length>=plan.expected.meshCount&&audit.reports.every(item=>item.passed===true);
   return {
