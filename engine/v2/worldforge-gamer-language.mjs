@@ -104,7 +104,7 @@ const tokenMatches = (token, aliasToken) => {
   if (token === aliasToken) return true;
   if (!/[а-я]/u.test(aliasToken) || aliasToken.length < 4) return false;
   const stem = russianStem(aliasToken);
-  return stem.length >= 3 && token.startsWith(stem) && token.length - stem.length <= 6;
+  return stem.length >= 3 && russianStem(token) === stem;
 };
 const phraseMatch = (text, alias) => {
   const words = text.split(" ").filter(Boolean);
@@ -202,8 +202,12 @@ function extractRelations(text, objects) {
     .filter(item => item.span));
   const relations = [];
   for (const relation of RELATIONS) {
-    const cues = relation.aliases.map(alias => ({ alias, span: findPhraseSpan(text, alias) }))
-      .filter(item => item.span);
+    const candidates = relation.aliases.map(alias => ({ alias, span: findPhraseSpan(text, alias) }))
+      .filter(item => item.span).sort((a,b) => (b.span.end-b.span.start)-(a.span.end-a.span.start));
+    const cues = [];
+    for (const candidate of candidates) {
+      if (!cues.some(item => candidate.span.start < item.span.end && candidate.span.end > item.span.start)) cues.push(candidate);
+    }
     for (const cue of cues) {
       const before = mentions.filter(item => item.span.end <= cue.span.start)
         .sort((a,b) => b.span.end - a.span.end)[0];
