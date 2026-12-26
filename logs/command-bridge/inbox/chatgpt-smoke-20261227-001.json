@@ -1,0 +1,12 @@
+{
+  "schema": "solo.worldforge.remote-command/v1",
+  "status": "pending",
+  "commandId": "chatgpt-smoke-20261227-001",
+  "targetProjectId": "shared:knife-01",
+  "createdAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-28T00:00:00.000Z",
+  "approvalRequired": false,
+  "command": {
+    "op": "MODEL.INSPECT"
+  }
+}
