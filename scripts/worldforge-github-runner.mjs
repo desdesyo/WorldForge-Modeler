@@ -422,6 +422,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   const redone = await execute({op:"SCENE.REDO"});
   const redoneX=await page.evaluate(()=>{const mesh=window.__WORLDFORGE_REFERENCE__.activeModelRoot.getChildMeshes(false).find(mesh=>mesh.name==="WF_TEST_BEVEL");mesh.computeWorldMatrix(true);return mesh.getAbsolutePosition().x;});
   if(!redone.changed||redoneX<baselineX+.9)throw new Error("Scene Redo did not restore the committed object transform: "+JSON.stringify({redone,baselineX,redoneX}));
+  await execute({op:"SCENE.OBJECT.TRANSFORM",objectId:"fixture-assembly",transform:{position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0},scale:{x:1,y:1,z:1}}});
   await execute({op:"SCENE.COMPONENT.DETACH",componentId:"fixture-mesh-component"});
   await execute({op:"SCENE.OBJECT.DELETE",objectId:"fixture-mesh-object"});
   await execute({op:"SCENE.OBJECT.DELETE",objectId:"fixture-assembly"});
