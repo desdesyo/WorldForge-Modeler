@@ -250,6 +250,9 @@ export function interpretWorldForgeDescription(description, { domain = "game" } 
   );
 
   const ambiguous = objects.some(item => item.ambiguity);
+  const sceneType = inferSceneType(text);
+  const scene = inferSceneComposition(sceneType, objects, text);
+  const relations = extractRelations(text, objects);
   return {
     schema: WORLDFORGE_LANGUAGE_SCHEMA,
     status: ambiguous ? "ambiguous" : objects.length ? "interpreted" : "unknown",
@@ -257,6 +260,8 @@ export function interpretWorldForgeDescription(description, { domain = "game" } 
     domain,
     objects,
     descriptors,
+    scene,
+    relations,
     unknownTerms: [...new Set(unknownTerms)],
     requiresClarification: ambiguous
   };
