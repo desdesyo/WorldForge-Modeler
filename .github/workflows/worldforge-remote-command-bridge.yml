@@ -38,11 +38,13 @@ jobs:
         id: prepare
         run: node scripts/worldforge-remote-command-bridge.mjs prepare
       - name: Execute through the blue Modeler command center
+        id: execute
         if: steps.prepare.outputs.has_command == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           WORLDFORGE_PROJECT_ID: ${{ steps.prepare.outputs.project_id }}
+          WORLDFORGE_REMOTE_COMMAND_ID: ${{ steps.prepare.outputs.command_id }}
           WORLDFORGE_COMMAND_FILE: artifacts/worldforge-remote-command.json
         run: node scripts/worldforge-github-runner.mjs
       - name: Publish command-scoped result and queue the next item
@@ -50,7 +52,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          WORLDFORGE_RUNNER_OUTCOME: ${{ steps.prepare.outcome == 'success' && steps.prepare.outputs.has_command == 'true' && steps.prepare.conclusion == 'success' && steps.prepare.outputs.project_id != '' && steps.prepare.outputs.command_id != '' && steps.prepare.outputs.has_command == 'true' && steps.execute.outcome == 'success' && 'success' || 'failure' }}
+          WORLDFORGE_RUNNER_OUTCOME: ${{ steps.execute.outcome == 'success' && 'success' || 'failure' }}
         run: node scripts/worldforge-remote-command-bridge.mjs complete
       - name: Upload remote command evidence
         if: always()
