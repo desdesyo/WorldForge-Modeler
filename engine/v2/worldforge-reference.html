@@ -1021,7 +1021,8 @@ async function runWorldForgeProductionAgent(){
  try{
   if(/охотнич[а-яё]*\\s+нож|hunting\\s+knife/i.test(prompt)){
    if(!window.worldForgeCommandCenter?.execute)throw new Error('Типизированный командный центр недоступен.');
-   const references=await listWorldForgeReferences();
+   const libraryReferences=await listWorldForgeReferences();
+   const references=libraryReferences.filter(item=>/knife|охотнич/i.test(String(item.name||'')+' '+String(item.referenceUse||'')));
    const modelId=String(activeModelId||'').replace(/^shared:/i,'');
    const knifePlan=planWorldForgeProduction({
     prompt,referenceCount:references.length,referenceIds:references.map(item=>item.id),
