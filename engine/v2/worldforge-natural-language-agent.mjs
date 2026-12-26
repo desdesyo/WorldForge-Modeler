@@ -98,7 +98,9 @@ export function analyzeWorldForgeRequest({prompt,activeModelId=null}={}){
  const color=colorRules.find(([pattern])=>pattern.test(lower))?.[1]||"#80502e";
  const parts=buildObject(type,color);
  const unitScale=(match)=>match?Number(match[1].replace(",","."))*(/мм|mm/i.test(match[2]||"")?.001:/см|cm/i.test(match[2]||"")?.01:1):null;
- const dimension=(axis)=>{const labels={x:"ширин[а-яё]*|width",y:"высот[а-яё]*|height",z:"глубин[а-яё]*|длин[а-яё]*|depth|length"};const match=request.match(new RegExp("(?:^|\\\\s)(?:"+labels[axis]+")\\\\s*(\\\\d+(?:[.,]\\\\d+)?)\\\\s*(мм|см|м|mm|cm|m)?","i"));return unitScale(match);};
+ const dimensionPatterns={x:/(?:ширин[а-яё]*|width)\\s*(\\d+(?:[.,]\\d+)?)\\s*(мм|см|м|mm|cm|m)?/i,y:/(?:высот[а-яё]*|height)\\s*(\\d+(?:[.,]\\d+)?)\\s*(мм|см|м|mm|cm|m)?/i,z:/(?:глубин[а-яё]*|длин[а-яё]*|depth|length)\\s*(\\d+(?:[.,]\\d+)?)\\s*(мм|см|м|mm|cm|m)?/i};
+ const dimension=(axis)=>unitScale(request.match(dimensionPatterns[axis]));
+ const wood=material(color,"wood"),metal=material("#737d88","metal");
  const baseline={table:{x:1.35,y:.805,z:.78},desk:{x:1.35,y:.805,z:.78},chair:{x:.52,y:1.16,z:.52},stool:{x:.64,y:.57,z:.64},mug:{x:.32,y:.28,z:.32},bottle:{x:.24,y:.52,z:.24},vase:{x:.44,y:.63,z:.44},monitor:{x:.72,y:.9,z:.22},lamp:{x:.4,y:.8,z:.4},shelf:{x:.9,y:.92,z:.3},box:{x:.72,y:.58,z:.52}}[type];
  const requested={x:dimension("x"),y:dimension("y"),z:dimension("z")};
  const factors={x:requested.x&&requested.x>0&&requested.x<10?requested.x/baseline.x:1,y:requested.y&&requested.y>0&&requested.y<10?requested.y/baseline.y:1,z:requested.z&&requested.z>0&&requested.z<10?requested.z/baseline.z:1};
