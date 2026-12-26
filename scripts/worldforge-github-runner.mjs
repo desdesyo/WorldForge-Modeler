@@ -261,6 +261,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
     const project=id=>{const o=id*3,local=new B.Vector3(positions[o],positions[o+1],positions[o+2]),world=B.Vector3.TransformCoordinates(local,mesh.getWorldMatrix()),p=B.Vector3.Project(world,B.Matrix.Identity(),scene.getTransformMatrix(),viewport);return {x:rect.left+p.x*rect.width/engine.getRenderWidth(),y:rect.top+p.y*rect.height/engine.getRenderHeight()};};
     return Array.from({length:indices.length/3},(_,face)=>{const ids=[indices[face*3],indices[face*3+1],indices[face*3+2]],p=ids.map(project);return {face,center:{x:(p[0].x+p[1].x+p[2].x)/3,y:(p[0].y+p[1].y+p[2].y)/3},vertices:p,edges:p.map((a,i)=>({x:(a.x+p[(i+1)%3].x)/2,y:(a.y+p[(i+1)%3].y)/2}))};});
   });
+  await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
   let componentPick=null;
   await page.locator('[data-component-mode="vertex"]').click();
   for(const face of selectionTargets){for(const point of face.vertices){await page.mouse.click(point.x,point.y);componentPick=await page.evaluate(()=>window.worldForgeComponentSelectionApi?.selection||null);if(componentPick?.mode==="vertex"&&componentPick.meshName==="WF_TEST_SELECTION")break;}if(componentPick?.mode==="vertex"&&componentPick.meshName==="WF_TEST_SELECTION")break;}
@@ -288,7 +289,9 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   const selectedFaceCommand=await page.evaluate(()=>window.worldForgeComponentSelectionApi.buildCommand({op:"GEOMETRY.INSET",width:.04,mode:"individual"}));
   if(selectedFaceCommand.op!=="GEOMETRY.INSET"||selectedFaceCommand.target!==componentTransform.resultMesh||selectedFaceCommand.faceIndices.length!==1)throw new Error("Selection-to-typed-command bridge failed: "+JSON.stringify(selectedFaceCommand));
   await page.locator("#componentInsetButton").click();
-  await page.waitForFunction(()=>/INSET выполнен/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:60000});
+  await page.waitForFunction(()=>/INSET выполнен|INSET:/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:15000});
+  const selectedInsetStatus=await page.locator("#componentSelectionStatus").innerText();
+  if(!selectedInsetStatus.includes("INSET выполнен"))throw new Error("Selected face Inset button failed: "+selectedInsetStatus);
   console.log("Viewport component selection PASS:",JSON.stringify({vertex:"selected",transform:componentTransform.mode,transformResult:componentTransform.resultMesh,edge:"selected",face:componentPick.indices,typedCommand:selectedFaceCommand.op,operationStatus:await page.locator("#componentSelectionStatus").innerText()}));
   await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
   const created = await execute({ op:"GEOMETRY.CREATE_MESH", name:"WF_TEST_TYPED_CREATE", positions:[0,0,0, .4,0,0, 0,.3,0], indices:[0,1,2], uvs:[0,0,1,0,0,1], colors:[.2,.8,.1,1, 1,.4,.05,1, .2,.8,.1,1], material:{color:"#d4d7dc",roughness:.5,metallic:.3}, position:{x:0,y:.6,z:0} });
