@@ -99,7 +99,7 @@ const DESCRIPTORS = [
   { id: "style.military", label: "военный", aliases: ["военный", "армейский", "тактический", "military", "tactical"] }
 ];
 
-const russianStem = token => token.replace(/(?:ого|его|ому|ему|ыми|ими|ами|ями|ах|ях|ов|ев|ый|ий|ая|яя|ое|ее|ые|ие|ую|юю|ым|им|ой|ей|ом|ем|ых|их|ам|ям|у|а|ы|и|е|о|я|ю|ь)$/u, "");
+const russianStem = token => token.replace(/(?:ого|его|ому|ему|ыми|ими|ами|ями|ах|ях|ов|ев|ый|ий|ая|яя|ое|ее|ые|ие|ую|юю|ым|им|ой|ей|ом|ем|ых|их|ам|ям|ью|у|а|ы|и|е|о|я|ю|ь)$/u, "");
 const tokenMatches = (token, aliasToken) => {
   if (token === aliasToken) return true;
   if (!/[а-я]/u.test(aliasToken) || aliasToken.length < 4) return false;
@@ -183,23 +183,26 @@ function inferSceneComposition(scene, objects, text) {
   }
   return { id: scene.id, label: scene.label, scope: scene.scope, components, geometryPlanGenerated: false };
 }
-function findPhraseSpan(text, alias) {
+function findAllPhraseSpans(text, alias) {
   const words = text.split(" ");
   const offsets = [];
   let cursor = 0;
   for (const word of words) { offsets.push(cursor); cursor += word.length + 1; }
   const target = normalizeGamerText(alias).split(" ").filter(Boolean);
+  const spans = [];
   for (let start = 0; start <= words.length - target.length; start++) {
     if (target.every((word, index) => tokenMatches(words[start + index], word))) {
-      return { start: offsets[start], end: offsets[start + target.length - 1] + words[start + target.length - 1].length };
+      spans.push({ start: offsets[start], end: offsets[start + target.length - 1] + words[start + target.length - 1].length });
     }
   }
-  return null;
+  return spans;
+}
+function findPhraseSpan(text, alias) {
+  return findAllPhraseSpans(text, alias)[0] || null;
 }
 function extractRelations(text, objects) {
   const mentions = objects.flatMap(object => object.matchedAliases
-    .map(alias => ({ conceptId: object.id, span: findPhraseSpan(text, alias) }))
-    .filter(item => item.span));
+    .flatMap(alias => findAllPhraseSpans(text, alias).map(span => ({ conceptId: object.id, span }))));
   const relations = [];
   for (const relation of RELATIONS) {
     const candidates = relation.aliases.map(alias => ({ alias, span: findPhraseSpan(text, alias) }))
