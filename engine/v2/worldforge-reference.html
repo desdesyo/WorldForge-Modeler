@@ -1888,7 +1888,7 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   const resultMesh=createMfgGeometryResult(B,scene,source,data,{name:source.name+' · INSET',operation:data.operation});
   source.metadata={...(source.metadata||{}),worldForgeInsetHidden:{result:resultMesh.name,wasVisible:source.isVisible!==false}};source.isVisible=false;resultMesh.isVisible=true;
   refreshMfgMethodPanel();invalidateMfgDerivedEvidence('face inset');
-  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,faceIndex:data.faceIndex,faceIndices:data.faceIndices,selectedFaces:data.selectedFaces,width:data.width,requestedWidth:data.requestedWidth,clamped:data.clamped,clampedFaces:data.clampedFaces,faceResults:data.faceResults,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
+  return {ok:true,modelId:activeModelId,source:source.name,resultMesh:resultMesh.name,vertices:data.vertexCount,triangles:data.triangleCount,faceIndex:data.faceIndex,faceIndices:data.faceIndices,selectedFaces:data.selectedFaces,width:data.width,requestedWidth:data.requestedWidth,clamped:data.clamped,clampedFaces:data.clampedFaces,faceResults:data.faceResults,operation:data.operation,uvPreserved:false,topology:inspectMfgGeometryTopology(data),sourcesPreserved:true};
  }
  if(op==='GEOMETRY.BRIDGE_LOOPS'){
   assertWorldForgeCommandGeometryStage();
