@@ -1053,10 +1053,11 @@ async function runWorldForgeProductionAgent(){
    return {ok:true,...state.audit,critique:state.critique};
   };
   registry.register('frame_created_model',WORLD_FORGE_EMPTY_ARGS,async()=>{
+   const orientation=await window.worldForgeCommandCenter.execute({op:'VIEW.SET_CAMERA',alpha:-Math.PI/2+.18,beta:1.12,radius:3,target:{x:0,y:0,z:0}});
    const framed=await window.worldForgeCommandCenter.execute({op:'VIEW.FRAME',target:'all'});
-   const view=await window.worldForgeCommandCenter.execute({op:'VIEW.SET_CAMERA',alpha:-Math.PI/2+.18,beta:1.12,radius:Math.max(1.25,framed.framingRadius),target:framed.center});
-   state.camera=view.camera;
-   return {ok:true,framed,view};
+   const camera=scene.activeCamera;
+   state.camera={alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:{x:camera.target.x,y:camera.target.y,z:camera.target.z}};
+   return {ok:true,orientation,framed,camera:state.camera};
   });
   registry.register('audit_initial_result',WORLD_FORGE_EMPTY_ARGS,auditTaskResult);
   registry.register('audit_after_correction',WORLD_FORGE_EMPTY_ARGS,auditTaskResult);
