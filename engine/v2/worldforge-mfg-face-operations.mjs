@@ -185,7 +185,7 @@ export function buildFaceRegionInsetGeometry(positions,indices,{faceIndices,widt
  const first=loop.map(id=>[positions[id*3],positions[id*3+1],positions[id*3+2]])[0],second=loop.map(id=>[positions[id*3],positions[id*3+1],positions[id*3+2]])[1];
  const u=norm(sub(second,first)),v=norm(cross(normal,u));
  const project=id=>{const p=[positions[id*3],positions[id*3+1],positions[id*3+2]],d=sub(p,origin);return [dot(d,u),dot(d,v)];};
- const polygon=loop.map(project);if(area2(polygon)<0){loop.reverse();polygon.reverse();}
+ const polygon=loop.map(project);if(area2(polygon)<=0)throw new Error("Region Inset boundary winding is inconsistent with its face normals.");
  assertSimplePolygon(polygon);
  let inset= null,actualWidth=width,clamped=false;
  try{inset=offsetRegionPolygon(polygon,width);}catch(error){
