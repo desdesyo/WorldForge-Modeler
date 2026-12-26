@@ -259,6 +259,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
     modelId: window.__WORLDFORGE_WORKSPACE__?.activeModel?.id ?? null,
     meshCount: window.__WORLDFORGE_WORKSPACE__?.inspect?.()?.meshes?.length ?? 0
   }));
+  await page.locator("#drawerHeader").click();
   await page.locator("#productionAgentPrompt").fill("Создай охотничий нож");
   await page.locator("#runProductionAgent").click();
   await page.waitForFunction(() => window.__WORLDFORGE_PRODUCTION_AGENT__?.plan?.route === "reference-driven-command-reconstruction" && window.__WORLDFORGE_PRODUCTION_AGENT__?.status === "needs_input", null, { timeout: 30000 });
