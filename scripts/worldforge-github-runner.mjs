@@ -163,7 +163,8 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
     create("WF_TEST_QUAD", {x:0,y:0,z:1.6});
     create("WF_TEST_BEVEL", {x:1.6,y:1.6,z:0});
     create("WF_TEST_EXTRUDE", {x:-1.6,y:1.6,z:0});
-    create("WF_TEST_INSET", {x:0,y:-1.6,z:0});\n    create("WF_TEST_REGION_INSET", {x:0,y:-3.2,z:0});
+    create("WF_TEST_INSET", {x:0,y:-1.6,z:0});
+    create("WF_TEST_REGION_INSET", {x:0,y:-3.2,z:0});
     const createCustom = (name, p, ix, position) => {
       const mesh = new B.Mesh(name, scene), data = new B.VertexData();
       data.positions = p.slice(); data.indices = ix.slice();
