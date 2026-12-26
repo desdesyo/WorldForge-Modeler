@@ -18,6 +18,7 @@ const artifactDir = path.resolve("artifacts/worldforge-project", projectId);
 const metadataFile = path.join(projectDir, "metadata.json");
 const indexFile = path.resolve("engine/v2/generated/worldforge-projects/index.json");
 const port = 4173;
+const serverRequests = [];
 const mime = new Map([
   [".html", "text/html; charset=utf-8"], [".js", "text/javascript; charset=utf-8"],
   [".mjs", "text/javascript; charset=utf-8"], [".css", "text/css; charset=utf-8"],
@@ -36,9 +37,11 @@ const server = createServer(async (req, res) => {
     const requested = req.url === "/" ? "/engine/v2/worldforge-reference.html" : req.url;
     const file = safePath(requested);
     const body = await readFile(file);
+    serverRequests.push({url:req.url,status:200,bytes:body.length});
     res.writeHead(200, { "Content-Type": mime.get(path.extname(file)) || "application/octet-stream", "Cache-Control": "no-store" });
     res.end(body);
-  } catch {
+  } catch (error) {
+    serverRequests.push({url:req.url,status:404,error:error?.message||String(error)});
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not found");
   }
@@ -66,11 +69,15 @@ try {
   const fixtureMode = process.env.WORLDFORGE_TEST_FIXTURE === "true";
   const url = fixtureMode ? `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&debugSilhouette=1` : `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}&debugSilhouette=1`;
   console.log("Opening selected shared WorldForge project:", projectId, url);
-  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
+  const navigationResponse = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
+  console.log("WorldForge navigation response:", JSON.stringify({status:navigationResponse?.status()??null,url:page.url(),contentType:navigationResponse?.headers()?.["content-type"]??null}));
   try {
     await page.waitForFunction(() => document.documentElement.classList.contains("editor-mode") && !!window.__WORLDFORGE_WORKSPACE__ && !!window.worldForgeCommandCenter?.execute, null, { timeout: 90000 });
   } catch (error) {
     const startup = await page.evaluate(() => ({
+      url:location.href,
+      documentUrl:document.URL,
+      html:(document.documentElement?.outerHTML||"").slice(0,1800),
       readyState:document.readyState,
       editorMode:document.documentElement.classList.contains("editor-mode"),
       babylon:!!window.BABYLON,
@@ -81,7 +88,7 @@ try {
       moduleScripts:[...document.querySelectorAll('script[type="module"]')].map(script=>({src:script.src||"inline",loaded:script.dataset.loaded||null})),
       resources:performance.getEntriesByType("resource").filter(item=>/worldforge|babylon/i.test(item.name)).slice(-30).map(item=>({name:item.name,duration:Math.round(item.duration),size:item.transferSize||0}))
     }));
-    throw new Error(error.message+"; startup diagnostics="+JSON.stringify({startup,pageErrors,consoleErrors,failedRequests:failedRequests.slice(-30)}));
+    throw new Error(error.message+"; startup diagnostics="+JSON.stringify({startup,pageErrors,consoleErrors,failedRequests:failedRequests.slice(-30),serverRequests:serverRequests.slice(-30)}));
   }
   if (fixtureMode) {
     const created = await page.evaluate(id => window.worldForgeCommandCenter.execute({ op:"PROJECT.CREATE", modelId:id, name:"Disposable WorldForge Geometry Fixture Session" }), projectId);
