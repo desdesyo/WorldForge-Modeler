@@ -207,12 +207,26 @@ export function applyWorldForgeSceneCommand(document, command) {
   return validateWorldForgeSceneDocument(next);
 }
 
-export function createWorldForgeSceneHistory(initialDocument, { maxEntries = 100 } = {}) {
+export function createWorldForgeSceneHistory(initialDocument, { maxEntries = 50, historyState = null } = {}) {
   validateWorldForgeSceneDocument(initialDocument);
   if (!Number.isInteger(maxEntries) || maxEntries < 1 || maxEntries > 10000) throw new RangeError("maxEntries must be 1..10000.");
   let current = clone(initialDocument);
   let transaction = null;
   const undoStack = [], redoStack = [];
+  if (historyState && plain(historyState) && historyState.modelId === current.modelId) {
+    for (const entry of (Array.isArray(historyState.undo) ? historyState.undo.slice(-maxEntries) : [])) {
+      validateWorldForgeSceneDocument(entry.before);
+      validateWorldForgeSceneDocument(entry.after);
+      if (entry.before.modelId !== current.modelId || entry.after.modelId !== current.modelId) throw new Error("Persisted scene history belongs to another model.");
+      undoStack.push({ before: clone(entry.before), after: clone(entry.after), label: String(entry.label || "Scene edit") });
+    }
+    for (const entry of (Array.isArray(historyState.redo) ? historyState.redo.slice(-maxEntries) : [])) {
+      validateWorldForgeSceneDocument(entry.before);
+      validateWorldForgeSceneDocument(entry.after);
+      if (entry.before.modelId !== current.modelId || entry.after.modelId !== current.modelId) throw new Error("Persisted redo history belongs to another model.");
+      redoStack.push({ before: clone(entry.before), after: clone(entry.after), label: String(entry.label || "Scene edit") });
+    }
+  }
   const snapshot = () => clone(transaction ? transaction.draft : current);
   const pushHistory = (before, after, label) => {
     undoStack.push({ before: clone(before), after: clone(after), label: String(label || "Scene edit") });
@@ -276,8 +290,9 @@ export function createWorldForgeSceneHistory(initialDocument, { maxEntries = 100
       const entry = undoStack.pop();
       if (!entry) return { changed: false, document: snapshot() };
       redoStack.push(entry);
+      const nextRevision = current.revision + 1;
       current = clone(entry.before);
-      current.revision = entry.after.revision + 1;
+      current.revision = nextRevision;
       return { changed: true, document: snapshot(), label: entry.label };
     },
     redo() {
@@ -285,9 +300,14 @@ export function createWorldForgeSceneHistory(initialDocument, { maxEntries = 100
       const entry = redoStack.pop();
       if (!entry) return { changed: false, document: snapshot() };
       undoStack.push(entry);
+      const nextRevision = current.revision + 1;
       current = clone(entry.after);
-      current.revision = Math.max(entry.after.revision, current.revision + 1);
+      current.revision = nextRevision;
       return { changed: true, document: snapshot(), label: entry.label };
+    },
+    exportState() {
+      if (transaction) throw new Error("Cannot persist an uncommitted scene transaction.");
+      return { modelId: current.modelId, undo: clone(undoStack), redo: clone(redoStack) };
     },
     history() {
       return { undo: undoStack.map(item => item.label), redo: redoStack.map(item => item.label), transactionId: transaction?.id || null, revision: current.revision };
