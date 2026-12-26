@@ -1,0 +1,62 @@
+name: WorldForge Remote Command Bridge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'logs/command-bridge/inbox/*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: worldforge-remote-command-mailbox
+  cancel-in-progress: false
+
+jobs:
+  execute-one-command:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout MAIN
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser automation
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Prepare the oldest pending command
+        id: prepare
+        run: node scripts/worldforge-remote-command-bridge.mjs prepare
+      - name: Execute through the blue Modeler command center
+        if: steps.prepare.outputs.has_command == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          WORLDFORGE_PROJECT_ID: ${{ steps.prepare.outputs.project_id }}
+          WORLDFORGE_COMMAND_FILE: artifacts/worldforge-remote-command.json
+        run: node scripts/worldforge-github-runner.mjs
+      - name: Publish command-scoped result and queue the next item
+        if: always() && steps.prepare.outputs.has_command == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          WORLDFORGE_RUNNER_OUTCOME: ${{ steps.prepare.outcome == 'success' && steps.prepare.outputs.has_command == 'true' && steps.prepare.conclusion == 'success' && steps.prepare.outputs.project_id != '' && steps.prepare.outputs.command_id != '' && steps.prepare.outputs.has_command == 'true' && steps.execute.outcome == 'success' && 'success' || 'failure' }}
+        run: node scripts/worldforge-remote-command-bridge.mjs complete
+      - name: Upload remote command evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldforge-remote-command-evidence
+          path: artifacts/worldforge-command/
+          if-no-files-found: ignore
+          retention-days: 30
