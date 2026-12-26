@@ -2,6 +2,14 @@
 
 Command database version: 1.7.0
 
+## Viewport component editing
+
+- `VERTEX`: click to select vertices; the blue toolbar exposes Move, Scale, and Rotate. The typed `GEOMETRY.COMPONENT_TRANSFORM` operation works on explicit vertex indices and preserves the source mesh, triangle topology, UV0, and vertex colors when present.
+- `EDGE`: click an edge; the toolbar exposes non-destructive Bevel and Edge Slide. Bevel creates a live modifier-stack operation using the selected edge pairs; Edge Slide follows the selected edge loop and creates a separate result mesh.
+- `FACE`: click triangle faces; Inset and Extrude commands use explicit face indices. Shift-click adds/toggles components within the active mode and mesh.
+- All operations remain subject to the active MFG Blockout/High Poly stage gate. Source meshes are retained for recovery; no operation silently rewrites a saved project checkpoint.
+
+
 ## GEOMETRY.BOOLEAN
 
 Uses the in-repository BSP CSG kernel in engine/v2/worldforge-csg-remesh.mjs.
