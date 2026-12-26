@@ -35,13 +35,14 @@ test("courtyard work order preserves single-storey hard constraint and does not 
   assert.equal(order.status, "blocked_missing_skills");
 });
 
-test("RPG relation endpoints are never guessed from vocabulary order", () => {
+test("RPG spatial endpoints are bound from local grammar rather than catalog order", () => {
   const semantic = interpretWorldForgeDescription("Сделай деревню с таверной напротив кузницы и рядом с площадью");
   const order = buildWorldForgeGraduationWorkOrder(semantic);
   assert.equal(order.scene.id, "scene.rpg-village");
-  assert.ok(order.relations.length >= 1);
-  assert.ok(order.relations.every(item => item.needsEntityBinding && item.sourceConceptId === null && item.targetConceptId === null));
-  assert.ok(order.blockers.some(item => item.includes("entity binding")));
+  assert.equal(order.relations.length, 2);
+  assert.deepEqual([order.relations[0].sourceConceptId, order.relations[0].targetConceptId], ["architecture.tavern", "architecture.smithy"]);
+  assert.deepEqual([order.relations[1].sourceConceptId, order.relations[1].targetConceptId], ["architecture.smithy", "environment.square"]);
+  assert.ok(order.relations.every(item => !item.needsEntityBinding));
 });
 
 test("work order becomes authorable only when every required skill is registered and relations are bound", () => {
@@ -55,9 +56,11 @@ test("work order becomes authorable only when every required skill is registered
 
 test("explicit spatial bindings are accepted only when both endpoint entities exist", () => {
   const semantic = interpretWorldForgeDescription("Сделай деревню с таверной напротив кузницы");
-  const initial = buildWorldForgeGraduationWorkOrder(semantic);
+  const unboundSemantic = structuredClone(semantic);
+  unboundSemantic.relations = unboundSemantic.relations.map(item => ({ ...item, sourceConceptId: null, targetConceptId: null, needsEntityBinding: true }));
+  const initial = buildWorldForgeGraduationWorkOrder(unboundSemantic);
   const skills = initial.requiredSkills;
-  const bound = buildWorldForgeGraduationWorkOrder(semantic, {
+  const bound = buildWorldForgeGraduationWorkOrder(unboundSemantic, {
     availableSkills: skills,
     entityBindings: [{
       type: "opposite",
@@ -71,7 +74,7 @@ test("explicit spatial bindings are accepted only when both endpoint entities ex
     [bound.relations[0].sourceConceptId, bound.relations[0].targetConceptId],
     ["architecture.tavern", "architecture.smithy"]
   );
-  const invalid = buildWorldForgeGraduationWorkOrder(semantic, {
+  const invalid = buildWorldForgeGraduationWorkOrder(unboundSemantic, {
     availableSkills: skills,
     entityBindings: [{
       type: "opposite",
