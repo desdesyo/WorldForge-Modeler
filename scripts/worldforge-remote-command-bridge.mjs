@@ -7,6 +7,7 @@ import {validateRemoteCommandForRunner,createRemoteCommandCompletion} from "../e
 const root=process.cwd();
 const inbox=path.join(root,"logs/command-bridge/inbox");
 const results=path.join(root,"logs/command-bridge/results");
+const claims=path.join(root,"logs/command-bridge/claims");
 const artifacts=path.join(root,"artifacts");
 const commandFile=path.join(artifacts,"worldforge-remote-command.json");
 const envelopeFile=path.join(artifacts,"worldforge-remote-envelope.json");
@@ -16,7 +17,6 @@ const token=process.env.GITHUB_TOKEN||"";
 const now=()=>new Date().toISOString();
 const exists=async file=>access(file).then(()=>true,()=>false);
 const readJson=async file=>JSON.parse(await readFile(file,"utf8"));
-const writeOutput=(key,value)=>{if(process.env.GITHUB_OUTPUT)requireAppend(process.env.GITHUB_OUTPUT,key,value);};
 async function requireAppend(file,key,value){const {appendFile}=await import("node:fs/promises");await appendFile(file,key+"="+String(value)+"\n");}
 function gitCommit(paths,message){
  execFileSync("git",["config","user.name","github-actions[bot]"]);
@@ -30,7 +30,7 @@ async function loadProjectIds(){
  return (index.projects||[]).map(item=>item.id).filter(Boolean);
 }
 async function prepare(){
- await mkdir(inbox,{recursive:true});await mkdir(results,{recursive:true});await mkdir(artifacts,{recursive:true});
+ await mkdir(inbox,{recursive:true});await mkdir(results,{recursive:true});await mkdir(claims,{recursive:true});await mkdir(artifacts,{recursive:true});
  const projectIds=await loadProjectIds();
  const names=(await readdir(inbox)).filter(name=>name.endsWith(".json")).sort();
  for(const name of names){
@@ -40,7 +40,8 @@ async function prepare(){
   const safeCommandId=typeof envelope?.commandId==="string"&&/^[A-Za-z0-9_-]{8,80}$/.test(envelope.commandId);
   if(!safeCommandId){console.error("Skipping inbox item with invalid command ID:",name);continue;}
   const resultPath=path.join(results,envelope.commandId+".json");
-  if(await exists(resultPath))continue;
+  const claimPath=path.join(claims,envelope.commandId+".json");
+  if(await exists(resultPath)||await exists(claimPath))continue;
   const check=validateRemoteCommandForRunner(envelope,{capabilities:WORLDFORGE_COMMAND_CAPABILITIES,projectIds});
   if(!check.valid){
    const failed={schema:"solo.worldforge.remote-result/v1",commandId:String(envelope.commandId||name.replace(/\.json$/,"")),targetProjectId:String(envelope.targetProjectId||"invalid"),startedAt:now(),completedAt:now(),status:"failed",command:envelope.command||{op:"INVALID"},result:null,error:check.reason};
