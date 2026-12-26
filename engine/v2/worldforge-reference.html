@@ -1052,6 +1052,10 @@ async function runWorldForgeProductionAgent(){
    state.critique=critiqueWorldForgeResult(plan,{createdNames:state.audit.actualNames,audit:state.audit});
    return {ok:true,...state.audit,critique:state.critique};
   };
+  registry.register('frame_created_model',WORLD_FORGE_EMPTY_ARGS,async()=>{
+   const framed=await window.worldForgeCommandCenter.execute({op:'VIEW.FRAME',target:'all'});
+   return {ok:true,...framed};
+  });
   registry.register('audit_initial_result',WORLD_FORGE_EMPTY_ARGS,auditTaskResult);
   registry.register('audit_after_correction',WORLD_FORGE_EMPTY_ARGS,auditTaskResult);
   registry.register('repair_missing_components',WORLD_FORGE_EMPTY_ARGS,async()=>{
@@ -1073,6 +1077,7 @@ async function runWorldForgeProductionAgent(){
   const steps=[
    {tool:'inspect_workspace',arguments:{}},
    ...plan.commands.map(command=>({tool:'create_authored_component',arguments:{name:command.name,positions:command.positions,indices:command.indices,material:command.material,position:command.position}})),
+   {tool:'frame_created_model',arguments:{}},
    {tool:'audit_initial_result',arguments:{}},
    {tool:'repair_missing_components',arguments:{}},
    {tool:'audit_after_correction',arguments:{}},
@@ -1082,7 +1087,7 @@ async function runWorldForgeProductionAgent(){
   window.__WORLDFORGE_PRODUCTION_AGENT__.semanticPlan=plan.plan;
   const result=await runWorldForgePlan({registry,plan:steps,maxSteps:30,onStep:step=>{
    window.__WORLDFORGE_PRODUCTION_AGENT__.steps.push({...step});
-   const names={inspect_workspace:'Изучаю сцену и текущий проект',create_authored_component:'Создаю компонент '+(step.result?.name||''),audit_initial_result:'Осматриваю геометрию и состав',audit_after_correction:'Повторно проверяю исправления',repair_missing_components:'Исправляю недостающие части',accept_artifact:'Принимаю результат'};
+   const names={inspect_workspace:'Изучаю сцену и текущий проект',create_authored_component:'Создаю компонент '+(step.result?.name||''),audit_initial_result:'Осматриваю геометрию и состав',audit_after_correction:'Повторно проверяю исправления',repair_missing_components:'Исправляю недостающие части',frame_created_model:'Навожу камеру на готовую модель',accept_artifact:'Принимаю результат'};
    label.textContent='МОДЕЛЕР · '+step.step+'/'+step.total+' · '+(names[step.tool]||step.tool)+' · '+step.status;
   }});
   window.__WORLDFORGE_LAST_EXECUTION_STATE__=state;
