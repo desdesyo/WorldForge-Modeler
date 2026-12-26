@@ -458,8 +458,8 @@ $('componentInsetButton').addEventListener('click',async()=>{
   if(!worldForgeComponentSelection||worldForgeComponentSelection.mode!=='face')throw Error('Сначала выбери грани в режиме FACE.');
   const command=buildWorldForgeSelectionCommand(worldForgeComponentSelection,{op:'GEOMETRY.INSET',mode:$('componentInsetMode').value,width:.05});
   const result=await executeWorldForgeCommand(command);
-  $('componentSelectionStatus').textContent='INSET выполнен · '+result.selectedFaces+' граней · '+result.triangles+' треугольников. Исходник сохранён.';
   worldForgeComponentSelection=null;clearWorldForgeComponentMarkers();updateWorldForgeComponentSelectionStatus();
+  $('componentSelectionStatus').textContent='INSET выполнен · '+result.selectedFaces+' граней · '+result.triangles+' треугольников. Исходник сохранён.';
  }catch(error){$('componentSelectionStatus').textContent='INSET: '+error.message;}
 });
 $('componentExtrudeButton').addEventListener('click',async()=>{
@@ -467,8 +467,8 @@ $('componentExtrudeButton').addEventListener('click',async()=>{
   if(!worldForgeComponentSelection||worldForgeComponentSelection.mode!=='face')throw Error('Сначала выбери грани в режиме FACE.');
   const command=buildWorldForgeSelectionCommand(worldForgeComponentSelection,{op:'GEOMETRY.EXTRUDE',distance:.1});
   const result=await executeWorldForgeCommand(command);
+  worldForgeComponentSelection=null;clearWorldForgeComponentMarkers();updateWorldForgeComponentSelectionStatus();
   $('componentSelectionStatus').textContent='EXTRUDE выполнен · '+result.selectedFaces+' граней · '+result.triangles+' треугольников. Исходник сохранён.';
-  worldForgeComponentSelection=null;updateWorldForgeComponentSelectionStatus();
  }catch(error){$('componentSelectionStatus').textContent='EXTRUDE: '+error.message;}
 });
 async function runWorldForgeSelectedVertexTransform(mode){
