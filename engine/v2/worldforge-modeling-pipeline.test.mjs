@@ -131,7 +131,7 @@ test("browser fixture exercises typed applied mirror command",()=>{
 });
 
 test("persistent typed command center is mounted in the independent modeler",()=>{
- assert.ok(modelerHtml.includes("worldforge-command-database.mjs?v=33-mirror-apply"));
+ assert.ok(modelerHtml.includes("worldforge-command-database.mjs?v=34-multi-face-inset"));
  assert.ok(modelerHtml.includes("window.worldForgeCommandCenter"));
  assert.ok(modelerHtml.includes("run_modeler_command"));
  assert.ok(modelerHtml.includes("commandManifest:activeModelRoot?worldForgeCommandManifest():null"));
