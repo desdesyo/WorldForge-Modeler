@@ -193,7 +193,7 @@ export function buildFaceRegionInsetGeometry(positions,indices,{faceIndices,widt
   let lo=0,hi=width,best=null;
   for(let i=0;i<52;i++){const mid=(lo+hi)*.5;try{const candidate=offsetRegionPolygon(polygon,mid);best=candidate;lo=mid;}catch{hi=mid;}}
   if(!best||lo<=1e-9)throw new RangeError("Region Inset cannot find a non-collapsing offset width.");
-  inset=best;actualWidth=lo;clamped=true;
+  actualWidth=lo*.9;inset=offsetRegionPolygon(polygon,actualWidth);clamped=true;
  }
  const outPositions=Array.from(positions,Number),outIndices=[];
  for(let fi=0;fi<faces.length;fi++)if(!selected.has(fi))outIndices.push(...faces[fi].ids);
