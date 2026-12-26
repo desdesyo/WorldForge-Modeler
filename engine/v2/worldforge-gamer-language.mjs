@@ -204,7 +204,9 @@ export function getWorldForgeGamerVocabulary() {
   return {
     schema: WORLDFORGE_LANGUAGE_SCHEMA,
     concepts: CONCEPTS.map(({ id, type, label, aliases, parent }) => ({ id, type, label, aliases: [...aliases], ...(parent ? { parent } : {}) })),
-    descriptors: DESCRIPTORS.map(item => ({ ...item, aliases: [...item.aliases] })),\n    sceneTypes: SCENE_TYPES.map(item => ({ ...item, aliases: [...item.aliases] })),\n    relations: RELATIONS.map(item => ({ ...item, aliases: [...item.aliases] }))
+    descriptors: DESCRIPTORS.map(item => ({ ...item, aliases: [...item.aliases] })),
+    sceneTypes: SCENE_TYPES.map(item => ({ ...item, aliases: [...item.aliases] })),
+    relations: RELATIONS.map(item => ({ ...item, aliases: [...item.aliases] }))
   };
 }
 
