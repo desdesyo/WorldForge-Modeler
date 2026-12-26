@@ -125,7 +125,7 @@ test("undo and redo revisions remain monotonic and history survives serializatio
 
 test("object and component IDs share one stable entity namespace", () => {
   const doc = applyWorldForgeSceneCommand(empty(), { op: "SCENE.OBJECT.CREATE", objectId: "same-id", name: "Object" });
-  assert.throws(() => applyWorldForgeSceneCommand(doc, { op: "SCENE.COMPONENT.ATTACH", componentId: "same-id", objectId: "same-id", type: "locator" }), /already exists/i);
+  assert.throws(() => applyWorldForgeSceneCommand(doc, { op: "SCENE.COMPONENT.ATTACH", componentId: "same-id", objectId: "same-id", type: "locator" }), /duplicate scene entity/i);
 });
 
 test("component detach refuses to silently discard dependency edges", () => {
