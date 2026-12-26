@@ -406,12 +406,12 @@ function pickWorldForgeComponent(event){
  let selected;
  if(worldForgeComponentMode==='face')selected=[pick.faceId];
  else{
-  const projected=Array.from({length:mesh.getTotalVertices()},(_,i)=>projectComponentVertex(mesh,i,rect));
+  const projected=[];for(const id of triangle)projected[id]=projectComponentVertex(mesh,id,rect);
   const nearest=findNearestProjectedComponent({mode:worldForgeComponentMode,projectedVertices:projected,triangleIndices:triangle,x:event.clientX,y:event.clientY,tolerance:18});
   if(!nearest)return;
   if(worldForgeComponentMode==='vertex')selected=nearest.indices;
   else{
-   const edgeSlot=triangle.findIndex((id,i)=>{const next=triangle[(i+1)%3];return Math.min(id,next)===Math.min(...nearest.indices)&&Math.max(id,next)===Math.max(...nearest.indices);});
+   const edgeSlot=nearest.edgeSlot;
    if(edgeSlot<0)return;
    selected=[pick.faceId*3+edgeSlot];
   }
