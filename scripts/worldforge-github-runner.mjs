@@ -58,12 +58,31 @@ try {
   });
   if (process.env.WORLDFORGE_TEST_FIXTURE === "true") await page.addInitScript(() => { window.__WORLDFORGE_TEST_FIXTURE__ = true; });
   const pageErrors = [];
+  const consoleErrors = [];
+  const failedRequests = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("requestfailed", request => failedRequests.push({url:request.url(),error:request.failure()?.errorText||"unknown"}));
   const fixtureMode = process.env.WORLDFORGE_TEST_FIXTURE === "true";
   const url = fixtureMode ? `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&debugSilhouette=1` : `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&editProject=${encodeURIComponent(projectId)}&debugSilhouette=1`;
   console.log("Opening selected shared WorldForge project:", projectId, url);
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90000 });
-  await page.waitForFunction(() => document.documentElement.classList.contains("editor-mode") && !!window.__WORLDFORGE_WORKSPACE__ && !!window.worldForgeCommandCenter?.execute, null, { timeout: 90000 });
+  try {
+    await page.waitForFunction(() => document.documentElement.classList.contains("editor-mode") && !!window.__WORLDFORGE_WORKSPACE__ && !!window.worldForgeCommandCenter?.execute, null, { timeout: 90000 });
+  } catch (error) {
+    const startup = await page.evaluate(() => ({
+      readyState:document.readyState,
+      editorMode:document.documentElement.classList.contains("editor-mode"),
+      babylon:!!window.BABYLON,
+      workspace:!!window.__WORLDFORGE_WORKSPACE__,
+      commandCenter:!!window.worldForgeCommandCenter?.execute,
+      componentApi:!!window.worldForgeComponentSelectionApi,
+      bodyText:(document.body?.innerText||"").slice(0,1800),
+      moduleScripts:[...document.querySelectorAll('script[type="module"]')].map(script=>({src:script.src||"inline",loaded:script.dataset.loaded||null})),
+      resources:performance.getEntriesByType("resource").filter(item=>/worldforge|babylon/i.test(item.name)).slice(-30).map(item=>({name:item.name,duration:Math.round(item.duration),size:item.transferSize||0}))
+    }));
+    throw new Error(error.message+"; startup diagnostics="+JSON.stringify({startup,pageErrors,consoleErrors,failedRequests:failedRequests.slice(-30)}));
+  }
   if (fixtureMode) {
     const created = await page.evaluate(id => window.worldForgeCommandCenter.execute({ op:"PROJECT.CREATE", modelId:id, name:"Disposable WorldForge Geometry Fixture Session" }), projectId);
     if (!created?.ok || created.modelId !== projectId) throw new Error("Could not create disposable typed fixture session: " + JSON.stringify(created));
