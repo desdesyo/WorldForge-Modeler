@@ -61,12 +61,18 @@ const conceptSkill = id => {
 
 const unique = values => [...new Set(values)];
 
-export function buildWorldForgeGraduationWorkOrder(semanticInterpretation, { availableSkills = [] } = {}) {
+export function buildWorldForgeGraduationWorkOrder(semanticInterpretation, { availableSkills = [], entityBindings = [] } = {}) {
   if (!semanticInterpretation || semanticInterpretation.schema !== WORLDFORGE_LANGUAGE_SCHEMA) {
     throw new TypeError("A WorldForge language interpretation with the current schema is required.");
   }
   if (!Array.isArray(availableSkills) || availableSkills.some(id => typeof id !== "string" || !id.trim())) {
     throw new TypeError("availableSkills must be an array of non-empty skill IDs.");
+  }
+  if (!Array.isArray(entityBindings) || entityBindings.some(item =>
+    !item || typeof item !== "object" || typeof item.type !== "string" ||
+    typeof item.sourceConceptId !== "string" || typeof item.targetConceptId !== "string"
+  )) {
+    throw new TypeError("entityBindings must contain typed source/target concept bindings.");
   }
 
   if (semanticInterpretation.requiresClarification || semanticInterpretation.status === "ambiguous") {
@@ -113,21 +119,37 @@ export function buildWorldForgeGraduationWorkOrder(semanticInterpretation, { ava
   ]);
   const available = new Set(availableSkills);
   const missingSkills = requiredSkills.filter(id => !available.has(id));
-  const relations = (semanticInterpretation.relations || []).map((item, index) => ({
-    relationId: "relation-" + String(index + 1).padStart(3, "0"),
-    type: item.type,
-    evidence: item.evidence,
-    sourceConceptId: null,
-    targetConceptId: null,
-    needsEntityBinding: true,
-    reason: "The language parser has not yet supplied ordered entity endpoints; do not infer them from catalog order."
-  }));
+  const bindableConcepts = new Set([
+    ...(semanticInterpretation.objects || []).map(item => item.id),
+    ...components.map(item => item.conceptId),
+    rootConceptId
+  ]);
+  const relations = (semanticInterpretation.relations || []).map((item, index) => {
+    const binding = entityBindings.find(candidate =>
+      candidate.type === item.type && (!candidate.evidence || candidate.evidence === item.evidence)
+    );
+    const validBinding = binding &&
+      binding.sourceConceptId !== binding.targetConceptId &&
+      bindableConcepts.has(binding.sourceConceptId) &&
+      bindableConcepts.has(binding.targetConceptId);
+    return {
+      relationId: "relation-" + String(index + 1).padStart(3, "0"),
+      type: item.type,
+      evidence: item.evidence,
+      sourceConceptId: validBinding ? binding.sourceConceptId : null,
+      targetConceptId: validBinding ? binding.targetConceptId : null,
+      needsEntityBinding: !validBinding,
+      reason: validBinding
+        ? "Endpoints were supplied explicitly and validated against scene entities."
+        : "The language parser has not supplied ordered entity endpoints; do not infer them from catalog order."
+    };
+  });
   const blockers = [
     ...missingSkills.map(id => "Missing registered authoring skill: " + id),
-    ...relations.map(item => "Spatial relation requires explicit entity binding: " + item.type)
+    ...relations.filter(item => item.needsEntityBinding).map(item => "Spatial relation requires explicit entity binding: " + item.type)
   ];
   const status = missingSkills.length ? "blocked_missing_skills"
-    : relations.length ? "needs_relation_binding"
+    : relations.some(item => item.needsEntityBinding) ? "needs_relation_binding"
     : "ready_for_authoring";
   return {
     schema: WORLD_FORGE_GRADUATION_SCHEMA,
