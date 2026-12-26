@@ -47,7 +47,7 @@ const CONCEPTS = [
   { id: "vehicle.truck", type: "vehicle", label: "Грузовик", aliases: ["грузовик", "фура", "truck"] },
 
   { id: "architecture.library", type: "building", label: "Библиотека", aliases: ["библиотека", "library"] },
-  { id: "architecture.reading-hall", type: "room", label: "Читальный зал", aliases: ["читальный зал", "зал для чтения", "reading hall", "reading room"] },
+  { id: "architecture.reading-hall", type: "room", label: "Читальный зал", aliases: ["читальный зал", "читальным залом", "зал для чтения", "reading hall", "reading room"] },
   { id: "architecture.bookcase", type: "furniture", label: "Книжный стеллаж", aliases: ["стеллаж", "книжный шкаф", "книжные полки", "полки с книгами", "bookcase", "bookshelf"] },
   { id: "architecture.books", type: "prop", label: "Книги", aliases: ["книги", "книга", "тома", "books", "book"] },
   { id: "architecture.table", type: "furniture", label: "Стол", aliases: ["стол", "столы", "письменный стол", "table", "desk"] },
@@ -146,7 +146,12 @@ function inferSceneComposition(scene, objects, text) {
   if (!scene) return null;
   const ids = new Set(objects.map(item => item.id));
   const has = id => ids.has(id);
-  const components = [];
+  const rootConcept = scene.id === "scene.library" ? "architecture.library"
+    : scene.id === "scene.residential-courtyard" ? "environment.residential-courtyard"
+    : scene.id === "scene.rpg-village" ? "environment.village" : null;
+  const components = objects
+    .filter(item => item.id !== rootConcept)
+    .map(item => ({ conceptId: item.id, role: "explicit-object", inferred: false, reason: "explicit-user-description" }));
   const add = (id, role, reason) => components.push({ conceptId: id, role, inferred: true, reason });
   if (scene.id === "scene.library") {
     if (!has("architecture.reading-hall")) add("architecture.reading-hall", "primary-space", "library-default");
