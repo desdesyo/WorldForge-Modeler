@@ -229,6 +229,17 @@ test("Boolean and remesh are first-class implemented typed commands",()=>{
  assert.throws(()=>validateWorldForgeCommand({op:"GEOMETRY.REMESH",target:"A",targetEdgeLength:.1,iterations:7}),/1..6/);
 });
 
+
+test("GEOMETRY.INSET accepts multiple unique triangle indices through the typed command API",()=>{
+ const command={op:"GEOMETRY.INSET",target:"closed-solid",faceIndices:[0,1,4],width:.05,clampOverlap:true};
+ assert.equal(validateWorldForgeCommand(command).ok,true);
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[command.op].status,"implemented");
+ assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[command.op].mutates,true);
+ assert.throws(()=>validateWorldForgeCommand({...command,faceIndices:[]}),/non-empty array/i);
+ assert.throws(()=>validateWorldForgeCommand({...command,faceIndices:[0,1,0]}),/must not contain duplicates/i);
+ assert.throws(()=>validateWorldForgeCommand({...command,width:0}),/width must be positive/i);
+});
+
 test("Separate, Split and Join are registered typed geometry operations with strict inputs",()=>{
  for(const op of ["GEOMETRY.SEPARATE","GEOMETRY.SPLIT","GEOMETRY.JOIN"]){
   assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[op].status,"implemented");
