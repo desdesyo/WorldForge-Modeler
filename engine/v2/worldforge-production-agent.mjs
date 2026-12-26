@@ -49,7 +49,7 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, reference
     throw new RangeError("Количество референсов должно быть целым числом от 0 до 20.");
   }
 
-  const huntingKnifeRequest = /охотнич[а-яё]*\\s+нож|hunting\\s+knife/i.test(request);
+  const huntingKnifeRequest = /охотнич[а-яё]*\s+нож|hunting\s+knife/i.test(request);
   if (huntingKnifeRequest && CREATE_INTENT.test(request)) {
     const specialist = { id: "hunting-knife", label: "Охотничий нож" };
     if (referenceCount < 2) {
