@@ -25,6 +25,8 @@ try{
  await page.waitForFunction(()=>document.documentElement.classList.contains("editor-mode")&&!!window.__WORLDFORGE_WORKSPACE__&&!!window.worldForgeCommandCenter?.execute,null,{timeout:90000});
  const created=await page.evaluate(()=>window.worldForgeCommandCenter.execute({op:"PROJECT.CREATE",modelId:"wf-natural-language-smoke",name:"Disposable natural-language smoke"}));
  if(!created?.ok)throw new Error("Could not create disposable smoke project: "+JSON.stringify(created));
+ await page.locator("#drawerHeader").click();
+ await page.locator("#productionAgentPrompt").waitFor({state:"visible",timeout:10000});
  await page.locator("#productionAgentPrompt").fill("Сделай деревянный стол с четырьмя ножками и поперечиной");
  await page.locator("#runProductionAgent").click();
  await page.waitForFunction(()=>["completed","failed","needs_input"].includes(window.__WORLDFORGE_PRODUCTION_AGENT__?.status),null,{timeout:90000});
