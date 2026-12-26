@@ -50,3 +50,44 @@ test("provides an expandable finite vocabulary rather than model templates", () 
   assert.ok(vocabulary.concepts.length >= 25);
   assert.ok(vocabulary.descriptors.length >= 10);
 });
+
+
+test("understands a library as an interior scene with a reading-hall composition", () => {
+  const result = interpretWorldForgeDescription("Создай библиотеку с большим читальным залом, книжными стеллажами, столами и окнами");
+  assert.equal(result.scene.id, "scene.library");
+  assert.equal(result.scene.scope, "interior");
+  const componentIds = result.scene.components.map(item => item.conceptId);
+  assert.ok(result.objects.some(item => item.id === "architecture.library"));
+  assert.ok(result.objects.some(item => item.id === "architecture.reading-hall"));
+  assert.ok(componentIds.includes("architecture.bookcase"));
+  assert.ok(componentIds.includes("architecture.table"));
+  assert.ok(componentIds.includes("architecture.ceiling"));
+  assert.equal(result.scene.geometryPlanGenerated, false);
+});
+
+test("understands a residential courtyard and preserves the single-storey constraint", () => {
+  const result = interpretWorldForgeDescription("Построй жилой двор с одноэтажными зданиями, дорожками, деревьями и скамейками");
+  assert.equal(result.scene.id, "scene.residential-courtyard");
+  assert.equal(result.scene.scope, "outdoor");
+  assert.ok(result.objects.some(item => item.id === "architecture.single-storey-building"));
+  assert.ok(result.objects.some(item => item.id === "environment.path"));
+  assert.ok(result.objects.some(item => item.id === "environment.tree"));
+  assert.ok(result.objects.some(item => item.id === "environment.bench"));
+  assert.ok(result.scene.components.some(item => item.conceptId === "constraint.storeys" && item.value === 1));
+});
+
+test("understands an RPG village as a coherent environment category", () => {
+  const result = interpretWorldForgeDescription("Сделай средневековую RPG-деревню с таверной, кузницей и центральной площадью");
+  assert.equal(result.scene.id, "scene.rpg-village");
+  assert.ok(result.objects.some(item => item.id === "architecture.tavern"));
+  assert.ok(result.objects.some(item => item.id === "architecture.smithy"));
+  assert.ok(result.objects.some(item => item.id === "environment.square"));
+  assert.ok(result.scene.components.some(item => item.conceptId === "environment.path"));
+});
+
+test("extracts spatial relation intent without inventing exact coordinates", () => {
+  const result = interpretWorldForgeDescription("Поставь таверну напротив кузницы и рядом с площадью");
+  assert.ok(result.relations.some(item => item.type === "opposite"));
+  assert.ok(result.relations.some(item => item.type === "near"));
+  assert.ok(result.relations.every(item => item.needsEntityBinding === false));
+});
