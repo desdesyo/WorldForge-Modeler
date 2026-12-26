@@ -49,6 +49,9 @@ async function prepare(){
    if(safeId){const dest=path.join(results,failed.commandId+".json");await writeFile(dest,JSON.stringify(failed,null,2)+"\n");gitCommit([dest],`Reject WorldForge remote command ${failed.commandId}`);}
    continue;
   }
+  const claim={schema:"solo.worldforge.remote-claim/v1",commandId:envelope.commandId,targetProjectId:envelope.targetProjectId,status:"executing",claimedAt:now()};
+  await writeFile(claimPath,JSON.stringify(claim,null,2)+"\n");
+  gitCommit([claimPath],`Claim WorldForge remote command ${envelope.commandId}`);
   await writeFile(commandFile,JSON.stringify(envelope.command,null,2)+"\n");
   await writeFile(envelopeFile,JSON.stringify(envelope,null,2)+"\n");
   await requireAppend(process.env.GITHUB_OUTPUT,"has_command","true");
@@ -72,9 +75,13 @@ async function complete(){
  const completion=createRemoteCommandCompletion({envelope,runnerSummary:summary,error,startedAt:envelope.createdAt||now(),completedAt:now()});
  await mkdir(results,{recursive:true});
  const destination=path.join(results,envelope.commandId+".json");
+ const claimPath=path.join(claims,envelope.commandId+".json");
  if(await exists(destination))throw new Error("A result already exists for command "+envelope.commandId);
+ const claim=await readJson(claimPath);
+ claim.status=completion.status;claim.completedAt=completion.completedAt;claim.resultPath=path.relative(root,destination);
+ await writeFile(claimPath,JSON.stringify(claim,null,2)+"\n");
  await writeFile(destination,JSON.stringify(completion,null,2)+"\n");
- gitCommit([destination],`Complete WorldForge remote command ${envelope.commandId}: ${completion.status}`);
+ gitCommit([destination,claimPath],`Complete WorldForge remote command ${envelope.commandId}: ${completion.status}`);
  console.log(JSON.stringify({commandId:completion.commandId,status:completion.status,resultPath:path.relative(root,destination)}));
  await dispatchNext();
 }
