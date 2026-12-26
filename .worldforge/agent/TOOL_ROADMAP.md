@@ -229,3 +229,13 @@ A capability moves to `IMPLEMENTED` only after:
 **Reference-driven asset reconstruction and visual evidence.** The generic command-driven plan is implemented at SHA `6cc75911`: two saved reference records with SHA-256 provenance, six ordered stage receipts, geometry fingerprints for Blockout / Primary Forms / Details, a live finite-position/index audit, explicit browser confirmations for reference review and visual acceptance, and invalidation of technical/visual approvals after later edits. Same-SHA verification: 380/380 regression tests, full six-stage browser fixture on a disposable model, `pageErrors: []`, and successful GitHub Pages deployment. Artifact: [worldforge-geometry-fixture](https://github.com/desdesyo/WorldForge-Modeler/actions/runs/48359204813/artifacts/16311893368).
 
 **Next:** complete calibrated reference alignment and visual evidence (reference planes, landmarks, measured dimensions, multi-view silhouette comparison), then use the command plan to author the hunting knife. Do not mark the pipeline production-complete: the current technical audit is intentionally limited to finite vertex positions and valid triangle indices; it does not yet validate manifoldness, self-intersections, UV/PBR/bakes, collision, runtime round-trip, or artistic similarity.
+
+
+## Stable scene graph and structural transactions — 2026-12-27
+
+- Added worldforge-scene-document.mjs: versioned per-model scene document, stable object/component/dependency IDs, parent-cycle and dependency-cycle validation, exact mesh references, and strict ownership consistency.
+- Typed command API: SCENE.INSPECT, object create/rename/reparent/transform/delete, component attach/detach, dependency add/remove, transaction begin/commit/rollback, Undo and Redo.
+- The blue Modeler applies the scene document to real Babylon TransformNodes. Existing authored meshes can be attached by exact mesh name; no geometry is generated, copied or replaced.
+- Scene transactions group multiple structural edits into one undo step. Failed/invalid edits do not mutate the committed document. Undo/Redo history is bounded and persisted in project checkpoint metadata.
+- Browser fixture coverage includes real mesh parenting, parent transform propagation, Undo/Redo, component detach, empty-object deletion and transaction rollback.
+- Scope boundary: this history currently covers scene structure and object transforms only. It does NOT claim heterogeneous geometry-buffer Undo/Redo; the broader undo-redo roadmap item remains AUDIT_REQUIRED.
