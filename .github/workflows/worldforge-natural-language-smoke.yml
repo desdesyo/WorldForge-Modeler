@@ -1,0 +1,37 @@
+name: WorldForge Natural Language Agent Smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - "engine/v2/worldforge-reference.html"
+      - "engine/v2/worldforge-natural-language-agent.mjs"
+      - "scripts/worldforge-natural-language-smoke.mjs"
+      - ".github/workflows/worldforge-natural-language-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium automation
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run real natural-language modeling task
+        run: node scripts/worldforge-natural-language-smoke.mjs
+      - name: Upload model and execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldforge-natural-language-agent-smoke
+          path: artifacts/worldforge-natural-language-smoke/
+          if-no-files-found: warn
+          retention-days: 14
