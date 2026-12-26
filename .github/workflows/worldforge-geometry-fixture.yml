@@ -51,7 +51,7 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
-      - name: Run eighteen real commands on isolated test model
+      - name: Run twenty-four real commands on isolated test model
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
           WORLDFORGE_PROJECT_ID: worldforge-geometry-fixture-session
