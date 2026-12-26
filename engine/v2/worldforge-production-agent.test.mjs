@@ -5,7 +5,6 @@ import { planWorldForgeProduction } from "./worldforge-production-agent.mjs";
 test("new authored asset requests are blocked unless a typed command plan exists", () => {
   for (const prompt of [
     "Смоделируй шариковую ручку",
-    "Создай охотничий нож",
     "Build a cat figurine",
     "Создай бутылку тархуна",
     "Создай P90"
@@ -31,4 +30,59 @@ test("opening an existing model never invokes an authored generator", () => {
   assert.equal(plan.status, "needs_input");
   assert.equal(plan.route, "open-existing-project");
   assert.equal(plan.plan.length, 0);
+});
+
+
+test("hunting knife creation waits for two saved references instead of generating placeholder geometry", () => {
+  const plan = planWorldForgeProduction({ prompt: "Создай охотничий нож", referenceCount: 0 });
+  assert.equal(plan.status, "needs_input");
+  assert.equal(plan.route, "reference-driven-command-reconstruction");
+  assert.equal(plan.requiredReferenceCount, 2);
+  assert.equal(plan.geometryGenerated, false);
+  assert.equal(plan.plan.length, 0);
+});
+
+test("hunting knife authoring emits only a typed provenance plan after exact references and project are supplied", () => {
+  const plan = planWorldForgeProduction({
+    prompt: "Смоделируй охотничий нож по референсам",
+    referenceCount: 2,
+    referenceIds: ["knife-front", "knife-side"],
+    activeModelId: "hunting-knife-project"
+  });
+  assert.equal(plan.status, "ready");
+  assert.equal(plan.route, "reference-driven-command-reconstruction");
+  assert.equal(plan.geometryGenerated, false);
+  assert.equal(plan.humanApprovalRequired, true);
+  assert.equal(plan.plan.length, 1);
+  assert.deepEqual(plan.plan[0], {
+    op: "AUTHORING.PLAN.CREATE",
+    planId: "hunting-knife-hunting-knife-project",
+    objectName: "Охотничий нож",
+    objectType: "non-functional-game-prop",
+    referenceIds: ["knife-front", "knife-side"],
+    units: "millimetres",
+    coordinateFrame: { right: "+X", up: "+Y", forward: "+Z" }
+  });
+  assert.ok(!plan.plan.some(command => command.op === "GEOMETRY.CREATE_MESH"));
+});
+
+test("hunting knife plan refuses guessed reference IDs and missing editable project", () => {
+  const guessed = planWorldForgeProduction({
+    prompt: "Create a hunting knife",
+    referenceCount: 2,
+    activeModelId: "hunting-knife-project"
+  });
+  assert.equal(guessed.status, "needs_input");
+  assert.match(guessed.question, /точные ID/);
+  const noProject = planWorldForgeProduction({
+    prompt: "Create a hunting knife",
+    referenceCount: 2,
+    referenceIds: ["front", "side"]
+  });
+  assert.equal(noProject.status, "needs_input");
+  assert.match(noProject.question, /отдельный редактируемый проект/);
+});
+
+test("reference count accepts the full authoring-plan limit", () => {
+  assert.throws(() => planWorldForgeProduction({ prompt: "Create a hunting knife", referenceCount: 21 }), /0 до 20/);
 });
