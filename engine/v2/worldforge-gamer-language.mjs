@@ -58,13 +58,13 @@ const CONCEPTS = [
   { id: "architecture.floor", type: "building-part", label: "Пол", aliases: ["пол", "покрытие пола", "floor"] },
   { id: "architecture.ceiling", type: "building-part", label: "Потолок", aliases: ["потолок", "потолки", "ceiling"] },
   { id: "architecture.house", type: "building", label: "Дом", aliases: ["дом", "дома", "жилой дом", "house", "home"] },
-  { id: "architecture.single-storey-building", type: "building", label: "Одноэтажное здание", aliases: ["одноэтажное здание", "одноэтажные здания", "одноэтажный дом", "одноэтажные дома", "single storey building", "single story building"] },
+  { id: "architecture.single-storey-building", type: "building", label: "Одноэтажное здание", aliases: ["одноэтажное здание", "одноэтажные здания", "одноэтажными зданиями", "одноэтажный дом", "одноэтажные дома", "одноэтажными домами", "здание в один этаж", "single storey building", "single story building"] },
   { id: "environment.residential-courtyard", type: "environment", label: "Жилой двор", aliases: ["двор", "жилой двор", "внутренний двор", "дворик", "residential courtyard", "courtyard"] },
   { id: "environment.path", type: "environment-prop", label: "Дорожка", aliases: ["дорожка", "тропинка", "пешеходная дорожка", "path", "walkway"] },
   { id: "environment.sidewalk", type: "environment-prop", label: "Тротуар", aliases: ["тротуар", "тротуары", "sidewalk", "pavement"] },
   { id: "environment.road", type: "environment-prop", label: "Дорога", aliases: ["дорога", "проезжая часть", "road", "street"] },
   { id: "environment.lawn", type: "environment-prop", label: "Газон", aliases: ["газон", "лужайка", "трава", "lawn", "grass"] },
-  { id: "environment.tree", type: "environment-prop", label: "Дерево", aliases: ["дерево", "деревья", "деревце", "tree", "trees"] },
+  { id: "environment.tree", type: "environment-prop", label: "Дерево", aliases: ["дерево", "деревья", "деревьями", "деревце", "tree", "trees"] },
   { id: "environment.bush", type: "environment-prop", label: "Куст", aliases: ["куст", "кусты", "bush", "shrub"] },
   { id: "environment.bench", type: "environment-prop", label: "Скамейка", aliases: ["скамейка", "лавочка", "лавки", "bench"] },
   { id: "environment.playground", type: "environment-prop", label: "Детская площадка", aliases: ["детская площадка", "игровая площадка", "площадка для детей", "playground"] },
@@ -72,7 +72,7 @@ const CONCEPTS = [
   { id: "environment.streetlight", type: "environment-prop", label: "Уличный фонарь", aliases: ["фонарь", "уличный фонарь", "столб освещения", "streetlight", "lamp post"] },
   { id: "environment.bin", type: "environment-prop", label: "Мусорная урна", aliases: ["урна", "мусорная урна", "мусорка", "trash bin", "bin"] },
   { id: "environment.square", type: "environment", label: "Площадь", aliases: ["площадь", "центральная площадь", "square", "town square"] },
-  { id: "environment.village", type: "environment", label: "Деревня", aliases: ["деревня", "поселение", "село", "village", "settlement"] },
+  { id: "environment.village", type: "environment", label: "Деревня", aliases: ["деревня", "деревню", "поселение", "село", "village", "settlement"] },
   { id: "architecture.tavern", type: "building", label: "Таверна", aliases: ["таверна", "трактир", "корчма", "tavern", "inn"] },
   { id: "architecture.smithy", type: "building", label: "Кузница", aliases: ["кузница", "кузня", "smithy", "blacksmith"] },
   { id: "environment.well", type: "environment-prop", label: "Колодец", aliases: ["колодец", "well"] },
@@ -120,7 +120,7 @@ const hasAny = (text, words) => words.some(word => phraseMatch(text, word));
 const SCENE_TYPES = [
   { id: "scene.library", label: "Библиотека", aliases: ["библиотека", "читальный зал", "library", "reading room"], scope: "interior" },
   { id: "scene.residential-courtyard", label: "Жилой двор", aliases: ["жилой двор", "дворик", "двор", "residential courtyard", "courtyard"], scope: "outdoor" },
-  { id: "scene.rpg-village", label: "Фэнтезийная деревня", aliases: ["деревня", "средневековая деревня", "фэнтези деревня", "rpg village", "fantasy village", "medieval village"], scope: "outdoor" },
+  { id: "scene.rpg-village", label: "Фэнтезийная деревня", aliases: ["деревня", "деревню", "средневековая деревня", "средневековую деревню", "фэнтези деревня", "фэнтези деревню", "rpg village", "fantasy village", "medieval village"], scope: "outdoor" },
   { id: "scene.interior", label: "Интерьер помещения", aliases: ["комната", "помещение", "интерьер", "interior", "room"], scope: "interior" }
 ];
 const RELATIONS = [
