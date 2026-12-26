@@ -30,6 +30,27 @@ export function buildWorldForgeSelectionCommand(selection,{op,target,width,dista
  if(!["individual","region"].includes(mode))throw new TypeError("Inset mode must be individual or region.");
  return {op,target:resolvedTarget,faceIndices:[...item.indices],width,mode,clampOverlap:!!clampOverlap};
 }
+export function buildWorldForgeEdgeCommand(selection,{op,selectedEdges,slide=0,width,segments=3,profile=.5,clampOverlap=true,angleThresholdDeg=0,target}={}){
+ const item=normalizeWorldForgeComponentSelection(selection);
+ if(item.mode!=="edge")throw new TypeError("Only edge selections can feed Edge Bevel/Slide commands.");
+ const resolvedTarget=target||item.meshName;
+ if(typeof resolvedTarget!=="string"||!resolvedTarget.trim())throw new TypeError("A geometry command target is required.");
+ if(!Array.isArray(selectedEdges)||!selectedEdges.length||selectedEdges.some(pair=>!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isInteger)||pair[0]<0||pair[1]<0||pair[0]===pair[1]))throw new TypeError("selectedEdges must contain non-empty pairs of distinct non-negative vertex indices.");
+ const pairs=[...new Map(selectedEdges.map(pair=>{const edge=[Math.min(pair[0],pair[1]),Math.max(pair[0],pair[1])];return [edge.join(":"),edge];})).values()];
+ if(op==="GEOMETRY.LOOP_CUT"){
+  if(pairs.length!==1)throw new RangeError("Edge Slide requires exactly one selected seed edge.");
+  if(!Number.isFinite(slide)||slide<-.49||slide>.49)throw new RangeError("Edge Slide must be between -0.49 and 0.49.");
+  return {op,target:resolvedTarget,seedEdge:pairs[0],slide};
+ }
+ if(op==="GEOMETRY.BEVEL"){
+  if(!Number.isFinite(width)||width<=0)throw new RangeError("Bevel width must be positive.");
+  if(!Number.isInteger(segments)||segments<1||segments>16)throw new RangeError("Bevel segments must be 1..16.");
+  if(!Number.isFinite(profile)||profile<0||profile>1)throw new RangeError("Bevel profile must be 0..1.");
+  if(!Number.isFinite(angleThresholdDeg)||angleThresholdDeg<0||angleThresholdDeg>179)throw new RangeError("Bevel angleThresholdDeg must be 0..179.");
+  return {op,target:resolvedTarget,selectedEdges:pairs,width,segments,profile,clampOverlap:!!clampOverlap,angleThresholdDeg};
+ }
+ throw new TypeError("Selected edge command must be GEOMETRY.BEVEL or GEOMETRY.LOOP_CUT.");
+}
 export function findNearestProjectedComponent({mode,projectedVertices,triangleIndices,x,y,tolerance=14}={}){
  if(!MODES.has(mode))throw new TypeError("Component selection mode must be vertex, edge, or face.");
  if(!Array.isArray(projectedVertices)||!Array.isArray(triangleIndices)||triangleIndices.length!==3)throw new TypeError("A projected triangle is required.");
