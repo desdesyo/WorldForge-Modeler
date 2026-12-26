@@ -87,3 +87,13 @@ test("RPG layout compiler blocks unsupported spatial relations rather than guess
  assert.equal(plan.status,"blocked");
  assert.equal(plan.commands.length,0);
 });
+
+
+test("scene object and component IDs are unique, bounded and globally disjoint",()=>{
+ const {plan}=compile("Построй жилой двор с одноэтажными домами","id-safety");
+ const objectIds=plan.commands.filter(c=>c.op==="SCENE.OBJECT.CREATE").map(c=>c.objectId);
+ const componentIds=plan.commands.filter(c=>c.op==="SCENE.COMPONENT.ATTACH").map(c=>c.componentId);
+ const all=[...objectIds,...componentIds];
+ assert.equal(new Set(all).size,all.length);
+ assert.ok(all.every(id=>id.length<=72&&/^[a-z0-9][a-z0-9._-]*$/i.test(id)));
+});
