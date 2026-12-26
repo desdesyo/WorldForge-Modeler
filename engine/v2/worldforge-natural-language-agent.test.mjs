@@ -42,3 +42,20 @@ test("semantic attachments are composed from natural language and included in th
  const table=analyzeWorldForgeRequest({prompt:"Сделай стол с двумя выдвижными ящиками"});
  assert.equal(table.expected.componentNames.filter(name=>name.startsWith("Выдвижной ящик")).length,2);
 });
+
+test("freeform assembly composes multiple primitives and resolves spatial relations",()=>{
+ const plan=analyzeWorldForgeRequest({prompt:"Собери конструкцию из куба и цилиндра сверху"});
+ assert.equal(plan.status,"ready");assert.equal(plan.object.id,"assembly");assert.equal(plan.commands.length,2);
+ assert.ok(plan.commands.every(command=>command.op==="GEOMETRY.CREATE_MESH"));
+ assert.ok(plan.commands[1].position.y>plan.commands[0].position.y);
+});
+test("freeform assembly parses repeated primitive counts and side placement",()=>{
+ const plan=analyzeWorldForgeRequest({prompt:"Создай два куба и сферу справа"});
+ assert.equal(plan.status,"ready");assert.equal(plan.commands.length,3);
+ assert.ok(plan.commands[2].position.x>plan.commands[1].position.x);
+});
+test("freeform assembly supports cone and ring primitives",()=>{
+ const plan=analyzeWorldForgeRequest({prompt:"Сделай конструкцию: конус, кольцо сверху"});
+ assert.equal(plan.status,"ready");assert.equal(plan.commands.length,2);
+ assert.ok(plan.commands[1].position.y>plan.commands[0].position.y);
+});
