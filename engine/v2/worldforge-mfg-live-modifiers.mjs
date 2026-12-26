@@ -70,12 +70,12 @@ export function evaluateMfgModifierStack(baseGeometry, modifiers, {maxTriangles=
       const axis=modifier.axis||"x",offset=Number(modifier.offset||0);
       if(!axes.has(axis)||!finite(offset)) throw new RangeError("Mirror modifier parameters are invalid.");
       const reflected=buildMirroredGeometry(data.positions,data.indices,{axis,offset,uvs:data.uvs,faceMaterials:data.faceMaterials});
-      const combined={positions:Array.from(data.positions),indices:Array.from(data.indices),uvs:data.uvs?Array.from(data.uvs):null};
+      const combined={positions:Array.from(data.positions),indices:Array.from(data.indices),uvs:data.uvs?Array.from(data.uvs):null,faceMaterials:data.faceMaterials?Array.from(data.faceMaterials):null};
       appendGeometry(combined,reflected,0,0,0,false); data=combined;
     } else if(modifier.type==="array") {
       const count=Math.max(2,Math.min(32,Math.floor(modifier.count||2))),axis=modifier.axis||"x",spacing=Number(modifier.spacing??1);
       if(!axes.has(axis)||!finite(spacing)||spacing===0) throw new RangeError("Array modifier parameters are invalid.");
-      const combined={positions:Array.from(data.positions),indices:Array.from(data.indices),uvs:data.uvs?Array.from(data.uvs):null};
+      const combined={positions:Array.from(data.positions),indices:Array.from(data.indices),uvs:data.uvs?Array.from(data.uvs):null,faceMaterials:data.faceMaterials?Array.from(data.faceMaterials):null};
       for(let i=1;i<count;i++) appendGeometry(combined,data,axis==="x"?spacing*i:0,axis==="y"?spacing*i:0,axis==="z"?spacing*i:0);
       data=combined;
     } else if(modifier.type==="deform") {
@@ -91,6 +91,10 @@ export function createMfgLiveModifierStack(B, scene, source, {maxTriangles=12000
   if(!B?.Mesh||!B?.VertexData||!scene||!source?.getVerticesData||!source?.getIndices) throw new TypeError("Babylon scene and source mesh are required.");
   const positionKind=B.VertexBuffer?.PositionKind||"position",uvKind=B.VertexBuffer?.UVKind||"uv";
   const base={positions:Array.from(source.getVerticesData(positionKind)||[]),indices:Array.from(source.getIndices()||[]),uvs:source.getVerticesData(uvKind)?Array.from(source.getVerticesData(uvKind)):null};
+  base.faceMaterials=Array(base.indices.length/3).fill(0);
+  for(const subMesh of source.subMeshes||[]){const start=Math.max(0,Math.floor(Number(subMesh.indexStart||0)/3)),count=Math.max(0,Math.floor(Number(subMesh.indexCount||0)/3)),materialIndex=Number(subMesh.materialIndex||0);for(let face=start;face<Math.min(base.faceMaterials.length,start+count);face++)base.faceMaterials[face]=materialIndex;}
+  const materialSlots=source.material?.subMaterials?.length||0;
+  if(materialSlots&&base.faceMaterials.some(index=>index>=materialSlots))throw new RangeError("Source submesh refers to a missing MultiMaterial slot.");
   validate(base);
   const modifiers=[]; let preview=null,disposed=false,applying=false;
   const rebuild=()=>{
