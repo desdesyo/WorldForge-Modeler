@@ -99,9 +99,10 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  // Segmented edge bevel strips with an adjustable convex profile.
  for(const edge of edges.values()){
   if(edge.width<=epsilon)continue;
-  const [a,b]=edge.sides,normal=norm(add(faces[a.face].normal,faces[b.face].normal)),rowsA=[],rowsB=[];
-  for(let j=0;j<=segments;j++){const t=j/segments,bulge=profile*edge.width*.2*Math.sin(Math.PI*t),offset=mul(normal,bulge),pa=add(add(a.a,mul(sub(b.a,a.a),t)),offset),pb=add(add(a.b,mul(sub(b.b,a.b),t)),offset);rowsA.push(pa);rowsB.push(pb);}
-  for(let j=0;j<segments;j++){tri(rowsA[j],rowsB[j],rowsB[j+1]);tri(rowsA[j],rowsB[j+1],rowsA[j+1]);addBoundary(edge.a,rowsA[j],rowsA[j+1]);addBoundary(edge.b,rowsB[j],rowsB[j+1]);}
+  const [a,b]=edge.sides,faceA=faces[a.face],faceB=faces[b.face],normal=norm(add(faceA.normal,faceB.normal)),rowsA=[],rowsB=[],uvRowsA=[],uvRowsB=[],stripMaterial=bevelMaterialIndex??faceA.materialIndex;
+  const ua=uvs?faceUv(faceA,a.a):null,ub=uvs?faceUv(faceB,b.a):null,uc=uvs?faceUv(faceA,a.b):null,ud=uvs?faceUv(faceB,b.b):null;
+  for(let j=0;j<=segments;j++){const t=j/segments,bulge=profile*edge.width*.2*Math.sin(Math.PI*t),offset=mul(normal,bulge),pa=add(add(a.a,mul(sub(b.a,a.a),t)),offset),pb=add(add(a.b,mul(sub(b.b,a.b),t)),offset);rowsA.push(pa);rowsB.push(pb);if(uvs){uvRowsA.push([ua[0]+(ub[0]-ua[0])*t,ua[1]+(ub[1]-ua[1])*t]);uvRowsB.push([uc[0]+(ud[0]-uc[0])*t,uc[1]+(ud[1]-uc[1])*t]);}}
+  for(let j=0;j<segments;j++){tri(rowsA[j],rowsB[j],rowsB[j+1],uvRowsA[j]||null,uvRowsB[j]||null,uvRowsB[j+1]||null,stripMaterial);tri(rowsA[j],rowsB[j+1],rowsA[j+1],uvRowsA[j]||null,uvRowsB[j+1]||null,uvRowsA[j+1]||null,stripMaterial);addBoundary(edge.a,rowsA[j],rowsA[j+1]);addBoundary(edge.b,rowsB[j],rowsB[j+1]);}
  }
  // Assemble each vertex cap from its explicit boundary-edge graph, not angularly sorted loose points.
  const pointKey=p=>p.map(v=>Math.round(v/epsilon)).join(",");
