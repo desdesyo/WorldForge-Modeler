@@ -143,3 +143,33 @@ Training is graduated only when:
 - the central memory repository records exact SHAs, run IDs, evidence, remaining blockers and next action.
 
 A green unit-test suite alone does not graduate the Modeler.
+
+
+## Implementation checkpoint — typed scene authoring skills
+
+Status: initial scene authoring execution is implemented; graduation remains incomplete.
+
+### Registered skills now implemented
+- `architecture.shell`: library room shell, floor, wall panels, entrance opening and window assemblies.
+- `interior.layout`: reading room composition and circulation layout.
+- `furniture.authoring`: indexed-mesh bookcases, shelves, desks and chairs with distinct stable mesh identities.
+- `lighting.authoring`: authored lamp posts/fixtures as scene geometry; physically evaluated lighting remains a visual acceptance task.
+- `low-rise.architecture`: four distinct one-storey courtyard houses with roof assemblies and door openings.
+- `landscape.authoring` / `environment.layout`: courtyard ground, paths, trees, benches, street fixtures and fence.
+- `medieval.architecture` / `worldbuilding.layout`: distinct tavern, smithy and residential buildings, square, roads, river and bridge.
+- `spatial-layout`: binds source/target entities from local phrase grammar and checks supported RPG relations against the selected layout before authoring.
+
+### Execution path
+- `worldforge-scene-authoring-skills.mjs` compiles a semantic work order into indexed meshes plus `SCENE.OBJECT.CREATE`, `GEOMETRY.CREATE_MESH` and `SCENE.COMPONENT.ATTACH` commands.
+- Every command is checked against the canonical command database test suite.
+- `worldforge-scene-authoring-runner.mjs` executes sequentially through the existing typed command center, stops on the first failure, verifies exact mesh receipts, then requires `SCENE.INSPECT` and `AUDIT.GEOMETRY` evidence.
+- The Production Agent routes recognized library/courtyard/RPG prompts into this skill compiler. The Modeler UI executes the resulting commands only in an empty project; it refuses to append into a non-empty active project to preserve accepted work.
+- Successful geometry is labelled as awaiting visual review; save receipt and human visual approval remain separate. The runner never claims graduation.
+
+### Current boundaries
+- Supported authored scene compilers: library interior, one-storey residential courtyard and RPG village.
+- Unsupported concepts or spatial relation types fail closed with zero commands; no generic primitive fallback is allowed.
+- Initial scene layouts are authored domain skills, not a claim of unrestricted Blender-level scene synthesis. C5 held-out mixed-domain generalization is still outstanding.
+- Physical light simulation, UV/material quality, collision/navigation, full topology acceptance, 14-view capture, save/reopen round-trip and Android/human visual acceptance are not yet proven by this implementation.
+- No live browser scene has been generated in this development turn; the code path and test fixtures are being validated on the PR branch.
+
