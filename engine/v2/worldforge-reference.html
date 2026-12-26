@@ -370,7 +370,7 @@ function getModelSculptMeshes(){
 }
 let worldForgeComponentMode=null,worldForgeComponentSelection=null;
 let worldForgeComponentMarkers=[];
-function clearWorldForgeComponentMarkers(){for(const marker of worldForgeComponentMarkers){try{marker.dispose(false,true);}catch{}}worldForgeComponentMarkers=[];}
+function clearWorldForgeComponentMarkers(){for(const marker of worldForgeComponentMarkers){try{marker.dispose(false,false);}catch{}}worldForgeComponentMarkers=[];}
 function renderWorldForgeComponentMarkers(){
  clearWorldForgeComponentMarkers();
  const selection=worldForgeComponentSelection;if(!selection)return;
