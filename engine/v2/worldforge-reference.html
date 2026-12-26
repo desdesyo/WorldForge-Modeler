@@ -478,8 +478,8 @@ async function runWorldForgeSelectedVertexTransform(mode){
   const vector=mode==='scale'?{x:read('componentTransformX',1),y:read('componentTransformY',1),z:read('componentTransformZ',1)}:{x:read('componentTransformX',0),y:read('componentTransformY',0),z:read('componentTransformZ',0)};
   const command={op:'GEOMETRY.COMPONENT_TRANSFORM',target:selection.meshName,vertexIndices:[...selection.indices],mode,vector,maxTriangles:250000};
   const result=await executeWorldForgeCommand(command);
-  $('componentSelectionStatus').textContent=mode.toUpperCase()+' выполнен · '+result.selectedVertices+' вершин · '+result.triangles+' треугольников. Исходник сохранён.';
   worldForgeComponentSelection=null;clearWorldForgeComponentMarkers();updateWorldForgeComponentSelectionStatus();
+  $('componentSelectionStatus').textContent=mode.toUpperCase()+' выполнен · '+result.selectedVertices+' вершин · '+result.triangles+' треугольников. Исходник сохранён.';
  }catch(error){$('componentSelectionStatus').textContent=mode.toUpperCase()+': '+error.message;}
 }
 $('componentMoveButton').addEventListener('click',()=>runWorldForgeSelectedVertexTransform('translate'));
@@ -493,8 +493,8 @@ async function runWorldForgeSelectedEdgeOperation(op){
   const result=await executeWorldForgeCommand(command);
   window.worldForgeLastEdgeOperationResult=result;
   if(op==='GEOMETRY.LOOP_CUT'){
-   $('componentSelectionStatus').textContent='EDGE SLIDE выполнен · '+result.cutEdgeCount+' рёбер · '+result.triangles+' треугольников. Исходник сохранён.';
    worldForgeComponentSelection=null;clearWorldForgeComponentMarkers();updateWorldForgeComponentSelectionStatus();
+   $('componentSelectionStatus').textContent='EDGE SLIDE выполнен · '+result.cutEdgeCount+' рёбер · '+result.triangles+' треугольников. Исходник сохранён.';
   }else $('componentSelectionStatus').textContent='BEVEL добавлен · '+(command.selectedEdges?.length||0)+' рёбер · '+command.segments+' сегмента(ов).';
  }catch(error){$('componentSelectionStatus').textContent=(op==='GEOMETRY.BEVEL'?'BEVEL: ':'EDGE SLIDE: ')+error.message;}
 }
