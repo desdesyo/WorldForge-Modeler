@@ -126,6 +126,7 @@ try {
     if (!sceneExecution.completed || sceneExecution.status !== "authored_awaiting_visual_review") {
       throw new Error("Live browser library authoring failed typed scene/geometry evidence: " + JSON.stringify({status:sceneExecution.status,error:sceneExecution.error,blockers:sceneExecution.blockers,completedCommandCount:sceneExecution.completedCommandCount,createdMeshes:sceneExecution.createdMeshes?.length}));
     }
+    await mkdir(artifactDir, { recursive: true });
     await writeFile(path.join(artifactDir, "scene-authoring-live-browser.json"), JSON.stringify({
       schema:"solo.worldforge.scene-authoring-browser-fixture/v1",
       scene:scenePlan.sceneAuthoringPlan.scene,
