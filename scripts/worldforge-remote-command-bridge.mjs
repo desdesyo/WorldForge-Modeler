@@ -65,6 +65,17 @@ async function prepare(){
  await requireAppend(process.env.GITHUB_OUTPUT,"has_command","false");
  console.log("No pending WorldForge remote commands.");
 }
+async function hasPending(){
+ const names=(await readdir(inbox)).filter(name=>name.endsWith(".json"));
+ const files=[...(await exists(legacyInbox)?[legacyInbox]:[]),...names.map(name=>path.join(inbox,name))];
+ for(const file of files){
+  let envelope;try{envelope=await readJson(file);}catch{continue;}
+  const id=envelope?.commandId;
+  if(typeof id!=="string"||!/^[A-Za-z0-9_-]{8,80}$/.test(id))continue;
+  if(!(await exists(path.join(results,id+".json")))&&!(await exists(path.join(claims,id+".json"))))return true;
+ }
+ return false;
+}
 async function dispatchNext(){
  if(!token)return;
  const response=await fetch(`https://api.github.com/repos/${repository}/actions/workflows/worldforge-remote-command-bridge.yml/dispatches`,{method:"POST",headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:JSON.stringify({ref:"main"})});
@@ -85,7 +96,8 @@ async function complete(){
  await writeFile(destination,JSON.stringify(completion,null,2)+"\n");
  gitCommit([destination,claimPath],`Complete WorldForge remote command ${envelope.commandId}: ${completion.status}`);
  console.log(JSON.stringify({commandId:completion.commandId,status:completion.status,resultPath:path.relative(root,destination)}));
- await dispatchNext();
+ if(await hasPending())await dispatchNext();
+ else console.log("Remote command queue is empty; no idle workflow was scheduled.");
 }
 const mode=process.argv[2];
 if(mode==="prepare")await prepare();

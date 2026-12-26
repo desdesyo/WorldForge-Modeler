@@ -31,13 +31,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install browser automation
-        run: |
-          npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
       - name: Prepare the oldest pending command
         id: prepare
         run: node scripts/worldforge-remote-command-bridge.mjs prepare
+      - name: Install browser automation
+        if: steps.prepare.outputs.has_command == 'true'
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
       - name: Execute through the blue Modeler command center
         id: execute
         if: steps.prepare.outputs.has_command == 'true'
