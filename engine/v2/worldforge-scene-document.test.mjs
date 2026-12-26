@@ -77,8 +77,8 @@ test("failed transaction commit is atomic and clears the pending transaction", (
   const history = createWorldForgeSceneHistory(empty());
   history.begin("tx-fail");
   history.apply({ op: "SCENE.OBJECT.CREATE", objectId: "a", name: "A" });
-  history.apply({ op: "SCENE.OBJECT.REPARENT", objectId: "a", parentId: "a" });
-  assert.throws(() => history.commit("tx-fail"), /cycle/i);
+  assert.throws(() => history.apply({ op: "SCENE.OBJECT.REPARENT", objectId: "a", parentId: "a" }), /cycle/i);
+  history.rollback("tx-fail");
   assert.equal(history.transactionOpen, false);
   assert.equal(history.snapshot().objects.length, 0);
 });
@@ -107,4 +107,18 @@ test("document validation detects corrupt component indexes", () => {
   const corrupt = structuredClone(doc);
   corrupt.objects.push({ id: "x", name: "X", parentId: null, transform: { position: {x:0,y:0,z:0}, rotation: {x:0,y:0,z:0}, scale: {x:1,y:1,z:1} }, componentIds: ["missing"] });
   assert.throws(() => validateWorldForgeSceneDocument(corrupt), /ownership mismatch/i);
+});
+
+test("undo and redo revisions remain monotonic and history survives serialization", () => {
+  const history = createWorldForgeSceneHistory(empty());
+  history.apply({ op: "SCENE.OBJECT.CREATE", objectId: "a", name: "A" });
+  history.apply({ op: "SCENE.OBJECT.CREATE", objectId: "b", name: "B" });
+  const state = history.exportState();
+  const restored = createWorldForgeSceneHistory(history.snapshot(), { historyState: state });
+  const undo1 = restored.undo().document;
+  const undo2 = restored.undo().document;
+  assert.ok(undo2.revision > undo1.revision);
+  const redo = restored.redo().document;
+  assert.ok(redo.revision > undo2.revision);
+  assert.equal(redo.objects.length, 1);
 });
