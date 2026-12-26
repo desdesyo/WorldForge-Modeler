@@ -191,21 +191,44 @@ function addCourtyard(a){
   addStreetlight(a,"courtyard_light_north",[0,0,-3.8]); addStreetlight(a,"courtyard_light_south",[0,0,3.8]);
   addFence(a,"courtyard_fence_north",[0,0,0],28,0);
 }
-function addVillage(a){
+function resolveVillageSpatialLayout(workOrder){
+  const positions={
+    "environment.village":[0,0],"environment.square":[0,0],
+    "architecture.tavern":[-8,-5],"architecture.smithy":[8,-5],
+    "architecture.house":[0,11],"environment.road":[0,8],"environment.path":[0,8],
+    "environment.river":[0,-19],"environment.bridge":[0,-19]
+  };
+  const checks=[];
+  for(const relation of workOrder.relations||[]){
+    const source=positions[relation.sourceConceptId],target=positions[relation.targetConceptId];
+    if(!source||!target)return {passed:false,positions,checks,blockers:["No spatial layout rule for "+relation.sourceConceptId+" "+relation.type+" "+relation.targetConceptId]};
+    const dx=source[0]-target[0],dz=source[1]-target[1],distance=Math.hypot(dx,dz);
+    let passed=false;
+    if(relation.type==="near")passed=distance<=12;
+    else if(relation.type==="opposite")passed=dx*target[0]+dz*target[1]<0&&distance>=8;
+    else if(relation.type==="behind")passed=relation.sourceConceptId==="environment.river"&&relation.targetConceptId==="environment.village"&&source[1]<target[1];
+    else if(relation.type==="along")passed=relation.sourceConceptId==="architecture.house"&&relation.targetConceptId==="environment.road"&&Math.abs(source[1]-target[1])<=5;
+    if(!passed)return {passed:false,positions,checks,blockers:["Registered village layout cannot prove relation "+relation.type+" between "+relation.sourceConceptId+" and "+relation.targetConceptId]};
+    checks.push({type:relation.type,sourceConceptId:relation.sourceConceptId,targetConceptId:relation.targetConceptId,sourcePosition:[...source],targetPosition:[...target],distance});
+  }
+  return {passed:true,positions,checks,blockers:[]};
+}
+function addVillage(a,layout){
+  const p=layout.positions;
   a.box("village_terrain",[54,.5,46],[0,-.25,0],MATERIAL.grass,{conceptId:"environment.village",role:"terrain"});
-  a.box("village_square",[13,.16,11],[0,.08,0],MATERIAL.stone,{conceptId:"environment.square",role:"central-square"});
-  addPath(a,"village_main_road",[0,.03,8],[4,.06,24]);
+  a.box("village_square",[13,.16,11],[p["environment.square"][0],.08,p["environment.square"][1]],MATERIAL.stone,{conceptId:"environment.square",role:"central-square"});
+  addPath(a,"village_main_road",[p["environment.road"][0],.03,p["environment.road"][1]],[4,.06,24]);
   addPath(a,"village_cross_road",[0,.035,0],[38,.07,3.2]);
-  addBuilding(a,{name:"village_tavern",center:[-8,0,-5],width:7.2,depth:6,height:3.6,yaw:0,wall:{color:"#9b7955",roughness:.88,metallic:0},roof:{color:"#533c32",roughness:.86,metallic:0},conceptId:"architecture.tavern",style:"tavern"});
-  addBuilding(a,{name:"village_smithy",center:[8,0,-5],width:6.2,depth:5.5,height:3.3,yaw:0,wall:{color:"#77736a",roughness:.92,metallic:0},roof:{color:"#3f4142",roughness:.82,metallic:.08},conceptId:"architecture.smithy",style:"smithy"});
+  addBuilding(a,{name:"village_tavern",center:[p["architecture.tavern"][0],0,p["architecture.tavern"][1]],width:7.2,depth:6,height:3.6,yaw:0,wall:{color:"#9b7955",roughness:.88,metallic:0},roof:{color:"#533c32",roughness:.86,metallic:0},conceptId:"architecture.tavern",style:"tavern"});
+  addBuilding(a,{name:"village_smithy",center:[p["architecture.smithy"][0],0,p["architecture.smithy"][1]],width:6.2,depth:5.5,height:3.3,yaw:0,wall:{color:"#77736a",roughness:.92,metallic:0},roof:{color:"#3f4142",roughness:.82,metallic:.08},conceptId:"architecture.smithy",style:"smithy"});
   addBuilding(a,{name:"village_house_west",center:[-13,0,9],width:5.5,depth:4.8,height:2.9,conceptId:"architecture.house"});
   addBuilding(a,{name:"village_house_east",center:[13,0,9],width:5.5,depth:4.8,height:2.9,conceptId:"architecture.house"});
   addBuilding(a,{name:"village_house_south",center:[0,0,15],width:5.8,depth:4.8,height:2.8,yaw:180,conceptId:"architecture.house"});
-  a.box("village_river",[54,.24,3.6],[0,-.04,-19],MATERIAL.water,{conceptId:"environment.river",role:"river-water"});
-  a.box("village_river_bank_north",[54,.2,.6],[0,-.02,-21],MATERIAL.stone,{conceptId:"environment.river",role:"river-bank"});
-  a.box("village_river_bank_south",[54,.2,.6],[0,-.02,-17],MATERIAL.stone,{conceptId:"environment.river",role:"river-bank"});
-  a.box("village_bridge_deck",[5,.35,5],[0,.18,-19],MATERIAL.wood,{conceptId:"environment.bridge",role:"bridge-deck"});
-  for(const x of [-2,2]) for(const z of [-20.8,-17.2]) a.box("village_bridge_rail_"+x+"_"+z,[.12,.9,.12],[x,.75,z],MATERIAL.wood,{conceptId:"environment.bridge",role:"bridge-rail"});
+  a.box("village_river",[54,.24,3.6],[p["environment.river"][0],-.04,p["environment.river"][1]],MATERIAL.water,{conceptId:"environment.river",role:"river-water"});
+  a.box("village_river_bank_north",[54,.2,.6],[0,-.02,p["environment.river"][1]-2],MATERIAL.stone,{conceptId:"environment.river",role:"river-bank"});
+  a.box("village_river_bank_south",[54,.2,.6],[0,-.02,p["environment.river"][1]+2],MATERIAL.stone,{conceptId:"environment.river",role:"river-bank"});
+  a.box("village_bridge_deck",[5,.35,5],[p["environment.bridge"][0],.18,p["environment.bridge"][1]],MATERIAL.wood,{conceptId:"environment.bridge",role:"bridge-deck"});
+  for(const x of [-2,2]) for(const z of [p["environment.bridge"][1]-1.8,p["environment.bridge"][1]+1.8]) a.box("village_bridge_rail_"+x+"_"+z,[.12,.9,.12],[x,.75,z],MATERIAL.wood,{conceptId:"environment.bridge",role:"bridge-rail"});
   addTree(a,"village_tree_1",[-20,0,4]); addTree(a,"village_tree_2",[20,0,3]);
   addBench(a,"village_bench_1",[-3,0,3]); addStreetlight(a,"village_lantern_1",[3,0,3]);
 }
@@ -220,10 +243,12 @@ export function compileWorldForgeSceneAuthoringPlan({ semanticInterpretation, wo
   const known=new Set(["architecture.reading-hall","architecture.bookcase","architecture.books","architecture.table","architecture.chair","architecture.lamp","architecture.window","architecture.wall","architecture.floor","architecture.ceiling","architecture.house","architecture.single-storey-building","environment.residential-courtyard","environment.path","environment.sidewalk","environment.road","environment.lawn","environment.tree","environment.bush","environment.bench","environment.playground","environment.fence","environment.streetlight","environment.bin","environment.square","environment.village","architecture.tavern","architecture.smithy","environment.well","environment.bridge","environment.river","environment.forest","environment.cave","architecture.castle","architecture.room"]);
   const unsupported=workOrder.tasks.filter(item=>item.authoringRequired&&!known.has(item.conceptId));
   if(unsupported.length) return {status:"blocked",geometryGenerated:false,blockers:unsupported.map(item=>"No authoring handler for "+item.conceptId),commands:[]};
+  const spatialLayout=sceneId==="scene.rpg-village"?resolveVillageSpatialLayout(workOrder):{passed:true,positions:{},checks:[],blockers:[]};
+  if(!spatialLayout.passed) return {status:"blocked",geometryGenerated:false,blockers:spatialLayout.blockers,commands:[]};
   const author=new SceneMeshAuthor(sceneId);
   if(sceneId==="scene.library") addLibrary(author);
   else if(sceneId==="scene.residential-courtyard") addCourtyard(author);
-  else addVillage(author);
+  else addVillage(author,spatialLayout);
   if(!author.meshes.length) return {status:"blocked",geometryGenerated:false,blockers:["Scene skill produced no geometry."],commands:[]};
   const rootId=safeId((planId||"worldforge-"+sceneId)+"-root");
   const commands=[{op:"SCENE.OBJECT.CREATE",objectId:rootId,name:semanticInterpretation.scene.label,parentId:null}];
@@ -239,7 +264,7 @@ export function compileWorldForgeSceneAuthoringPlan({ semanticInterpretation, wo
     skillVersion:WORLD_FORGE_SCENE_SKILL_VERSION,
     scene:{id:sceneId,label:semanticInterpretation.scene.label,scope:semanticInterpretation.scene.scope},
     commands,
-    expected:{meshCount:author.meshes.length,objectCount:author.meshes.length+1,meshNames:author.meshes.map(item=>item.name),explicitConcepts:workOrder.explicitRequirements.map(item=>item.conceptId),inferredConcepts:workOrder.inferredDefaults.map(item=>item.conceptId)},
+    expected:{meshCount:author.meshes.length,objectCount:author.meshes.length+1,meshNames:author.meshes.map(item=>item.name),explicitConcepts:workOrder.explicitRequirements.map(item=>item.conceptId),inferredConcepts:workOrder.inferredDefaults.map(item=>item.conceptId),spatialRelations:spatialLayout.checks,hardConstraints:workOrder.constraints.map(item=>({conceptId:item.conceptId,value:item.value}))},
     geometryGenerated:false,
     executionStarted:false,
     completionClaimAllowed:false
