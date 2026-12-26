@@ -86,3 +86,15 @@ test("hunting knife plan refuses guessed reference IDs and missing editable proj
 test("reference count accepts the full authoring-plan limit", () => {
   assert.throws(() => planWorldForgeProduction({ prompt: "Create a hunting knife", referenceCount: 21 }), /0 до 20/);
 });
+
+
+test("unsupported gamer slang still receives a structured semantic interpretation", () => {
+  const plan = planWorldForgeProduction({ prompt: "Сделай старый калаш с длинным магазином и оптикой" });
+  assert.equal(plan.status, "blocked");
+  assert.equal(plan.route, "unsupported");
+  assert.ok(plan.semanticInterpretation);
+  assert.ok(plan.semanticInterpretation.objects.some(item => item.id === "weapon.ak"));
+  assert.ok(plan.semanticInterpretation.objects.some(item => item.id === "weapon.magazine"));
+  assert.ok(plan.semanticInterpretation.objects.some(item => item.id === "weapon.sight"));
+  assert.ok(plan.semanticInterpretation.descriptors.some(item => item.id === "condition.worn"));
+});
