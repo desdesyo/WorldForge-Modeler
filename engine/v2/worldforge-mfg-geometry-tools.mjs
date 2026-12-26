@@ -129,7 +129,7 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
  return {...out,materialGroups:buildMfgMaterialGroups(out.faceMaterials),vertexCount:out.positions.length/3,triangleCount:out.indices.length/3,bevelWidth:width,clampedEdges,selectedEdgeCount,segments,profile,angleThresholdDeg,operation:"bevel"};
 }
 
-export function buildMirroredGeometry(positions,indices,{axis="x",offset=0,uvs=null}={}){
+export function buildMirroredGeometry(positions,indices,{axis="x",offset=0,uvs=null,faceMaterials=null}={}){
  validateGeometry(positions,indices);
  if(!AXES.has(axis)||!finite(offset))throw new RangeError("Mirror axis or offset is invalid.");
  const component={x:0,y:1,z:2}[axis],out=Array.from(positions);
@@ -144,10 +144,10 @@ export function buildArrayOffsets({count=3,axis="x",spacing=1}={}){
  if(!AXES.has(axis)||!finite(spacing)||spacing===0)throw new RangeError("Array axis and non-zero spacing are required.");
  return Array.from({length:count-1},(_,i)=>({index:i+1,x:axis==="x"?spacing*(i+1):0,y:axis==="y"?spacing*(i+1):0,z:axis==="z"?spacing*(i+1):0}));
 }
-export function buildLoopSubdivisionGeometry(positions,indices,{maxTriangles=120000,uvs=null}={}){
+export function buildLoopSubdivisionGeometry(positions,indices,{maxTriangles=120000,uvs=null,faceMaterials=null}={}){
  validateGeometry(positions,indices);
  const oldCount=positions.length/3,triangles=indices.length/3;
- if(uvs&&uvs.length!==oldCount*2)throw new RangeError("Loop subdivision UV0 count must match the source vertices.");
+ if(uvs&&uvs.length!==oldCount*2)throw new RangeError("Loop subdivision UV0 count must match the source vertices.");\n if(faceMaterials&&faceMaterials.length!==triangles)throw new RangeError("Loop subdivision faceMaterials count must match source triangles.");
  if(!Number.isInteger(maxTriangles)||maxTriangles<triangles*4)throw new RangeError("Subdivision exceeds the configured triangle budget.");
  const edges=new Map(),neighbors=Array.from({length:oldCount},()=>new Set()),boundary=Array.from({length:oldCount},()=>new Set());
  const faces=[];
