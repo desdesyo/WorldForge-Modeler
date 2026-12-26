@@ -44,7 +44,7 @@ function mfgExecutionSteps(modelId) {
   return getMandatoryMfgExecutionSteps(modelId);
 }
 
-export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null, availableAuthoringSkills = [] } = {}) {
+export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null, availableAuthoringSkills = [], entityBindings = [] } = {}) {
   const request = String(prompt || "").trim();
   const semanticInterpretation = interpretWorldForgeDescription(request);
   if (!request) return { status: "blocked", reason: "Опиши объект или операцию.", route: "none", plan: [] };
@@ -183,7 +183,7 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, reference
   const matches = SPECIALISTS.filter(item => item.patterns.some(pattern => pattern.test(request)));
   if (matches.length !== 1) {
     const sceneAuthoringWorkOrder = semanticInterpretation.scene
-      ? buildWorldForgeGraduationWorkOrder(semanticInterpretation, { availableSkills: availableAuthoringSkills })
+      ? buildWorldForgeGraduationWorkOrder(semanticInterpretation, { availableSkills: availableAuthoringSkills, entityBindings })
       : null;
     return {
       status: "blocked",
