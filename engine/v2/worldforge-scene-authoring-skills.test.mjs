@@ -69,3 +69,21 @@ test("every compiled scene mutation is accepted by the canonical WorldForge comm
   for(const command of plan.commands) assert.doesNotThrow(()=>validateWorldForgeCommand(command),command.op+" "+(command.name||command.objectId||""));
  }
 });
+
+
+test("RPG layout solver applies bound tavern, smithy, square and river relations",()=>{
+ const {workOrder,plan}=compile("Создай RPG-деревню с таверной напротив кузницы, кузница рядом с площадью, река за деревней","relation-layout");
+ assert.equal(workOrder.status,"ready_for_authoring");
+ assert.equal(plan.status,"ready");
+ assert.equal(plan.expected.spatialRelations.length,3);
+ assert.ok(plan.expected.spatialRelations.some(item=>item.type==="opposite"&&item.sourceConceptId==="architecture.tavern"&&item.targetConceptId==="architecture.smithy"));
+ assert.ok(plan.expected.spatialRelations.some(item=>item.type==="near"&&item.sourceConceptId==="architecture.smithy"&&item.targetConceptId==="environment.square"));
+ assert.ok(plan.expected.spatialRelations.some(item=>item.type==="behind"&&item.sourceConceptId==="environment.river"&&item.targetConceptId==="environment.village"));
+});
+test("RPG layout compiler blocks unsupported spatial relations rather than guessing positions",()=>{
+ const semanticInterpretation=interpretWorldForgeDescription("Создай деревню с кузницей над рекой");
+ const workOrder=buildWorldForgeGraduationWorkOrder(semanticInterpretation,{availableSkills:WORLD_FORGE_SCENE_SKILL_IDS});
+ const plan=compileWorldForgeSceneAuthoringPlan({semanticInterpretation,workOrder,planId:"unsupported-layout"});
+ assert.equal(plan.status,"blocked");
+ assert.equal(plan.commands.length,0);
+});
