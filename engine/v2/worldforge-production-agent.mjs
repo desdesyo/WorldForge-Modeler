@@ -2,6 +2,7 @@
 // Routes requests only to real, explicitly supported authoring specialists.
 import { getMandatoryMfgExecutionSteps } from "./worldforge-modeling-pipeline.mjs?v=20261207-pipeline-v3";
 import { interpretWorldForgeDescription } from "./worldforge-gamer-language.mjs";
+import { buildWorldForgeGraduationWorkOrder } from "./worldforge-graduation-contract.mjs";
 // Unknown tasks are blocked instead of being silently replaced with procedural primitives.
 export const WORLDFORGE_PRODUCTION_AGENT_VERSION = "2.0.0";
 
@@ -43,7 +44,7 @@ function mfgExecutionSteps(modelId) {
   return getMandatoryMfgExecutionSteps(modelId);
 }
 
-export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null } = {}) {
+export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null, availableAuthoringSkills = [] } = {}) {
   const request = String(prompt || "").trim();
   const semanticInterpretation = interpretWorldForgeDescription(request);
   if (!request) return { status: "blocked", reason: "Опиши объект или операцию.", route: "none", plan: [] };
@@ -181,16 +182,23 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, reference
 
   const matches = SPECIALISTS.filter(item => item.patterns.some(pattern => pattern.test(request)));
   if (matches.length !== 1) {
+    const sceneAuthoringWorkOrder = semanticInterpretation.scene
+      ? buildWorldForgeGraduationWorkOrder(semanticInterpretation, { availableSkills: availableAuthoringSkills })
+      : null;
     return {
       status: "blocked",
-      route: "unsupported",
+      route: semanticInterpretation.scene ? "scene-authoring-capabilities-missing" : "unsupported",
       method: "none",
       reason: matches.length > 1
         ? "Запрос подходит сразу нескольким готовым специалистам. Уточни один объект."
-        : "Для этого объекта пока нет универсального генератора геометрии с нуля. Агент не будет подменять его примитивами или случайной процедурной геометрией.",
+        : sceneAuthoringWorkOrder
+          ? "Сцена понята и разложена на авторские задачи, но создание заблокировано до регистрации всех требуемых специализированных навыков и разрешения пространственных связей."
+          : "Для этого объекта пока нет универсального генератора геометрии с нуля. Агент не будет подменять его примитивами или случайной процедурной геометрией.",
       specialist: null,
       semanticInterpretation,
-      plan: []
+      ...(sceneAuthoringWorkOrder ? { sceneAuthoringWorkOrder } : {}),
+      plan: [],
+      geometryGenerated: false
     };
   }
 
