@@ -15,3 +15,12 @@ test("critique reports missing geometry components and requires a passing audit"
  assert.equal(first.passed,false);assert.equal(first.missingComponents.length,1);assert.equal(first.corrections.length,1);
  const good=critiqueWorldForgeResult(plan,{createdNames:plan.expected.componentNames,audit:{passed:true}});assert.equal(good.passed,true);
 });
+
+test("Russian colors and explicit dimensions become model parameters",()=>{
+ assert.equal(analyzeWorldForgeRequest({prompt:"Смоделируй красную кружку"}).object.color,"#b83232");
+ assert.equal(analyzeWorldForgeRequest({prompt:"Сделай синюю бутылку"}).object.color,"#285a9b");
+ const sized=analyzeWorldForgeRequest({prompt:"Сделай стол шириной 120 см"});
+ assert.equal(sized.object.width,1.2);
+ const top=sized.commands.find(command=>command.name==="Столешница");
+ assert.ok(top.positions.some(value=>Math.abs(value)===0.6));
+});
