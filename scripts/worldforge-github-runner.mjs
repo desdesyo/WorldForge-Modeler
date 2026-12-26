@@ -349,12 +349,16 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   await execute({op:"SCENE.COMPONENT.ATTACH",componentId:"fixture-mesh-component",objectId:"fixture-mesh-object",type:"mesh",meshName:"WF_TEST_BEVEL"});
   const sceneCommitted = await execute({op:"SCENE.TRANSACTION.COMMIT",transactionId:"fixture-scene-tx"});
   if(sceneCommitted.document.objects.length!==2||sceneCommitted.document.components.length!==1||sceneCommitted.history.undo.length!==1)throw new Error("Scene transaction did not commit as one atomic undo step: "+JSON.stringify(sceneCommitted));
+  const parentBeforeSave=await page.evaluate(()=>window.__WORLDFORGE_REFERENCE__.activeModelRoot.getChildMeshes(false).filter(mesh=>mesh.name==="WF_TEST_BEVEL").map(mesh=>mesh.parent?.name));
+  if(parentBeforeSave.length!==1||parentBeforeSave[0]!=="WF_SCENE_OBJECT:fixture-mesh-object")throw new Error("Initial scene component parenting failed before persistence: "+JSON.stringify(parentBeforeSave));
   const sceneSaved=await page.evaluate(()=>{const state=window.__WORLDFORGE_REFERENCE__.activeModelRoot?.metadata?.worldForgeScene;if(!state?.document||!state?.history)throw new Error("Committed scene document/history were not persisted in active project metadata.");return {sceneDocument:state.document,sceneHistory:state.history};});
   if(sceneSaved.sceneDocument.objects.length!==2||sceneSaved.sceneHistory.undo.length!==1)throw new Error("Committed scene metadata is incomplete: "+JSON.stringify(sceneSaved));
   const sceneReload=await execute({op:"PROJECT.IMPORT_GLB",base64:fixture.base64,name:"WorldForge Scene Persistence Fixture",metadata:{modelId:active.id,...sceneSaved}});
   if(!sceneReload?.ok||sceneReload.modelId!==active.id)throw new Error("PROJECT.IMPORT_GLB did not restore scene identity: "+JSON.stringify(sceneReload));
   const sceneRestored=await execute({op:"SCENE.INSPECT"});
   if(sceneRestored.document.objects.length!==2||sceneRestored.document.components.length!==1||sceneRestored.history.undo.length!==1)throw new Error("Scene document or undo history did not survive GLB/project metadata round-trip: "+JSON.stringify(sceneRestored));
+  const parentAfterReload=await page.evaluate(()=>window.__WORLDFORGE_REFERENCE__.activeModelRoot.getChildMeshes(false).filter(mesh=>mesh.name==="WF_TEST_BEVEL").map(mesh=>mesh.parent?.name));
+  if(parentAfterReload.length!==1||parentAfterReload[0]!=="WF_SCENE_OBJECT:fixture-mesh-object")throw new Error("Scene component parenting failed after project reload: "+JSON.stringify(parentAfterReload));
   const persistedUndo=await execute({op:"SCENE.UNDO"});
   const persistedRedo=await execute({op:"SCENE.REDO"});
   if(!persistedUndo.changed||persistedUndo.document.objects.length!==0||!persistedRedo.changed||persistedRedo.document.objects.length!==2)throw new Error("Persisted scene Undo/Redo failed after reload.");
