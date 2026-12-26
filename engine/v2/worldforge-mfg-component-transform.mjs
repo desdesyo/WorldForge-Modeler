@@ -34,5 +34,5 @@ export function buildComponentTransformGeometry(positions,indices,{vertexIndices
   if(!next.every(finite))throw new RangeError("Component transform produced non-finite coordinates.");
   out.splice(offset,3,...next);
  }
- return {positions:out,indices:Array.from(indices),vertexCount:count,triangleCount:indices.length/3,selectedVertices:selected.length,vertexIndices:selected,uvs:uvs===null?null:Array.from(uvs),colors:colors===null?null:Array.from(colors),mode,pivot:{x:center[0],y:center[1],z:center[2]},vector:{x:amount[0],y:amount[1],z:amount[2]},topologyPreserved:true,sourceBuffersMutated:false,uvPreserved:false,operation:"selected-component-transform"};
+ return {positions:out,indices:Array.from(indices),vertexCount:count,triangleCount:indices.length/3,selectedVertices:selected.length,vertexIndices:selected,uvs:uvs===null?null:Array.from(uvs),colors:colors===null?null:Array.from(colors),mode,pivot:{x:center[0],y:center[1],z:center[2]},vector:{x:amount[0],y:amount[1],z:amount[2]},topologyPreserved:true,sourceBuffersMutated:false,uvPreserved:uvs!==null,colorsPreserved:colors!==null,operation:"selected-component-transform"};
 }
