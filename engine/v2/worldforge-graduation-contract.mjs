@@ -130,7 +130,9 @@ export function buildWorldForgeGraduationWorkOrder(semanticInterpretation, { ava
     );
     const sourceConceptId = item.sourceConceptId || binding?.sourceConceptId;
     const targetConceptId = item.targetConceptId || binding?.targetConceptId;
-    const validBinding = !item.needsEntityBinding &&
+    const hasExplicitEndpoints = !item.needsEntityBinding && item.sourceConceptId && item.targetConceptId;
+    const hasSuppliedBinding = !!binding;
+    const validBinding = (hasExplicitEndpoints || hasSuppliedBinding) &&
       sourceConceptId && targetConceptId && sourceConceptId !== targetConceptId &&
       bindableConcepts.has(sourceConceptId) && bindableConcepts.has(targetConceptId);
     return {
