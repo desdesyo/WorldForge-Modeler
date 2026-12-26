@@ -1031,7 +1031,8 @@ async function runWorldForgeProductionAgent(){
    if(activeModelRoot&&mfgMeshes(activeModelRoot).length>0)throw new Error('Текущий проект содержит геометрию. Чтобы не затронуть принятую модель, сначала сохрани и закрой её, затем запусти создание сцены в пустом проекте.');
    if(!activeModelRoot){
     const modelId='wf-scene-'+sceneProductionPlan.sceneAuthoringPlan.scene.id.replace(/[^a-z0-9]+/gi,'-')+'-'+Date.now().toString(36);
-    await window.worldForgeCommandCenter.execute({op:'PROJECT.CREATE',modelId,name:'WorldForge · '+sceneProductionPlan.sceneAuthoringPlan.scene.label});
+    const createdProject=await window.worldForgeCommandCenter.execute({op:'PROJECT.CREATE',modelId,name:'WorldForge · '+sceneProductionPlan.sceneAuthoringPlan.scene.label});
+    if(!createdProject?.ok||createdProject.modelId!==modelId)throw new Error('Не удалось создать отдельный проект для новой сцены: '+JSON.stringify(createdProject));
    }
    const authored=await executeWorldForgeSceneAuthoringPlan(sceneProductionPlan.sceneAuthoringPlan,{execute:command=>window.worldForgeCommandCenter.execute(command)});
    window.__WORLDFORGE_PRODUCTION_AGENT__.execution=authored;
