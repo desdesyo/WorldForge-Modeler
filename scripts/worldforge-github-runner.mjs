@@ -98,6 +98,17 @@ try {
     const created = await page.evaluate(id => window.worldForgeCommandCenter.execute({ op:"PROJECT.CREATE", modelId:id, name:"Disposable WorldForge Geometry Fixture Session" }), projectId);
     if (!created?.ok || created.modelId !== projectId) throw new Error("Could not create disposable typed fixture session: " + JSON.stringify(created));
   }
+  try {
+    await page.waitForFunction(id => window.__WORLDFORGE_WORKSPACE__?.activeModel?.id === id, projectId, { timeout: 90000 });
+  } catch (error) {
+    const loadState = await page.evaluate(() => ({
+      activeModel: window.__WORLDFORGE_WORKSPACE__?.activeModel || null,
+      loadStatus: document.getElementById("viewerLoadStatus")?.innerText || "",
+      projectStatus: document.getElementById("worldForgeSharedProjectStatus")?.innerText || "",
+      bodyText: (document.body?.innerText || "").slice(0, 1200)
+    }));
+    throw new Error(error.message + "; shared project load diagnostics=" + JSON.stringify(loadState));
+  }
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
   if (!active?.id || active.id !== projectId) throw new Error(`Wrong model opened: ${active?.id || "no active model"}`);
   if (!await page.evaluate(() => !!window.worldForgeCommandCenter?.execute)) throw new Error("Existing WorldForge command center is unavailable.");
