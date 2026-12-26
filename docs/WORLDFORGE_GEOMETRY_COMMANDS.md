@@ -88,14 +88,15 @@ Uses a sampled signed distance field and marching-tetrahedra zero-isosurface ext
 ## GEOMETRY.INSET
 
 ```json
-{"op":"GEOMETRY.INSET","target":"closed-solid","faceIndices":[0],"width":0.05,"clampOverlap":true}
+{"op":"GEOMETRY.INSET","target":"closed-solid","faceIndices":[0,1,4],"width":0.05,"clampOverlap":true}
 ```
 
-- Currently accepts exactly one triangle per command; repeat the command for additional faces.
-- Computes parallel in-plane edge offsets and their intersections to form a uniform inset triangle.
-- `clampOverlap` limits width to 90% of the triangle inradius; reports requested and actual width.
-- Requires a closed two-manifold source and verifies the result is closed-manifold. UV0 is not transferred.
-- Source is retained and hidden; a separate result mesh is created.
+- Accepts one or more triangle face indices in a single typed command.
+- Uses individual-face inset semantics: every selected triangle receives its own inset cap and side walls; adjacent selected faces keep separate inset rings.
+- Computes parallel in-plane edge offsets and their intersections to form a uniform inset per selected face.
+- `clampOverlap` clamps each face independently to 90% of its inradius; when false, any face exceeding its safe width rejects the entire operation.
+- Requires a closed two-manifold source and verifies the result remains closed-manifold. UV0 is not transferred.
+- The source mesh is retained and hidden; a separate result mesh is created.
 
 ## GEOMETRY.BEVEL
 
