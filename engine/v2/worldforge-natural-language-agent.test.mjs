@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {analyzeWorldForgeRequest,critiqueWorldForgeResult} from "./worldforge-natural-language-agent.mjs";
+test("Russian and English object descriptions are decomposed into named typed components",()=>{
+ for(const [prompt,id,count] of [["Сделай деревянный стол","table",6],["Create a chair","chair",7],["Смоделируй красную кружку","mug",2],["Создай стеклянную бутылку","bottle",1],["Построй монитор","monitor",4]]){
+  const plan=analyzeWorldForgeRequest({prompt});assert.equal(plan.status,"ready",prompt);assert.equal(plan.object.id,id);assert.equal(plan.commands.length,count);assert.ok(plan.commands.every(c=>c.op==="GEOMETRY.CREATE_MESH"&&c.positions.length>=9&&c.indices.length>=3));
+ }
+});
+test("unsupported and ambiguous object descriptions ask for clarification instead of guessing",()=>{
+ assert.equal(analyzeWorldForgeRequest({prompt:"Сделай что-нибудь красивое"}).status,"needs_input");
+ assert.equal(analyzeWorldForgeRequest({prompt:"Сделай стол и стул"}).status,"needs_input");
+});
+test("critique reports missing geometry components and requires a passing audit",()=>{
+ const plan=analyzeWorldForgeRequest({prompt:"Сделай стол"});const first=critiqueWorldForgeResult(plan,{createdNames:plan.expected.componentNames.slice(1),audit:{passed:true}});
+ assert.equal(first.passed,false);assert.equal(first.missingComponents.length,1);assert.equal(first.corrections.length,1);
+ const good=critiqueWorldForgeResult(plan,{createdNames:plan.expected.componentNames,audit:{passed:true}});assert.equal(good.passed,true);
+});
