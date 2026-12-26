@@ -488,7 +488,7 @@ $('componentRotateButton').addEventListener('click',()=>runWorldForgeSelectedVer
 window.worldForgeComponentSelectionApi={
  get selection(){return worldForgeComponentSelection?structuredClone(worldForgeComponentSelection):null;},
  get mode(){return worldForgeComponentMode;},
- buildCommand(options){if(!worldForgeComponentSelection)throw new Error('No active component selection.');return buildWorldForgeSelectionCommand(worldForgeComponentSelection,options);},
+ buildCommand(options){if(!worldForgeComponentSelection)throw new Error('No active component selection.');if(worldForgeComponentSelection.mode==='vertex'&&options?.op==='GEOMETRY.COMPONENT_TRANSFORM')return {op:options.op,target:worldForgeComponentSelection.meshName,vertexIndices:[...worldForgeComponentSelection.indices],mode:options.mode,vector:options.vector,pivot:options.pivot,maxTriangles:options.maxTriangles};return buildWorldForgeSelectionCommand(worldForgeComponentSelection,options);},
  setMode:setWorldForgeComponentMode
 };
 function finishModelSculptStroke(){
