@@ -111,3 +111,24 @@ test("unsupported architecture and environment requests retain whole-scene seman
   assert.equal(courtyard.semanticInterpretation.scene.id, "scene.residential-courtyard");
   assert.ok(courtyard.semanticInterpretation.scene.components.some(item => item.conceptId === "constraint.storeys" && item.value === 1));
 });
+
+
+test("unsupported scenes carry a fail-closed graduation work order instead of a primitive fallback", () => {
+  const library = planWorldForgeProduction({ prompt: "Создай библиотеку с читальным залом и книжными стеллажами" });
+  assert.equal(library.route, "scene-authoring-capabilities-missing");
+  assert.equal(library.geometryGenerated, false);
+  assert.equal(library.sceneAuthoringWorkOrder.status, "blocked_missing_skills");
+  assert.ok(library.sceneAuthoringWorkOrder.explicitRequirements.some(item => item.conceptId === "architecture.bookcase"));
+
+  const courtyard = planWorldForgeProduction({ prompt: "Построй жилой двор с одноэтажными зданиями, деревьями и дорожками" });
+  assert.equal(courtyard.route, "scene-authoring-capabilities-missing");
+  assert.ok(courtyard.sceneAuthoringWorkOrder.constraints.some(item => item.conceptId === "constraint.storeys" && item.value === 1));
+  assert.equal(courtyard.geometryGenerated, false);
+});
+
+test("Production Agent never reports scene authoring ready while required skills are absent", () => {
+  const result = planWorldForgeProduction({ prompt: "Сделай RPG-деревню с таверной и кузницей" });
+  assert.equal(result.status, "blocked");
+  assert.ok(result.sceneAuthoringWorkOrder.missingSkills.length > 0);
+  assert.equal(result.sceneAuthoringWorkOrder.completionClaimAllowed, false);
+});
