@@ -16,9 +16,28 @@ test("Face Extrude supports connected regions and rejects invalid selection",()=
 });
 test("Face Inset offsets one triangle, clamps overlap and keeps a closed manifold",()=>{
  const s=tetra(),out=buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0],width:.05});
- assert.equal(out.faceIndex,0);assert.equal(out.triangleCount,10);assert.equal(inspectMfgTopology(out).isClosedManifold,true);
+ assert.equal(out.faceIndex,0);assert.equal(out.selectedFaces,1);assert.equal(out.triangleCount,10);
+ assert.equal(inspectMfgTopology(out).isClosedManifold,true);assert.equal(out.operation,"single-face-inset");
  const wide=buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0],width:10,clampOverlap:true});
- assert.equal(wide.clamped,true);assert.ok(wide.width<10);assert.equal(inspectMfgTopology(wide).isClosedManifold,true);
- assert.throws(()=>buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0,1],width:.05}),/exactly one/i);
+ assert.equal(wide.clamped,true);assert.equal(wide.clampedFaces,1);assert.ok(wide.width<10);
+ assert.equal(inspectMfgTopology(wide).isClosedManifold,true);
  assert.throws(()=>buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0],width:10,clampOverlap:false}),/inradius/i);
+});
+test("Face Inset supports multiple adjacent selected faces without opening topology",()=>{
+ const s=tetra(),beforePositions=s.positions.slice(),beforeIndices=s.indices.slice();
+ const out=buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0,1],width:.05});
+ assert.deepEqual(out.faceIndices,[0,1]);assert.equal(out.selectedFaces,2);
+ assert.equal(out.operation,"individual-faces-inset");assert.equal(out.triangleCount,16);
+ assert.equal(inspectMfgTopology(out).isClosedManifold,true);
+ assert.deepEqual(s.positions,beforePositions);assert.deepEqual(s.indices,beforeIndices);
+ assert.equal(out.faceResults.length,2);
+});
+test("Face Inset validates multi-face selection and applies per-face overlap clamps",()=>{
+ const s=tetra();
+ const out=buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0,1,2],width:10,clampOverlap:true});
+ assert.equal(out.clampedFaces,3);assert.equal(out.faceResults.length,3);
+ assert.equal(inspectMfgTopology(out).isClosedManifold,true);
+ assert.throws(()=>buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0,0],width:.05}),/duplicates/i);
+ assert.throws(()=>buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[9],width:.05}),/out of range/i);
+ assert.throws(()=>buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0,1],width:10,clampOverlap:false}),/inradius/i);
 });
