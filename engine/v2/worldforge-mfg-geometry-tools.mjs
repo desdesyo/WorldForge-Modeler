@@ -118,11 +118,15 @@ export function buildBeveledGeometry(positions,indices,{width=.02,maxTriangles=1
   const ring=ringKeys.map(k=>pointByKey.get(k)),centerPoint=mul(ring.reduce((sum,p)=>add(sum,p),[0,0,0]),1/ring.length),average=norm(vertexNormals[id].reduce((sum,n)=>add(sum,n),[0,0,0]));
   let polygonNormal=[0,0,0];for(let i=0;i<ring.length;i++){const a=sub(ring[i],centerPoint),b=sub(ring[(i+1)%ring.length],centerPoint),n=cross(a,b);polygonNormal=add(polygonNormal,n);}
   if(dot(polygonNormal,average)<0)ring.reverse();
-  for(let i=0;i<ring.length;i++)tri(centerPoint,ring[i],ring[(i+1)%ring.length]);
+  const capUvs=uvs?ring.map(p=>{const existing=vertexMap.get(pointKey(p));if(existing!==undefined)return out.uvs.slice(existing*2,existing*2+2);for(let sourceId=0;sourceId<count;sourceId++)if(length(sub(p,point(sourceId)))<=epsilon)return [Number(uvs[sourceId*2]),Number(uvs[sourceId*2+1])];throw new Error("Bevel cap UV0 boundary could not be resolved.");}):null;
+  const centerUv=uvs?[capUvs.reduce((s,v)=>s+v[0],0)/capUvs.length,capUvs.reduce((s,v)=>s+v[1],0)/capUvs.length]:null;
+  const capCounts=new Map();for(const material of vertexMaterials[id])capCounts.set(material,(capCounts.get(material)||0)+1);
+  const capMaterial=bevelMaterialIndex??[...capCounts.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0]?.[0]??0;
+  for(let i=0;i<ring.length;i++)tri(centerPoint,ring[i],ring[(i+1)%ring.length],centerUv,capUvs?.[i]||null,capUvs?.[(i+1)%ring.length]||null,capMaterial);
  }
  const edgeUses=new Map();for(let i=0;i<out.indices.length;i+=3){const [a,b,c]=out.indices.slice(i,i+3);for(const [u,v] of [[a,b],[b,c],[c,a]]){const k=key(u,v);edgeUses.set(k,(edgeUses.get(k)||0)+1);}}
  const bad=[...edgeUses.entries()].filter(([,n])=>n!==2).length;if(bad)throw new Error("Bevel output is not closed-manifold ("+bad+" edges); reduce width or adjust selected edges.");
- return {...out,uvs:null,vertexCount:out.positions.length/3,triangleCount:out.indices.length/3,bevelWidth:width,clampedEdges,selectedEdgeCount,segments,profile,angleThresholdDeg,operation:"bevel"};
+ return {...out,materialGroups:buildMfgMaterialGroups(out.faceMaterials),vertexCount:out.positions.length/3,triangleCount:out.indices.length/3,bevelWidth:width,clampedEdges,selectedEdgeCount,segments,profile,angleThresholdDeg,operation:"bevel"};
 }
 
 export function buildMirroredGeometry(positions,indices,{axis="x",offset=0,uvs=null}={}){
