@@ -87,7 +87,8 @@ test('material composite keeps its first valid 2D context if the texture stops e
  }
  const flakyB={...B,DynamicTexture:OneShotCompositeTexture};
  const stack=createMaterialLayerStack(flakyB,{},new FakeDynamicTexture('base',{width:32,height:32}));
- assert.ok(stack.compose().getContext()===null||stack.compose());
+ const composite=stack.getCompositeTexture();assert.equal(stack.compose(),composite);
+ assert.ok(composite.ctx.calls.some(call=>call[0]==='clearRect'));
  assert.ok(stack.getLayers().length>=2);
 });
 test('material layer stack supports non-destructive paint layers, opacity, visibility and serialization',()=>{
