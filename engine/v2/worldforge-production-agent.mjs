@@ -5,7 +5,7 @@ import { interpretWorldForgeDescription } from "./worldforge-gamer-language.mjs"
 import { buildWorldForgeGraduationWorkOrder } from "./worldforge-graduation-contract.mjs";
 import { WORLD_FORGE_SCENE_SKILL_IDS, compileWorldForgeSceneAuthoringPlan } from "./worldforge-scene-authoring-skills.mjs";
 // Unknown tasks are blocked instead of being silently replaced with procedural primitives.
-export const WORLDFORGE_PRODUCTION_AGENT_VERSION = "2.0.0";
+export const WORLDFORGE_PRODUCTION_AGENT_VERSION = "3.0.0";
 
 const SPECIALISTS = Object.freeze([
   { id: "p90", label: "P90", patterns: [/\bp[ -]?90\b/i, /пи[ -]?90/i] },
