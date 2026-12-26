@@ -45,6 +45,42 @@ const CONCEPTS = [
   { id: "architecture.stairs", type: "architecture", label: "Лестница", aliases: ["лестница", "ступени", "stairs"] },
   { id: "vehicle.car", type: "vehicle", label: "Автомобиль", aliases: ["тачка", "машина", "автомобиль", "car"] },
   { id: "vehicle.truck", type: "vehicle", label: "Грузовик", aliases: ["грузовик", "фура", "truck"] }
+
+  { id: "architecture.library", type: "building", label: "Библиотека", aliases: ["библиотека", "library"] },
+  { id: "architecture.reading-hall", type: "room", label: "Читальный зал", aliases: ["читальный зал", "зал для чтения", "reading hall", "reading room"] },
+  { id: "architecture.bookcase", type: "furniture", label: "Книжный стеллаж", aliases: ["стеллаж", "книжный шкаф", "книжные полки", "полки с книгами", "bookcase", "bookshelf"] },
+  { id: "architecture.books", type: "prop", label: "Книги", aliases: ["книги", "книга", "тома", "books", "book"] },
+  { id: "architecture.table", type: "furniture", label: "Стол", aliases: ["стол", "столы", "письменный стол", "table", "desk"] },
+  { id: "architecture.chair", type: "furniture", label: "Стул", aliases: ["стул", "стулья", "кресло", "chair", "armchair"] },
+  { id: "architecture.lamp", type: "prop", label: "Светильник", aliases: ["лампа", "светильник", "люстра", "бра", "lamp", "light fixture"] },
+  { id: "architecture.room", type: "room", label: "Помещение", aliases: ["комната", "помещение", "интерьер", "room", "interior"] },
+  { id: "architecture.wall", type: "building-part", label: "Стена", aliases: ["стена", "стены", "перегородка", "wall"] },
+  { id: "architecture.floor", type: "building-part", label: "Пол", aliases: ["пол", "покрытие пола", "floor"] },
+  { id: "architecture.ceiling", type: "building-part", label: "Потолок", aliases: ["потолок", "потолки", "ceiling"] },
+  { id: "architecture.house", type: "building", label: "Дом", aliases: ["дом", "дома", "жилой дом", "house", "home"] },
+  { id: "architecture.single-storey-building", type: "building", label: "Одноэтажное здание", aliases: ["одноэтажное здание", "одноэтажные здания", "одноэтажный дом", "одноэтажные дома", "single storey building", "single story building"] },
+  { id: "environment.residential-courtyard", type: "environment", label: "Жилой двор", aliases: ["двор", "жилой двор", "внутренний двор", "дворик", "residential courtyard", "courtyard"] },
+  { id: "environment.path", type: "environment-prop", label: "Дорожка", aliases: ["дорожка", "тропинка", "пешеходная дорожка", "path", "walkway"] },
+  { id: "environment.sidewalk", type: "environment-prop", label: "Тротуар", aliases: ["тротуар", "тротуары", "sidewalk", "pavement"] },
+  { id: "environment.road", type: "environment-prop", label: "Дорога", aliases: ["дорога", "проезжая часть", "road", "street"] },
+  { id: "environment.lawn", type: "environment-prop", label: "Газон", aliases: ["газон", "лужайка", "трава", "lawn", "grass"] },
+  { id: "environment.tree", type: "environment-prop", label: "Дерево", aliases: ["дерево", "деревья", "деревце", "tree", "trees"] },
+  { id: "environment.bush", type: "environment-prop", label: "Куст", aliases: ["куст", "кусты", "bush", "shrub"] },
+  { id: "environment.bench", type: "environment-prop", label: "Скамейка", aliases: ["скамейка", "лавочка", "лавки", "bench"] },
+  { id: "environment.playground", type: "environment-prop", label: "Детская площадка", aliases: ["детская площадка", "игровая площадка", "площадка для детей", "playground"] },
+  { id: "environment.fence", type: "environment-prop", label: "Ограда", aliases: ["забор", "ограда", "изгородь", "fence"] },
+  { id: "environment.streetlight", type: "environment-prop", label: "Уличный фонарь", aliases: ["фонарь", "уличный фонарь", "столб освещения", "streetlight", "lamp post"] },
+  { id: "environment.bin", type: "environment-prop", label: "Мусорная урна", aliases: ["урна", "мусорная урна", "мусорка", "trash bin", "bin"] },
+  { id: "environment.square", type: "environment", label: "Площадь", aliases: ["площадь", "центральная площадь", "square", "town square"] },
+  { id: "environment.village", type: "environment", label: "Деревня", aliases: ["деревня", "поселение", "село", "village", "settlement"] },
+  { id: "architecture.tavern", type: "building", label: "Таверна", aliases: ["таверна", "трактир", "корчма", "tavern", "inn"] },
+  { id: "architecture.smithy", type: "building", label: "Кузница", aliases: ["кузница", "кузня", "smithy", "blacksmith"] },
+  { id: "environment.well", type: "environment-prop", label: "Колодец", aliases: ["колодец", "well"] },
+  { id: "environment.bridge", type: "environment-prop", label: "Мост", aliases: ["мост", "bridge"] },
+  { id: "environment.river", type: "environment", label: "Река", aliases: ["река", "речка", "ручей", "river", "stream"] },
+  { id: "environment.forest", type: "environment", label: "Лес", aliases: ["лес", "лесок", "forest", "woods"] },
+  { id: "environment.cave", type: "environment", label: "Пещера", aliases: ["пещера", "грот", "cave"] },
+  { id: "architecture.castle", type: "building", label: "Замок", aliases: ["замок", "крепость", "castle", "fortress"] }
 ];
 
 const DESCRIPTORS = [
@@ -81,6 +117,81 @@ const phraseMatch = (text, alias) => {
 };
 const hasAny = (text, words) => words.some(word => phraseMatch(text, word));
 
+const SCENE_TYPES = [
+  { id: "scene.library", label: "Библиотека", aliases: ["библиотека", "читальный зал", "library", "reading room"], scope: "interior" },
+  { id: "scene.residential-courtyard", label: "Жилой двор", aliases: ["жилой двор", "дворик", "двор", "residential courtyard", "courtyard"], scope: "outdoor" },
+  { id: "scene.rpg-village", label: "Фэнтезийная деревня", aliases: ["деревня", "средневековая деревня", "фэнтези деревня", "rpg village", "fantasy village", "medieval village"], scope: "outdoor" },
+  { id: "scene.interior", label: "Интерьер помещения", aliases: ["комната", "помещение", "интерьер", "interior", "room"], scope: "interior" }
+];
+const RELATIONS = [
+  { id: "inside", aliases: ["внутри", "внутри здания", "внутри комнаты", "inside", "within"] },
+  { id: "near", aliases: ["рядом с", "возле", "около", "недалеко от", "near", "next to"] },
+  { id: "in-front-of", aliases: ["перед", "перед домом", "перед зданием", "in front of"] },
+  { id: "behind", aliases: ["за", "позади", "behind"] },
+  { id: "beside", aliases: ["сбоку от", "по бокам", "рядом", "beside"] },
+  { id: "opposite", aliases: ["напротив", "по другую сторону", "opposite", "across from"] },
+  { id: "surrounded-by", aliases: ["окружен", "окружена", "окружено", "вокруг", "surrounded by"] },
+  { id: "connected-to", aliases: ["соединен с", "соединена с", "соединено с", "соединяет", "connected to", "connects to"] },
+  { id: "above", aliases: ["над", "сверху", "above", "over"] },
+  { id: "below", aliases: ["под", "снизу", "below", "under"] }
+];
+function inferSceneType(text) {
+  const match = SCENE_TYPES
+    .map(scene => ({ scene, aliases: scene.aliases.filter(alias => phraseMatch(text, alias)) }))
+    .filter(item => item.aliases.length)
+    .sort((a, b) => Math.max(...b.aliases.map(x => x.length)) - Math.max(...a.aliases.map(x => x.length)))[0];
+  return match?.scene ?? null;
+}
+function inferSceneComposition(scene, objects, text) {
+  if (!scene) return null;
+  const ids = new Set(objects.map(item => item.id));
+  const has = id => ids.has(id);
+  const components = [];
+  const add = (id, role, reason) => components.push({ conceptId: id, role, inferred: true, reason });
+  if (scene.id === "scene.library") {
+    if (!has("architecture.reading-hall")) add("architecture.reading-hall", "primary-space", "library-default");
+    for (const [id, role] of [
+      ["architecture.bookcase", "storage"], ["architecture.books", "content"],
+      ["architecture.table", "reading-workspace"], ["architecture.chair", "seating"],
+      ["architecture.lamp", "task-lighting"], ["architecture.window", "daylight"],
+      ["architecture.wall", "enclosure"], ["architecture.floor", "walkable-surface"],
+      ["architecture.ceiling", "enclosure"]
+    ]) if (!has(id)) add(id, role, "library-default");
+  } else if (scene.id === "scene.residential-courtyard") {
+    if (!has("architecture.single-storey-building") && !has("architecture.house")) add("architecture.single-storey-building", "surrounding-housing", "courtyard-default");
+    for (const [id, role] of [
+      ["environment.path", "pedestrian-circulation"], ["environment.lawn", "green-space"],
+      ["environment.tree", "shade"], ["environment.bench", "resting"],
+      ["environment.streetlight", "night-lighting"], ["environment.bin", "maintenance"],
+      ["environment.fence", "boundary"]
+    ]) if (!has(id)) add(id, role, "courtyard-default");
+    if (hasAny(text, ["одноэтажный", "одноэтажные", "one storey", "one story"])) {
+      components.push({ conceptId: "constraint.storeys", role: "building-height", inferred: true, value: 1, reason: "explicit-user-constraint" });
+    }
+  } else if (scene.id === "scene.rpg-village") {
+    for (const [id, role] of [
+      ["architecture.house", "housing"], ["environment.square", "social-center"],
+      ["architecture.tavern", "social-building"], ["architecture.smithy", "craft-building"],
+      ["environment.path", "circulation"]
+    ]) if (!has(id)) add(id, role, "rpg-village-default");
+  }
+  return { id: scene.id, label: scene.label, scope: scene.scope, components, geometryPlanGenerated: false };
+}
+function extractRelations(text, objects) {
+  const ids = [...new Set(objects.map(item => item.id))];
+  const relations = [];
+  for (const relation of RELATIONS) {
+    if (!hasAny(text, relation.aliases)) continue;
+    relations.push({
+      type: relation.id,
+      conceptIds: ids,
+      evidence: relation.aliases.find(alias => phraseMatch(text, alias)) ?? relation.id,
+      needsEntityBinding: ids.length < 2
+    });
+  }
+  return relations;
+}
+
 function resolveAmbiguousMagazine(text) {
   const weaponContext = hasAny(text, ["патрон", "пуля", "оружие", "автомат", "калаш", "ak", "винтовка", "пистолет", "обойма", "рожок"]);
   const retailContext = hasAny(text, ["товар", "покупка", "касса", "витрина", "магазин оружия"]);
@@ -93,7 +204,7 @@ export function getWorldForgeGamerVocabulary() {
   return {
     schema: WORLDFORGE_LANGUAGE_SCHEMA,
     concepts: CONCEPTS.map(({ id, type, label, aliases, parent }) => ({ id, type, label, aliases: [...aliases], ...(parent ? { parent } : {}) })),
-    descriptors: DESCRIPTORS.map(item => ({ ...item, aliases: [...item.aliases] }))
+    descriptors: DESCRIPTORS.map(item => ({ ...item, aliases: [...item.aliases] })),\n    sceneTypes: SCENE_TYPES.map(item => ({ ...item, aliases: [...item.aliases] })),\n    relations: RELATIONS.map(item => ({ ...item, aliases: [...item.aliases] }))
   };
 }
 
