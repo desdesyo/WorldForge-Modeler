@@ -52,6 +52,37 @@ test("work order becomes authorable only when every required skill is registered
   assert.equal(withSkills.missingSkills.length, 0);
 });
 
+
+test("explicit spatial bindings are accepted only when both endpoint entities exist", () => {
+  const semantic = interpretWorldForgeDescription("Сделай деревню с таверной напротив кузницы");
+  const initial = buildWorldForgeGraduationWorkOrder(semantic);
+  const skills = initial.requiredSkills;
+  const bound = buildWorldForgeGraduationWorkOrder(semantic, {
+    availableSkills: skills,
+    entityBindings: [{
+      type: "opposite",
+      evidence: "напротив",
+      sourceConceptId: "architecture.tavern",
+      targetConceptId: "architecture.smithy"
+    }]
+  });
+  assert.equal(bound.status, "ready_for_authoring");
+  assert.deepEqual(
+    [bound.relations[0].sourceConceptId, bound.relations[0].targetConceptId],
+    ["architecture.tavern", "architecture.smithy"]
+  );
+  const invalid = buildWorldForgeGraduationWorkOrder(semantic, {
+    availableSkills: skills,
+    entityBindings: [{
+      type: "opposite",
+      sourceConceptId: "architecture.tavern",
+      targetConceptId: "missing.entity"
+    }]
+  });
+  assert.equal(invalid.status, "needs_relation_binding");
+  assert.equal(invalid.relations[0].needsEntityBinding, true);
+});
+
 test("ambiguous descriptions stop before skill selection or geometry", () => {
   const semantic = interpretWorldForgeDescription("магазин");
   const order = buildWorldForgeGraduationWorkOrder(semantic);
