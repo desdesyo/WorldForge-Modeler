@@ -19,6 +19,8 @@ on:
       - ".worldforge/agent/TOOL_ROADMAP.json"
       - "engine/v2/worldforge-component-selection.mjs"
       - "engine/v2/worldforge-component-selection.test.mjs"
+      - "engine/v2/worldforge-material-authoring.mjs"
+      - "engine/v2/worldforge-material-authoring.test.mjs"
       - "engine/v2/COMPONENT_SELECTION.md"
       - "scripts/worldforge-github-runner.mjs"
       - "engine/v2/worldforge-reference.html"
