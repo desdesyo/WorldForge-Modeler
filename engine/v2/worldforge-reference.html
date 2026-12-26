@@ -162,6 +162,7 @@ import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
  import {prepareWorldForgeImportMetadata} from "./worldforge-project-import-metadata.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
+import {createWorldForgeSceneDocument,createWorldForgeSceneHistory} from "./worldforge-scene-document.mjs?v=2";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
 import {mirrorWorldForgeGeometry} from "./worldforge-mirror-geometry.mjs?v=1";
 import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=35-region-inset";
@@ -194,6 +195,7 @@ worldForgeBackendRegistry.register({
 const backendStatus=$('worldForgeBackendStatus');
 if(backendStatus)backendStatus.textContent='Ядро '+WORLDFORGE_EXECUTION_SCHEMA+' готово. Встроенный Babylon.js исполнитель работает без Blender и облачных сервисов. Внешние исполнители подключаются необязательно. Активно: '+worldForgeBackendRegistry.list().map(item=>item.label).join(', ')+'.';
 
+let worldForgeSceneHistory=null,worldForgeSceneHistoryRoot=null,worldForgeSceneNodes=new Map(),worldForgeSceneLastDocument=null;
 let worldForgeProjectStorePromise=null;
 let openedPen=null,huntingKnifeModel=null,activeModelRoot=null,activeModelId=null,activeUvBake=null,activeMfgLowPoly=null,activeMfgGeometryVariants=[],activeMfgLiveStack=null,activeMfgLiveSource=null,activeMfgSelectedModifier=null,activeMfgEvidence={},mp5Model=null,ak74Model=null,tec9Model=null,p90Model=null,diamondForkModel=null,tarrhunBottleModel=null,gamingMonitorModel=null,carWheelModel=null,catFigurineModel=null,cottageModel=null;
 async function getWorldForgeLearningStore(){if(!worldForgeLearningStorePromise)worldForgeLearningStorePromise=createWorldForgeLearningStore();return worldForgeLearningStorePromise;}
@@ -1616,6 +1618,69 @@ function captureWorldForgeAuthoringGeometry(){
  });
  return fingerprintAuthoringGeometry(records);
 }
+function getActiveWorldForgeSceneHistory(){
+ if(!activeModelRoot||!activeModelId)throw new Error("Scene commands require an active model.");
+ const saved=activeModelRoot.metadata?.worldForgeScene;
+ const storedDocument=saved?.document||null;
+ const storedDiffers=!!storedDocument&&!!worldForgeSceneHistory&&!worldForgeSceneHistory.transactionOpen&&JSON.stringify(storedDocument)!==JSON.stringify(worldForgeSceneHistory.snapshot());
+ if(worldForgeSceneHistoryRoot!==activeModelRoot||worldForgeSceneHistory?.modelId!==activeModelId||storedDiffers){
+  const document=saved?.document||createWorldForgeSceneDocument({modelId:activeModelId});
+  if(document.modelId!==activeModelId)throw new Error("Stored scene document belongs to another model.");
+  worldForgeSceneHistory=createWorldForgeSceneHistory(document,{historyState:saved?.history||null});
+  worldForgeSceneHistoryRoot=activeModelRoot;worldForgeSceneNodes=new Map();worldForgeSceneLastDocument=null;
+ }
+ return worldForgeSceneHistory;
+}
+function syncWorldForgeSceneGraph(document){
+ if(!activeModelRoot||!activeModelId||document.modelId!==activeModelId)throw new Error("Scene graph target identity mismatch.");
+ const allMeshes=activeModelRoot.getChildMeshes?.(false)||[],meshesByName=new Map();
+ for(const mesh of allMeshes){if(!meshesByName.has(mesh.name))meshesByName.set(mesh.name,[]);meshesByName.get(mesh.name).push(mesh);}
+ for(const component of document.components)if(component.type==="mesh"&&meshesByName.get(component.meshName)?.length!==1)throw new Error("Scene component meshName must resolve to exactly one active-project mesh: "+component.meshName);
+ const nextComponents=new Map(document.components.filter(item=>item.type==="mesh").map(item=>[item.id,item]));
+ for(const old of worldForgeSceneLastDocument?.components||[]){
+  const next=nextComponents.get(old.id),oldNode=worldForgeSceneNodes.get(old.objectId);
+  if(old.type==="mesh"&&(!next||next.objectId!==old.objectId)){
+   const mesh=(meshesByName.get(old.meshName)||[])[0];
+   if(mesh&&mesh.parent===oldNode)mesh.setParent(activeModelRoot);
+  }
+ }
+ const objectIds=new Set(document.objects.map(item=>item.id));
+ for(const [id,node] of [...worldForgeSceneNodes]){
+  if(!objectIds.has(id)){
+   node.parent=activeModelRoot;node.dispose(false,false);worldForgeSceneNodes.delete(id);
+  }
+ }
+ const pending=document.objects.filter(item=>!worldForgeSceneNodes.has(item.id));
+ while(pending.length){
+  const index=pending.findIndex(item=>item.parentId===null||worldForgeSceneNodes.has(item.parentId));
+  if(index<0)throw new Error("Scene hierarchy could not be ordered; a parent is missing or cyclic.");
+  const item=pending.splice(index,1)[0],nodeName="WF_SCENE_OBJECT:"+item.id;
+  let node=scene.getTransformNodeByName?.(nodeName)||null,cursor=node;
+  while(cursor&&cursor!==activeModelRoot)cursor=cursor.parent;
+  if(cursor!==activeModelRoot)node=null;
+  if(!node)node=new B.TransformNode(nodeName,scene);
+  node.parent=item.parentId?worldForgeSceneNodes.get(item.parentId):activeModelRoot;
+  worldForgeSceneNodes.set(item.id,node);
+ }
+ for(const item of document.objects){
+  const node=worldForgeSceneNodes.get(item.id),parent=item.parentId?worldForgeSceneNodes.get(item.parentId):activeModelRoot;
+  if(node.parent!==parent)node.parent=parent;
+  node.name="WF_SCENE_OBJECT:"+item.id;node.metadata={...(node.metadata||{}),worldForgeSceneObject:{id:item.id,name:item.name}};
+  node.position.set(item.transform.position.x,item.transform.position.y,item.transform.position.z);
+  node.rotation.set(item.transform.rotation.x*Math.PI/180,item.transform.rotation.y*Math.PI/180,item.transform.rotation.z*Math.PI/180);
+  node.scaling.set(item.transform.scale.x,item.transform.scale.y,item.transform.scale.z);
+ }
+ for(const component of document.components){
+  if(component.type!=="mesh")continue;
+  const mesh=meshesByName.get(component.meshName)[0],node=worldForgeSceneNodes.get(component.objectId);
+  if(mesh.parent!==node)mesh.setParent(node);
+ }
+ worldForgeSceneLastDocument=structuredClone(document);
+ if(!worldForgeSceneHistory.transactionOpen){
+  activeModelRoot.metadata={...(activeModelRoot.metadata||{}),worldForgeScene:{document:structuredClone(document),history:worldForgeSceneHistory.exportState()}};
+ }
+ return {objectCount:document.objects.length,componentCount:document.components.length,dependencyCount:document.dependencies.length};
+}
 let worldForgeWorkspaceInternal=null;
 async function executeWorldForgeCommand(command,{nested=false}={}){
  const validation=validateWorldForgeCommand(command,{allowBatch:!nested}),op=validation.op;
@@ -1651,6 +1716,40 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   const restored=await worldForgeWorkspaceInternal.restoreMfgCheckpoint(command.checkpoint);
   if(!restored?.ok||restored.modelId!==activeModelId)throw new Error('Checkpoint restore did not confirm the selected project identity.');
   return {ok:true,command:op,modelId:activeModelId,restored};
+ }
+ if(op.startsWith("SCENE.")){
+  const history=getActiveWorldForgeSceneHistory();
+  if(op==="SCENE.INSPECT"){
+   const document=history.snapshot(),counts=syncWorldForgeSceneGraph(document);
+   return {ok:true,command:op,modelId:activeModelId,document,counts,history:history.history()};
+  }
+  if(op==="SCENE.TRANSACTION.BEGIN"){
+   const result=history.begin(command.transactionId,command.label||"Scene transaction");
+   return {ok:true,command:op,modelId:activeModelId,...result,history:history.history()};
+  }
+  if(op==="SCENE.TRANSACTION.COMMIT"){
+   let document;
+   try{document=history.commit(command.transactionId);}
+   catch(error){syncWorldForgeSceneGraph(history.snapshot());throw error;}
+   const counts=syncWorldForgeSceneGraph(document);
+   return {ok:true,command:op,modelId:activeModelId,document,counts,history:history.history()};
+  }
+  if(op==="SCENE.TRANSACTION.ROLLBACK"){
+   const document=history.rollback(command.transactionId),counts=syncWorldForgeSceneGraph(document);
+   return {ok:true,command:op,modelId:activeModelId,document,counts,history:history.history()};
+  }
+  if(op==="SCENE.COMPONENT.ATTACH"&&command.type==="mesh"){
+   const matches=(activeModelRoot.getChildMeshes?.(false)||[]).filter(mesh=>mesh.name===command.meshName&&!mesh.isDisposed?.());
+   if(matches.length!==1)throw new Error("SCENE.COMPONENT.ATTACH requires exactly one existing mesh named "+command.meshName+"; found "+matches.length+".");
+  }
+  if(op==="SCENE.UNDO"||op==="SCENE.REDO"){
+   const result=op==="SCENE.UNDO"?history.undo():history.redo();
+   if(result.changed){syncWorldForgeSceneGraph(result.document);invalidateMfgDerivedEvidence(op.toLowerCase());}
+   return {ok:true,command:op,modelId:activeModelId,changed:result.changed,label:result.label||null,document:result.document,history:history.history()};
+  }
+  const document=history.apply(command,op),counts=syncWorldForgeSceneGraph(document);
+  if(["SCENE.OBJECT.TRANSFORM","SCENE.OBJECT.REPARENT","SCENE.COMPONENT.ATTACH","SCENE.COMPONENT.DETACH"].includes(op))invalidateMfgDerivedEvidence(op.toLowerCase());
+  return {ok:true,command:op,modelId:activeModelId,document,counts,history:history.history()};
  }
  if(op==='AUTHORING.REFERENCES.LIST'){
   const references=await listWorldForgeReferences();
@@ -3135,7 +3234,11 @@ async exportGLBBase64(){
  }
 },
 getRemoteStateMetadata(){
- return {modelName:activeModelRoot?.name||null,modelId:activeModelId||null,camera:{alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:{x:camera.target.x,y:camera.target.y,z:camera.target.z}},sourceMeshName:activeMfgLiveSource?.name||null,liveModifiers:activeMfgLiveStack?.modifiers||[],authoringPlan:activeModelRoot?.metadata?.worldForge?.authoringPlan?inspectWorldForgeAuthoringPlan(activeModelRoot.metadata.worldForge.authoringPlan):null,semanticModel:activeModelRoot?buildWorldForgeSemanticIndex():null,semanticHistory:activeModelRoot?.metadata?.worldForgeSemanticHistory||[],commandManifest:activeModelRoot?worldForgeCommandManifest():null,commandHistory:activeModelId?window.worldForgeCommandCenter?.history?.()||[]:[],mfgMethod:activeModelRoot?.metadata?.worldForge?.mfgMethod||null,mfgReferenceUrls:activeModelRoot?.metadata?.worldForge?.mfgReferenceUrls||[],mfgEvidence:activeMfgEvidence.modelId===activeModelId?{blockoutSnapshot:activeMfgEvidence.blockoutSnapshot||null,highPolySnapshot:activeMfgEvidence.highPolySnapshot||null,referenceSetVerified:activeMfgEvidence.referenceSetVerified===true,referenceCount:Number(activeMfgEvidence.referenceCount)||0,referenceAnalysis:activeMfgEvidence.referenceAnalysis||null,referenceAlignment:activeMfgEvidence.referenceAlignment||null,referenceVerifications:activeMfgEvidence.referenceVerifications||{},referenceSilhouetteChecks:activeMfgEvidence.referenceSilhouetteChecks||{},visualReview:activeMfgEvidence.visualReview||null}:null,spatialJoints:activeModelRoot?.metadata?.worldForgeJoints||[],spatialFrame:activeModelRoot?.metadata?.worldForgeSpatialFrame||{schema:"solo.worldforge.spatial/v1",handedness:"right",right:"+X",up:"+Y",forward:"+Z",units:"metres"}};
+ if(worldForgeSceneHistoryRoot===activeModelRoot&&worldForgeSceneHistory?.transactionOpen)throw new Error("Commit or roll back the open scene transaction before saving the project.");
+ const storedScene=activeModelRoot?.metadata?.worldForgeScene||null;
+ const sceneDocument=worldForgeSceneHistoryRoot===activeModelRoot&&worldForgeSceneHistory?worldForgeSceneHistory.snapshot():storedScene?.document||null;
+ const sceneHistory=worldForgeSceneHistoryRoot===activeModelRoot&&worldForgeSceneHistory?worldForgeSceneHistory.exportState():storedScene?.history||null;
+ return {modelName:activeModelRoot?.name||null,modelId:activeModelId||null,camera:{alpha:camera.alpha,beta:camera.beta,radius:camera.radius,target:{x:camera.target.x,y:camera.target.y,z:camera.target.z}},sourceMeshName:activeMfgLiveSource?.name||null,liveModifiers:activeMfgLiveStack?.modifiers||[],authoringPlan:activeModelRoot?.metadata?.worldForge?.authoringPlan?inspectWorldForgeAuthoringPlan(activeModelRoot.metadata.worldForge.authoringPlan):null,semanticModel:activeModelRoot?buildWorldForgeSemanticIndex():null,semanticHistory:activeModelRoot?.metadata?.worldForgeSemanticHistory||[],commandManifest:activeModelRoot?worldForgeCommandManifest():null,commandHistory:activeModelId?window.worldForgeCommandCenter?.history?.()||[]:[],mfgMethod:activeModelRoot?.metadata?.worldForge?.mfgMethod||null,mfgReferenceUrls:activeModelRoot?.metadata?.worldForge?.mfgReferenceUrls||[],mfgEvidence:activeMfgEvidence.modelId===activeModelId?{blockoutSnapshot:activeMfgEvidence.blockoutSnapshot||null,highPolySnapshot:activeMfgEvidence.highPolySnapshot||null,referenceSetVerified:activeMfgEvidence.referenceSetVerified===true,referenceCount:Number(activeMfgEvidence.referenceCount)||0,referenceAnalysis:activeMfgEvidence.referenceAnalysis||null,referenceAlignment:activeMfgEvidence.referenceAlignment||null,referenceVerifications:activeMfgEvidence.referenceVerifications||{},referenceSilhouetteChecks:activeMfgEvidence.referenceSilhouetteChecks||{},visualReview:activeMfgEvidence.visualReview||null}:null,spatialJoints:activeModelRoot?.metadata?.worldForgeJoints||[],spatialFrame:activeModelRoot?.metadata?.worldForgeSpatialFrame||{schema:"solo.worldforge.spatial/v1",handedness:"right",right:"+X",up:"+Y",forward:"+Z",units:"metres"},sceneDocument,sceneHistory};
 },
 async importGLBBase64(base64,name="WorldForge restored project",metadata={}){
  if(typeof base64!=="string"||base64.length<100||base64.length>90000000)throw new TypeError("Invalid persisted GLB payload.");
@@ -3156,6 +3259,10 @@ async importGLBBase64(base64,name="WorldForge restored project",metadata={}){
  if(Array.isArray(metadata.commandHistory)){const historyKey=typeof activeModelId==='string'&&activeModelId.trim()?'worldforge-command-history:'+activeModelId.trim():null;const saved=saveWorldForgeCommandHistory(localStorage,historyKey,metadata.commandHistory);worldForgeCommandHistoryMemory.set(activeModelId||'__unassigned__',saved.history);}
  repairWorldForgeMaterials(root.getChildMeshes(false));
  if(Array.isArray(metadata.semanticModel?.components)){for(const component of metadata.semanticModel.components){const mesh=root.getChildMeshes(false).find(item=>item.name===component.meshName);if(mesh){mesh.metadata={...(mesh.metadata||{}),worldForgeSemantic:{id:component.id,label:component.label,aliases:component.aliases||[],role:component.role||"unclassified",axisRoles:component.axisRoles||null,surfaces:component.surfaces||["left","right","top","bottom","front","back"],dimensions:component.dimensions||null,labels:component.labels||[]}};for(const label of component.labels||[]){const labelMesh=root.getChildMeshes(false).find(item=>item.name==="WF_LABEL:"+component.id+":"+label.side);if(labelMesh)labelMesh.metadata={...(labelMesh.metadata||{}),worldForgeSemanticLabel:label};}}}}
+ if(metadata.sceneDocument!==undefined&&metadata.sceneDocument!==null){
+  if(metadata.sceneDocument.schema!=="solo.worldforge.scene/v1"||metadata.sceneDocument.version!==1||metadata.sceneDocument.modelId!==activeModelId)throw new Error("Persisted scene document schema or project identity mismatch.");
+  root.metadata={...(root.metadata||{}),worldForgeScene:{document:metadata.sceneDocument,history:metadata.sceneHistory||null}};
+ }
  if(Array.isArray(metadata.spatialJoints))root.metadata={...(root.metadata||{}),worldForgeJoints:metadata.spatialJoints};if(metadata.spatialFrame)root.metadata={...(root.metadata||{}),worldForgeSpatialFrame:metadata.spatialFrame};if(Array.isArray(metadata.semanticHistory))root.metadata={...(root.metadata||{}),worldForgeSemanticHistory:metadata.semanticHistory,worldForgeSemanticRevision:metadata.semanticModel?.revision||1};
  const bounds=root.getHierarchyBoundingVectors(true);
  camera.setTarget(bounds.min.add(bounds.max).scale(.5));

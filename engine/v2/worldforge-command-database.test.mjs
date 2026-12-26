@@ -354,3 +354,33 @@ test("GEOMETRY.INSET exposes a typed connected-region mode without changing the 
  assert.throws(()=>validateWorldForgeCommand({...individual,mode:"region",faceIndices:[0]}),/at least two selected faces/i);
  assert.throws(()=>validateWorldForgeCommand({...individual,mode:"region",planarityTolerance:.5}),/planarityTolerance must be in/i);
 });
+
+test("scene graph and transaction commands are fully registered and strictly validated",()=>{
+ const commands=[
+  {op:"SCENE.INSPECT"},
+  {op:"SCENE.OBJECT.CREATE",objectId:"assembly",name:"Assembly",parentId:null},
+  {op:"SCENE.OBJECT.RENAME",objectId:"assembly",name:"Main assembly"},
+  {op:"SCENE.OBJECT.REPARENT",objectId:"part",parentId:"assembly"},
+  {op:"SCENE.OBJECT.TRANSFORM",objectId:"assembly",transform:{position:{x:1,y:0,z:0},rotation:{x:0,y:0,z:0},scale:{x:1,y:1,z:1}}},
+  {op:"SCENE.OBJECT.DELETE",objectId:"empty"},
+  {op:"SCENE.COMPONENT.ATTACH",componentId:"mesh-part",objectId:"part",type:"mesh",meshName:"authored_mesh"},
+  {op:"SCENE.COMPONENT.DETACH",componentId:"mesh-part"},
+  {op:"SCENE.DEPENDENCY.ADD",dependencyId:"part-needs-root",from:"part",to:"assembly",kind:"requires"},
+  {op:"SCENE.DEPENDENCY.REMOVE",dependencyId:"part-needs-root"},
+  {op:"SCENE.TRANSACTION.BEGIN",transactionId:"tx-1",label:"Build assembly"},
+  {op:"SCENE.TRANSACTION.COMMIT",transactionId:"tx-1"},
+  {op:"SCENE.TRANSACTION.ROLLBACK",transactionId:"tx-1"},
+  {op:"SCENE.UNDO"},
+  {op:"SCENE.REDO"}
+ ];
+ for(const command of commands){
+  assert.equal(validateWorldForgeCommand(command).op,command.op);
+  assert.ok(WORLDFORGE_COMMAND_TEMPLATES.some(item=>item.command===command.op));
+  assert.equal(WORLDFORGE_COMMAND_CAPABILITIES[command.op].status,"implemented");
+ }
+ assert.throws(()=>validateWorldForgeCommand({op:"SCENE.OBJECT.CREATE",objectId:"bad/id",name:"Bad"}),/objectId and name/i);
+ assert.throws(()=>validateWorldForgeCommand({op:"SCENE.OBJECT.TRANSFORM",objectId:"a",transform:{scale:{x:0,y:1,z:1}}}),/cannot contain zero/i);
+ assert.throws(()=>validateWorldForgeCommand({op:"SCENE.COMPONENT.ATTACH",componentId:"c",objectId:"o",type:"mesh"}),/exact meshName/i);
+ assert.throws(()=>validateWorldForgeCommand({op:"SCENE.TRANSACTION.COMMIT"}),/requires transactionId/i);
+ assert.throws(()=>validateWorldForgeCommand({op:"SCENE.UNDO",force:true}),/does not accept field/i);
+});

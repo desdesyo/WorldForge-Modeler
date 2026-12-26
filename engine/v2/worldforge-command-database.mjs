@@ -1,7 +1,7 @@
 // Persistent, typed command language for the WorldForge modeler.
 // Commands describe intent and parameters; the modeler owns the meaning and execution.
 export const WORLDFORGE_COMMAND_SCHEMA = "solo.worldforge.command/v1";
-export const WORLDFORGE_COMMAND_DB_VERSION = "3.3.0";
+export const WORLDFORGE_COMMAND_DB_VERSION = "3.4.0";
 
 const clone=value=>structuredClone(value);
 const plain=value=>!!value&&typeof value==="object"&&!Array.isArray(value);
@@ -68,6 +68,21 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"project.open-shared",command:"PROJECT.OPEN_SHARED",label:"Открыть общий проект для редактирования",category:"workflow",template:{op:"PROJECT.OPEN_SHARED",projectId:"shared-project-id",version:"latest"},description:"Загружает любую опубликованную запись shared-project registry в редактируемую рабочую сессию через типизированную команду."},
  {id:"project.import-glb",command:"PROJECT.IMPORT_GLB",label:"Импортировать GLB в активную сессию",category:"workflow",template:{op:"PROJECT.IMPORT_GLB",base64:"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",name:"Imported project",metadata:{}},description:"Импортирует GLB в активную рабочую сессию через валидированный типизированный обработчик; поддерживает рабочие копии и изолированные тестовые модели."},
  {id:"project.checkpoint.restore",command:"PROJECT.CHECKPOINT.RESTORE",label:"Восстановить checkpoint проекта",category:"workflow",template:{op:"PROJECT.CHECKPOINT.RESTORE",checkpoint:{schemaVersion:1,modelId:"project-id"}},description:"Восстанавливает checkpoint только если его projectId совпадает с активным проектом."},
+ {id:"scene.inspect",command:"SCENE.INSPECT",label:"Осмотреть структуру сцены",category:"structure",template:{op:"SCENE.INSPECT"},description:"Возвращает иерархию объектов, компонентов, зависимости и состояние Undo/Redo активной модели."},
+ {id:"scene.object.create",command:"SCENE.OBJECT.CREATE",label:"Создать пустой объект сцены",category:"structure",template:{op:"SCENE.OBJECT.CREATE",objectId:"assembly-root",name:"Новая сборка",parentId:null},description:"Создаёт устойчивый объектный узел без геометрической заглушки; ID назначается вызывающей стороной."},
+ {id:"scene.object.rename",command:"SCENE.OBJECT.RENAME",label:"Переименовать объект сцены",category:"structure",template:{op:"SCENE.OBJECT.RENAME",objectId:"assembly-root",name:"Корпус"},description:"Меняет имя объекта, сохраняя его постоянный ID и связи."},
+ {id:"scene.object.reparent",command:"SCENE.OBJECT.REPARENT",label:"Переместить объект в иерархии",category:"structure",template:{op:"SCENE.OBJECT.REPARENT",objectId:"part-01",parentId:"assembly-root"},description:"Меняет родителя объекта с проверкой циклов; локальный transform объекта сохраняется."},
+ {id:"scene.object.transform",command:"SCENE.OBJECT.TRANSFORM",label:"Изменить transform объекта",category:"transform",template:{op:"SCENE.OBJECT.TRANSFORM",objectId:"assembly-root",transform:{position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0},scale:{x:1,y:1,z:1}}},description:"Задаёт локальные позицию, поворот и масштаб объектного узла."},
+ {id:"scene.object.delete",command:"SCENE.OBJECT.DELETE",label:"Удалить пустой объект сцены",category:"structure",template:{op:"SCENE.OBJECT.DELETE",objectId:"empty-object"},description:"Удаляет только пустой объект без дочерних объектов, компонентов и зависимостей."},
+ {id:"scene.component.attach",command:"SCENE.COMPONENT.ATTACH",label:"Привязать существующий mesh к объекту",category:"structure",template:{op:"SCENE.COMPONENT.ATTACH",componentId:"receiver-component",objectId:"receiver-object",type:"mesh",meshName:"receiver_mesh"},description:"Привязывает существующий mesh по точному имени к стабильному компоненту объектной иерархии; геометрия не создаётся и не копируется."},
+ {id:"scene.component.detach",command:"SCENE.COMPONENT.DETACH",label:"Отвязать компонент",category:"structure",template:{op:"SCENE.COMPONENT.DETACH",componentId:"receiver-component"},description:"Отвязывает компонент от объектного узла, сохраняя исходный mesh в корне проекта."},
+ {id:"scene.dependency.add",command:"SCENE.DEPENDENCY.ADD",label:"Добавить зависимость",category:"structure",template:{op:"SCENE.DEPENDENCY.ADD",dependencyId:"detail-needs-body",from:"detail",to:"body",kind:"requires"},description:"Добавляет направленную зависимость между существующими объектами/компонентами; циклы запрещены."},
+ {id:"scene.dependency.remove",command:"SCENE.DEPENDENCY.REMOVE",label:"Удалить зависимость",category:"structure",template:{op:"SCENE.DEPENDENCY.REMOVE",dependencyId:"detail-needs-body"},description:"Удаляет зависимость по стабильному ID."},
+ {id:"scene.transaction.begin",command:"SCENE.TRANSACTION.BEGIN",label:"Начать атомарную группу операций",category:"workflow",template:{op:"SCENE.TRANSACTION.BEGIN",transactionId:"scene-edit-001",label:"Собрать верхнюю группу"},description:"Открывает одну транзакцию сцены; все последующие SCENE-команды войдут в один шаг Undo."},
+ {id:"scene.transaction.commit",command:"SCENE.TRANSACTION.COMMIT",label:"Зафиксировать транзакцию сцены",category:"workflow",template:{op:"SCENE.TRANSACTION.COMMIT",transactionId:"scene-edit-001"},description:"Проверяет целостность сцены и фиксирует всю группу изменений одним шагом истории."},
+ {id:"scene.transaction.rollback",command:"SCENE.TRANSACTION.ROLLBACK",label:"Откатить транзакцию сцены",category:"workflow",template:{op:"SCENE.TRANSACTION.ROLLBACK",transactionId:"scene-edit-001"},description:"Отменяет все незакоммиченные структурные изменения текущей транзакции."},
+ {id:"scene.undo",command:"SCENE.UNDO",label:"Отменить операцию сцены",category:"workflow",template:{op:"SCENE.UNDO"},description:"Возвращает предыдущее подтверждённое состояние объектной структуры."},
+ {id:"scene.redo",command:"SCENE.REDO",label:"Повторить операцию сцены",category:"workflow",template:{op:"SCENE.REDO"},description:"Повторяет отменённое состояние, пока история не была изменена новой операцией."},
  {id:"authoring.references.list",command:"AUTHORING.REFERENCES.LIST",label:"Список сохранённых референсов",category:"references",template:{op:"AUTHORING.REFERENCES.LIST"},description:"Возвращает ID, имя, тип, размер и доступные сведения об источнике сохранённых изображений, чтобы выбрать точные referenceIds для плана."},
  {id:"authoring.references.import-url",command:"AUTHORING.REFERENCES.IMPORT_URL",label:"Импортировать референс из разрешённого GitHub-источника",category:"references",template:{op:"AUTHORING.REFERENCES.IMPORT_URL",url:"https://raw.githubusercontent.com/desdesyo/CSS-Bot-Community/main/logs/playside.png",name:"playside.png",referenceId:"navaja-playside",referenceUse:"Navaja v3 geometry reference"},description:"Загружает разрешённое исходное фото в локальную библиотеку, фиксируя URL, имя и назначение; источник проверяется allowlist."},
  {id:"authoring.plan.create",command:"AUTHORING.PLAN.CREATE",label:"Создать план моделирования по референсам",category:"workflow",template:{op:"AUTHORING.PLAN.CREATE",planId:"knife-01",objectName:"Охотничий нож",objectType:"hand-authored-prop",referenceIds:["reference-id-1","reference-id-2"],units:"metres",coordinateFrame:{right:"+X",up:"+Y",forward:"+Z"}},description:"Создаёт план на основе двух и более уже сохранённых изображений. В provenance фиксируются SHA-256, источник, лицензия (unknown если не указана), размеры и назначение; фото не подменяются текстовыми описаниями."},
@@ -144,6 +159,21 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "AUTHORING.PLAN.INSPECT":{status:"implemented",mutates:false},
  "AUTHORING.STAGE.COMPLETE":{status:"implemented",mutates:true,stage:"current-only"},
  "MODEL.INSPECT":{status:"implemented",mutates:false},
+ "SCENE.INSPECT":{status:"implemented",mutates:false},
+ "SCENE.OBJECT.CREATE":{status:"implemented",mutates:true},
+ "SCENE.OBJECT.RENAME":{status:"implemented",mutates:true},
+ "SCENE.OBJECT.REPARENT":{status:"implemented",mutates:true},
+ "SCENE.OBJECT.TRANSFORM":{status:"implemented",mutates:true},
+ "SCENE.OBJECT.DELETE":{status:"implemented",mutates:true},
+ "SCENE.COMPONENT.ATTACH":{status:"implemented",mutates:true},
+ "SCENE.COMPONENT.DETACH":{status:"implemented",mutates:true},
+ "SCENE.DEPENDENCY.ADD":{status:"implemented",mutates:true},
+ "SCENE.DEPENDENCY.REMOVE":{status:"implemented",mutates:true},
+ "SCENE.TRANSACTION.BEGIN":{status:"implemented",mutates:true},
+ "SCENE.TRANSACTION.COMMIT":{status:"implemented",mutates:true},
+ "SCENE.TRANSACTION.ROLLBACK":{status:"implemented",mutates:true},
+ "SCENE.UNDO":{status:"implemented",mutates:true},
+ "SCENE.REDO":{status:"implemented",mutates:true},
  "MODEL.ROOT.SCALE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "AUTOPILOT.INSPECT":{status:"implemented",mutates:false},
  "AUTOPILOT.RUN_CURRENT_STAGE":{status:"implemented",mutates:true,stage:"current-only"},
@@ -226,6 +256,21 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "AUTHORING.PLAN.INSPECT":[],
   "AUTHORING.STAGE.COMPLETE":["stage","note"],
   "MODEL.INSPECT":[],
+  "SCENE.INSPECT":[],
+  "SCENE.OBJECT.CREATE":["objectId","name","parentId","transform"],
+  "SCENE.OBJECT.RENAME":["objectId","name"],
+  "SCENE.OBJECT.REPARENT":["objectId","parentId"],
+  "SCENE.OBJECT.TRANSFORM":["objectId","transform"],
+  "SCENE.OBJECT.DELETE":["objectId"],
+  "SCENE.COMPONENT.ATTACH":["componentId","objectId","type","meshName","metadata"],
+  "SCENE.COMPONENT.DETACH":["componentId"],
+  "SCENE.DEPENDENCY.ADD":["dependencyId","from","to","kind"],
+  "SCENE.DEPENDENCY.REMOVE":["dependencyId"],
+  "SCENE.TRANSACTION.BEGIN":["transactionId","label"],
+  "SCENE.TRANSACTION.COMMIT":["transactionId"],
+  "SCENE.TRANSACTION.ROLLBACK":["transactionId"],
+  "SCENE.UNDO":[],
+  "SCENE.REDO":[],
   "MODEL.ROOT.SCALE":["scale","mode"],
   "AUTOPILOT.INSPECT":[],
   "AUTOPILOT.RUN_CURRENT_STAGE":[],
@@ -305,6 +350,31 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(!plain(checkpoint)||checkpoint.schemaVersion!==1||typeof checkpoint.modelId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(checkpoint.modelId))throw new TypeError("PROJECT.CHECKPOINT.RESTORE requires a schemaVersion 1 checkpoint with a safe modelId.");
   if(checkpoint.lowPolyBase64!==undefined&&(typeof checkpoint.lowPolyBase64!=="string"||checkpoint.lowPolyBase64.length>512000000))throw new RangeError("Checkpoint Low Poly payload exceeds the 512 MB safety limit.");
  }
+ const sceneId=value=>typeof value==="string"&&/^[a-zA-Z0-9._:-]{1,160}$/.test(value);
+ const sceneVector=value=>plain(value)&&["x","y","z"].every(axis=>Number.isFinite(value[axis]));
+ if(op==="SCENE.OBJECT.CREATE"){
+  if(!sceneId(command.objectId)||typeof command.name!=="string"||!command.name.trim()||command.name.length>160)throw new TypeError("SCENE.OBJECT.CREATE requires objectId and name.");
+  if(command.parentId!==undefined&&command.parentId!==null&&!sceneId(command.parentId))throw new TypeError("SCENE.OBJECT.CREATE parentId is invalid.");
+  if(command.transform!==undefined){if(!plain(command.transform))throw new TypeError("Scene transform must be an object.");for(const key of ["position","rotation","scale"])if(command.transform[key]!==undefined&&!sceneVector(command.transform[key]))throw new TypeError("Scene transform "+key+" must be finite XYZ.");if(command.transform.scale&&Object.values(command.transform.scale).some(v=>v===0))throw new RangeError("Scene object scale cannot contain zero.");}
+ }
+ if(["SCENE.OBJECT.RENAME","SCENE.OBJECT.DELETE","SCENE.OBJECT.TRANSFORM","SCENE.OBJECT.REPARENT"].includes(op)&&!sceneId(command.objectId))throw new TypeError(op+" requires objectId.");
+ if(op==="SCENE.OBJECT.RENAME"&&(typeof command.name!=="string"||!command.name.trim()||command.name.length>160))throw new TypeError("SCENE.OBJECT.RENAME requires a name.");
+ if(op==="SCENE.OBJECT.REPARENT"&&command.parentId!==undefined&&command.parentId!==null&&!sceneId(command.parentId))throw new TypeError("SCENE.OBJECT.REPARENT parentId is invalid.");
+ if(op==="SCENE.OBJECT.TRANSFORM"){
+  if(!plain(command.transform))throw new TypeError("SCENE.OBJECT.TRANSFORM requires transform.");
+  for(const key of ["position","rotation","scale"])if(command.transform[key]!==undefined&&!sceneVector(command.transform[key]))throw new TypeError("Scene transform "+key+" must be finite XYZ.");
+  if(command.transform.scale&&Object.values(command.transform.scale).some(v=>v===0))throw new RangeError("Scene object scale cannot contain zero.");
+ }
+ if(op==="SCENE.COMPONENT.ATTACH"){
+  if(!sceneId(command.componentId)||!sceneId(command.objectId)||!["mesh","locator"].includes(command.type))throw new TypeError("SCENE.COMPONENT.ATTACH requires componentId, objectId and type mesh|locator.");
+  if(command.type==="mesh"&&(typeof command.meshName!=="string"||!command.meshName.trim()))throw new TypeError("Mesh component requires exact meshName.");
+  if(command.metadata!==undefined&&(!plain(command.metadata)||JSON.stringify(command.metadata).length>64000))throw new TypeError("Component metadata must be a plain object within 64 KB.");
+ }
+ if(op==="SCENE.COMPONENT.DETACH"&&!sceneId(command.componentId))throw new TypeError("SCENE.COMPONENT.DETACH requires componentId.");
+ if(op==="SCENE.DEPENDENCY.ADD"&&(!sceneId(command.dependencyId)||!sceneId(command.from)||!sceneId(command.to)||typeof command.kind!=="string"||!command.kind.trim()))throw new TypeError("SCENE.DEPENDENCY.ADD requires dependencyId, from, to and kind.");
+ if(op==="SCENE.DEPENDENCY.REMOVE"&&!sceneId(command.dependencyId))throw new TypeError("SCENE.DEPENDENCY.REMOVE requires dependencyId.");
+ if(["SCENE.TRANSACTION.BEGIN","SCENE.TRANSACTION.COMMIT","SCENE.TRANSACTION.ROLLBACK"].includes(op)&&!sceneId(command.transactionId))throw new TypeError(op+" requires transactionId.");
+ if(op==="SCENE.TRANSACTION.BEGIN"&&command.label!==undefined&&(typeof command.label!=="string"||command.label.length>160))throw new TypeError("Scene transaction label must be at most 160 characters.");
  if(op==="PROJECT.CREATE"){
   if(typeof command.modelId!=="string"||! /^[a-z0-9][a-z0-9._-]{1,79}$/i.test(command.modelId))throw new TypeError("PROJECT.CREATE requires a safe modelId (2–80 characters).");
   if(typeof command.name!=="string"||!command.name.trim()||command.name.length>120)throw new TypeError("PROJECT.CREATE requires a name (1–120 characters).");

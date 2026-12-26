@@ -1,7 +1,7 @@
 {
   "schema": "worldforge.agent-tool-roadmap/v1",
   "visibility": "agent-internal-not-in-modeler-ui",
-  "updated": "2026-12-11",
+  "updated": "2026-12-27",
   "next": "reference-driven-knife-command-reconstruction",
   "protected": [
     "Per-project immutable assets only when explicitly marked by user-controlled metadata; no model ID is globally privileged or exclusively editable"
@@ -111,6 +111,13 @@
       "status": "PARTIAL",
       "name": "Non-destructive Modifier Stack",
       "acceptance": "Live stack currently supports rounding, mirror, array, subdivision and region deformation with preview/apply/discard/reorder. Add solidify, weighted normals and decimate; persist parameters and prove deterministic reload, disable and rollback."
+    },
+    {
+      "id": "scene-document",
+      "priority": "P1",
+      "status": "IMPLEMENTED",
+      "name": "Stable Scene Graph and Structural Transactions",
+      "acceptance": "Typed SCENE commands create stable object/component IDs, parent hierarchy and acyclic dependency graph; mesh components bind exact existing authored meshes; per-model scene document and bounded undo/redo history persist in checkpoint metadata; explicit begin/commit/rollback groups structural changes atomically; isolated browser fixture verifies parent transforms, attach/detach, undo/redo and rollback. Limitation: this history currently covers scene structure/transforms only, not arbitrary geometry-buffer edits; heterogeneous geometry Undo/Redo remains AUDIT_REQUIRED."
     },
     {
       "id": "undo-redo",

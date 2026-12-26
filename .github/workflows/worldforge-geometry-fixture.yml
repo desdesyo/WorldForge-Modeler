@@ -24,6 +24,10 @@ on:
       - "engine/v2/COMPONENT_SELECTION.md"
       - "scripts/worldforge-github-runner.mjs"
       - "engine/v2/worldforge-reference.html"
+      - "engine/v2/worldforge-scene-document.mjs"
+      - "engine/v2/worldforge-scene-document.test.mjs"
+      - "engine/v2/worldforge-command-database.test.mjs"
+      - "engine/v2/worldforge-command-database.md"
       - "engine/v2/worldforge-command-database.mjs"
       - "engine/v2/worldforge-authoring-plan.mjs"
       - "engine/v2/worldforge-authoring-plan.test.mjs"
@@ -35,6 +39,8 @@ on:
       - "engine/v2/worldforge-command-database.md"
       - "scripts/worldforge-github-runner.mjs"
       - ".github/workflows/worldforge-geometry-fixture.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -53,7 +59,7 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
-      - name: Run twenty-four real commands on isolated test model
+      - name: Run isolated geometry and scene graph transaction fixtures
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
           WORLDFORGE_PROJECT_ID: worldforge-geometry-fixture-session
