@@ -101,3 +101,18 @@ test("Bevel auto-selects hard feature edges and ignores coplanar triangulation d
  const out=buildBeveledGeometry(cube.positions,cube.indices,{width:.02,segments:2,angleThresholdDeg:1});
  assert.equal(out.selectedEdgeCount,12);assert.equal(inspectMfgTopology(out).isClosedManifold,true);
 });
+
+
+test("Bevel transfers UV0 and per-face material assignments into generated topology",()=>{
+ const p=[1,1,1,-1,-1,1,-1,1,-1,1,-1,-1],ix=[0,2,1,0,1,3,0,3,2,1,2,3],uvs=[0,0,1,0,1,1,0,1],faceMaterials=[0,1,1,0];
+ const result=buildBeveledGeometry(p,ix,{width:.04,segments:2,uvs,faceMaterials,bevelMaterialIndex:2,maxTriangles:1000});
+ assert.equal(result.uvs.length,result.vertexCount*2);
+ assert.equal(result.faceMaterials.length,result.triangleCount);
+ assert.ok(result.uvs.every(Number.isFinite));
+ assert.ok(new Set(result.faceMaterials).has(0));
+ assert.ok(new Set(result.faceMaterials).has(1));
+ assert.ok(new Set(result.faceMaterials).has(2));
+ assert.equal(result.materialGroups.reduce((sum,group)=>sum+group.indexCount,0),result.indices.length);
+ assert.equal(inspectMfgTopology(result).isClosedManifold,true);
+ assert.throws(()=>buildBeveledGeometry(p,ix,{width:.04,uvs:[0,0],faceMaterials}),/UV0/i);
+});
