@@ -80,16 +80,19 @@ function buildObject(type,color){
  return parts;
 }
 const ARCHETYPES=[
- {id:"table",names:["стол","столик","desk","table"]},{id:"chair",names:["стул","кресло","chair"]},{id:"stool",names:["табурет","stool"]},
- {id:"mug",names:["кружка","чашка","mug","cup"]},{id:"bottle",names:["бутылка","bottle"]},{id:"vase",names:["ваза","vase"]},
- {id:"monitor",names:["монитор","дисплей","monitor"]},{id:"lamp",names:["лампа","светильник","lamp"]},
- {id:"shelf",names:["полка","стеллаж","shelf"]},{id:"box",names:["коробка","ящик","box","crate"]}
+ {id:"table",names:["стол","desk","table"]},{id:"chair",names:["стул","кресл","chair"]},{id:"stool",names:["табурет","stool"]},
+ {id:"mug",names:["кружк","чашк","mug","cup"]},{id:"bottle",names:["бутыл","bottle"]},{id:"vase",names:["ваз","vase"]},
+ {id:"monitor",names:["монитор","диспле","monitor"]},{id:"lamp",names:["ламп","светильник","lamp"]},
+ {id:"shelf",names:["полк","стеллаж","shelf"]},{id:"box",names:["коробк","ящик","box","crate"]}
 ];
+const matchesObjectName=(text,name)=>/^[a-z]/i.test(name)
+ ? new RegExp("(^|[^a-z0-9])"+name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])","i").test(text)
+ : text.includes(name);
 const cleanText=s=>String(s||"").replace(/\s+/g," ").trim();
 export function analyzeWorldForgeRequest({prompt,activeModelId=null}={}){
  const request=cleanText(prompt);if(!request)return {status:"needs_input",question:"Опиши, что нужно создать или изменить."};
  const lower=request.toLowerCase();
- const found=ARCHETYPES.filter(item=>item.names.some(name=>new RegExp("(^|[^\\p{L}\\p{N}])"+name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^\\p{L}\\p{N}]|$)","iu").test(lower)));
+ const found=ARCHETYPES.filter(item=>item.names.some(name=>matchesObjectName(lower,name)));
  if(found.length!==1)return {status:"needs_input",question:found.length?"Уточни, какой именно объект моделировать.":"Пока не распознал тип объекта. Уточни название предмета или добавь референс.",recognized:found.map(x=>x.id)};
  const type=found[0].id;
  const color=colorRules.find(([pattern])=>pattern.test(lower))?.[1]||"#80502e";
