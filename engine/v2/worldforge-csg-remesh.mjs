@@ -232,7 +232,8 @@ export function buildSdfRemeshGeometry(positions,indices,{cellSize=.05,bandWidth
 export function createMfgGeometryResult(B,scene,source,data,{name,operation,materialSource=source,parent=source?.parent||null,copyTransform=true}={}){
  if(!B?.Mesh||!B?.VertexData||!scene)throw new TypeError("Babylon scene is required.");
  const mesh=new B.Mesh(name||((source?.name||"mesh")+" · "+operation),scene),vd=new B.VertexData();vd.positions=data.positions;vd.indices=data.indices;
- const normals=[];B.VertexData.ComputeNormals(data.positions,data.indices,normals);vd.normals=normals;if(data.uvs)vd.uvs=data.uvs;vd.applyToMesh(mesh,true);
+ const normals=[];B.VertexData.ComputeNormals(data.positions,data.indices,normals);vd.normals=normals;if(data.uvs)vd.uvs=data.uvs;if(data.colors)vd.colors=data.colors;vd.applyToMesh(mesh,true);
+ if(data.colors){mesh.useVertexColors=true;mesh.hasVertexAlpha=data.colors.length/(data.vertexCount||data.positions.length/3)===4;}
  mesh.material=materialSource?.material||null;mesh.parent=parent;
  if(source&&copyTransform){for(const key of ["position","rotation","scaling"])if(mesh[key]?.copyFrom&&source[key])mesh[key].copyFrom(source[key]);mesh.isPickable=source.isPickable;}
  mesh.isVisible=true;mesh.metadata={...(source?.metadata||{}),worldForgeMfg:{operation,sourceMesh:source?.name||null,nonDestructive:true,vertexCount:data.vertexCount,triangleCount:data.triangleCount,backend:data.backend||"worldforge-surface-remesh"}};
