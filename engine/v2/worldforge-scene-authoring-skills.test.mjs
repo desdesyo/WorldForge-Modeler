@@ -50,7 +50,7 @@ test("all scene geometry stays within typed command budgets and unique scene IDs
  ]){
   const {plan}=compile(prompt,id);
   const meshCommands=plan.commands.filter(c=>c.op==="GEOMETRY.CREATE_MESH");
-  assert.equal(new Set(meshCommands.map(c=>c.name)).size,meshCommands.length);
+  const names=meshCommands.map(c=>c.name); const duplicates=names.filter((name,index)=>names.indexOf(name)!==index); assert.equal(new Set(names).size,meshCommands.length, "duplicate mesh names: "+duplicates.join(", "));
   assert.ok(meshCommands.every(c=>c.positions.length/3<=20000&&c.indices.length/3<=40000));
   assert.equal(plan.commands.filter(c=>c.op==="SCENE.OBJECT.CREATE").length,plan.expected.objectCount);
   assert.equal(plan.commands.filter(c=>c.op==="SCENE.COMPONENT.ATTACH").length,plan.expected.meshCount);
