@@ -257,7 +257,7 @@ export function createMaterialLayerStack(B,scene,baseTexture,{createDefaultLayer
  function toggleMask(id){const layer=getLayer(id);return layer?setMaskEnabled(id,!layer.maskEnabled):false;}
  function getActiveMaskTexture(){return getActiveLayer()?.maskTexture||null;}
  function compose(){
-  const ctx=compositeTexture.getContext();ctx.clearRect(0,0,width,height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(baseTexture.getContext().canvas,0,0,width,height);
+  const ctx=compositeContext;if(!ctx)throw new Error("The material composite drawing context was lost.");ctx.clearRect(0,0,width,height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(baseTexture.getContext().canvas,0,0,width,height);
   for(const layer of layers.slice(1)){if(!layer.visible||layer.opacity<=0)continue;let source=layer.texture;if(layer.maskEnabled&&layer.maskTexture){const maskCtx=layer.maskedTexture.getContext();maskCtx.clearRect(0,0,width,height);maskCtx.globalAlpha=1;maskCtx.globalCompositeOperation='source-over';maskCtx.drawImage(layer.texture.getContext().canvas,0,0,width,height);maskCtx.globalCompositeOperation='destination-in';maskCtx.drawImage(layer.maskTexture.getContext().canvas,0,0,width,height);maskCtx.globalCompositeOperation='source-over';layer.maskedTexture.update(false);source=layer.maskedTexture;}ctx.globalAlpha=layer.opacity;ctx.globalCompositeOperation='source-over';ctx.drawImage(source.getContext().canvas,0,0,width,height);}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';compositeTexture.update(false);return compositeTexture;
  }
