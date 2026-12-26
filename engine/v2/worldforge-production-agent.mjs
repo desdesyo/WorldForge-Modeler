@@ -3,6 +3,7 @@
 import { getMandatoryMfgExecutionSteps } from "./worldforge-modeling-pipeline.mjs?v=20261207-pipeline-v3";
 import { interpretWorldForgeDescription } from "./worldforge-gamer-language.mjs";
 import { buildWorldForgeGraduationWorkOrder } from "./worldforge-graduation-contract.mjs";
+import { WORLD_FORGE_SCENE_SKILL_IDS, compileWorldForgeSceneAuthoringPlan } from "./worldforge-scene-authoring-skills.mjs";
 // Unknown tasks are blocked instead of being silently replaced with procedural primitives.
 export const WORLDFORGE_PRODUCTION_AGENT_VERSION = "2.0.0";
 
@@ -44,12 +45,32 @@ function mfgExecutionSteps(modelId) {
   return getMandatoryMfgExecutionSteps(modelId);
 }
 
-export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null, availableAuthoringSkills = [], entityBindings = [] } = {}) {
+export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null, availableAuthoringSkills = WORLD_FORGE_SCENE_SKILL_IDS, entityBindings = [] } = {}) {
   const request = String(prompt || "").trim();
   const semanticInterpretation = interpretWorldForgeDescription(request);
   if (!request) return { status: "blocked", reason: "Опиши объект или операцию.", route: "none", plan: [] };
   if (!Number.isInteger(referenceCount) || referenceCount < 0 || referenceCount > 20) {
     throw new RangeError("Количество референсов должно быть целым числом от 0 до 20.");
+  }
+
+  if (semanticInterpretation.scene) {
+    const sceneWorkOrder = buildWorldForgeGraduationWorkOrder(semanticInterpretation, { availableSkills: availableAuthoringSkills, entityBindings });
+    if (sceneWorkOrder.status !== "ready_for_authoring") {
+      return { status: sceneWorkOrder.status === "needs_input" ? "needs_input" : "blocked", route: "scene-authoring-capabilities-missing",
+        method: "typed-scene-authoring", reason: sceneWorkOrder.blockers.join(" "), semanticInterpretation,
+        sceneAuthoringWorkOrder: sceneWorkOrder, plan: [], geometryGenerated: false };
+    }
+    const sceneAuthoringPlan = compileWorldForgeSceneAuthoringPlan({ semanticInterpretation, workOrder: sceneWorkOrder,
+      planId: planId || ("worldforge-" + sceneWorkOrder.scene.id) });
+    if (sceneAuthoringPlan.status !== "ready") {
+      return { status: "blocked", route: "scene-authoring-skill-unavailable", method: "typed-scene-authoring",
+        reason: (sceneAuthoringPlan.blockers || ["Scene compiler did not produce an executable plan."]).join(" "),
+        semanticInterpretation, sceneAuthoringWorkOrder: sceneWorkOrder, sceneAuthoringPlan, plan: [], geometryGenerated: false };
+    }
+    return { status: "ready", route: "scene-authoring", method: "registered-domain-skills+typed-command-bridge",
+      specialist: { id: sceneWorkOrder.scene.id, label: sceneWorkOrder.scene.label }, semanticInterpretation,
+      sceneAuthoringWorkOrder: sceneWorkOrder, sceneAuthoringPlan, plan: sceneAuthoringPlan.commands,
+      commands: sceneAuthoringPlan.commands, executionRequired: true, geometryGenerated: false, completionClaimAllowed: false };
   }
 
   const huntingKnifeRequest = /охотнич[а-яё]*\s+нож|hunting\s+knife/i.test(request);
