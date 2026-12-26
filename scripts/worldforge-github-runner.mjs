@@ -288,7 +288,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   const bevelStatus=await page.locator("#componentSelectionStatus").innerText();
   if(!bevelStatus.includes("BEVEL добавлен"))throw new Error("Selected Bevel button failed: "+bevelStatus);
   const componentEdgeBevel=await page.evaluate(()=>window.worldForgeLastEdgeOperationResult);
-  if(!componentEdgeBevel?.ok||!bevel.live||componentEdgeBevel.type!=="rounding"||componentEdgeBevel.modifiers<1)throw new Error("Selected Bevel operation failed: "+JSON.stringify(componentEdgeBevel));
+  if(!componentEdgeBevel?.ok||!componentEdgeBevel.live||componentEdgeBevel.type!=="rounding"||componentEdgeBevel.modifiers<1)throw new Error("Selected Bevel operation failed: "+JSON.stringify(componentEdgeBevel));
   const discardedBevel=await execute({op:"GEOMETRY.STACK.DISCARD"});
   if(!discardedBevel?.ok||!discardedBevel.discarded)throw new Error("Disposable Bevel stack did not discard cleanly: "+JSON.stringify(discardedBevel));
   await page.locator("#componentSlideButton").click();
