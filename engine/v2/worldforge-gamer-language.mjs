@@ -125,7 +125,8 @@ const SCENE_TYPES = [
 ];
 const RELATIONS = [
   { id: "inside", aliases: ["внутри", "внутри здания", "внутри комнаты", "inside", "within"] },
-  { id: "near", aliases: ["рядом с", "возле", "около", "недалеко от", "near", "next to"] },
+  { id: "near", aliases: ["рядом с", "возле", "около", "недалеко от", "у", "near", "next to"] },
+  { id: "along", aliases: ["вдоль", "по линии", "along"] },
   { id: "in-front-of", aliases: ["перед", "перед домом", "перед зданием", "in front of"] },
   { id: "behind", aliases: ["за", "позади", "behind"] },
   { id: "beside", aliases: ["сбоку от", "по бокам", "рядом", "beside"] },
@@ -182,17 +183,41 @@ function inferSceneComposition(scene, objects, text) {
   }
   return { id: scene.id, label: scene.label, scope: scene.scope, components, geometryPlanGenerated: false };
 }
+function findPhraseSpan(text, alias) {
+  const words = text.split(" ");
+  const offsets = [];
+  let cursor = 0;
+  for (const word of words) { offsets.push(cursor); cursor += word.length + 1; }
+  const target = normalizeGamerText(alias).split(" ").filter(Boolean);
+  for (let start = 0; start <= words.length - target.length; start++) {
+    if (target.every((word, index) => tokenMatches(words[start + index], word))) {
+      return { start: offsets[start], end: offsets[start + target.length - 1] + words[start + target.length - 1].length };
+    }
+  }
+  return null;
+}
 function extractRelations(text, objects) {
-  const ids = [...new Set(objects.map(item => item.id))];
+  const mentions = objects.flatMap(object => object.matchedAliases
+    .map(alias => ({ conceptId: object.id, span: findPhraseSpan(text, alias) }))
+    .filter(item => item.span));
   const relations = [];
   for (const relation of RELATIONS) {
-    if (!hasAny(text, relation.aliases)) continue;
-    relations.push({
-      type: relation.id,
-      conceptIds: ids,
-      evidence: relation.aliases.find(alias => phraseMatch(text, alias)) ?? relation.id,
-      needsEntityBinding: ids.length < 2
-    });
+    const cues = relation.aliases.map(alias => ({ alias, span: findPhraseSpan(text, alias) }))
+      .filter(item => item.span);
+    for (const cue of cues) {
+      const before = mentions.filter(item => item.span.end <= cue.span.start)
+        .sort((a,b) => b.span.end - a.span.end)[0];
+      const after = mentions.filter(item => item.span.start >= cue.span.end)
+        .sort((a,b) => a.span.start - b.span.start)[0];
+      relations.push({
+        type: relation.id,
+        conceptIds: [...new Set(objects.map(item => item.id))],
+        evidence: cue.alias,
+        sourceConceptId: before?.conceptId ?? null,
+        targetConceptId: after?.conceptId ?? null,
+        needsEntityBinding: !before || !after || before.conceptId === after.conceptId
+      });
+    }
   }
   return relations;
 }
