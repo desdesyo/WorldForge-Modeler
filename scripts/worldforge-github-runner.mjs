@@ -287,8 +287,8 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   await page.waitForFunction(()=>/BEVEL добавлен|BEVEL:/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:15000});
   const bevelStatus=await page.locator("#componentSelectionStatus").innerText();
   if(!bevelStatus.includes("BEVEL добавлен"))throw new Error("Selected Bevel button failed: "+bevelStatus);
-  const bevel=await page.evaluate(()=>window.worldForgeLastEdgeOperationResult);
-  if(!bevel?.ok||!bevel.live||bevel.type!=="rounding"||bevel.modifiers<1)throw new Error("Selected Bevel operation failed: "+JSON.stringify(bevel));
+  const componentEdgeBevel=await page.evaluate(()=>window.worldForgeLastEdgeOperationResult);
+  if(!componentEdgeBevel?.ok||!bevel.live||componentEdgeBevel.type!=="rounding"||componentEdgeBevel.modifiers<1)throw new Error("Selected Bevel operation failed: "+JSON.stringify(componentEdgeBevel));
   const discardedBevel=await execute({op:"GEOMETRY.STACK.DISCARD"});
   if(!discardedBevel?.ok||!discardedBevel.discarded)throw new Error("Disposable Bevel stack did not discard cleanly: "+JSON.stringify(discardedBevel));
   await page.locator("#componentSlideButton").click();
@@ -313,7 +313,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   await page.waitForFunction(()=>/INSET выполнен|INSET:/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:15000});
   const selectedInsetStatus=await page.locator("#componentSelectionStatus").innerText();
   if(!selectedInsetStatus.includes("INSET выполнен"))throw new Error("Selected face Inset button failed: "+selectedInsetStatus);
-  console.log("Viewport component selection PASS:",JSON.stringify({vertex:"selected",transform:componentTransform.mode,transformResult:componentTransform.resultMesh,edge:"selected",bevel:bevel.type,edgeSlide:edgeSlide.resultMesh,face:componentPick.indices,typedCommand:selectedFaceCommand.op,operationStatus:await page.locator("#componentSelectionStatus").innerText()}));
+  console.log("Viewport component selection PASS:",JSON.stringify({vertex:"selected",transform:componentTransform.mode,transformResult:componentTransform.resultMesh,edge:"selected",bevel:componentEdgeBevel.type,edgeSlide:edgeSlide.resultMesh,face:componentPick.indices,typedCommand:selectedFaceCommand.op,operationStatus:await page.locator("#componentSelectionStatus").innerText()}));
   await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
   const created = await execute({ op:"GEOMETRY.CREATE_MESH", name:"WF_TEST_TYPED_CREATE", positions:[0,0,0, .4,0,0, 0,.3,0], indices:[0,1,2], uvs:[0,0,1,0,0,1], colors:[.2,.8,.1,1, 1,.4,.05,1, .2,.8,.1,1], material:{color:"#d4d7dc",roughness:.5,metallic:.3}, position:{x:0,y:.6,z:0} });
   if (created.vertices !== 3 || created.triangles !== 1 || !created.uv0 || !created.vertexColors || created.createdThrough !== "typed-command-center") throw new Error("Typed mesh creation fixture failed: " + JSON.stringify(created));
@@ -428,7 +428,7 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
       {op:"GEOMETRY.BRIDGE_LOOPS",passed:true,source:bridge.source,resultMesh:bridge.resultMesh,vertices:bridge.vertices,triangles:bridge.triangles,loopACount:bridge.loopACount,loopBCount:bridge.loopBCount,resampledCount:bridge.resampledCount,segments:bridge.segments,twist:bridge.twist,alignmentOffset:bridge.alignmentOffset,quads:bridge.quads,sourceBoundaryLoops:bridge.sourceBoundaryLoops,resultBoundaryLoops:bridge.resultBoundaryLoops,closedManifold:bridge.topology.isClosedManifold},
       {op:"GEOMETRY.LOOP_CUT",passed:true,source:loopCut.source,resultMesh:loopCut.resultMesh,vertices:loopCut.vertices,triangles:loopCut.triangles,seedEdge:loopSeed,cutEdgeCount:loopCut.cutEdgeCount,automaticLoop:loopCut.automaticLoop,slide:loopCut.slide,closedManifold:loopCut.topology.isClosedManifold,sourcesPreserved:loopCut.sourcesPreserved},
       {op:"GEOMETRY.COMPONENT_TRANSFORM",passed:true,source:componentTransform.source,resultMesh:componentTransform.resultMesh,selectedVertices:componentTransform.selectedVertices,mode:componentTransform.mode,sourcePreserved:true,topologyPreserved:componentTransform.topology?.isClosedManifold??null,uvPreserved:componentTransform.uvPreserved},
-      {op:"GEOMETRY.BEVEL",passed:true,source:bevel.source,type:bevel.type,modifiers:bevel.modifiers,discarded:discardedBevel.discarded},
+      {op:"GEOMETRY.BEVEL",passed:true,source:componentEdgeBevel.source,type:componentEdgeBevel.type,modifiers:componentEdgeBevel.modifiers,discarded:discardedBevel.discarded},
       {op:"GEOMETRY.LOOP_CUT",passed:true,source:edgeSlide.source,resultMesh:edgeSlide.resultMesh,seedEdge:edgeSlide.seedEdge,cutEdgeCount:edgeSlide.cutEdgeCount,slide:edgeSlide.slide,sourcePreserved:edgeSlide.sourcesPreserved,topologyPreserved:edgeSlide.topology?.isClosedManifold??null},
       {op:"MATERIAL.TEXTURE",passed:true,channel:texture.channel,uv:texture.uv,material:texture.material},
       {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount}
