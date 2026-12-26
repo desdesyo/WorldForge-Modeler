@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildFaceExtrudeGeometry,buildFaceInsetGeometry} from "./worldforge-mfg-face-operations.mjs";
+import {buildFaceExtrudeGeometry,buildFaceInsetGeometry,buildFaceRegionInsetGeometry} from "./worldforge-mfg-face-operations.mjs";
 import {inspectMfgTopology} from "./worldforge-mfg-topology.mjs";
 function tetra(){return {positions:[1,1,1,-1,-1,1,-1,1,-1,1,-1,-1],indices:[0,2,1,0,1,3,0,3,2,1,2,3]};}
 test("Face Extrude creates a manifold raised cap and side walls",()=>{
@@ -40,4 +40,26 @@ test("Face Inset validates multi-face selection and applies per-face overlap cla
  assert.throws(()=>buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0,0],width:.05}),/duplicates/i);
  assert.throws(()=>buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[9],width:.05}),/out of range/i);
  assert.throws(()=>buildFaceInsetGeometry(s.positions,s.indices,{faceIndices:[0,1],width:10,clampOverlap:false}),/inradius/i);
+});
+
+function cube(){
+ return {positions:[-1,-1,-1,1,-1,-1,1,1,-1,-1,1,-1,-1,-1,1,1,-1,1,1,1,1,-1,1,1],
+ indices:[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7]};
+}
+test("Region Inset offsets one connected coplanar multi-triangle region as one boundary",()=>{
+ const s=cube(),beforePositions=s.positions.slice(),beforeIndices=s.indices.slice();
+ const out=buildFaceRegionInsetGeometry(s.positions,s.indices,{faceIndices:[0,1],width:.1});
+ assert.equal(out.operation,"connected-region-inset");assert.equal(out.selectedFaces,2);assert.equal(out.boundaryEdges,4);
+ assert.equal(out.capTriangles,2);assert.equal(out.triangleCount,20);assert.equal(out.vertexCount,12);
+ assert.equal(inspectMfgTopology(out).isClosedManifold,true);
+ assert.deepEqual(s.positions,beforePositions);assert.deepEqual(s.indices,beforeIndices);
+});
+test("Region Inset clamps collapse and rejects disconnected, curved and invalid regions",()=>{
+ const s=cube();
+ const clamped=buildFaceRegionInsetGeometry(s.positions,s.indices,{faceIndices:[0,1],width:4,clampOverlap:true});
+ assert.equal(clamped.clamped,true);assert.ok(clamped.width<4);assert.equal(inspectMfgTopology(clamped).isClosedManifold,true);
+ assert.throws(()=>buildFaceRegionInsetGeometry(s.positions,s.indices,{faceIndices:[0,1],width:4,clampOverlap:false}),/overlap or collapse/i);
+ assert.throws(()=>buildFaceRegionInsetGeometry(s.positions,s.indices,{faceIndices:[0,2],width:.1}),/connected face region/i);
+ const t=tetra();assert.throws(()=>buildFaceRegionInsetGeometry(t.positions,t.indices,{faceIndices:[0,1],width:.05}),/coplanar/i);
+ assert.throws(()=>buildFaceRegionInsetGeometry(s.positions,s.indices,{faceIndices:[0,0],width:.1}),/duplicates/i);
 });
