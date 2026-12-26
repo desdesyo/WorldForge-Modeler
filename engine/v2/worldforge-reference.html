@@ -162,7 +162,7 @@ import {createMfgLiveModifierStack} from './worldforge-mfg-live-modifiers.mjs?v=
 import {createWorldForgeProject,createIndexedDbWorldForgeProjectStore} from "./worldforge-project-store.mjs?v=1";
  import {prepareWorldForgeImportMetadata} from "./worldforge-project-import-metadata.mjs?v=1";
 import {resolveSemanticComponent,semanticSurfaceFrame,scaleForSemanticDimensions,createSemanticModelIndex,createSemanticChangeRecord,validateSemanticFrame} from "./worldforge-semantic-model.mjs?v=4";
-import {createWorldForgeSceneDocument,createWorldForgeSceneHistory} from "./worldforge-scene-document.mjs?v=1";
+import {createWorldForgeSceneDocument,createWorldForgeSceneHistory} from "./worldforge-scene-document.mjs?v=2";
 import {buildWorldForgeLearningBrief,createWorldForgeLearningStore,evaluateWorldForgeLearning,getWorldForgeReferenceCase,WORLD_FORGE_REFERENCE_CASES,WORLD_FORGE_LEARNING_RULES} from './worldforge-learning-system.mjs?v=20261204-learning1';
 import {mirrorWorldForgeGeometry} from "./worldforge-mirror-geometry.mjs?v=1";
 import {WORLDFORGE_COMMAND_SCHEMA,WORLDFORGE_COMMAND_DB_VERSION,WORLDFORGE_PART_CATALOG,WORLDFORGE_COMMAND_TEMPLATES,WORLDFORGE_COMMAND_CAPABILITIES,getWorldForgeCommandTemplate,validateWorldForgeCommand,createWorldForgeCommandManifest,worldForgeModelVectorToLocal,worldForgeModelScaleToLocal} from "./worldforge-command-database.mjs?v=35-region-inset";
@@ -1621,7 +1621,9 @@ function captureWorldForgeAuthoringGeometry(){
 function getActiveWorldForgeSceneHistory(){
  if(!activeModelRoot||!activeModelId)throw new Error("Scene commands require an active model.");
  const saved=activeModelRoot.metadata?.worldForgeScene;
- if(worldForgeSceneHistoryRoot!==activeModelRoot||worldForgeSceneHistory?.modelId!==activeModelId){
+ const storedDocument=saved?.document||null;
+ const storedDiffers=!!storedDocument&&!!worldForgeSceneHistory&&!worldForgeSceneHistory.transactionOpen&&JSON.stringify(storedDocument)!==JSON.stringify(worldForgeSceneHistory.snapshot());
+ if(worldForgeSceneHistoryRoot!==activeModelRoot||worldForgeSceneHistory?.modelId!==activeModelId||storedDiffers){
   const document=saved?.document||createWorldForgeSceneDocument({modelId:activeModelId});
   if(document.modelId!==activeModelId)throw new Error("Stored scene document belongs to another model.");
   worldForgeSceneHistory=createWorldForgeSceneHistory(document,{historyState:saved?.history||null});
