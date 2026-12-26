@@ -283,16 +283,29 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   await page.locator('[data-component-mode="edge"]').click();componentPick=null;
   for(const face of transformedTargets){for(const point of face.edges){await page.mouse.click(point.x,point.y);componentPick=await page.evaluate(()=>window.worldForgeComponentSelectionApi?.selection||null);if(componentPick?.mode==="edge"&&componentPick.meshName===componentTransform.resultMesh)break;}if(componentPick?.mode==="edge"&&componentPick.meshName===componentTransform.resultMesh)break;}
   if(componentPick?.mode!=="edge"||componentPick.indices.length!==1)throw new Error("Edge viewport selection failed: "+JSON.stringify(componentPick));
+  await page.locator("#componentSlideButton").click();
+  await page.waitForFunction(()=>/EDGE SLIDE выполнен|EDGE SLIDE:/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:15000});
+  const edgeSlideStatus=await page.locator("#componentSelectionStatus").innerText();
+  if(!edgeSlideStatus.includes("EDGE SLIDE выполнен"))throw new Error("Selected Edge Slide button failed: "+edgeSlideStatus);
+  const edgeSlide=await page.evaluate(()=>window.worldForgeLastEdgeOperationResult);
+  if(!edgeSlide?.resultMesh||!edgeSlide.sourcesPreserved||edgeSlide.cutEdgeCount<1)throw new Error("Selected Edge Slide operation failed: "+JSON.stringify(edgeSlide));
+  const slideTargets=await page.evaluate(meshName=>{
+    const B=window.BABYLON,scene=window.__WORLDFORGE_REFERENCE__.scene,root=window.__WORLDFORGE_REFERENCE__.activeModelRoot,camera=window.__WORLDFORGE_REFERENCE__.camera,mesh=root.getChildMeshes(false).find(item=>item.name===meshName),canvas=document.getElementById("view"),rect=canvas.getBoundingClientRect(),engine=scene.getEngine();
+    if(!mesh||mesh.isVisible===false)throw new Error("Edge Slide result mesh is not visible.");
+    mesh.computeWorldMatrix(true);const positions=mesh.getVerticesData(B.VertexBuffer.PositionKind),indices=mesh.getIndices(),viewport=camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight());
+    const project=id=>{const o=id*3,local=new B.Vector3(positions[o],positions[o+1],positions[o+2]),world=B.Vector3.TransformCoordinates(local,mesh.getWorldMatrix()),p=B.Vector3.Project(world,B.Matrix.Identity(),scene.getTransformMatrix(),viewport);return {x:rect.left+p.x*rect.width/engine.getRenderWidth(),y:rect.top+p.y*rect.height/engine.getRenderHeight()};};
+    return Array.from({length:indices.length/3},(_,face)=>{const ids=[indices[face*3],indices[face*3+1],indices[face*3+2]],p=ids.map(project);return {face,center:{x:(p[0].x+p[1].x+p[2].x)/3,y:(p[0].y+p[1].y+p[2].y)/3},vertices:p,edges:p.map((a,i)=>({x:(a.x+p[(i+1)%3].x)/2,y:(a.y+p[(i+1)%3].y)/2}))};});
+  },edgeSlide.resultMesh);
   await page.locator('[data-component-mode="face"]').click();componentPick=null;
-  for(const face of transformedTargets){await page.mouse.click(face.center.x,face.center.y);componentPick=await page.evaluate(()=>window.worldForgeComponentSelectionApi?.selection||null);if(componentPick?.mode==="face"&&componentPick.meshName===componentTransform.resultMesh)break;}
+  for(const face of slideTargets){await page.mouse.click(face.center.x,face.center.y);componentPick=await page.evaluate(()=>window.worldForgeComponentSelectionApi?.selection||null);if(componentPick?.mode==="face"&&componentPick.meshName===edgeSlide.resultMesh)break;}
   if(componentPick?.mode!=="face"||componentPick.indices.length!==1)throw new Error("Face viewport selection failed: "+JSON.stringify(componentPick));
   const selectedFaceCommand=await page.evaluate(()=>window.worldForgeComponentSelectionApi.buildCommand({op:"GEOMETRY.INSET",width:.04,mode:"individual"}));
-  if(selectedFaceCommand.op!=="GEOMETRY.INSET"||selectedFaceCommand.target!==componentTransform.resultMesh||selectedFaceCommand.faceIndices.length!==1)throw new Error("Selection-to-typed-command bridge failed: "+JSON.stringify(selectedFaceCommand));
+  if(selectedFaceCommand.op!=="GEOMETRY.INSET"||selectedFaceCommand.target!==edgeSlide.resultMesh||selectedFaceCommand.faceIndices.length!==1)throw new Error("Selection-to-typed-command bridge failed: "+JSON.stringify(selectedFaceCommand));
   await page.locator("#componentInsetButton").click();
   await page.waitForFunction(()=>/INSET выполнен|INSET:/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:15000});
   const selectedInsetStatus=await page.locator("#componentSelectionStatus").innerText();
   if(!selectedInsetStatus.includes("INSET выполнен"))throw new Error("Selected face Inset button failed: "+selectedInsetStatus);
-  console.log("Viewport component selection PASS:",JSON.stringify({vertex:"selected",transform:componentTransform.mode,transformResult:componentTransform.resultMesh,edge:"selected",face:componentPick.indices,typedCommand:selectedFaceCommand.op,operationStatus:await page.locator("#componentSelectionStatus").innerText()}));
+  console.log("Viewport component selection PASS:",JSON.stringify({vertex:"selected",transform:componentTransform.mode,transformResult:componentTransform.resultMesh,edge:"selected",edgeSlide:edgeSlide.resultMesh,face:componentPick.indices,typedCommand:selectedFaceCommand.op,operationStatus:await page.locator("#componentSelectionStatus").innerText()}));
   await page.evaluate(() => { const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__; if(!autopilot) throw new Error("Fixture autopilot state is unavailable."); autopilot.currentStage="blockout"; autopilot.currentStageLabel="Blockout"; });
   const created = await execute({ op:"GEOMETRY.CREATE_MESH", name:"WF_TEST_TYPED_CREATE", positions:[0,0,0, .4,0,0, 0,.3,0], indices:[0,1,2], uvs:[0,0,1,0,0,1], colors:[.2,.8,.1,1, 1,.4,.05,1, .2,.8,.1,1], material:{color:"#d4d7dc",roughness:.5,metallic:.3}, position:{x:0,y:.6,z:0} });
   if (created.vertices !== 3 || created.triangles !== 1 || !created.uv0 || !created.vertexColors || created.createdThrough !== "typed-command-center") throw new Error("Typed mesh creation fixture failed: " + JSON.stringify(created));
@@ -406,7 +419,8 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
       {op:"GEOMETRY.INSET",passed:true,source:inset.source,resultMesh:inset.resultMesh,vertices:inset.vertices,triangles:inset.triangles,faceIndex:inset.faceIndex,width:inset.width,requestedWidth:inset.requestedWidth,clamped:inset.clamped,closedManifold:inset.topology.isClosedManifold},
       {op:"GEOMETRY.BRIDGE_LOOPS",passed:true,source:bridge.source,resultMesh:bridge.resultMesh,vertices:bridge.vertices,triangles:bridge.triangles,loopACount:bridge.loopACount,loopBCount:bridge.loopBCount,resampledCount:bridge.resampledCount,segments:bridge.segments,twist:bridge.twist,alignmentOffset:bridge.alignmentOffset,quads:bridge.quads,sourceBoundaryLoops:bridge.sourceBoundaryLoops,resultBoundaryLoops:bridge.resultBoundaryLoops,closedManifold:bridge.topology.isClosedManifold},
       {op:"GEOMETRY.LOOP_CUT",passed:true,source:loopCut.source,resultMesh:loopCut.resultMesh,vertices:loopCut.vertices,triangles:loopCut.triangles,seedEdge:loopSeed,cutEdgeCount:loopCut.cutEdgeCount,automaticLoop:loopCut.automaticLoop,slide:loopCut.slide,closedManifold:loopCut.topology.isClosedManifold,sourcesPreserved:loopCut.sourcesPreserved},
-      {op:"GEOMETRY.COMPONENT_TRANSFORM",passed:true,source:componentTransform.source,resultMesh:componentTransform.resultMesh,selectedVertices:componentTransform.selectedVertices,mode:componentTransform.mode,sourcePreserved:true,topologyPreserved:componentTransform.topology?.isClosedManifold??null,uvPreserved:false},
+      {op:"GEOMETRY.COMPONENT_TRANSFORM",passed:true,source:componentTransform.source,resultMesh:componentTransform.resultMesh,selectedVertices:componentTransform.selectedVertices,mode:componentTransform.mode,sourcePreserved:true,topologyPreserved:componentTransform.topology?.isClosedManifold??null,uvPreserved:componentTransform.uvPreserved},
+      {op:"GEOMETRY.LOOP_CUT",passed:true,source:edgeSlide.source,resultMesh:edgeSlide.resultMesh,seedEdge:edgeSlide.seedEdge,cutEdgeCount:edgeSlide.cutEdgeCount,slide:edgeSlide.slide,sourcePreserved:edgeSlide.sourcesPreserved,topologyPreserved:edgeSlide.topology?.isClosedManifold??null},
       {op:"MATERIAL.TEXTURE",passed:true,channel:texture.channel,uv:texture.uv,material:texture.material},
       {op:"INSPECT.RENDER",passed:true,format:render.format,width:render.width,height:render.height,pngBytes:png.length,meshCount:render.meshCount}
     ],
@@ -414,10 +428,10 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
     pageErrors:[...pageErrors],r4Modified:false,mainCheckpointWritten:false
   };
   if (visualQA.viewCount !== 14) throw new Error("Visual QA must capture all fourteen required views.");
-  if (report.commands.length !== 21) throw new Error("Geometry fixture evidence must contain all twenty-one executed commands.");
+  if (report.commands.length !== 22) throw new Error("Geometry fixture evidence must contain all twenty-two executed commands.");
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
-  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twenty-one-command isolated geometry fixture"},commandResult:report},pageErrors});
+  await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twenty-two-command isolated geometry fixture"},commandResult:report},pageErrors});
   if (checkpoint) {
     const reopened = await page.evaluate(async id => window.worldForgeCommandCenter.execute({ op: "PROJECT.OPEN_SHARED", projectId: id, version: "latest" }), projectId);
     if (!reopened?.ok || reopened.readOnly !== false || reopened.id !== projectId) throw new Error("Generic PROJECT.OPEN_SHARED fixture failed: " + JSON.stringify(reopened));
