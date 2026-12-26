@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {validateRemoteCommandForRunner,createRemoteCommandCompletion} from "./worldforge-remote-command-queue.mjs";
 
 const envelope={schema:"solo.worldforge.remote-command/v1",status:"pending",commandId:"cmd_20261227_001",targetProjectId:"knife-01",command:{op:"MODEL.INSPECT"}};
-const capabilities={"MODEL.INSPECT":{status:"implemented",mutates:false}};
+const capabilities={"MODEL.INSPECT":{status:"implemented",mutates:false},"PROJECT.CREATE":{status:"implemented",mutates:true}};
 
 test("remote command requires an existing project and implemented typed operation",()=>{
  assert.equal(validateRemoteCommandForRunner(envelope,{capabilities,projectIds:["knife-01"]}).valid,true);
