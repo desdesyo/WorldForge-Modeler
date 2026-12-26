@@ -271,7 +271,8 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   if(selectedVertexCommand.op!=="GEOMETRY.COMPONENT_TRANSFORM"||selectedVertexCommand.vertexIndices.length!==1)throw new Error("Vertex selection-to-command bridge failed: "+JSON.stringify(selectedVertexCommand));
   await page.locator("#componentTransformX").fill("0.025");
   await page.locator("#componentMoveButton").click();
-  await page.waitForFunction(()=>/MOVE выполнен|MOVE:/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:15000});
+  try{await page.waitForFunction(()=>/MOVE выполнен|MOVE:/.test(document.getElementById("componentSelectionStatus")?.textContent||""),null,{timeout:15000});}
+  catch(error){const diagnostic=await page.evaluate(()=>({status:document.getElementById("componentSelectionStatus")?.textContent||"",selection:window.worldForgeComponentSelectionApi?.selection,mode:window.worldForgeComponentSelectionApi?.mode,lastResult:window.worldForgeLastComponentTransformResult,button:document.getElementById("componentMoveButton")?.outerHTML,toolbarMode:document.getElementById("componentSelectionToolbar")?.dataset.mode}));throw new Error(error.message+"; Vertex Move UI diagnostics="+JSON.stringify(diagnostic));}
   const vertexTransformStatus=await page.locator("#componentSelectionStatus").innerText();
   if(!vertexTransformStatus.includes("MOVE выполнен"))throw new Error("Selected Vertex Move button failed: "+vertexTransformStatus);
   const componentTransform=await page.evaluate(()=>window.worldForgeLastComponentTransformResult);
