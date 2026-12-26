@@ -128,16 +128,17 @@ export function buildWorldForgeGraduationWorkOrder(semanticInterpretation, { ava
     const binding = entityBindings.find(candidate =>
       candidate.type === item.type && (!candidate.evidence || candidate.evidence === item.evidence)
     );
-    const validBinding = binding &&
-      binding.sourceConceptId !== binding.targetConceptId &&
-      bindableConcepts.has(binding.sourceConceptId) &&
-      bindableConcepts.has(binding.targetConceptId);
+    const sourceConceptId = item.sourceConceptId || binding?.sourceConceptId;
+    const targetConceptId = item.targetConceptId || binding?.targetConceptId;
+    const validBinding = !item.needsEntityBinding &&
+      sourceConceptId && targetConceptId && sourceConceptId !== targetConceptId &&
+      bindableConcepts.has(sourceConceptId) && bindableConcepts.has(targetConceptId);
     return {
       relationId: "relation-" + String(index + 1).padStart(3, "0"),
       type: item.type,
       evidence: item.evidence,
-      sourceConceptId: validBinding ? binding.sourceConceptId : null,
-      targetConceptId: validBinding ? binding.targetConceptId : null,
+      sourceConceptId: validBinding ? sourceConceptId : null,
+      targetConceptId: validBinding ? targetConceptId : null,
       needsEntityBinding: !validBinding,
       reason: validBinding
         ? "Endpoints were supplied explicitly and validated against scene entities."
