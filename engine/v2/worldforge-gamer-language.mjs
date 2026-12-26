@@ -44,7 +44,7 @@ const CONCEPTS = [
   { id: "architecture.window", type: "architecture", label: "Окно", aliases: ["окно", "window"] },
   { id: "architecture.stairs", type: "architecture", label: "Лестница", aliases: ["лестница", "ступени", "stairs"] },
   { id: "vehicle.car", type: "vehicle", label: "Автомобиль", aliases: ["тачка", "машина", "автомобиль", "car"] },
-  { id: "vehicle.truck", type: "vehicle", label: "Грузовик", aliases: ["грузовик", "фура", "truck"] }
+  { id: "vehicle.truck", type: "vehicle", label: "Грузовик", aliases: ["грузовик", "фура", "truck"] },
 
   { id: "architecture.library", type: "building", label: "Библиотека", aliases: ["библиотека", "library"] },
   { id: "architecture.reading-hall", type: "room", label: "Читальный зал", aliases: ["читальный зал", "зал для чтения", "reading hall", "reading room"] },
