@@ -146,6 +146,7 @@ import {publishGeneratedAsset} from './worldforge-bridge.mjs?v=8-blueprint-contr
 import {createWorldForgeToolRegistry,runWorldForgePlan,CAT_FIGURINE_AUTONOMOUS_PLAN,WORLD_FORGE_EMPTY_ARGS} from './worldforge-agent-orchestrator.mjs?v=2';
 import {analyzeWorldForgeRequest,critiqueWorldForgeResult} from './worldforge-natural-language-agent.mjs?v=1-native-reasoning';
 import {planWorldForgeProduction,getWorldForgeSpecialists} from './worldforge-production-agent.mjs?v=3-reference-knife-command-plan';
+import {executeWorldForgeSceneAuthoringPlan} from './worldforge-scene-authoring-runner.mjs?v=1-typed-scene-runner';
 import {createWorldForgeBackendRegistry,createWorldForgeExecutionTask,WORLDFORGE_EXECUTION_SCHEMA,WORLDFORGE_CAPABILITIES} from './worldforge-execution-contract.mjs?v=1-provider-neutral';
 import {selectModelingMethod,inspectMfgTopology,inspectMfgUV,inspectMfgPBR,createMfgLowPolyVariant,unwrapMfgTriangleAtlas,captureMfgSnapshot,persistMfgSnapshot,listMfgSnapshots} from './worldforge-mfg-workflow.mjs?v=4-inplace-restore';
 import {createMfgGeometryVariant,createMfgArrayVariants} from './worldforge-mfg-geometry-tools.mjs?v=3-uv-material-bevel';
@@ -1019,6 +1020,35 @@ async function runWorldForgeProductionAgent(){
  const button=$('runProductionAgent'),label=$('productionAgentStatus'),prompt=$('productionAgentPrompt').value.trim();
  button.disabled=true;button.textContent='МОДЕЛЕР АНАЛИЗИРУЕТ ОПИСАНИЕ…';
  try{
+  const sceneProductionPlan=planWorldForgeProduction({prompt});
+  if(sceneProductionPlan.semanticInterpretation?.scene){
+   window.__WORLDFORGE_PRODUCTION_AGENT__={version:'3.0.0-typed-scene-skills',request:prompt,plan:sceneProductionPlan,status:sceneProductionPlan.status,startedAt:new Date().toISOString(),steps:[],geometryGenerated:false};
+   if(sceneProductionPlan.status!=='ready'||sceneProductionPlan.route!=='scene-authoring'){
+    label.textContent='СЦЕНА НЕ СОЗДАНА: '+(sceneProductionPlan.reason||'Не хватает авторского навыка или требуется уточнение.');
+    button.textContent='ТРЕБУЕТСЯ УТОЧНЕНИЕ';return;
+   }
+   if(!window.worldForgeCommandCenter?.execute)throw new Error('Типизированный командный центр недоступен.');
+   if(activeModelRoot&&mfgMeshes(activeModelRoot).length>0)throw new Error('Текущий проект содержит геометрию. Чтобы не затронуть принятую модель, сначала сохрани и закрой её, затем запусти создание сцены в пустом проекте.');
+   if(!activeModelRoot){
+    const modelId='wf-scene-'+sceneProductionPlan.sceneAuthoringPlan.scene.id.replace(/[^a-z0-9]+/gi,'-')+'-'+Date.now().toString(36);
+    await window.worldForgeCommandCenter.execute({op:'PROJECT.CREATE',modelId,name:'WorldForge · '+sceneProductionPlan.sceneAuthoringPlan.scene.label});
+   }
+   const authored=await executeWorldForgeSceneAuthoringPlan(sceneProductionPlan.sceneAuthoringPlan,{execute:command=>window.worldForgeCommandCenter.execute(command)});
+   window.__WORLDFORGE_PRODUCTION_AGENT__.execution=authored;
+   window.__WORLDFORGE_PRODUCTION_AGENT__.geometryGenerated=authored.geometryGenerated===true;
+   if(!authored.completed){
+    window.__WORLDFORGE_PRODUCTION_AGENT__.status='failed';
+    label.textContent='АВТОРСТВО ОСТАНОВЛЕНО: '+(authored.error||authored.blockers?.join(' ')||'Проверка сцены не пройдена.');
+    button.textContent='ПРОВЕРИТЬ ОШИБКУ';return;
+   }
+   await window.worldForgeCommandCenter.execute({op:'VIEW.FRAME',target:'all'});
+   const saveResult=await window.worldForgeCommandCenter.execute({op:'PROJECT.SAVE'});
+   window.__WORLDFORGE_PRODUCTION_AGENT__.saveResult=saveResult;
+   window.__WORLDFORGE_PRODUCTION_AGENT__.status='authored-awaiting-visual-review';
+   label.textContent='ГЕОМЕТРИЯ СОЗДАНА · '+authored.createdMeshes.length+' МЕШЕЙ · СЦЕНА И ТОПОЛОГИЯ ПРОВЕРЕНЫ. Сохранение: '+(saveResult?.ok===true?'подтверждено':'не подтверждено')+'. НУЖНА ВИЗУАЛЬНАЯ ПРИЁМКА.';
+   button.textContent='СЦЕНА СОЗДАНА · ПРОВЕРЬ ВИД';
+   return;
+  }
   if(/охотнич[а-яё]*\s+нож|hunting\s+knife/i.test(prompt)){
    if(!window.worldForgeCommandCenter?.execute)throw new Error('Типизированный командный центр недоступен.');
    const libraryReferences=await listWorldForgeReferences();
