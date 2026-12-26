@@ -6,7 +6,8 @@ The blue Modeler can receive typed commands without the user opening its UI or m
 
 Create one JSON file on `main` at:
 
-`logs/command-bridge/inbox/<commandId>.json`
+- `logs/command-bridge/inbox/<commandId>.json` for a queue of requests, or
+- `logs/command-bridge/inbox.json` for compatibility with the original single-command inbox.
 
 Example (read-only inspection):
 
@@ -23,7 +24,7 @@ Example (read-only inspection):
 }
 ```
 
-The `targetProjectId` must already exist in `engine/v2/generated/worldforge-projects/index.json`. Commands use the same typed operation schema and validation as the in-browser Command Center. `BATCH.RUN` is supported (maximum 50 child commands). Project creation, switching and checkpoint restoration are deliberately excluded from the mailbox.
+The `targetProjectId` must already exist in `engine/v2/generated/worldforge-projects/index.json`. Both `knife-01` and the existing shared reference form `shared:knife-01` resolve to the same stored project. Commands use the same typed operation schema and validation as the in-browser Command Center. `BATCH.RUN` is supported (maximum 50 child commands). Project creation, switching and checkpoint restoration are deliberately excluded from the mailbox.
 
 ## Autonomous execution
 
