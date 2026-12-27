@@ -1,0 +1,6 @@
+{
+  "schema": "solo.worldforge.stool-preview-qa/v3",
+  "cameraRadius": 1.55,
+  "mobileStatusMaxWidth": 230,
+  "controlsMustRemainUncovered": true
+}
