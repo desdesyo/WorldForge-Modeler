@@ -1,7 +1,0 @@
-{
-  "schema": "solo.worldforge.stool-preview-qa/v1",
-  "manualOrbit": "required",
-  "automaticModelRotation": "required",
-  "mobileViewport": "390x844",
-  "screenshots": "artifacts/worldforge-stool-preview-smoke/"
-}
