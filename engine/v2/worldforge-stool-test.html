@@ -7,7 +7,7 @@
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08172b;font-family:Inter,system-ui,sans-serif}
 #modeler{display:block;width:100%;height:100%;border:0;background:#08172b}
-#status{position:fixed;z-index:20;left:12px;top:12px;max-width:min(200px,calc(100vw - 24px));padding:8px 10px;font-size:11px;border:1px solid #4776aa;border-radius:9px;background:rgba(7,22,42,.88);color:#eaf4ff;font-size:12px;line-height:1.45;box-shadow:0 6px 24px #0005;pointer-events:none}
+#status{position:fixed;z-index:20;left:12px;top:12px;max-width:min(170px,calc(100vw - 24px));padding:8px 10px;font-size:11px;border:1px solid #4776aa;border-radius:9px;background:rgba(7,22,42,.88);color:#eaf4ff;font-size:12px;line-height:1.45;box-shadow:0 6px 24px #0005;pointer-events:none}
 #status[data-state=error]{border-color:#d66b6b;color:#ffe4e4}
 </style>
 </head>
@@ -80,17 +80,33 @@ async function start() {
     throw new Error("Аудит геометрии не прошёл: " + JSON.stringify(audit));
   }
 
+  const orientation = await modeler.worldForgeCommandCenter.execute({
+    op: "VIEW.SET_CAMERA",
+    alpha: 1.5707963267948966,
+    beta: 1.6167639230529616,
+    radius: 1.4,
+    target: { x: 0, y: 0.23, z: 0 }
+  });
+  if (!orientation?.ok) throw new Error("Не удалось задать ракурс табурета: " + JSON.stringify(orientation));
   const framed = await modeler.worldForgeCommandCenter.execute({ op: "VIEW.FRAME", target: "all" });
   if (!framed?.ok || framed.meshes !== 9) {
     throw new Error("Не удалось автоматически кадрировать девять деталей табурета: " + JSON.stringify(framed));
   }
+  const finalCamera = await modeler.worldForgeCommandCenter.execute({
+    op: "VIEW.SET_CAMERA",
+    alpha: 1.5707963267948966,
+    beta: 1.6167639230529616,
+    radius: framed.framingRadius * 1.25,
+    target: framed.center
+  });
+  if (!finalCamera?.ok) throw new Error("Не удалось применить итоговый ракурс табурета: " + JSON.stringify(finalCamera));
 
   const saved = await modeler.worldForgeCommandCenter.execute({ op: "PROJECT.SAVE" });
   if (!saved?.ok || !saved.glb?.base64 || saved.checkpoint?.modelId !== modelId) {
     throw new Error("Modeler не подтвердил сохранение тестового проекта.");
   }
 
-  say("Табурет готов · 9 деталей · аудит пройден. Проводи пальцем по модели; авто — справа.", "ready");
+  say("Табурет готов · 9 деталей · аудит пройден.", "ready");
   window.__WORLDFORGE_STOOL_TEST__ = {
     modelId,
     status: "authored-awaiting-visual-review",
