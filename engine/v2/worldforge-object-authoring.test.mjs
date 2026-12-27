@@ -13,6 +13,7 @@ test("stool request is decomposed into an editable seat, four separate legs and 
   assert.equal(plan.scene.id, "object.furniture.stool");
   assert.equal(plan.expected.meshCount, 9);
   assert.deepEqual(plan.expected.requiredRoles, { seat: 1, leg: 4, "horizontal-support-rail": 4 });
+  assert.deepEqual(plan.expected.proportions, { seatWidth: 0.42, seatDepth: 0.42, seatThickness: 0.055, totalHeight: 0.46, legHeight: 0.405 });
   assert.equal(new Set(plan.expected.meshNames).size, 9);
   for (const command of plan.commands) assert.doesNotThrow(() => validateWorldForgeCommand(command), command.op + " " + (command.name || command.objectId || ""));
   assert.equal(plan.geometryGenerated, false);
@@ -25,6 +26,8 @@ test("stool geometry is purpose-built, bounded and contains a softened seat surf
   const meshes = plan.commands.filter(command => command.op === "GEOMETRY.CREATE_MESH");
   const seat = meshes.find(mesh => mesh.name === "stool_seat");
   assert.ok(seat.positions.length / 3 > 100);
+  const extents = [0,1,2].map(axis => Math.max(...seat.positions.filter((_,index)=>index%3===axis))-Math.min(...seat.positions.filter((_,index)=>index%3===axis)));
+  assert.ok(Math.abs(extents[0]-0.42)<1e-6 && Math.abs(extents[1]-0.055)<1e-6 && Math.abs(extents[2]-0.42)<1e-6, "seat must be a realistically proportioned square slab");
   assert.ok(seat.indices.length / 3 > 100);
   assert.ok(meshes.every(mesh => mesh.positions.every(Number.isFinite) && mesh.indices.every(index => Number.isInteger(index))));
   assert.ok(meshes.every(mesh => mesh.positions.length / 3 <= 20000 && mesh.indices.length / 3 <= 40000));
