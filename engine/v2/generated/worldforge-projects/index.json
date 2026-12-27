@@ -2,6 +2,14 @@
   "schema": "solo.worldforge.shared-project-index/v1",
   "projects": [
     {
+      "id": "worldforge-stool-01",
+      "name": "Деревянный мастерской табурет",
+      "modelId": "worldforge-stool-01",
+      "version": 1,
+      "updatedAt": "2026-12-27T12:36:05.913Z",
+      "asset": "./worldforge-stool-01/model.glb"
+    },
+    {
       "id": "knife-01",
       "name": "Navaja Negra — game prop",
       "modelId": "knife-01",
@@ -42,4 +50,4 @@
       "asset": "./wf-smoke-project/model.glb"
     }
   ]
-}
+}\n
