@@ -51,9 +51,11 @@ try{
  await mkdir(artifact,{recursive:true});
  browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--no-proxy-server","--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
  const open=async()=>{
+  const startupStartedAt=Date.now();
   const page=await browser.newPage({viewport:{width:1200,height:900}});
   await page.goto("http://127.0.0.1:"+port+"/engine/v2/worldforge-reference.html?view=editor&wfui=1.0",{waitUntil:"domcontentloaded",timeout:90000});
   await page.waitForFunction(()=>!!window.worldForgeCommandCenter?.execute&&!!window.__WORLDFORGE_REFERENCE__,null,{timeout:90000});
+  page.__worldForgeStartupMs=Date.now()-startupStartedAt;
   return page;
  };
  const run=(page,command)=>page.evaluate(c=>window.worldForgeCommandCenter.execute(c),command);
@@ -74,6 +76,7 @@ try{
   return [Math.sign(v),m.sideOrientation,m.material?.sideOrientation,!!m.metadata?.worldForgeGeometryRepair?.windingFlipped,Math.sign(m.getWorldMatrix().determinant())];
  }).slice(0,2));
  async function measure(page,label,entry){
+  entry.startupMs=page.__worldForgeStartupMs;
   entry.meshes_volume_meshSide_materialSide_flipped_det=await describe(page);
   entry.changedPixels=await compare(page,label);
   await invert(page);
