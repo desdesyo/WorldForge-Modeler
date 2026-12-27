@@ -70,7 +70,7 @@ jobs:
             index.projects = (index.projects || []).filter(project => project.id !== metadata.id);
             index.projects.unshift({ id: metadata.id, name: metadata.name, modelId: metadata.modelId,
               version: metadata.version, updatedAt: metadata.updatedAt, asset: "./" + metadata.id + "/model.glb" });
-            await put(indexPath, Buffer.from(JSON.stringify(index, null, 2) + "\\n"),
+            await put(indexPath, Buffer.from(JSON.stringify(index, null, 2) + "\n"),
               "Add verified stool to WorldForge shared project catalog");
             core.notice("Published worldforge-stool-01 with GLB, version metadata and catalog entry.");
       - name: Upload GLB, 14 views and detailed acceptance report
