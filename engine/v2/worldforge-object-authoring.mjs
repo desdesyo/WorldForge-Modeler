@@ -82,9 +82,17 @@ function assertMesh(mesh) {
 
 function assertClosedOrientedManifold(mesh) {
   const edges = new Map();
+  let signedVolume = 0;
   for (let offset = 0; offset < mesh.indices.length; offset += 3) {
     const tri = mesh.indices.slice(offset, offset + 3);
     if (new Set(tri).size !== 3) throw new Error("Object authoring produced a degenerate triangle.");
+    const point = index => mesh.positions.slice(index * 3, index * 3 + 3);
+    const [aPoint,bPoint,cPoint] = tri.map(point);
+    signedVolume += (
+      aPoint[0] * (bPoint[1]*cPoint[2]-bPoint[2]*cPoint[1]) +
+      aPoint[1] * (bPoint[2]*cPoint[0]-bPoint[0]*cPoint[2]) +
+      aPoint[2] * (bPoint[0]*cPoint[1]-bPoint[1]*cPoint[0])
+    ) / 6;
     for (let edge = 0; edge < 3; edge++) {
       const a = tri[edge], b = tri[(edge + 1) % 3];
       const key = a < b ? a + ":" + b : b + ":" + a;
@@ -96,6 +104,7 @@ function assertClosedOrientedManifold(mesh) {
   for (const state of edges.values()) {
     if (state.count !== 2 || state.winding !== 0) throw new Error("Object authoring produced an open or inconsistently wound mesh edge.");
   }
+  if (!finite(signedVolume) || signedVolume <= 1e-10) throw new Error("Object authoring produced inward-facing or zero-volume geometry.");
 }
 
 function buildStoolComponentGraph() {
