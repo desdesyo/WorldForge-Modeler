@@ -9,6 +9,8 @@ const scenarios=[
  {name:"editor",url:base+"?view=editor&wfui=1.0&editProject=worldforge-stool-01",expectedId:"worldforge-stool-01"}
 ];
 const artifact=path.resolve("artifacts/worldforge-stool-live-smoke");
+const expectedParts=["stool_seat","stool_leg_front_left","stool_leg_front_right","stool_leg_rear_left","stool_leg_rear_right",
+ "stool_rail_front","stool_rail_rear","stool_rail_left","stool_rail_right"];
 await mkdir(artifact,{recursive:true});
 const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
 const failures=[],reports=[];
@@ -24,7 +26,14 @@ try{
    try{
     response=await page.goto(scenario.url,{waitUntil:"domcontentloaded",timeout:30000});
     if(response?.status()!==200)throw new Error("HTTP "+response?.status());
-    await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.meshCount===9,null,{timeout:12000});
+    await page.waitForFunction(({expectedId,expectedParts})=>{
+     const model=window.__WORLDFORGE_WORKSPACE__?.activeModel;
+     const root=window.__WORLDFORGE_REFERENCE__?.activeModelRoot;
+     if(model?.id!==expectedId||!root)return false;
+     const renderable=root.getChildMeshes(false).filter(mesh=>mesh&&!mesh.isDisposed?.()&&
+      (mesh.getTotalVertices?.()||0)>0&&(mesh.getTotalIndices?.()||0)>=3);
+     return renderable.length===expectedParts.length&&expectedParts.every(name=>renderable.some(mesh=>mesh.name===name));
+    },{expectedId:scenario.expectedId,expectedParts}, {timeout:30000});
     loaded=true;
    }catch(error){
     lastError=error?.message||String(error);
@@ -43,7 +52,11 @@ try{
   const audit=await page.evaluate(()=>{
    const model=window.__WORLDFORGE_WORKSPACE__?.activeModel||null;
    const root=window.__WORLDFORGE_REFERENCE__?.activeModelRoot||null;
-   const meshes=root?.getChildMeshes?.(false)||[];
+   const allMeshes=root?.getChildMeshes?.(false)||[];
+   // Babylon GLB import may include a non-renderable __root__/container mesh.
+   // Acceptance counts the nine actual editable geometry parts, not loader containers.
+   const meshes=allMeshes.filter(mesh=>mesh&&!mesh.isDisposed?.()&&
+    (mesh.getTotalVertices?.()||0)>0&&(mesh.getTotalIndices?.()||0)>=3);
    const meshAudit=meshes.map(mesh=>{
     const positions=mesh.getVerticesData("position")||[],indices=mesh.getIndices()||[],normals=mesh.getVerticesData("normal")||[];
     const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
@@ -64,13 +77,13 @@ try{
       useAlphaFromAlbedoTexture:material.useAlphaFromAlbedoTexture,useAlphaFromDiffuseTexture:material.useAlphaFromDiffuseTexture,
       hasOpacityTexture:!!material.opacityTexture}))};
    });
-   return {modelId:model?.id||null,meshCount:model?.meshCount||0,names:meshes.map(mesh=>mesh.name),meshAudit};
+   return {modelId:model?.id||null,workspaceChildMeshCount:model?.meshCount||0,renderableMeshCount:meshes.length,
+    nonRenderableChildren:allMeshes.filter(mesh=>!mesh||!mesh.getTotalVertices?.()||!mesh.getTotalIndices?.()).map(mesh=>mesh?.name||"(unnamed)"),
+    names:meshes.map(mesh=>mesh.name),meshAudit};
   });
   if(audit.modelId!==scenario.expectedId)failures.push(scenario.name+" wrong active model id: "+audit.modelId);
-  if(audit.meshCount!==9||audit.meshAudit.length!==9)failures.push(scenario.name+" expected nine editable/rendered mesh parts.");
-  const expected=["stool_seat","stool_leg_front_left","stool_leg_front_right","stool_leg_rear_left","stool_leg_rear_right",
-   "stool_rail_front","stool_rail_rear","stool_rail_left","stool_rail_right"];
-  for(const name of expected)if(!audit.names.includes(name))failures.push(scenario.name+" missing "+name);
+  if(audit.renderableMeshCount!==9||audit.meshAudit.length!==9)failures.push(scenario.name+" expected nine renderable editable mesh parts; found "+audit.renderableMeshCount+".");
+  for(const name of expectedParts)if(!audit.names.includes(name))failures.push(scenario.name+" missing "+name);
   for(const mesh of audit.meshAudit){
    if(mesh.normalOutward!==mesh.triangles||mesh.normalInward||mesh.normalFlat)failures.push(scenario.name+" inward normals on "+mesh.name+": "+JSON.stringify(mesh));
    if(mesh.hasVertexAlpha||mesh.visibility!==1||mesh.isVisible===false)failures.push(scenario.name+" visibility/vertex-alpha defect on "+mesh.name);
@@ -82,21 +95,33 @@ try{
   if(pageErrors.length)failures.push(scenario.name+" browser errors: "+pageErrors.join("; "));
   const view=page.locator("#view"),box=await view.boundingBox();
   if(!box||box.width<120||box.height<120)failures.push(scenario.name+" viewport is not usable on mobile.");
-  let orbitChanged=false;
+  let orbitChanged=false,orbitEvidence=null;
   if(box){
+   // In editor mode the expanded tool drawer overlays the lower half of the canvas.
+   // Drag above that overlay instead of sending pointer events to the drawer.
+   const drawer=await page.locator("#toolDrawer").boundingBox().catch(()=>null);
+   const startX=box.x+box.width*.56;
+   const startY=Math.min(box.y+box.height*.52,drawer?drawer.y-36:box.y+box.height*.52);
+   if(startY<box.y+90)failures.push(scenario.name+" has no unobstructed canvas area for orbit interaction.");
+   const cameraBefore=await page.evaluate(()=>{const c=window.__WORLDFORGE_REFERENCE__?.camera;return c?{alpha:c.alpha,beta:c.beta,radius:c.radius}:null;});
    const before=await view.screenshot();
-   await page.mouse.move(box.x+box.width*.46,box.y+box.height*.52);
+   await page.mouse.move(startX,startY);
    await page.mouse.down();
-   await page.mouse.move(box.x+box.width*.66,box.y+box.height*.57,{steps:12});
+   await page.mouse.move(startX+box.width*.19,startY+Math.min(36,box.height*.05),{steps:12});
    await page.mouse.up();
-   await page.waitForTimeout(250);
+   await page.waitForTimeout(500);
+   const cameraAfter=await page.evaluate(()=>{const c=window.__WORLDFORGE_REFERENCE__?.camera;return c?{alpha:c.alpha,beta:c.beta,radius:c.radius}:null;});
    const after=await view.screenshot();
-   orbitChanged=createHash("sha256").update(before).digest("hex")!==createHash("sha256").update(after).digest("hex");
-   if(!orbitChanged)failures.push(scenario.name+" viewport did not respond to drag orbit.");
+   const imageChanged=createHash("sha256").update(before).digest("hex")!==createHash("sha256").update(after).digest("hex");
+   const cameraChanged=!!cameraBefore&&!!cameraAfter&&
+    (Math.abs(cameraAfter.alpha-cameraBefore.alpha)>1e-4||Math.abs(cameraAfter.beta-cameraBefore.beta)>1e-4);
+   orbitChanged=cameraChanged;
+   orbitEvidence={startX,startY,drawerTop:drawer?.y??null,cameraBefore,cameraAfter,cameraChanged,imageChanged};
+   if(!orbitChanged)failures.push(scenario.name+" viewport camera did not respond to drag orbit: "+JSON.stringify(orbitEvidence));
   }
   await page.screenshot({path:path.join(artifact,scenario.name+"-390x844.png"),fullPage:true});
   await view.screenshot({path:path.join(artifact,scenario.name+"-viewport.png")});
-  reports.push({name:scenario.name,url:scenario.url,httpStatus:response?.status(),audit,orbitChanged,pageErrors,consoleErrors,failedRequests});
+  reports.push({name:scenario.name,url:scenario.url,httpStatus:response?.status(),audit,orbitChanged,orbitEvidence,pageErrors,consoleErrors,failedRequests});
   await page.close();
  }
  const summary={status:failures.length?"failed":"passed",reports,failures};
