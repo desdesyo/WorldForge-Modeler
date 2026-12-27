@@ -1,0 +1,31 @@
+name: WorldForge Assembly Smoke
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine/v2/worldforge-reference.html"
+      - "engine/v2/worldforge-assembly.mjs"
+      - "tests/fixtures/assembly-objects.json"
+      - "scripts/worldforge-assembly-smoke.mjs"
+      - ".github/workflows/worldforge-assembly-smoke.yml"
+permissions:
+  contents: read
+jobs:
+  assembly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - run: node scripts/worldforge-assembly-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worldforge-assembly-smoke
+          path: artifacts/worldforge-assembly-smoke/
+          retention-days: 14
