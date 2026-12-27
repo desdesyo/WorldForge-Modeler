@@ -51,6 +51,7 @@ const CONCEPTS = [
   { id: "architecture.bookcase", type: "furniture", label: "Книжный стеллаж", aliases: ["стеллаж", "книжный шкаф", "книжные полки", "полки с книгами", "bookcase", "bookshelf"] },
   { id: "architecture.books", type: "prop", label: "Книги", aliases: ["книги", "книга", "тома", "books", "book"] },
   { id: "architecture.table", type: "furniture", label: "Стол", aliases: ["стол", "столы", "письменный стол", "table", "desk"] },
+  { id: "furniture.stool", type: "furniture", label: "Табурет", aliases: ["табурет", "табуретка", "табуреты", "табуретку", "табуретом", "stool", "wooden stool", "workshop stool"] },
   { id: "architecture.chair", type: "furniture", label: "Стул", aliases: ["стул", "стулья", "кресло", "chair", "armchair"] },
   { id: "architecture.lamp", type: "prop", label: "Светильник", aliases: ["лампа", "светильник", "люстра", "бра", "lamp", "light fixture"] },
   { id: "architecture.room", type: "room", label: "Помещение", aliases: ["комната", "помещение", "интерьер", "room", "interior"] },
