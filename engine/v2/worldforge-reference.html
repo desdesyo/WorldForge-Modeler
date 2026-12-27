@@ -2148,7 +2148,7 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   const vertexCount=command.positions.length/3,triangleCount=command.indices.length/3;
   const parent=command.groupId?(scene.getTransformNodeByName("WF_GROUP:"+command.groupId)||(()=>{throw new Error("Spatial group not found: "+command.groupId)})()):activeModelRoot;
   const mesh=new B.Mesh(command.name,scene),data=new B.VertexData();
-  data.positions=command.positions.slice();data.indices=command.indices.slice();
+  data.positions=command.positions.slice();data.indices=orientClosedWorldForgeTriangles(data.positions,command.indices);
   const normals=[];B.VertexData.ComputeNormals(data.positions,data.indices,normals);data.normals=normals;
   if(command.uvs)data.uvs=command.uvs.slice();
   if(command.colors)data.colors=command.colors.slice();
@@ -2157,7 +2157,8 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
   if(material.color)pbr.albedoColor=B.Color3.FromHexString(material.color);
   pbr.roughness=Number.isFinite(material.roughness)?material.roughness:.65;
   pbr.metallic=Number.isFinite(material.metallic)?material.metallic:.2;
-  mesh.material=pbr;mesh.isPickable=true;
+  enforceWorldForgeOpaqueMaterial(pbr);
+  mesh.material=pbr;mesh.hasVertexAlpha=false;mesh.visibility=1;mesh.isVisible=true;mesh.isPickable=true;
   const position=command.position||{x:0,y:0,z:0},rotation=command.rotationDeg||{x:0,y:0,z:0};
   mesh.position.set(position.x,position.y,position.z);
   mesh.rotation.set(rotation.x*Math.PI/180,rotation.y*Math.PI/180,rotation.z*Math.PI/180);
@@ -3324,7 +3325,7 @@ function orientClosedWorldForgeTriangles(positions,indices){
 }
 function enforceWorldForgeOpaqueMaterial(material){
  if(!material)return;
- material.alpha=1;material.transparencyMode=B.Material.MATERIAL_OPAQUE;material.backFaceCulling=true;
+ material.alpha=1;material.transparencyMode=0;material.backFaceCulling=true;
  material.forceDepthWrite=true;material.disableDepthWrite=false;material.needDepthPrePass=false;
  material.twoSidedLighting=false;material.separateCullingPass=false;
  material.useAlphaFromAlbedoTexture=false;material.useAlphaFromDiffuseTexture=false;material.opacityTexture=null;
