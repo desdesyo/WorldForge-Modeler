@@ -27,3 +27,36 @@ test("material is forced opaque",()=>{
  assert.equal(material.alpha,1);assert.equal(material.transparencyMode,0);
  assert.equal(material.backFaceCulling,true);assert.equal(material.opacityTexture,null);
 });
+
+test("non-manifold mesh is preserved without automatic flipping",()=>{
+ const nonManifold=[...outwardForBabylon,0,1,2];
+ assert.deepEqual(orientClosedWorldForgeTriangles(positions,nonManifold),nonManifold);
+});
+test("disconnected closed shells are oriented independently",()=>{
+ const secondOffset=4;
+ const twoPositions=[...positions,...positions.map((value,index)=>value+(index%3===0?3:0))];
+ const twoShells=[...inward,...outwardForBabylon.map(index=>index+secondOffset)];
+ const result=orientClosedWorldForgeTriangles(twoPositions,twoShells);
+ assert.ok(volume(result.slice(0,12))<0);
+ const second= result.slice(12).map(index=>index-secondOffset);
+ assert.ok(volume(second)<0);
+});
+test("zero-volume closed shell is rejected as ambiguous",()=>{
+ const flat=[0,0,0,1,0,0,0,1,0,1,1,0];
+ assert.throws(()=>orientClosedWorldForgeTriangles(flat,outwardForBabylon),/near-zero signed volume/);
+});
+test("opaque material guard resets every transparency/depth flag",()=>{
+ const material={alpha:.2,transparencyMode:2,backFaceCulling:false,forceDepthWrite:false,disableDepthWrite:true,needDepthPrePass:true,twoSidedLighting:true,separateCullingPass:true,useAlphaFromAlbedoTexture:true,useAlphaFromDiffuseTexture:true,opacityTexture:{}};
+ enforceWorldForgeOpaqueMaterial(material);
+ assert.equal(material.alpha,1);
+ assert.equal(material.transparencyMode,0);
+ assert.equal(material.backFaceCulling,true);
+ assert.equal(material.forceDepthWrite,true);
+ assert.equal(material.disableDepthWrite,false);
+ assert.equal(material.needDepthPrePass,false);
+ assert.equal(material.twoSidedLighting,false);
+ assert.equal(material.separateCullingPass,false);
+ assert.equal(material.useAlphaFromAlbedoTexture,false);
+ assert.equal(material.useAlphaFromDiffuseTexture,false);
+ assert.equal(material.opacityTexture,null);
+});
