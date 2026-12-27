@@ -37,9 +37,9 @@ test("disconnected closed shells are oriented independently",()=>{
  const twoPositions=[...positions,...positions.map((value,index)=>value+(index%3===0?3:0))];
  const twoShells=[...inward,...outwardForBabylon.map(index=>index+secondOffset)];
  const result=orientClosedWorldForgeTriangles(twoPositions,twoShells);
- assert.ok(volume(result.slice(0,12))<0);
+ assert.ok(volumeFor(twoPositions,result.slice(0,12))<0);
  const second= result.slice(12).map(index=>index-secondOffset);
- assert.ok(volume(second)<0);
+ assert.ok(volumeFor(twoPositions,second)<0);
 });
 test("zero-volume closed shell is rejected as ambiguous",()=>{
  const flat=[0,0,0,1,0,0,0,1,0,1,1,0];
