@@ -48,20 +48,24 @@ try{
    const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
    for(let i=0;i<positions.length;i+=3)for(let axis=0;axis<3;axis++){min[axis]=Math.min(min[axis],positions[i+axis]);max[axis]=Math.max(max[axis],positions[i+axis]);}
    const center=min.map((value,axis)=>(value+max[axis])/2);
-   let outward=0,inward=0,flat=0,normalAligned=0,normalOpposed=0,normalFlat=0;
+   let faceOutward=0,faceInward=0,faceFlat=0,normalOutward=0,normalInward=0,normalFlat=0,signedVolume6=0;
    for(let i=0;i<indices.length;i+=3){
     const ids=[indices[i],indices[i+1],indices[i+2]],p=ids.map(id=>[positions[id*3],positions[id*3+1],positions[id*3+2]]);
     const u=p[1].map((v,a)=>v-p[0][a]),v=p[2].map((v,a)=>v-p[0][a]);
     const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
     const c=[0,1,2].map(axis=>(p[0][axis]+p[1][axis]+p[2][axis])/3);
-    const dot=n.reduce((sum,value,axis)=>sum+value*(c[axis]-center[axis]),0);
-    if(dot>1e-12)outward++;else if(dot< -1e-12)inward++;else flat++;
+    const faceDot=n.reduce((sum,value,axis)=>sum+value*(c[axis]-center[axis]),0);
+    if(faceDot>1e-12)faceOutward++;else if(faceDot< -1e-12)faceInward++;else faceFlat++;
     const avg=[0,1,2].map(axis=>ids.reduce((sum,id)=>sum+normals[id*3+axis],0)/3);
-    const alignment=n.reduce((sum,value,axis)=>sum+value*avg[axis],0);
-    if(alignment>1e-12)normalAligned++;else if(alignment< -1e-12)normalOpposed++;else normalFlat++;
+    const normalDot=avg.reduce((sum,value,axis)=>sum+value*(c[axis]-center[axis]),0);
+    if(normalDot>1e-12)normalOutward++;else if(normalDot< -1e-12)normalInward++;else normalFlat++;
+    const [a,b,d]=ids.map(id=>id*3);
+    signedVolume6+=positions[a]*(positions[b+1]*positions[d+2]-positions[b+2]*positions[d+1])+
+      positions[a+1]*(positions[b+2]*positions[d]-positions[b]*positions[d+2])+
+      positions[a+2]*(positions[b]*positions[d+1]-positions[b+1]*positions[d]);
    }
    const materials=mesh.material?.subMaterials?.length?mesh.material.subMaterials:[mesh.material];
-   return {name:mesh.name,triangleCount:indices.length/3,outward,inward,flat,normalAligned,normalOpposed,normalFlat,
+   return {name:mesh.name,triangleCount:indices.length/3,faceOutward,faceInward,faceFlat,normalOutward,normalInward,normalFlat,signedVolume6,
     hasVertexAlpha:mesh.hasVertexAlpha,visibility:mesh.visibility,isVisible:mesh.isVisible,
     materials:materials.filter(Boolean).map(material=>({name:material.name,alpha:material.alpha,transparencyMode:material.transparencyMode,
      backFaceCulling:material.backFaceCulling,forceDepthWrite:material.forceDepthWrite,
@@ -77,8 +81,10 @@ try{
  if(missing.length)failures.push("Missing stool components: "+missing.join(", "));
  if(result.meshSurfaceAudit.length!==9)failures.push("Expected nine surface audits.");
  for(const audit of result.meshSurfaceAudit){
-  if(audit.triangleCount<1||audit.inward||audit.flat)failures.push("Face winding failure: "+audit.name+" "+JSON.stringify(audit));
-  if(audit.normalOpposed||audit.normalFlat)failures.push("Vertex normal alignment failure: "+audit.name+" "+JSON.stringify(audit));
+  if(audit.triangleCount<1||audit.faceOutward||audit.faceFlat||audit.faceInward!==audit.triangleCount||!(audit.signedVolume6< -1e-10))
+   failures.push("Babylon left-handed face winding failure: "+audit.name+" "+JSON.stringify(audit));
+  if(audit.normalOutward!==audit.triangleCount||audit.normalInward||audit.normalFlat)
+   failures.push("Babylon vertex normals are not outward: "+audit.name+" "+JSON.stringify(audit));
   if(audit.hasVertexAlpha||audit.visibility!==1||audit.isVisible===false)failures.push("Mesh visibility/vertex-alpha failure: "+audit.name);
   if(!audit.materials.length)failures.push("No material: "+audit.name);
   for(const material of audit.materials)if(material.alpha!==1||material.transparencyMode!==0||material.backFaceCulling!==true||
