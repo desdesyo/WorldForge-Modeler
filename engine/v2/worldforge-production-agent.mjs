@@ -4,6 +4,7 @@ import { getMandatoryMfgExecutionSteps } from "./worldforge-modeling-pipeline.mj
 import { interpretWorldForgeDescription } from "./worldforge-gamer-language.mjs";
 import { buildWorldForgeGraduationWorkOrder } from "./worldforge-graduation-contract.mjs";
 import { WORLD_FORGE_SCENE_SKILL_IDS, compileWorldForgeSceneAuthoringPlan } from "./worldforge-scene-authoring-skills.mjs";
+import { compileWorldForgeObjectAuthoringPlan } from "./worldforge-object-authoring.mjs";
 // Unknown tasks are blocked instead of being silently replaced with procedural primitives.
 export const WORLDFORGE_PRODUCTION_AGENT_VERSION = "3.0.0";
 
@@ -48,6 +49,31 @@ function mfgExecutionSteps(modelId) {
 export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null, availableAuthoringSkills = WORLD_FORGE_SCENE_SKILL_IDS, entityBindings = [] } = {}) {
   const request = String(prompt || "").trim();
   const semanticInterpretation = interpretWorldForgeDescription(request);
+
+  // General object authoring is separate from the three whole-scene compilers.
+  // The furniture skill decomposes the object into semantic parts and creates editable meshes.
+  if (CREATE_INTENT.test(request) && semanticInterpretation.objects?.some(item => item.id === "furniture.stool")) {
+    const objectAuthoringPlan = compileWorldForgeObjectAuthoringPlan({
+      semanticInterpretation,
+      planId: planId || "worldforge-stool"
+    });
+    if (objectAuthoringPlan.status !== "ready") {
+      return { status: objectAuthoringPlan.status, route: "object-authoring-capabilities-missing",
+        method: "component-based-typed-authoring", reason: (objectAuthoringPlan.blockers || []).join(" "),
+        semanticInterpretation, objectAuthoringPlan, plan: [], geometryGenerated: false };
+    }
+    semanticInterpretation.scene = objectAuthoringPlan.scene;
+    semanticInterpretation.scene.components = objectAuthoringPlan.expected.requiredRoles
+      ? Object.entries(objectAuthoringPlan.expected.requiredRoles).map(([role, count]) => ({ conceptId: "furniture.stool", role, count, inferred: false }))
+      : [];
+    return { status: "ready", route: "scene-authoring", method: "component-based-typed-object-authoring",
+      specialist: { id: "furniture.stool", label: "Деревянный мастерской табурет" },
+      semanticInterpretation, objectAuthoringPlan, sceneAuthoringPlan: objectAuthoringPlan,
+      sceneAuthoringWorkOrder: { status: "ready_for_authoring", tasks: semanticInterpretation.scene.components,
+        blockers: [], geometryGenerated: false, completionClaimAllowed: false },
+      plan: objectAuthoringPlan.commands, commands: objectAuthoringPlan.commands,
+      executionRequired: true, geometryGenerated: false, completionClaimAllowed: false };
+  }
   if (!request) return { status: "blocked", reason: "Опиши объект или операцию.", route: "none", plan: [] };
   if (!Number.isInteger(referenceCount) || referenceCount < 0 || referenceCount > 20) {
     throw new RangeError("Количество референсов должно быть целым числом от 0 до 20.");
