@@ -3,6 +3,9 @@ on:
   workflow_run:
     workflows: ["Publish WorldForge Modeler"]
     types: [completed]
+concurrency:
+  group: worldforge-stool-live-smoke
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
