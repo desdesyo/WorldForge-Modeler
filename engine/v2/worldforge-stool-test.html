@@ -92,11 +92,12 @@ async function start() {
   if (!framed?.ok || framed.meshes !== 9) {
     throw new Error("Не удалось автоматически кадрировать девять деталей табурета: " + JSON.stringify(framed));
   }
+  const radiusScale = modeler.innerWidth <= 760 ? 1.8 : 1.25;
   const finalCamera = await modeler.worldForgeCommandCenter.execute({
     op: "VIEW.SET_CAMERA",
     alpha: 1.5707963267948966,
     beta: 1.6167639230529616,
-    radius: framed.framingRadius * 1.25,
+    radius: framed.framingRadius * radiusScale,
     target: framed.center
   });
   if (!finalCamera?.ok) throw new Error("Не удалось применить итоговый ракурс табурета: " + JSON.stringify(finalCamera));
