@@ -48,7 +48,7 @@ function roundedBoxGeometry(size, radius, segments = 5) {
   return { positions, indices };
 }
 
-function taperedLegGeometry(topWidth = 0.09, bottomWidth = 0.072, height = 0.42, spread = 0.035) {
+function taperedLegGeometry(topWidth = 0.052, bottomWidth = 0.042, height = 0.405, spread = 0.018) {
   const top = topWidth / 2, bottom = bottomWidth / 2;
   const positions = [
     -bottom-spread,0,-bottom-spread, bottom-spread,0,-bottom-spread,
@@ -80,20 +80,20 @@ function buildStoolComponentGraph() {
     meshes.push(mesh);
   };
   // Thick square seat with a baked, multi-segment softened perimeter.
-  add("stool_seat", "furniture.stool", "seat", roundedBoxGeometry([0.94, 0.13, 0.94], 0.035, 6), WOOD.seat, [0, 0.50, 0]);
+  add("stool_seat", "furniture.stool", "seat", roundedBoxGeometry([0.42, 0.055, 0.42], 0.018, 6), WOOD.seat, [0, 0.4325, 0]);
   // Four distinct, slightly splayed and tapered load-bearing legs.
   const leg = taperedLegGeometry();
   for (const [name, x, z] of [
-    ["front_left",-0.32,0.32],["front_right",0.32,0.32],
-    ["rear_left",-0.32,-0.32],["rear_right",0.32,-0.32]
-  ]) add("stool_leg_" + name, "furniture.stool", "leg", leg, WOOD.frame, [x, 0.045, z]);
+    ["front_left",-0.145,0.145],["front_right",0.145,0.145],
+    ["rear_left",-0.145,-0.145],["rear_right",0.145,-0.145]
+  ]) add("stool_leg_" + name, "furniture.stool", "leg", leg, WOOD.frame, [x, 0, z]);
   // Four independent horizontal stretchers connect adjacent legs on all sides.
-  const railFrontBack = roundedBoxGeometry([0.60, 0.075, 0.075], 0.012, 3);
-  const railLeftRight = roundedBoxGeometry([0.075, 0.075, 0.60], 0.012, 3);
-  add("stool_rail_front", "furniture.stool", "horizontal-support-rail", railFrontBack, WOOD.endGrain, [0, 0.235, 0.32]);
-  add("stool_rail_rear", "furniture.stool", "horizontal-support-rail", railFrontBack, WOOD.endGrain, [0, 0.235, -0.32]);
-  add("stool_rail_left", "furniture.stool", "horizontal-support-rail", railLeftRight, WOOD.endGrain, [-0.32, 0.235, 0]);
-  add("stool_rail_right", "furniture.stool", "horizontal-support-rail", railLeftRight, WOOD.endGrain, [0.32, 0.235, 0]);
+  const railFrontBack = roundedBoxGeometry([0.255, 0.04, 0.04], 0.007, 3);
+  const railLeftRight = roundedBoxGeometry([0.04, 0.04, 0.255], 0.007, 3);
+  add("stool_rail_front", "furniture.stool", "horizontal-support-rail", railFrontBack, WOOD.endGrain, [0, 0.19, 0.145]);
+  add("stool_rail_rear", "furniture.stool", "horizontal-support-rail", railFrontBack, WOOD.endGrain, [0, 0.19, -0.145]);
+  add("stool_rail_left", "furniture.stool", "horizontal-support-rail", railLeftRight, WOOD.endGrain, [-0.145, 0.19, 0]);
+  add("stool_rail_right", "furniture.stool", "horizontal-support-rail", railLeftRight, WOOD.endGrain, [0.145, 0.19, 0]);
   return meshes;
 }
 
@@ -133,6 +133,7 @@ export function compileWorldForgeObjectAuthoringPlan({ semanticInterpretation, p
       meshCount: meshes.length, objectCount: meshes.length + 1, meshNames: meshes.map(mesh => mesh.name),
       explicitConcepts: [requested.id], inferredConcepts: [],
       requiredRoles: { seat: 1, leg: 4, "horizontal-support-rail": 4 },
+      proportions: { seatWidth: 0.42, seatDepth: 0.42, seatThickness: 0.055, totalHeight: 0.46, legHeight: 0.405 },
       spatialConstraints: ["four distinct legs", "four horizontal rails connect adjacent legs", "seat supported by legs"]
     },
     geometryGenerated: false, executionStarted: false, completionClaimAllowed: false
