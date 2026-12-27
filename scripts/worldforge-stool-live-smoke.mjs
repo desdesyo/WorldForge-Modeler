@@ -95,21 +95,33 @@ try{
   if(pageErrors.length)failures.push(scenario.name+" browser errors: "+pageErrors.join("; "));
   const view=page.locator("#view"),box=await view.boundingBox();
   if(!box||box.width<120||box.height<120)failures.push(scenario.name+" viewport is not usable on mobile.");
-  let orbitChanged=false;
+  let orbitChanged=false,orbitEvidence=null;
   if(box){
+   // In editor mode the expanded tool drawer overlays the lower half of the canvas.
+   // Drag above that overlay instead of sending pointer events to the drawer.
+   const drawer=await page.locator("#toolDrawer").boundingBox().catch(()=>null);
+   const startX=box.x+box.width*.56;
+   const startY=Math.min(box.y+box.height*.52,drawer?drawer.y-36:box.y+box.height*.52);
+   if(startY<box.y+90)failures.push(scenario.name+" has no unobstructed canvas area for orbit interaction.");
+   const cameraBefore=await page.evaluate(()=>{const c=window.__WORLDFORGE_REFERENCE__?.camera;return c?{alpha:c.alpha,beta:c.beta,radius:c.radius}:null;});
    const before=await view.screenshot();
-   await page.mouse.move(box.x+box.width*.46,box.y+box.height*.52);
+   await page.mouse.move(startX,startY);
    await page.mouse.down();
-   await page.mouse.move(box.x+box.width*.66,box.y+box.height*.57,{steps:12});
+   await page.mouse.move(startX+box.width*.19,startY+Math.min(36,box.height*.05),{steps:12});
    await page.mouse.up();
-   await page.waitForTimeout(250);
+   await page.waitForTimeout(500);
+   const cameraAfter=await page.evaluate(()=>{const c=window.__WORLDFORGE_REFERENCE__?.camera;return c?{alpha:c.alpha,beta:c.beta,radius:c.radius}:null;});
    const after=await view.screenshot();
-   orbitChanged=createHash("sha256").update(before).digest("hex")!==createHash("sha256").update(after).digest("hex");
-   if(!orbitChanged)failures.push(scenario.name+" viewport did not respond to drag orbit.");
+   const imageChanged=createHash("sha256").update(before).digest("hex")!==createHash("sha256").update(after).digest("hex");
+   const cameraChanged=!!cameraBefore&&!!cameraAfter&&
+    (Math.abs(cameraAfter.alpha-cameraBefore.alpha)>1e-4||Math.abs(cameraAfter.beta-cameraBefore.beta)>1e-4);
+   orbitChanged=cameraChanged;
+   orbitEvidence={startX,startY,drawerTop:drawer?.y??null,cameraBefore,cameraAfter,cameraChanged,imageChanged};
+   if(!orbitChanged)failures.push(scenario.name+" viewport camera did not respond to drag orbit: "+JSON.stringify(orbitEvidence));
   }
   await page.screenshot({path:path.join(artifact,scenario.name+"-390x844.png"),fullPage:true});
   await view.screenshot({path:path.join(artifact,scenario.name+"-viewport.png")});
-  reports.push({name:scenario.name,url:scenario.url,httpStatus:response?.status(),audit,orbitChanged,pageErrors,consoleErrors,failedRequests});
+  reports.push({name:scenario.name,url:scenario.url,httpStatus:response?.status(),audit,orbitChanged,orbitEvidence,pageErrors,consoleErrors,failedRequests});
   await page.close();
  }
  const summary={status:failures.length?"failed":"passed",reports,failures};
