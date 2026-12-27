@@ -1,0 +1,37 @@
+name: WorldForge Object Authoring Browser Smoke
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine/v2/worldforge-reference.html"
+      - "engine/v2/worldforge-production-agent.mjs"
+      - "engine/v2/worldforge-gamer-language.mjs"
+      - "engine/v2/worldforge-object-authoring.mjs"
+      - "engine/v2/worldforge-object-authoring.test.mjs"
+      - "scripts/worldforge-object-authoring-smoke.mjs"
+      - ".github/workflows/worldforge-object-authoring-smoke.yml"
+permissions:
+  contents: read
+jobs:
+  stool-browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium automation
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run real natural-language stool authoring
+        run: node scripts/worldforge-object-authoring-smoke.mjs
+      - name: Upload scene and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldforge-object-authoring-smoke
+          path: artifacts/worldforge-object-authoring-smoke/
+          if-no-files-found: warn
+          retention-days: 14
