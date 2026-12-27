@@ -27,10 +27,10 @@ function roundedBoxGeometry(size, radius, segments = 5) {
     [[-h[0],h[1],-h[2]],[-h[0],h[1],h[2]],[h[0],h[1],h[2]],[h[0],h[1],-h[2]]],
     [[-h[0],-h[1],-h[2]],[h[0],-h[1],-h[2]],[h[0],-h[1],h[2]],[-h[0],-h[1],h[2]]]
   ];
-  const positions = [], indices = [];
+  const positions = [], indices = [], vertexByPosition = new Map();
   for (const face of corners) {
-    const base = positions.length / 3;
     const [a,b,,d] = face;
+    const grid = [];
     for (let y = 0; y <= segments; y++) for (let x = 0; x <= segments; x++) {
       const u = x / segments, v = y / segments;
       const p = [0,1,2].map(axis => a[axis] * (1-u) * (1-v) + b[axis] * u * (1-v) + d[axis] * (1-u) * v + face[2][axis] * u * v);
@@ -38,11 +38,19 @@ function roundedBoxGeometry(size, radius, segments = 5) {
       const delta = p.map((value, axis) => value - q[axis]);
       const length = Math.hypot(...delta);
       if (length < 1e-9) throw new Error("Rounded-box surface sample collapsed.");
-      positions.push(...q.map((value, axis) => value + delta[axis] / length * radius));
+      const point = q.map((value, axis) => value + delta[axis] / length * radius);
+      const key = point.map(value => value.toFixed(8)).join(",");
+      let vertex = vertexByPosition.get(key);
+      if (vertex === undefined) {
+        vertex = positions.length / 3;
+        positions.push(...point);
+        vertexByPosition.set(key, vertex);
+      }
+      grid.push(vertex);
     }
     for (let y = 0; y < segments; y++) for (let x = 0; x < segments; x++) {
-      const i = base + y * (segments + 1) + x, j = i + segments + 1;
-      indices.push(i, i + 1, j + 1, i, j + 1, j);
+      const i = y * (segments + 1) + x, j = i + segments + 1;
+      indices.push(grid[i], grid[i + 1], grid[j + 1], grid[i], grid[j + 1], grid[j]);
     }
   }
   return { positions, indices };
@@ -56,9 +64,9 @@ function taperedLegGeometry(topWidth = 0.052, bottomWidth = 0.042, height = 0.40
     -top,height,-top, top,height,-top, top,height,top, -top,height,top
   ];
   const indices = [
-    0,2,1,0,3,2, 4,5,6,4,6,7,
-    0,1,5,0,5,4, 1,2,6,1,6,5,
-    2,3,7,2,7,6, 3,0,4,3,4,7
+    0,1,2,0,2,3, 4,6,5,4,7,6,
+    0,5,1,0,4,5, 1,6,2,1,5,6,
+    2,7,3,2,6,7, 3,4,0,3,7,4
   ];
   return { positions, indices };
 }
@@ -72,11 +80,30 @@ function assertMesh(mesh) {
   if (mesh.positions.length / 3 > 20000 || mesh.indices.length / 3 > 40000) throw new RangeError("Object mesh exceeds canonical geometry limits.");
 }
 
+function assertClosedOrientedManifold(mesh) {
+  const edges = new Map();
+  for (let offset = 0; offset < mesh.indices.length; offset += 3) {
+    const tri = mesh.indices.slice(offset, offset + 3);
+    if (new Set(tri).size !== 3) throw new Error("Object authoring produced a degenerate triangle.");
+    for (let edge = 0; edge < 3; edge++) {
+      const a = tri[edge], b = tri[(edge + 1) % 3];
+      const key = a < b ? a + ":" + b : b + ":" + a;
+      const direction = a < b ? 1 : -1;
+      const state = edges.get(key) || { count: 0, winding: 0 };
+      state.count++; state.winding += direction; edges.set(key, state);
+    }
+  }
+  for (const state of edges.values()) {
+    if (state.count !== 2 || state.winding !== 0) throw new Error("Object authoring produced an open or inconsistently wound mesh edge.");
+  }
+}
+
 function buildStoolComponentGraph() {
   const meshes = [];
   const add = (name, conceptId, role, geometry, material, position) => {
     const mesh = { name, conceptId, role, geometry, material: { ...material }, position };
     assertMesh({ ...geometry });
+    assertClosedOrientedManifold(geometry);
     meshes.push(mesh);
   };
   // Thick square seat with a baked, multi-segment softened perimeter.
