@@ -19,5 +19,13 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
-      - name: Verify the published stool and interactive rotation
+      - name: Verify the published stool, manual orbit, auto-rotation and mobile layout
         run: node scripts/worldforge-stool-preview-smoke.mjs
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldforge-stool-preview-smoke
+          path: artifacts/worldforge-stool-preview-smoke/
+          if-no-files-found: warn
+          retention-days: 7
