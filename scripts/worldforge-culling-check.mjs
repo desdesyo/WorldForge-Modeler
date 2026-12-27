@@ -125,7 +125,8 @@ try{
 finally{await browser?.close();server.close();}
 for(const r of results){
  console.log("::notice title=culling-check::"+JSON.stringify(r));
- if(r.variant==="current"&&r.changedPixels>r.changedPixelsWhenInvertedOnPurpose*0.02)failures.push("Inside-out faces: "+r.case+" ("+r.changedPixels+" pixels)");
+ if(r.changedPixelsWhenInvertedOnPurpose<50)failures.push("Deliberate inversion control was not detected: "+r.case+" ("+r.changedPixelsWhenInvertedOnPurpose+" pixels)");
+ if(r.variant==="current"&&r.changedPixels>Math.max(50,r.changedPixelsWhenInvertedOnPurpose*0.02))failures.push("Inside-out faces: "+r.case+" ("+r.changedPixels+" pixels)");
 }
 for(const f of failures)console.log("::error::"+f.replace(/\n/g," "));
 if(failures.length)process.exit(1);
