@@ -1,0 +1,34 @@
+name: WorldForge Stool Geometry Acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "engine/v2/worldforge-reference.html"
+      - "engine/v2/worldforge-object-authoring.mjs"
+      - "scripts/worldforge-stool-geometry-smoke.mjs"
+      - ".github/workflows/worldforge-stool-geometry-smoke.yml"
+permissions:
+  contents: read
+jobs:
+  stool-geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium automation
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Build stool through the real typed command center and inspect all parts
+        run: node scripts/worldforge-stool-geometry-smoke.mjs
+      - name: Upload GLB, 14 views and detailed acceptance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldforge-stool-geometry-acceptance
+          path: artifacts/worldforge-stool-geometry/
+          if-no-files-found: warn
+          retention-days: 14
