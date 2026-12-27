@@ -15,15 +15,29 @@ const failures=[],reports=[];
 try{
  for(const scenario of scenarios){
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
-  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+  const pageErrors=[],consoleErrors=[],failedRequests=[];
+  page.on("pageerror",error=>pageErrors.push(error.message));
+  page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text());});
+  page.on("requestfailed",request=>failedRequests.push({url:request.url(),error:request.failure()?.errorText||"failed"}));
   let response=null,loaded=false,lastError=null;
-  for(let attempt=0;attempt<8&&!loaded;attempt++){
+  for(let attempt=0;attempt<3&&!loaded;attempt++){
    try{
-    response=await page.goto(scenario.url,{waitUntil:"domcontentloaded",timeout:60000});
+    response=await page.goto(scenario.url,{waitUntil:"domcontentloaded",timeout:30000});
     if(response?.status()!==200)throw new Error("HTTP "+response?.status());
-    await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.meshCount===9,null,{timeout:20000});
+    await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.meshCount===9,null,{timeout:12000});
     loaded=true;
-   }catch(error){lastError=error?.message||String(error);await page.waitForTimeout(5000);}
+   }catch(error){
+    lastError=error?.message||String(error);
+    const diagnostics=await page.evaluate(()=>({
+     modelId:window.__WORLDFORGE_WORKSPACE__?.activeModel?.id||null,
+     meshCount:window.__WORLDFORGE_WORKSPACE__?.activeModel?.meshCount||0,
+     viewerStatus:document.querySelector("#viewerLoadStatus")?.textContent||null,
+     sharedStatus:document.querySelector("#sharedProjectStatus")?.textContent||null,
+     title:document.title,body:(document.body?.innerText||"").slice(0,1000)
+    })).catch(()=>null);
+    console.log(JSON.stringify({scenario:scenario.name,attempt:attempt+1,httpStatus:response?.status(),url:page.url(),lastError,diagnostics,consoleErrors,failedRequests:failedRequests.slice(-8)}));
+    await page.waitForTimeout(3000);
+   }
   }
   if(!loaded){failures.push(scenario.name+" page/model did not become ready: "+lastError);await page.close();continue;}
   const audit=await page.evaluate(()=>{
@@ -82,7 +96,7 @@ try{
   }
   await page.screenshot({path:path.join(artifact,scenario.name+"-390x844.png"),fullPage:true});
   await view.screenshot({path:path.join(artifact,scenario.name+"-viewport.png")});
-  reports.push({name:scenario.name,url:scenario.url,httpStatus:response?.status(),audit,orbitChanged,pageErrors});
+  reports.push({name:scenario.name,url:scenario.url,httpStatus:response?.status(),audit,orbitChanged,pageErrors,consoleErrors,failedRequests});
   await page.close();
  }
  const summary={status:failures.length?"failed":"passed",reports,failures};
