@@ -7,6 +7,9 @@ on:
       - "engine/v2/worldforge-object-authoring.mjs"
       - "scripts/worldforge-stool-geometry-smoke.mjs"
       - ".github/workflows/worldforge-stool-geometry-smoke.yml"
+concurrency:
+  group: worldforge-stool-geometry-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -39,39 +42,38 @@ jobs:
             const fs = require("fs");
             const root = "artifacts/worldforge-stool-geometry-smoke";
             const metadata = JSON.parse(fs.readFileSync(root + "/metadata.json", "utf8"));
-            async function currentSha(path) {
-              try {
-                const response = await github.rest.repos.getContent({ owner, repo, path, ref: branch });
-                return Array.isArray(response.data) ? null : response.data.sha;
-              } catch (error) {
-                if (error.status === 404) return null;
-                throw error;
-              }
-            }
-            async function put(path, bytes, message) {
-              const sha = await currentSha(path);
-              await github.rest.repos.createOrUpdateFileContents({
-                owner, repo, path, branch, message,
-                content: Buffer.from(bytes).toString("base64"),
-                ...(sha ? { sha } : {})
-              });
-            }
-            await put("engine/v2/generated/worldforge-projects/worldforge-stool-01/model.glb",
-              fs.readFileSync(root + "/model.glb"), "Publish verified WorldForge stool GLB");
-            await put("engine/v2/generated/worldforge-projects/worldforge-stool-01/metadata.json",
-              fs.readFileSync(root + "/metadata.json"), "Publish WorldForge stool metadata");
-            await put("engine/v2/generated/worldforge-projects/worldforge-stool-01/versions/v0001.glb",
-              fs.readFileSync(root + "/versions/v0001.glb"), "Publish WorldForge stool v1 GLB");
-            await put("engine/v2/generated/worldforge-projects/worldforge-stool-01/versions/v0001.json",
-              fs.readFileSync(root + "/versions/v0001.json"), "Publish WorldForge stool v1 metadata");
+            const branchRef = await github.rest.git.getRef({ owner, repo, ref: "heads/" + branch });
+            const parentSha = branchRef.data.object.sha;
             const indexPath = "engine/v2/generated/worldforge-projects/index.json";
-            const indexResponse = await github.rest.repos.getContent({ owner, repo, path: indexPath, ref: branch });
+            const indexResponse = await github.rest.repos.getContent({ owner, repo, path: indexPath, ref: parentSha });
             const index = JSON.parse(Buffer.from(indexResponse.data.content, "base64").toString("utf8"));
             index.projects = (index.projects || []).filter(project => project.id !== metadata.id);
             index.projects.unshift({ id: metadata.id, name: metadata.name, modelId: metadata.modelId,
               version: metadata.version, updatedAt: metadata.updatedAt, asset: "./" + metadata.id + "/model.glb" });
-            await put(indexPath, Buffer.from(JSON.stringify(index, null, 2) + "\n"),
-              "Add verified stool to WorldForge shared project catalog");
+            async function createBlob(bytes, encoding) {
+              const result = await github.rest.git.createBlob({ owner, repo,
+                content: encoding === "base64" ? Buffer.from(bytes).toString("base64") : Buffer.from(bytes).toString("utf8"),
+                encoding });
+              return result.data.sha;
+            }
+            const files = [
+              { path: "engine/v2/generated/worldforge-projects/worldforge-stool-01/model.glb",
+                bytes: fs.readFileSync(root + "/model.glb"), encoding: "base64" },
+              { path: "engine/v2/generated/worldforge-projects/worldforge-stool-01/metadata.json",
+                bytes: fs.readFileSync(root + "/metadata.json"), encoding: "utf-8" },
+              { path: "engine/v2/generated/worldforge-projects/worldforge-stool-01/versions/v0001.glb",
+                bytes: fs.readFileSync(root + "/versions/v0001.glb"), encoding: "base64" },
+              { path: "engine/v2/generated/worldforge-projects/worldforge-stool-01/versions/v0001.json",
+                bytes: fs.readFileSync(root + "/versions/v0001.json"), encoding: "utf-8" },
+              { path: indexPath, bytes: Buffer.from(JSON.stringify(index, null, 2) + "\\n"), encoding: "utf-8" }
+            ];
+            const tree = [];
+            for (const file of files) tree.push({ path: file.path, mode: "100644", type: "blob",
+              sha: await createBlob(file.bytes, file.encoding) });
+            const treeResult = await github.rest.git.createTree({ owner, repo, base_tree: parentSha, tree });
+            const commit = await github.rest.git.createCommit({ owner, repo,
+              message: "Publish verified WorldForge stool shared project", tree: treeResult.data.sha, parents: [parentSha] });
+            await github.rest.git.updateRef({ owner, repo, ref: "heads/" + branch, sha: commit.data.sha, force: false });
             core.notice("Published worldforge-stool-01 with GLB, version metadata and catalog entry.");
       - name: Upload GLB, 14 views and detailed acceptance report
         if: always()
