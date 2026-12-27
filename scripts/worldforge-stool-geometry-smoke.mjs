@@ -4,6 +4,7 @@ import path from "node:path";
 import {chromium} from "playwright";
 import {compileWorldForgeObjectAuthoringPlan} from "../engine/v2/worldforge-object-authoring.mjs";
 // Shared-project publication is performed only after this full browser acceptance passes.
+// This smoke also exports the exact GLB and metadata used by the shared project catalog.
 
 const root=process.cwd(),port=4176,artifact=path.resolve("artifacts/worldforge-stool-geometry-smoke");
 const mime={".html":"text/html; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json"};
