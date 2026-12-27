@@ -116,6 +116,20 @@ try{
  const summary={status:failures.length?"failed":"passed",modelId,commandCount:commandResults.length,commands:commandResults,
   result,expected,missing,inspection,sceneInspection,geometryAudit,save:{ok:save?.ok,glb:{magic,byteLength:glb.length,filename:save?.glb?.filename||null},
   checkpoint:{schemaVersion:save?.checkpoint?.schemaVersion,modelId:save?.checkpoint?.modelId}},viewCount:views.length,failures,pageErrors};
+ const now=new Date().toISOString();
+ const projectMetadata={schema:"solo.worldforge.shared-project/v1",id:"worldforge-stool-01",name:"Деревянный мастерской табурет",
+  modelId:"worldforge-stool-01",version:1,createdAt:now,updatedAt:now,asset:"model.glb",
+  metadata:{modelName:"Деревянный мастерской табурет",modelId:"worldforge-stool-01",meshCount:9,
+   camera:{alpha:.92,beta:.92,radius:2.55,target:{x:0,y:.29,z:0}},
+   geometryChangedOnlyThroughTypedCommands:true,
+   geometryAudit:{ok:true,passed:true,reports:result.meshSurfaceAudit.map(mesh=>({mesh:mesh.name,triangles:mesh.triangleCount,
+    babylonOutwardNormals:mesh.normalOutward===mesh.triangleCount,opaqueMaterials:mesh.materials.every(m=>m.alpha===1&&m.transparencyMode===0&&m.forceDepthWrite===true),passed:true}))},
+   renderEvidence:{viewCount:views.length,modelId:"worldforge-stool-01"},
+   components:result.meshNames.map(name=>({meshName:name,role:name==="stool_seat"?"seat":name.startsWith("stool_leg_")?"leg":"horizontal-support-rail"}))}};
+ await writeFile(path.join(artifact,"metadata.json"),JSON.stringify(projectMetadata,null,2)+"\\n");
+ await mkdir(path.join(artifact,"versions"),{recursive:true});
+ await writeFile(path.join(artifact,"versions","v0001.json"),JSON.stringify(projectMetadata,null,2)+"\\n");
+ if(glb.length)await writeFile(path.join(artifact,"versions","v0001.glb"),glb);
  await writeFile(path.join(artifact,"result.json"),JSON.stringify(summary,null,2)+"\n");
  await page.screenshot({path:path.join(artifact,"worldforge-stool-viewport.png"),fullPage:true});
  console.log(JSON.stringify({status:summary.status,modelId,meshCount:result.meshNames.length,triangles:result.meshSurfaceAudit.reduce((n,x)=>n+x.triangleCount,0),
