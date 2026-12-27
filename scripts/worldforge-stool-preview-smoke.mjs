@@ -65,6 +65,14 @@ try {
   await page.waitForTimeout(500);
   await canvas.waitFor({ state: "visible", timeout: 10000 });
   await spin.waitFor({ state: "visible", timeout: 10000 });
+  const statusBounds = await page.locator("#status").boundingBox();
+  const spinBounds = await spin.boundingBox();
+  if (!statusBounds || !spinBounds) throw new Error("Mobile status/control bounds are unavailable.");
+  const statusOverlapsSpin = statusBounds.x < spinBounds.x + spinBounds.width &&
+    statusBounds.x + statusBounds.width > spinBounds.x &&
+    statusBounds.y < spinBounds.y + spinBounds.height &&
+    statusBounds.y + statusBounds.height > spinBounds.y;
+  if (statusOverlapsSpin) throw new Error("Mobile status label overlaps the auto-rotation control.");
   await page.screenshot({ path: artifactDir + "/stool-mobile.png", fullPage: true });
 
   if (pageErrors.length) throw new Error("Published stool page raised browser errors: " + pageErrors.join("; "));
