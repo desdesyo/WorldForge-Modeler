@@ -4,6 +4,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { chromium } from "playwright";
+import { planWorldForgeProduction } from "../engine/v2/worldforge-production-agent.mjs";
+import { executeWorldForgeSceneAuthoringPlan } from "../engine/v2/worldforge-scene-authoring-runner.mjs";
 
 const repository = process.env.GITHUB_REPOSITORY || "desdesyo/WorldForge-Modeler";
 const projectId = (process.env.WORLDFORGE_PROJECT_ID || "").trim();
@@ -112,6 +114,8 @@ try {
   const active = await page.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel);
   if (!active?.id || active.id !== projectId) throw new Error(`Wrong model opened: ${active?.id || "no active model"}`);
   if (!await page.evaluate(() => !!window.worldForgeCommandCenter?.execute)) throw new Error("Existing WorldForge command center is unavailable.");
+
+
 
   let checkpoint = null;
   if (!fixtureMode && existsSync(checkpointFile)) {
@@ -558,6 +562,30 @@ async function runGeometryFixtureTest({ page, pageErrors, checkpoint }) {
   if (visualQA.viewCount !== 14) throw new Error("Visual QA must capture all fourteen required views.");
   if (report.commands.length !== 25) throw new Error("Geometry fixture evidence must contain all twenty-five summarized command groups.");
   if (pageErrors.length) throw new Error("Browser page errors during geometry fixture test: " + pageErrors.join("; "));
+  {
+    const scenePlan = planWorldForgeProduction({ prompt: "Создай библиотеку с читальным залом, книжными стеллажами, столами и стульями" });
+    if (scenePlan.status !== "ready" || scenePlan.route !== "scene-authoring" || scenePlan.sceneAuthoringPlan?.status !== "ready") {
+      throw new Error("Library scene skill did not produce an executable typed plan: " + JSON.stringify({status:scenePlan.status,route:scenePlan.route,reason:scenePlan.reason}));
+    }
+    const sceneExecution = await executeWorldForgeSceneAuthoringPlan(scenePlan.sceneAuthoringPlan, {
+      execute: command => page.evaluate(value => window.worldForgeCommandCenter.execute(value), command),
+      executeBatch: commands => page.evaluate(values => window.worldForgeCommandCenter.execute({op:"BATCH.RUN",commands:values}), commands)
+    });
+    if (!sceneExecution.completed || sceneExecution.status !== "authored_awaiting_visual_review") {
+      throw new Error("Live browser library authoring failed typed scene/geometry evidence: " + JSON.stringify({status:sceneExecution.status,error:sceneExecution.error,blockers:sceneExecution.blockers,completedCommandCount:sceneExecution.completedCommandCount,createdMeshes:sceneExecution.createdMeshes?.length}));
+    }
+    await mkdir(artifact, { recursive: true });
+    await writeFile(path.join(artifact, "scene-authoring-live-browser.json"), JSON.stringify({
+      schema:"solo.worldforge.scene-authoring-browser-fixture/v1",
+      scene:scenePlan.sceneAuthoringPlan.scene,
+      expected:scenePlan.sceneAuthoringPlan.expected,
+      execution:{status:sceneExecution.status,completed:sceneExecution.completed,geometryGenerated:sceneExecution.geometryGenerated,typedCommandsOnly:sceneExecution.typedCommandsOnly,createdMeshes:sceneExecution.createdMeshes.length,sceneReport:sceneExecution.sceneReport,geometryReport:{passed:sceneExecution.geometryReport.passed,meshReports:sceneExecution.geometryReport.audit.reports.length}},
+      visualApproval:"not-performed"
+    },null,2)+"\n");
+    if (pageErrors.length) throw new Error("Browser page errors during live scene authoring: "+pageErrors.join("; "));
+    console.log("Live typed library scene authoring fixture PASS:", JSON.stringify({meshCount:sceneExecution.createdMeshes.length,scene:scenePlan.sceneAuthoringPlan.scene.id,sceneGraph:sceneExecution.sceneReport.passed,geometryAudit:sceneExecution.geometryReport.passed}));
+  }
+
   await writeFile(path.join(artifact,"summary.json"), JSON.stringify(report,null,2)+"\n");
   await writeSummary({status:"geometry-fixture-passed",projectId:"worldforge-geometry-test-fixture",result:{completedStage:{action:"twenty-five-group isolated geometry and scene-graph fixture"},commandResult:report},pageErrors});
   if (checkpoint) {

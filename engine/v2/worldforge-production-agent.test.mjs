@@ -86,3 +86,51 @@ test("hunting knife plan refuses guessed reference IDs and missing editable proj
 test("reference count accepts the full authoring-plan limit", () => {
   assert.throws(() => planWorldForgeProduction({ prompt: "Create a hunting knife", referenceCount: 21 }), /0 до 20/);
 });
+
+
+test("unsupported gamer slang still receives a structured semantic interpretation", () => {
+  const plan = planWorldForgeProduction({ prompt: "Сделай старый калаш с длинным магазином и оптикой" });
+  assert.equal(plan.status, "blocked");
+  assert.equal(plan.route, "unsupported");
+  assert.ok(plan.semanticInterpretation);
+  assert.ok(plan.semanticInterpretation.objects.some(item => item.id === "weapon.ak"));
+  assert.ok(plan.semanticInterpretation.objects.some(item => item.id === "weapon.magazine"));
+  assert.ok(plan.semanticInterpretation.objects.some(item => item.id === "weapon.sight"));
+  assert.ok(plan.semanticInterpretation.descriptors.some(item => item.id === "condition.worn"));
+});
+
+
+test("unsupported architecture and environment requests retain whole-scene semantics in the production planner", () => {
+  const library = planWorldForgeProduction({ prompt: "Создай библиотеку с читальным залом и книжными стеллажами" });
+  assert.equal(library.route, "scene-authoring");
+  assert.equal(library.semanticInterpretation.scene.id, "scene.library");
+  assert.ok(library.semanticInterpretation.scene.components.some(item => item.conceptId === "architecture.bookcase"));
+
+  const courtyard = planWorldForgeProduction({ prompt: "Построй жилой двор с одноэтажными зданиями" });
+  assert.equal(courtyard.route, "scene-authoring");
+  assert.equal(courtyard.semanticInterpretation.scene.id, "scene.residential-courtyard");
+  assert.ok(courtyard.semanticInterpretation.scene.components.some(item => item.conceptId === "constraint.storeys" && item.value === 1));
+});
+
+
+test("supported scenes receive executable typed mesh plans without claiming geometry already exists", () => {
+  const library = planWorldForgeProduction({ prompt: "Создай библиотеку с читальным залом и книжными стеллажами" });
+  assert.equal(library.route, "scene-authoring");
+  assert.equal(library.status, "ready");
+  assert.equal(library.geometryGenerated, false);
+  assert.equal(library.sceneAuthoringWorkOrder.status, "ready_for_authoring");
+  assert.ok(library.sceneAuthoringWorkOrder.explicitRequirements.some(item => item.conceptId === "architecture.bookcase"));
+  assert.ok(library.sceneAuthoringPlan.commands.some(item => item.op === "GEOMETRY.CREATE_MESH"));
+
+  const courtyard = planWorldForgeProduction({ prompt: "Построй жилой двор с одноэтажными зданиями, деревьями и дорожками" });
+  assert.equal(courtyard.route, "scene-authoring");
+  assert.ok(courtyard.sceneAuthoringWorkOrder.constraints.some(item => item.conceptId === "constraint.storeys" && item.value === 1));
+  assert.ok(courtyard.sceneAuthoringPlan.expected.meshCount >= 40);
+});
+
+test("Production Agent blocks scene authoring when registered skills are explicitly unavailable", () => {
+  const result = planWorldForgeProduction({ prompt: "Сделай RPG-деревню с таверной и кузницей", availableAuthoringSkills: [] });
+  assert.equal(result.status, "blocked");
+  assert.ok(result.sceneAuthoringWorkOrder.missingSkills.length > 0);
+  assert.equal(result.sceneAuthoringWorkOrder.completionClaimAllowed, false);
+});

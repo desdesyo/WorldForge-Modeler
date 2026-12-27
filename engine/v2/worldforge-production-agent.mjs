@@ -1,8 +1,12 @@
 // SOLO WorldForge Production Agent.
 // Routes requests only to real, explicitly supported authoring specialists.
 import { getMandatoryMfgExecutionSteps } from "./worldforge-modeling-pipeline.mjs?v=20261207-pipeline-v3";
+import { interpretWorldForgeDescription } from "./worldforge-gamer-language.mjs";
+import { buildWorldForgeGraduationWorkOrder } from "./worldforge-graduation-contract.mjs";
+import { WORLD_FORGE_SCENE_SKILL_IDS, compileWorldForgeSceneAuthoringPlan } from "./worldforge-scene-authoring-skills.mjs";
+import { compileWorldForgeObjectAuthoringPlan } from "./worldforge-object-authoring.mjs";
 // Unknown tasks are blocked instead of being silently replaced with procedural primitives.
-export const WORLDFORGE_PRODUCTION_AGENT_VERSION = "2.0.0";
+export const WORLDFORGE_PRODUCTION_AGENT_VERSION = "3.0.0";
 
 const SPECIALISTS = Object.freeze([
   { id: "p90", label: "P90", patterns: [/\bp[ -]?90\b/i, /пи[ -]?90/i] },
@@ -10,7 +14,7 @@ const SPECIALISTS = Object.freeze([
   { id: "ak74", label: "АК-74", patterns: [/\bak[ -]?74\b/i, /ак[ -]?74/i] },
   { id: "mp5a3-r4", label: "MP5A3", patterns: [/\bmp5(?:a3)?\b/i, /мп5/i] },
   { id: "cat-figurine", label: "Статуэтка кошки", patterns: [/кошк|кот[а-яё]* фигур|cat figurine/i] },
-  { id: "cottage", label: "Коттедж", patterns: [/коттедж|дом|cottage|house|здани[ея]/i] },
+  { id: "cottage", label: "Коттедж", patterns: [/коттедж|(?:^|[^а-яё])дом(?:а)?(?:$|[^а-яё])|cottage|house/i] },
   { id: "tarrhun-bottle", label: "Бутылка тархуна", patterns: [/тархун|бутылк[а-яё]*|bottle/i] },
   { id: "gaming-monitor", label: "Игровой монитор", patterns: [/монитор|monitor|display/i] },
   { id: "car-wheel", label: "Автомобильное колесо", patterns: [/колес[оа]|wheel|шина|tire/i] },
@@ -42,11 +46,57 @@ function mfgExecutionSteps(modelId) {
   return getMandatoryMfgExecutionSteps(modelId);
 }
 
-export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null } = {}) {
+export function planWorldForgeProduction({ prompt, referenceCount = 0, referenceIds = null, activeModelId = null, planId = null, availableAuthoringSkills = WORLD_FORGE_SCENE_SKILL_IDS, entityBindings = [] } = {}) {
   const request = String(prompt || "").trim();
+  const semanticInterpretation = interpretWorldForgeDescription(request);
+
+  // General object authoring is separate from the three whole-scene compilers.
+  // The furniture skill decomposes the object into semantic parts and creates editable meshes.
+  if (CREATE_INTENT.test(request) && semanticInterpretation.objects?.some(item => item.id === "furniture.stool")) {
+    const objectAuthoringPlan = compileWorldForgeObjectAuthoringPlan({
+      semanticInterpretation,
+      planId: planId || "worldforge-stool"
+    });
+    if (objectAuthoringPlan.status !== "ready") {
+      return { status: objectAuthoringPlan.status, route: "object-authoring-capabilities-missing",
+        method: "component-based-typed-authoring", reason: (objectAuthoringPlan.blockers || []).join(" "),
+        semanticInterpretation, objectAuthoringPlan, plan: [], geometryGenerated: false };
+    }
+    semanticInterpretation.scene = objectAuthoringPlan.scene;
+    semanticInterpretation.scene.components = objectAuthoringPlan.expected.requiredRoles
+      ? Object.entries(objectAuthoringPlan.expected.requiredRoles).map(([role, count]) => ({ conceptId: "furniture.stool", role, count, inferred: false }))
+      : [];
+    return { status: "ready", route: "scene-authoring", method: "component-based-typed-object-authoring",
+      specialist: { id: "furniture.stool", label: "Деревянный мастерской табурет" },
+      semanticInterpretation, objectAuthoringPlan, sceneAuthoringPlan: objectAuthoringPlan,
+      sceneAuthoringWorkOrder: { status: "ready_for_authoring", tasks: semanticInterpretation.scene.components,
+        blockers: [], geometryGenerated: false, completionClaimAllowed: false },
+      plan: objectAuthoringPlan.commands, commands: objectAuthoringPlan.commands,
+      executionRequired: true, geometryGenerated: false, completionClaimAllowed: false };
+  }
   if (!request) return { status: "blocked", reason: "Опиши объект или операцию.", route: "none", plan: [] };
   if (!Number.isInteger(referenceCount) || referenceCount < 0 || referenceCount > 20) {
     throw new RangeError("Количество референсов должно быть целым числом от 0 до 20.");
+  }
+
+  if (semanticInterpretation.scene) {
+    const sceneWorkOrder = buildWorldForgeGraduationWorkOrder(semanticInterpretation, { availableSkills: availableAuthoringSkills, entityBindings });
+    if (sceneWorkOrder.status !== "ready_for_authoring") {
+      return { status: sceneWorkOrder.status === "needs_input" ? "needs_input" : "blocked", route: "scene-authoring-capabilities-missing",
+        method: "typed-scene-authoring", reason: sceneWorkOrder.blockers.join(" "), semanticInterpretation,
+        sceneAuthoringWorkOrder: sceneWorkOrder, plan: [], geometryGenerated: false };
+    }
+    const sceneAuthoringPlan = compileWorldForgeSceneAuthoringPlan({ semanticInterpretation, workOrder: sceneWorkOrder,
+      planId: planId || ("worldforge-" + sceneWorkOrder.scene.id) });
+    if (sceneAuthoringPlan.status !== "ready") {
+      return { status: "blocked", route: "scene-authoring-skill-unavailable", method: "typed-scene-authoring",
+        reason: (sceneAuthoringPlan.blockers || ["Scene compiler did not produce an executable plan."]).join(" "),
+        semanticInterpretation, sceneAuthoringWorkOrder: sceneWorkOrder, sceneAuthoringPlan, plan: [], geometryGenerated: false };
+    }
+    return { status: "ready", route: "scene-authoring", method: "registered-domain-skills+typed-command-bridge",
+      specialist: { id: sceneWorkOrder.scene.id, label: sceneWorkOrder.scene.label }, semanticInterpretation,
+      sceneAuthoringWorkOrder: sceneWorkOrder, sceneAuthoringPlan, plan: sceneAuthoringPlan.commands,
+      commands: sceneAuthoringPlan.commands, executionRequired: true, geometryGenerated: false, completionClaimAllowed: false };
   }
 
   const huntingKnifeRequest = /охотнич[а-яё]*\s+нож|hunting\s+knife/i.test(request);
@@ -179,15 +229,23 @@ export function planWorldForgeProduction({ prompt, referenceCount = 0, reference
 
   const matches = SPECIALISTS.filter(item => item.patterns.some(pattern => pattern.test(request)));
   if (matches.length !== 1) {
+    const sceneAuthoringWorkOrder = semanticInterpretation.scene
+      ? buildWorldForgeGraduationWorkOrder(semanticInterpretation, { availableSkills: availableAuthoringSkills, entityBindings })
+      : null;
     return {
       status: "blocked",
-      route: "unsupported",
+      route: semanticInterpretation.scene ? "scene-authoring-capabilities-missing" : "unsupported",
       method: "none",
       reason: matches.length > 1
         ? "Запрос подходит сразу нескольким готовым специалистам. Уточни один объект."
-        : "Для этого объекта пока нет универсального генератора геометрии с нуля. Агент не будет подменять его примитивами или случайной процедурной геометрией.",
+        : sceneAuthoringWorkOrder
+          ? "Сцена понята и разложена на авторские задачи, но создание заблокировано до регистрации всех требуемых специализированных навыков и разрешения пространственных связей."
+          : "Для этого объекта пока нет универсального генератора геометрии с нуля. Агент не будет подменять его примитивами или случайной процедурной геометрией.",
       specialist: null,
-      plan: []
+      semanticInterpretation,
+      ...(sceneAuthoringWorkOrder ? { sceneAuthoringWorkOrder } : {}),
+      plan: [],
+      geometryGenerated: false
     };
   }
 
