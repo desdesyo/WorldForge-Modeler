@@ -42,6 +42,9 @@ try{
   await page.waitForFunction(()=>["authored-awaiting-visual-review","failed","needs_input"].includes(
     window.__WORLDFORGE_PRODUCTION_AGENT__?.status
   ),null,{timeout:90000});
+  if(await page.locator("#toolDrawer").evaluate(el=>el.classList.contains("open"))) await page.locator("#drawerHeader").click();
+  const cameraResult=await page.evaluate(()=>window.worldForgeCommandCenter.execute({op:"VIEW.SET_CAMERA",alpha:0.92,beta:0.92,radius:2.55,target:{x:0,y:0.29,z:0}}));
+  if(!cameraResult?.ok)throw new Error("Could not set the stool inspection camera: "+JSON.stringify(cameraResult));
   const result=await page.evaluate(()=>{
     const agent=window.__WORLDFORGE_PRODUCTION_AGENT__||{};
     const execution=agent.execution||{};
@@ -72,10 +75,39 @@ try{
   if(result.activeModelId!==modelId)failures.push("The stool project is not active.");
   if(missing.length)failures.push("Missing scene meshes: "+missing.join(", "));
   if(pageErrors.length)failures.push("Browser page errors: "+pageErrors.join("; "));
+  const glbBytes=Buffer.from(result.saveResult?.glb?.base64||"","base64");
+  const glbMagic=glbBytes.subarray(0,4).toString("ascii");
+  const glbVerified=glbMagic==="glTF"&&glbBytes.length>1024;
+  if(!glbVerified)failures.push("PROJECT.SAVE did not return a valid GLB binary.");
+  const checkpointVerified=result.saveResult?.checkpoint?.schemaVersion===1&&result.saveResult?.checkpoint?.modelId===modelId;
+  if(!checkpointVerified)failures.push("PROJECT.SAVE did not return a matching project checkpoint.");
+  const views=[
+    ["front",Math.PI/2,0.92],["front-left",Math.PI/4,0.92],["left",0,0.92],
+    ["rear-left",-Math.PI/4,0.92],["rear",-Math.PI/2,0.92],["rear-right",-3*Math.PI/4,0.92],
+    ["right",Math.PI,0.92],["front-right",3*Math.PI/4,0.92],
+    ["top",Math.PI/2,0.24],["top-left",Math.PI/4,0.24],["bottom",Math.PI/2,2.88],
+    ["low-front",Math.PI/2,1.72],["high-front",Math.PI/2,0.68],["top-rear",-Math.PI/2,0.32]
+  ];
+  for(let index=0;index<views.length;index++){
+    const [name,alpha,beta]=views[index];
+    const camera=await page.evaluate(({alpha,beta})=>window.worldForgeCommandCenter.execute({
+      op:"VIEW.SET_CAMERA",alpha,beta,radius:2.55,target:{x:0,y:0.29,z:0}
+    }),{alpha,beta});
+    if(!camera?.ok){failures.push("Camera view "+name+" failed: "+JSON.stringify(camera));break;}
+    await page.locator("#view").screenshot({path:path.join(artifact,"view-"+String(index+1).padStart(2,"0")+"-"+name+".png")});
+  }
+  const front=await page.evaluate(()=>window.worldForgeCommandCenter.execute({op:"VIEW.SET_CAMERA",alpha:0.92,beta:0.92,radius:2.55,target:{x:0,y:0.29,z:0}}));
+  if(!front?.ok)failures.push("Could not restore the primary three-quarter camera.");
+  const finalSave=await page.evaluate(()=>window.worldForgeCommandCenter.execute({op:"PROJECT.SAVE"}));
+  if(!finalSave?.ok)failures.push("Final camera/project save was not confirmed.");
+  result.glbEvidence={verified:glbVerified,magic:glbMagic,byteLength:glbBytes.length,filename:result.saveResult?.glb?.filename||null};
+  result.checkpointVerified=checkpointVerified;
+  result.finalSaveConfirmed=finalSave?.ok===true;
   await page.screenshot({path:path.join(artifact,"worldforge-stool-viewport.png"),fullPage:true});
-  await writeFile(path.join(artifact,"result.json"),JSON.stringify({result,expected,missing,failures,pageErrors},null,2)+"\n");
+  await writeFile(path.join(artifact,"result.json"),JSON.stringify({result,expected,missing,failures,pageErrors,viewCount:views.length},null,2)+"\n");
   console.log(JSON.stringify({status:failures.length?"failed":"passed",activeModelId:result.activeModelId,
-    meshCount:result.execution.createdMeshes?.length||0,missing,failures,pageErrors},null,2));
+    meshCount:result.execution.createdMeshes?.length||0,glb:result.glbEvidence,checkpointVerified:result.checkpointVerified,
+    viewCount:views.length,missing,failures,pageErrors},null,2));
   if(failures.length)throw new Error("WorldForge stool browser smoke failed: "+JSON.stringify(failures));
 } catch(error){
   console.error(error?.stack||error);process.exitCode=1;
