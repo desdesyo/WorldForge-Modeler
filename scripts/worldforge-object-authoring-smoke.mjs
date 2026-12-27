@@ -58,6 +58,28 @@ try{
       saveResult:agent.saveResult||null,
       activeModelId:window.__WORLDFORGE_WORKSPACE__?.activeModel?.id||null,
       meshNames:root?.getChildMeshes?.(false)?.map(mesh=>mesh.name)||[],
+      meshSurfaceAudit:(root?.getChildMeshes?.(false)||[]).map(mesh=>{
+        const positions=mesh.getVerticesData("position")||[],indices=mesh.getIndices()||[];
+        const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+        for(let i=0;i<positions.length;i+=3)for(let axis=0;axis<3;axis++){min[axis]=Math.min(min[axis],positions[i+axis]);max[axis]=Math.max(max[axis],positions[i+axis]);}
+        const center=min.map((value,axis)=>(value+max[axis])/2);
+        let outward=0,inward=0,flat=0;
+        for(let i=0;i<indices.length;i+=3){
+          const ids=[indices[i],indices[i+1],indices[i+2]],p=ids.map(id=>[positions[id*3],positions[id*3+1],positions[id*3+2]]);
+          const u=p[1].map((v,a)=>v-p[0][a]),v=p[2].map((v,a)=>v-p[0][a]);
+          const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+          const c=[0,1,2].map(axis=>(p[0][axis]+p[1][axis]+p[2][axis])/3);
+          const dot=n.reduce((sum,value,axis)=>sum+value*(c[axis]-center[axis]),0);
+          if(dot>1e-12)outward++;else if(dot< -1e-12)inward++;else flat++;
+        }
+        const materials=mesh.material?.subMaterials?.length?mesh.material.subMaterials:[mesh.material];
+        return {name:mesh.name,triangleCount:indices.length/3,outward,inward,flat,materials:materials.filter(Boolean).map(material=>({
+          name:material.name,alpha:material.alpha,transparencyMode:material.transparencyMode,
+          backFaceCulling:material.backFaceCulling,forceDepthWrite:material.forceDepthWrite,
+          useAlphaFromAlbedoTexture:material.useAlphaFromAlbedoTexture,
+          useAlphaFromDiffuseTexture:material.useAlphaFromDiffuseTexture,hasOpacityTexture:!!material.opacityTexture
+        })),hasVertexAlpha:mesh.hasVertexAlpha,visibility:mesh.visibility,isVisible:mesh.isVisible};
+      }),
       sceneAudit:state.audit||null
     };
   });
@@ -74,6 +96,18 @@ try{
   if(result.saveResult?.ok!==true)failures.push("Project save was not confirmed.");
   if(result.activeModelId!==modelId)failures.push("The stool project is not active.");
   if(missing.length)failures.push("Missing scene meshes: "+missing.join(", "));
+  if(result.meshSurfaceAudit?.length!==9)failures.push("Expected nine read-only mesh surface/material audits.");
+  for(const audit of result.meshSurfaceAudit||[]){
+    if(audit.triangleCount<1||audit.inward>0||audit.flat>0)failures.push("Incorrect outward face winding in "+audit.name+": "+JSON.stringify({outward:audit.outward,inward:audit.inward,flat:audit.flat}));
+    if(audit.hasVertexAlpha||audit.visibility!==1||audit.isVisible===false)failures.push("Mesh visibility/vertex-alpha defect in "+audit.name+".");
+    for(const material of audit.materials){
+      if(material.alpha!==1||material.transparencyMode!==0||material.backFaceCulling!==true||material.forceDepthWrite!==true||
+        material.useAlphaFromAlbedoTexture===true||material.useAlphaFromDiffuseTexture===true||material.hasOpacityTexture){
+        failures.push("Non-opaque or incorrectly culled material on "+audit.name+": "+JSON.stringify(material));
+      }
+    }
+    if(!audit.materials.length)failures.push("Missing authored material on "+audit.name+".");
+  }
   if(pageErrors.length)failures.push("Browser page errors: "+pageErrors.join("; "));
   const glbBytes=Buffer.from(result.saveResult?.glb?.base64||"","base64");
   const glbMagic=glbBytes.subarray(0,4).toString("ascii");
