@@ -125,7 +125,7 @@ try{
 finally{await browser?.close();server.close();}
 for(const r of results){
  console.log("::notice title=culling-check::"+JSON.stringify(r));
- if(r.variant==="current"&&r.changedPixels>60)failures.push("Inside-out faces: "+r.case+" ("+r.changedPixels+" pixels)");
+ if(r.variant==="current"&&r.changedPixels>r.changedPixelsWhenInvertedOnPurpose*0.02)failures.push("Inside-out faces: "+r.case+" ("+r.changedPixels+" pixels)");
 }
 for(const f of failures)console.log("::error::"+f.replace(/\n/g," "));
 if(failures.length)process.exit(1);
