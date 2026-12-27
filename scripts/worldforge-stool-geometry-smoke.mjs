@@ -116,8 +116,23 @@ try{
  }
  const front=await page.evaluate(()=>window.worldForgeCommandCenter.execute({op:"VIEW.SET_CAMERA",alpha:.92,beta:.92,radius:2.55,target:{x:0,y:.29,z:0}}));
  if(!front?.ok)failures.push("Could not restore primary view.");
+ let sharedProjectAudit=null;
+ try{
+  const sharedRoot=path.resolve(root,"engine/v2/generated/worldforge-projects/worldforge-stool-01");
+  const sharedIndex=JSON.parse(await readFile(path.resolve(root,"engine/v2/generated/worldforge-projects/index.json"),"utf8"));
+  const sharedMetadata=JSON.parse(await readFile(path.join(sharedRoot,"metadata.json"),"utf8"));
+  const sharedModel=await readFile(path.join(sharedRoot,"model.glb"));
+  const sharedVersionModel=await readFile(path.join(sharedRoot,"versions/v0001.glb"));
+  const entry=(sharedIndex.projects||[]).find(project=>project.id==="worldforge-stool-01");
+  const sharedMagic=sharedModel.subarray(0,4).toString("ascii");
+  sharedProjectAudit={catalogEntry:!!entry,version:sharedMetadata.version,modelBytes:sharedModel.length,
+   versionBytes:sharedVersionModel.length,glbMagic:sharedMagic};
+  if(!entry||sharedMetadata.id!=="worldforge-stool-01"||sharedMetadata.version!==1||sharedMagic!=="glTF"||
+   sharedVersionModel.subarray(0,4).toString("ascii")!=="glTF"||sharedModel.length<1000||sharedVersionModel.length!==sharedModel.length)
+   failures.push("Published shared-project files are missing or inconsistent: "+JSON.stringify(sharedProjectAudit));
+ }catch(error){failures.push("Published shared-project files could not be verified: "+(error?.message||error));}
  const summary={status:failures.length?"failed":"passed",modelId,commandCount:commandResults.length,commands:commandResults,
-  result,expected,missing,inspection,sceneInspection,geometryAudit,save:{ok:save?.ok,glb:{magic,byteLength:glb.length,filename:save?.glb?.filename||null},
+  result,expected,missing,inspection,sceneInspection,geometryAudit,sharedProjectAudit,save:{ok:save?.ok,glb:{magic,byteLength:glb.length,filename:save?.glb?.filename||null},
   checkpoint:{schemaVersion:save?.checkpoint?.schemaVersion,modelId:save?.checkpoint?.modelId}},viewCount:views.length,failures,pageErrors};
  const now=new Date().toISOString();
  const projectMetadata={schema:"solo.worldforge.shared-project/v1",id:"worldforge-stool-01",name:"Деревянный мастерской табурет",
