@@ -1,0 +1,92 @@
+import {chromium} from "playwright";
+import {createHash} from "node:crypto";
+import {mkdir,writeFile} from "node:fs/promises";
+import path from "node:path";
+
+const base="https://desdesyo.github.io/WorldForge-Modeler/engine/v2/worldforge-reference.html";
+const scenarios=[
+ {name:"viewer",url:base+"?view=picker&wfui=1.0&project=worldforge-stool-01",expectedId:"shared:worldforge-stool-01"},
+ {name:"editor",url:base+"?view=editor&wfui=1.0&editProject=worldforge-stool-01",expectedId:"worldforge-stool-01"}
+];
+const artifact=path.resolve("artifacts/worldforge-stool-live-smoke");
+await mkdir(artifact,{recursive:true});
+const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--no-proxy-server","--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
+const failures=[],reports=[];
+try{
+ for(const scenario of scenarios){
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+  let response=null,loaded=false,lastError=null;
+  for(let attempt=0;attempt<24&&!loaded;attempt++){
+   try{
+    response=await page.goto(scenario.url,{waitUntil:"domcontentloaded",timeout:60000});
+    if(response?.status()!==200)throw new Error("HTTP "+response?.status());
+    await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.meshCount===9,null,{timeout:10000});
+    loaded=true;
+   }catch(error){lastError=error?.message||String(error);await page.waitForTimeout(5000);}
+  }
+  if(!loaded){failures.push(scenario.name+" page/model did not become ready: "+lastError);await page.close();continue;}
+  const audit=await page.evaluate(()=>{
+   const model=window.__WORLDFORGE_WORKSPACE__?.activeModel||null;
+   const root=window.__WORLDFORGE_REFERENCE__?.activeModelRoot||null;
+   const meshes=root?.getChildMeshes?.(false)||[];
+   const meshAudit=meshes.map(mesh=>{
+    const positions=mesh.getVerticesData("position")||[],indices=mesh.getIndices()||[],normals=mesh.getVerticesData("normal")||[];
+    const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+    for(let i=0;i<positions.length;i+=3)for(let axis=0;axis<3;axis++){lo[axis]=Math.min(lo[axis],positions[i+axis]);hi[axis]=Math.max(hi[axis],positions[i+axis]);}
+    const center=lo.map((value,axis)=>(value+hi[axis])/2);let normalOutward=0,normalInward=0,normalFlat=0;
+    for(let i=0;i<indices.length;i+=3){
+     const ids=[indices[i],indices[i+1],indices[i+2]],p=ids.map(id=>[positions[id*3],positions[id*3+1],positions[id*3+2]]);
+     const c=[0,1,2].map(axis=>(p[0][axis]+p[1][axis]+p[2][axis])/3);
+     const avg=[0,1,2].map(axis=>ids.reduce((sum,id)=>sum+normals[id*3+axis],0)/3);
+     const dot=avg.reduce((sum,value,axis)=>sum+value*(c[axis]-center[axis]),0);
+     if(dot>1e-12)normalOutward++;else if(dot< -1e-12)normalInward++;else normalFlat++;
+    }
+    const materials=mesh.material?.subMaterials?.length?mesh.material.subMaterials:[mesh.material];
+    return {name:mesh.name,triangles:indices.length/3,normalOutward,normalInward,normalFlat,
+     hasVertexAlpha:mesh.hasVertexAlpha,visibility:mesh.visibility,isVisible:mesh.isVisible,
+     materials:materials.filter(Boolean).map(material=>({name:material.name,alpha:material.alpha,transparencyMode:material.transparencyMode,
+      backFaceCulling:material.backFaceCulling,forceDepthWrite:material.forceDepthWrite,
+      useAlphaFromAlbedoTexture:material.useAlphaFromAlbedoTexture,useAlphaFromDiffuseTexture:material.useAlphaFromDiffuseTexture,
+      hasOpacityTexture:!!material.opacityTexture}))};
+   });
+   return {modelId:model?.id||null,meshCount:model?.meshCount||0,names:meshes.map(mesh=>mesh.name),meshAudit};
+  });
+  if(audit.modelId!==scenario.expectedId)failures.push(scenario.name+" wrong active model id: "+audit.modelId);
+  if(audit.meshCount!==9||audit.meshAudit.length!==9)failures.push(scenario.name+" expected nine editable/rendered mesh parts.");
+  const expected=["stool_seat","stool_leg_front_left","stool_leg_front_right","stool_leg_rear_left","stool_leg_rear_right",
+   "stool_rail_front","stool_rail_rear","stool_rail_left","stool_rail_right"];
+  for(const name of expected)if(!audit.names.includes(name))failures.push(scenario.name+" missing "+name);
+  for(const mesh of audit.meshAudit){
+   if(mesh.normalOutward!==mesh.triangles||mesh.normalInward||mesh.normalFlat)failures.push(scenario.name+" inward normals on "+mesh.name+": "+JSON.stringify(mesh));
+   if(mesh.hasVertexAlpha||mesh.visibility!==1||mesh.isVisible===false)failures.push(scenario.name+" visibility/vertex-alpha defect on "+mesh.name);
+   if(!mesh.materials.length)failures.push(scenario.name+" missing material on "+mesh.name);
+   for(const material of mesh.materials)if(material.alpha!==1||material.transparencyMode!==0||material.backFaceCulling!==true||
+    material.forceDepthWrite!==true||material.useAlphaFromAlbedoTexture===true||material.useAlphaFromDiffuseTexture===true||material.hasOpacityTexture)
+    failures.push(scenario.name+" non-opaque material on "+mesh.name+": "+JSON.stringify(material));
+  }
+  if(pageErrors.length)failures.push(scenario.name+" browser errors: "+pageErrors.join("; "));
+  const view=page.locator("#view"),box=await view.boundingBox();
+  if(!box||box.width<120||box.height<120)failures.push(scenario.name+" viewport is not usable on mobile.");
+  let orbitChanged=false;
+  if(box){
+   const before=await view.screenshot();
+   await page.mouse.move(box.x+box.width*.46,box.y+box.height*.52);
+   await page.mouse.down();
+   await page.mouse.move(box.x+box.width*.66,box.y+box.height*.57,{steps:12});
+   await page.mouse.up();
+   await page.waitForTimeout(250);
+   const after=await view.screenshot();
+   orbitChanged=createHash("sha256").update(before).digest("hex")!==createHash("sha256").update(after).digest("hex");
+   if(!orbitChanged)failures.push(scenario.name+" viewport did not respond to drag orbit.");
+  }
+  await page.screenshot({path:path.join(artifact,scenario.name+"-390x844.png"),fullPage:true});
+  await view.screenshot({path:path.join(artifact,scenario.name+"-viewport.png")});
+  reports.push({name:scenario.name,url:scenario.url,httpStatus:response?.status(),audit,orbitChanged,pageErrors});
+  await page.close();
+ }
+ const summary={status:failures.length?"failed":"passed",reports,failures};
+ await writeFile(path.join(artifact,"result.json"),JSON.stringify(summary,null,2)+"\n");
+ console.log(JSON.stringify(summary,null,2));
+ if(failures.length)throw new Error("WorldForge stool live publication acceptance failed.");
+}finally{await browser.close();}

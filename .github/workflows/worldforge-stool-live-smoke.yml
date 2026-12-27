@@ -1,0 +1,33 @@
+name: WorldForge Stool Live Publication Smoke
+on:
+  workflow_run:
+    workflows: ["Publish WorldForge Modeler"]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  live-stool:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium automation
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Open published shared stool in real Modeler on mobile
+        run: node scripts/worldforge-stool-live-smoke.mjs
+      - name: Upload live publication evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldforge-stool-live-publication
+          path: artifacts/worldforge-stool-live-smoke/
+          if-no-files-found: warn
+          retention-days: 14
