@@ -10,18 +10,18 @@ const scenarios=[
 ];
 const artifact=path.resolve("artifacts/worldforge-stool-live-smoke");
 await mkdir(artifact,{recursive:true});
-const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--no-proxy-server","--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
+const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
 const failures=[],reports=[];
 try{
  for(const scenario of scenarios){
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
   let response=null,loaded=false,lastError=null;
-  for(let attempt=0;attempt<24&&!loaded;attempt++){
+  for(let attempt=0;attempt<8&&!loaded;attempt++){
    try{
     response=await page.goto(scenario.url,{waitUntil:"domcontentloaded",timeout:60000});
     if(response?.status()!==200)throw new Error("HTTP "+response?.status());
-    await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.meshCount===9,null,{timeout:10000});
+    await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.meshCount===9,null,{timeout:20000});
     loaded=true;
    }catch(error){lastError=error?.message||String(error);await page.waitForTimeout(5000);}
   }
