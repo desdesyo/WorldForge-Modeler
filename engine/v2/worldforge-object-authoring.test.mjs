@@ -5,6 +5,26 @@ import { compileWorldForgeObjectAuthoringPlan } from "./worldforge-object-author
 import { planWorldForgeProduction } from "./worldforge-production-agent.mjs";
 import { validateWorldForgeCommand } from "./worldforge-command-database.mjs";
 
+function assertClosedOutwardMesh(mesh) {
+  const edges = new Map();
+  let volume = 0;
+  for (let offset=0; offset<mesh.indices.length; offset+=3) {
+    const tri=mesh.indices.slice(offset,offset+3);
+    const p=tri.map(index=>mesh.positions.slice(index*3,index*3+3));
+    volume += (p[0][0]*(p[1][1]*p[2][2]-p[1][2]*p[2][1])+
+      p[0][1]*(p[1][2]*p[2][0]-p[1][0]*p[2][2])+
+      p[0][2]*(p[1][0]*p[2][1]-p[1][1]*p[2][0]))/6;
+    for(let edge=0;edge<3;edge++){
+      const a=tri[edge],b=tri[(edge+1)%3],key=a<b?a+":"+b:b+":"+a;
+      const state=edges.get(key)||{count:0,winding:0};
+      state.count++;state.winding+=a<b?1:-1;edges.set(key,state);
+    }
+  }
+  assert.ok(volume>1e-10,"mesh must have positive outward signed volume");
+  assert.ok([...edges.values()].every(edge=>edge.count===2&&edge.winding===0),"mesh must be a closed, consistently wound manifold");
+}
+
+
 test("stool request is decomposed into an editable seat, four separate legs and four connecting rails", () => {
   const semanticInterpretation = interpretWorldForgeDescription("Create a complete wooden workshop stool with a thick square seat, four sturdy legs and four horizontal support rails.");
   assert.ok(semanticInterpretation.objects.some(item => item.id === "furniture.stool"));
@@ -16,6 +36,7 @@ test("stool request is decomposed into an editable seat, four separate legs and 
   assert.deepEqual(plan.expected.proportions, { seatWidth: 0.42, seatDepth: 0.42, seatThickness: 0.055, totalHeight: 0.46, legHeight: 0.405 });
   assert.equal(new Set(plan.expected.meshNames).size, 9);
   for (const command of plan.commands) assert.doesNotThrow(() => validateWorldForgeCommand(command), command.op + " " + (command.name || command.objectId || ""));
+  for (const mesh of plan.commands.filter(command => command.op === "GEOMETRY.CREATE_MESH")) assertClosedOutwardMesh(mesh);
   assert.equal(plan.geometryGenerated, false);
   assert.equal(plan.completionClaimAllowed, false);
 });
