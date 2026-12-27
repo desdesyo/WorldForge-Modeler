@@ -16,7 +16,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08172b;fon
 <iframe id="modeler" title="WorldForge — 3D-модельер"></iframe>
 <script type="module">
 import { compileWorldForgeObjectAuthoringPlan } from "./worldforge-object-authoring.mjs";
-import { executeWorldForgeSceneAuthoringPlan } from "./worldforge-scene-authoring-runner.mjs";
 
 const status = document.getElementById("status");
 const frame = document.getElementById("modeler");
@@ -61,18 +60,24 @@ async function start() {
   });
   if (plan.status !== "ready") throw new Error("Навык табурета заблокирован: " + JSON.stringify(plan.blockers));
 
-  const execution = await executeWorldForgeSceneAuthoringPlan(plan, {
-    execute: command => modeler.worldForgeCommandCenter.execute(command),
-    executeBatch: commands => modeler.worldForgeCommandCenter.execute({ op: "BATCH.RUN", commands })
-  });
-  if (!execution.completed || execution.status !== "authored_awaiting_visual_review") {
-    throw new Error("Проверка сцены не пройдена: " + JSON.stringify({
-      status: execution.status,
-      error: execution.error || null,
-      blockers: execution.blockers || [],
-      missing: execution.missing || [],
-      unexpected: execution.unexpected || []
-    }));
+  // MAIN currently exposes typed mesh creation but not the newer scene-object CREATE command.
+  // Execute the exact nine authored mesh payloads through the existing canonical command bridge.
+  const meshCommands = plan.commands.filter(command => command.op === "GEOMETRY.CREATE_MESH");
+  if (meshCommands.length !== 9) throw new Error("Навык должен выдать ровно девять отдельных деталей табурета.");
+  const receipts = [];
+  for (const command of meshCommands) {
+    const result = await modeler.worldForgeCommandCenter.execute(command);
+    if (!result?.ok || result.command !== "GEOMETRY.CREATE_MESH" || result.name !== command.name ||
+        !Number.isInteger(result.vertices) || !Number.isInteger(result.triangles)) {
+      throw new Error("WorldForge не подтвердил создание детали " + command.name + ": " + JSON.stringify(result));
+    }
+    receipts.push({ name: result.name, vertices: result.vertices, triangles: result.triangles });
+  }
+
+  const audit = await modeler.worldForgeCommandCenter.execute({ op: "AUDIT.GEOMETRY", target: "all" });
+  if (audit?.ok !== true || audit.passed !== true || !Array.isArray(audit.reports) ||
+      audit.reports.length < 9 || !audit.reports.every(report => report.passed === true)) {
+    throw new Error("Аудит геометрии не прошёл: " + JSON.stringify(audit));
   }
 
   const camera = await modeler.worldForgeCommandCenter.execute({
@@ -89,13 +94,13 @@ async function start() {
     throw new Error("Modeler не подтвердил сохранение тестового проекта.");
   }
 
-  say("Тестовый табурет готов · 9 отдельных мешей · геометрия проверена. Вращай модель мышью или включи «АВТОВРАЩЕНИЕ».", "ready");
+  say("Тестовый табурет готов · 9 отдельных деталей · аудит геометрии пройден. Вращай модель мышью или включи «АВТОВРАЩЕНИЕ».", "ready");
   window.__WORLDFORGE_STOOL_TEST__ = {
     modelId,
-    status: execution.status,
-    meshCount: execution.createdMeshes.length,
-    geometryAudit: execution.geometryReport.passed,
-    sceneAudit: execution.sceneReport.passed,
+    status: "authored-awaiting-visual-review",
+    meshCount: receipts.length,
+    meshNames: receipts.map(item => item.name),
+    geometryAudit: audit.passed,
     saveConfirmed: saved.ok
   };
 }
