@@ -61,6 +61,25 @@ try{
   for(const mesh of window.__WORLDFORGE_REFERENCE__.activeModelRoot.getChildMeshes(false))
    for(const m of (mesh.material?.subMaterials||[mesh.material]))if(m)m.backFaceCulling=on;
  },on);
+ const invert=page=>page.evaluate(()=>{
+  for(const mesh of window.__WORLDFORGE_REFERENCE__.activeModelRoot.getChildMeshes(false)){
+   const i=Array.from(mesh.getIndices());for(let k=0;k<i.length;k+=3)[i[k+1],i[k+2]]=[i[k+2],i[k+1]];
+   mesh.setIndices(i);
+  }
+ });
+ const describe=page=>page.evaluate(()=>window.__WORLDFORGE_REFERENCE__.activeModelRoot.getChildMeshes(false).filter(m=>m.getTotalVertices()).map(m=>{
+  const p=m.getVerticesData("position"),i=m.getIndices();let v=0;
+  for(let k=0;k<i.length;k+=3){const [a,b,c]=[i[k]*3,i[k+1]*3,i[k+2]*3];
+   v+=p[a]*(p[b+1]*p[c+2]-p[b+2]*p[c+1])+p[a+1]*(p[b+2]*p[c]-p[b]*p[c+2])+p[a+2]*(p[b]*p[c+1]-p[b+1]*p[c]);}
+  return [Math.sign(v),m.sideOrientation,m.material?.sideOrientation,!!m.metadata?.worldForgeGeometryRepair?.windingFlipped,Math.sign(m.getWorldMatrix().determinant())];
+ }).slice(0,2));
+ async function measure(page,label,entry){
+  entry.meshes_volume_meshSide_materialSide_flipped_det=await describe(page);
+  entry.changedPixels=await compare(page,label);
+  await invert(page);
+  entry.changedPixelsWhenInvertedOnPurpose=await compare(page,label+"-inverted");
+  results.push(entry);
+ }
  async function compare(page,label){
   let worst=0;
   for(const [i,[alpha,beta]] of [[.9,.9],[-2.2,1.2],[2.4,2.5]].entries()){
@@ -92,13 +111,13 @@ try{
   await run(page,{op:"PROJECT.CREATE",modelId:"wf-culling-stool",name:"culling check"});
   const plan=compileWorldForgeObjectAuthoringPlan({planId:"wf-culling-stool",semanticInterpretation:{schema:"solo.worldforge.language/v1",objects:[{id:"furniture.stool",label:"stool",ambiguity:false}]}});
   for(const command of plan.commands.filter(c=>c.op==="GEOMETRY.CREATE_MESH"))await run(page,command);
-  results.push({variant,case:"authored-stool",changedPixels:await compare(page,variant+"-authored")});
   const saved=await run(page,{op:"PROJECT.SAVE"});
+  await measure(page,variant+"-authored",{variant,case:"authored-stool"});
   await page.close();
   for(const [name,base64] of [["saved-stool-reimported",saved.glb.base64],["reference-cube",referenceCubeGlb()]]){
    const p=await open();
    await run(p,{op:"PROJECT.IMPORT_GLB",base64,name});
-   results.push({variant,case:name,changedPixels:await compare(p,variant+"-"+name)});
+   await measure(p,variant+"-"+name,{variant,case:name});
    await p.close();
   }
  }
