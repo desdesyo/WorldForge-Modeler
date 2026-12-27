@@ -9,6 +9,8 @@ const scenarios=[
  {name:"editor",url:base+"?view=editor&wfui=1.0&editProject=worldforge-stool-01",expectedId:"worldforge-stool-01"}
 ];
 const artifact=path.resolve("artifacts/worldforge-stool-live-smoke");
+const expectedParts=["stool_seat","stool_leg_front_left","stool_leg_front_right","stool_leg_rear_left","stool_leg_rear_right",
+ "stool_rail_front","stool_rail_rear","stool_rail_left","stool_rail_right"];
 await mkdir(artifact,{recursive:true});
 const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
 const failures=[],reports=[];
@@ -24,7 +26,14 @@ try{
    try{
     response=await page.goto(scenario.url,{waitUntil:"domcontentloaded",timeout:30000});
     if(response?.status()!==200)throw new Error("HTTP "+response?.status());
-    await page.waitForFunction(()=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.meshCount===9,null,{timeout:12000});
+    await page.waitForFunction(({expectedId,expectedParts})=>{
+     const model=window.__WORLDFORGE_WORKSPACE__?.activeModel;
+     const root=window.__WORLDFORGE_REFERENCE__?.activeModelRoot;
+     if(model?.id!==expectedId||!root)return false;
+     const renderable=root.getChildMeshes(false).filter(mesh=>mesh&&!mesh.isDisposed?.()&&
+      (mesh.getTotalVertices?.()||0)>0&&(mesh.getTotalIndices?.()||0)>=3);
+     return renderable.length===expectedParts.length&&expectedParts.every(name=>renderable.some(mesh=>mesh.name===name));
+    },{expectedId:scenario.expectedId,expectedParts}, {timeout:30000});
     loaded=true;
    }catch(error){
     lastError=error?.message||String(error);
@@ -43,7 +52,11 @@ try{
   const audit=await page.evaluate(()=>{
    const model=window.__WORLDFORGE_WORKSPACE__?.activeModel||null;
    const root=window.__WORLDFORGE_REFERENCE__?.activeModelRoot||null;
-   const meshes=root?.getChildMeshes?.(false)||[];
+   const allMeshes=root?.getChildMeshes?.(false)||[];
+   // Babylon GLB import may include a non-renderable __root__/container mesh.
+   // Acceptance counts the nine actual editable geometry parts, not loader containers.
+   const meshes=allMeshes.filter(mesh=>mesh&&!mesh.isDisposed?.()&&
+    (mesh.getTotalVertices?.()||0)>0&&(mesh.getTotalIndices?.()||0)>=3);
    const meshAudit=meshes.map(mesh=>{
     const positions=mesh.getVerticesData("position")||[],indices=mesh.getIndices()||[],normals=mesh.getVerticesData("normal")||[];
     const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
@@ -64,13 +77,13 @@ try{
       useAlphaFromAlbedoTexture:material.useAlphaFromAlbedoTexture,useAlphaFromDiffuseTexture:material.useAlphaFromDiffuseTexture,
       hasOpacityTexture:!!material.opacityTexture}))};
    });
-   return {modelId:model?.id||null,meshCount:model?.meshCount||0,names:meshes.map(mesh=>mesh.name),meshAudit};
+   return {modelId:model?.id||null,workspaceChildMeshCount:model?.meshCount||0,renderableMeshCount:meshes.length,
+    nonRenderableChildren:allMeshes.filter(mesh=>!mesh||!mesh.getTotalVertices?.()||!mesh.getTotalIndices?.()).map(mesh=>mesh?.name||"(unnamed)"),
+    names:meshes.map(mesh=>mesh.name),meshAudit};
   });
   if(audit.modelId!==scenario.expectedId)failures.push(scenario.name+" wrong active model id: "+audit.modelId);
-  if(audit.meshCount!==9||audit.meshAudit.length!==9)failures.push(scenario.name+" expected nine editable/rendered mesh parts.");
-  const expected=["stool_seat","stool_leg_front_left","stool_leg_front_right","stool_leg_rear_left","stool_leg_rear_right",
-   "stool_rail_front","stool_rail_rear","stool_rail_left","stool_rail_right"];
-  for(const name of expected)if(!audit.names.includes(name))failures.push(scenario.name+" missing "+name);
+  if(audit.renderableMeshCount!==9||audit.meshAudit.length!==9)failures.push(scenario.name+" expected nine renderable editable mesh parts; found "+audit.renderableMeshCount+".");
+  for(const name of expectedParts)if(!audit.names.includes(name))failures.push(scenario.name+" missing "+name);
   for(const mesh of audit.meshAudit){
    if(mesh.normalOutward!==mesh.triangles||mesh.normalInward||mesh.normalFlat)failures.push(scenario.name+" inward normals on "+mesh.name+": "+JSON.stringify(mesh));
    if(mesh.hasVertexAlpha||mesh.visibility!==1||mesh.isVisible===false)failures.push(scenario.name+" visibility/vertex-alpha defect on "+mesh.name);
