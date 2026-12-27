@@ -1,9 +1,0 @@
-{
-  "schema": "solo.worldforge.stool-preview/v1",
-  "page": "engine/v2/worldforge-stool-test.html",
-  "authoringSkill": "engine/v2/worldforge-object-authoring.mjs",
-  "verificationWorkflow": ".github/workflows/worldforge-stool-preview-smoke.yml",
-  "verificationScript": "scripts/worldforge-stool-preview-smoke.mjs",
-  "expectedMeshes": 9,
-  "state": "authored-awaiting-visual-review"
-}
