@@ -1,0 +1,137 @@
+{
+  "schema": "solo.worldforge.shared-project/v1",
+  "id": "worldforge-stool-01",
+  "name": "Деревянный мастерской табурет",
+  "modelId": "worldforge-stool-01",
+  "version": 1,
+  "createdAt": "2026-12-27T12:36:05.913Z",
+  "updatedAt": "2026-12-27T12:36:05.913Z",
+  "asset": "model.glb",
+  "metadata": {
+    "modelName": "Деревянный мастерской табурет",
+    "modelId": "worldforge-stool-01",
+    "meshCount": 9,
+    "camera": {
+      "alpha": 0.92,
+      "beta": 0.92,
+      "radius": 2.55,
+      "target": {
+        "x": 0,
+        "y": 0.29,
+        "z": 0
+      }
+    },
+    "geometryChangedOnlyThroughTypedCommands": true,
+    "geometryAudit": {
+      "ok": true,
+      "passed": true,
+      "reports": [
+        {
+          "mesh": "stool_seat",
+          "triangles": 432,
+          "babylonOutwardNormals": true,
+          "opaqueMaterials": true,
+          "passed": true
+        },
+        {
+          "mesh": "stool_leg_front_left",
+          "triangles": 12,
+          "babylonOutwardNormals": true,
+          "opaqueMaterials": true,
+          "passed": true
+        },
+        {
+          "mesh": "stool_leg_front_right",
+          "triangles": 12,
+          "babylonOutwardNormals": true,
+          "opaqueMaterials": true,
+          "passed": true
+        },
+        {
+          "mesh": "stool_leg_rear_left",
+          "triangles": 12,
+          "babylonOutwardNormals": true,
+          "opaqueMaterials": true,
+          "passed": true
+        },
+        {
+          "mesh": "stool_leg_rear_right",
+          "triangles": 12,
+          "babylonOutwardNormals": true,
+          "opaqueMaterials": true,
+          "passed": true
+        },
+        {
+          "mesh": "stool_rail_front",
+          "triangles": 108,
+          "babylonOutwardNormals": true,
+          "opaqueMaterials": true,
+          "passed": true
+        },
+        {
+          "mesh": "stool_rail_rear",
+          "triangles": 108,
+          "babylonOutwardNormals": true,
+          "opaqueMaterials": true,
+          "passed": true
+        },
+        {
+          "mesh": "stool_rail_left",
+          "triangles": 108,
+          "babylonOutwardNormals": true,
+          "opaqueMaterials": true,
+          "passed": true
+        },
+        {
+          "mesh": "stool_rail_right",
+          "triangles": 108,
+          "babylonOutwardNormals": true,
+          "opaqueMaterials": true,
+          "passed": true
+        }
+      ]
+    },
+    "renderEvidence": {
+      "viewCount": 14,
+      "modelId": "worldforge-stool-01"
+    },
+    "components": [
+      {
+        "meshName": "stool_seat",
+        "role": "seat"
+      },
+      {
+        "meshName": "stool_leg_front_left",
+        "role": "leg"
+      },
+      {
+        "meshName": "stool_leg_front_right",
+        "role": "leg"
+      },
+      {
+        "meshName": "stool_leg_rear_left",
+        "role": "leg"
+      },
+      {
+        "meshName": "stool_leg_rear_right",
+        "role": "leg"
+      },
+      {
+        "meshName": "stool_rail_front",
+        "role": "horizontal-support-rail"
+      },
+      {
+        "meshName": "stool_rail_rear",
+        "role": "horizontal-support-rail"
+      },
+      {
+        "meshName": "stool_rail_left",
+        "role": "horizontal-support-rail"
+      },
+      {
+        "meshName": "stool_rail_right",
+        "role": "horizontal-support-rail"
+      }
+    ]
+  }
+}
