@@ -126,9 +126,9 @@ try{
     babylonOutwardNormals:mesh.normalOutward===mesh.triangleCount,opaqueMaterials:mesh.materials.every(m=>m.alpha===1&&m.transparencyMode===0&&m.forceDepthWrite===true),passed:true}))},
    renderEvidence:{viewCount:views.length,modelId:"worldforge-stool-01"},
    components:result.meshNames.map(name=>({meshName:name,role:name==="stool_seat"?"seat":name.startsWith("stool_leg_")?"leg":"horizontal-support-rail"}))}};
- await writeFile(path.join(artifact,"metadata.json"),JSON.stringify(projectMetadata,null,2)+"\\n");
+ await writeFile(path.join(artifact,"metadata.json"),JSON.stringify(projectMetadata,null,2)+"\n");
  await mkdir(path.join(artifact,"versions"),{recursive:true});
- await writeFile(path.join(artifact,"versions","v0001.json"),JSON.stringify(projectMetadata,null,2)+"\\n");
+ await writeFile(path.join(artifact,"versions","v0001.json"),JSON.stringify(projectMetadata,null,2)+"\n");
  if(glb.length)await writeFile(path.join(artifact,"versions","v0001.glb"),glb);
  await writeFile(path.join(artifact,"result.json"),JSON.stringify(summary,null,2)+"\n");
  await page.screenshot({path:path.join(artifact,"worldforge-stool-viewport.png"),fullPage:true});
