@@ -1,3 +1,4 @@
+import {compileWorldForgeAssembly} from "./worldforge-assembly.mjs?v=1";
 // Persistent, typed command language for the WorldForge modeler.
 // Commands describe intent and parameters; the modeler owns the meaning and execution.
 export const WORLDFORGE_COMMAND_SCHEMA = "solo.worldforge.command/v1";
@@ -134,6 +135,7 @@ export const WORLDFORGE_COMMAND_TEMPLATES=Object.freeze([
  {id:"view.set-camera",command:"VIEW.SET_CAMERA",label:"Установить ракурс камеры",category:"inspection",template:{op:"VIEW.SET_CAMERA",alpha:1.57,beta:0.2,radius:3.6,target:{x:0,y:0,z:0}},description:"Типизированно задаёт безопасный ракурс ArcRotateCamera для воспроизводимых фронтальных, обратных и перспективных кадров."},
  {id:"view.frame",command:"VIEW.FRAME",label:"Навести камеру на деталь",category:"inspection",template:{op:"VIEW.FRAME",target:"receiver"},description:"Навести активную камеру на bounding box выбранной детали или группы."},
  {id:"audit.geometry",command:"AUDIT.GEOMETRY",label:"Проверить геометрию",category:"quality",template:{op:"AUDIT.GEOMETRY",target:"all"},description:"Проверить конечность координат, индексы, размеры и бюджет геометрии."},
+ {id:"assembly.create",command:"ASSEMBLY.CREATE",label:"Собрать предмет из деталей",category:"geometry",template:{op:"ASSEMBLY.CREATE",name:"Object",parts:[{name:"body",shape:"box",size:[0.4,0.1,0.4],color:"#8a5a34"}]},description:"Создаёт предмет из списка деталей (box, cylinder, lathe, tube). Каждая деталь — отдельный замкнутый редактируемый меш; висящие детали отклоняются."},
  {id:"batch.run",command:"BATCH.RUN",label:"Групповая последовательность",category:"batch",template:{op:"BATCH.RUN",commands:[{op:"PART.SELECT",target:"receiver"},{op:"INSPECT.COMPONENT",target:"receiver"}]},description:"Выполнить заранее валидированный список команд по порядку; остановиться на первой ошибке."},
  {id:"material.texture",command:"MATERIAL.TEXTURE",label:"Нанести текстуру по UV",category:"materials",template:{op:"MATERIAL.TEXTURE",uv:{x:0.5,y:0.5},channel:"albedo",color:"#ffffff",radius:12,opacity:0.85,softness:0.7},description:"Нанести мазок на активный материал по UV-координатам: albedo, AO, roughness, metallic или маска слоя."},
  {id:"inspect.render",command:"INSPECT.RENDER",label:"Снять контрольный кадр",category:"inspection",template:{op:"INSPECT.RENDER"},description:"Получить PNG контрольного кадра текущего viewport с размерами и данными активной камеры."},
@@ -222,6 +224,7 @@ export const WORLDFORGE_COMMAND_CAPABILITIES=Object.freeze({
  "VIEW.SET_CAMERA":{status:"implemented",mutates:true},
  "AUDIT.GEOMETRY":{status:"implemented",mutates:false},
  "BATCH.RUN":{status:"implemented",mutates:true},
+ "ASSEMBLY.CREATE":{status:"implemented",mutates:true,stage:["blockout","primary-forms","details"]},
  "GEOMETRY.DEFORM":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.DELETE":{status:"implemented",mutates:true,stage:["blockout","high-poly"]},
  "GEOMETRY.CREATE_MESH":{status:"implemented",mutates:true,stage:["blockout","primary-forms","details"]},
@@ -329,7 +332,8 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   "VIEW.FRAME":["target"],
   "VIEW.SET_CAMERA":["alpha","beta","radius","target"],
   "AUDIT.GEOMETRY":["target"],
-  "BATCH.RUN":["commands"]
+  "BATCH.RUN":["commands"],
+  "ASSEMBLY.CREATE":["name","parts"]
  }[op];
  const unknown=Object.keys(command).filter(key=>key!=="op"&&!fields.includes(key));
  if(unknown.length)throw new TypeError(op+" does not accept field(s): "+unknown.join(", ")+".");
@@ -429,6 +433,7 @@ export function validateWorldForgeCommand(command,{allowBatch=true}={}){
   if(!Array.isArray(command.approvedViewIds)||required.some(id=>!command.approvedViewIds.includes(id))||new Set(command.approvedViewIds).size!==2)throw new TypeError("REFERENCE.VERIFY requires both verified TEC-9 views.");
   if(!plain(command.notes)||!required.every(id=>typeof command.notes[id]==="string"&&command.notes[id].trim().length>=12))throw new TypeError("REFERENCE.VERIFY requires a separate visual comparison note for each view.");
  }
+ if(op==="ASSEMBLY.CREATE")compileWorldForgeAssembly(command);
  if(op==="BATCH.RUN"){
   if(!allowBatch)throw new Error("Вложенные BATCH.RUN запрещены.");
   if(!Array.isArray(command.commands)||!command.commands.length||command.commands.length>64)throw new RangeError("BATCH.RUN принимает от 1 до 64 команд.");

@@ -1,0 +1,20 @@
+[
+ {"name":"Кружка","parts":[
+  {"name":"mug_body","shape":"lathe","profile":[[0,0],[0.038,0],[0.042,0.004],[0.042,0.095],[0.0405,0.097],[0.0385,0.097],[0.037,0.095],[0.037,0.01],[0.033,0.007],[0,0.007]],"segments":48,"color":"#2f6f8f","roughness":0.3},
+  {"name":"mug_handle","shape":"tube","path":[[0.04,0.076,0],[0.056,0.078,0],[0.067,0.068,0],[0.07,0.052,0],[0.066,0.036,0],[0.055,0.026,0],[0.04,0.025,0]],"radius":0.006,"color":"#2f6f8f","roughness":0.3}
+ ]},
+ {"name":"Настольная лампа","parts":[
+  {"name":"lamp_base","shape":"cylinder","radiusBottom":0.085,"radiusTop":0.075,"height":0.025,"position":[0,0.0125,0],"color":"#2b2b30","metallic":0.6,"roughness":0.4},
+  {"name":"lamp_stem","shape":"tube","path":[[0,0.02,0],[0,0.2,0],[0.015,0.28,0],[0.06,0.33,0],[0.11,0.335,0]],"radius":0.008,"color":"#b89552","metallic":0.9,"roughness":0.35},
+  {"name":"lamp_shade","shape":"lathe","profile":[[0,0.05],[0.028,0.048],[0.075,-0.045],[0.072,-0.046],[0.027,0.042],[0,0.044]],"position":[0.12,0.3,0],"segments":40,"color":"#d8d2c4","roughness":0.8}
+ ]},
+ {"name":"Стул","parts":[
+  {"name":"chair_seat","shape":"box","size":[0.44,0.04,0.42],"bevel":0.012,"position":[0,0.45,0],"color":"#8a5a34","roughness":0.8},
+  {"name":"chair_leg_front_left","shape":"cylinder","radiusBottom":0.018,"radiusTop":0.024,"height":0.435,"position":[-0.18,0.2175,0.17],"color":"#694329"},
+  {"name":"chair_leg_front_right","shape":"cylinder","radiusBottom":0.018,"radiusTop":0.024,"height":0.435,"position":[0.18,0.2175,0.17],"color":"#694329"},
+  {"name":"chair_leg_rear_left","shape":"tube","path":[[-0.18,0,-0.19],[-0.18,0.45,-0.18],[-0.18,0.86,-0.23]],"radius":0.022,"color":"#694329"},
+  {"name":"chair_leg_rear_right","shape":"tube","path":[[0.18,0,-0.19],[0.18,0.45,-0.18],[0.18,0.86,-0.23]],"radius":0.022,"color":"#694329"},
+  {"name":"chair_back_top","shape":"box","size":[0.39,0.09,0.022],"position":[0,0.8,-0.222],"rotationDeg":[-7,0,0],"color":"#8a5a34"},
+  {"name":"chair_back_middle","shape":"box","size":[0.37,0.05,0.02],"position":[0,0.64,-0.203],"rotationDeg":[-7,0,0],"color":"#8a5a34"}
+ ]}
+]

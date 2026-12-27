@@ -12,7 +12,7 @@ const WOOD = Object.freeze({
 const finite = Number.isFinite;
 const safeId = value => String(value).toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 72) || "object";
 
-function roundedBoxGeometry(size, radius, segments = 5) {
+export function roundedBoxGeometry(size, radius, segments = 5) {
   const [sx, sy, sz] = size;
   if (![sx, sy, sz, radius].every(finite) || Math.min(sx, sy, sz) <= 0 || radius <= 0 || radius >= Math.min(sx, sy, sz) / 2) {
     throw new RangeError("Rounded-box dimensions and bevel radius are invalid.");
@@ -80,7 +80,7 @@ function assertMesh(mesh) {
   if (mesh.positions.length / 3 > 20000 || mesh.indices.length / 3 > 40000) throw new RangeError("Object mesh exceeds canonical geometry limits.");
 }
 
-function assertClosedOrientedManifold(mesh) {
+export function assertClosedOrientedManifold(mesh) {
   const edges = new Map();
   let signedVolume = 0;
   for (let offset = 0; offset < mesh.indices.length; offset += 3) {
