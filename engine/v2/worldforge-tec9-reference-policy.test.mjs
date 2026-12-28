@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,
-  createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,fingerprintTec9GeometryIfPresent,getTec9ReferenceComparisonOptions,assertTec9ReferenceFirstAllowed
+  createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,fingerprintTec9GeometryIfPresent,getTec9ReferenceComparisonOptions,getTec9ProfileCameraAlpha,assertTec9ReferenceFirstAllowed
 } from "./worldforge-tec9-reference-policy.mjs";
 const refs=[
  {id:"tec9-original-left",url:"https://example.test/left.jpg"},
@@ -58,6 +58,12 @@ test("an empty reference-aligned TEC-9 project can accept its first typed geomet
   modelId,op:"GEOMETRY.CREATE_MESH",evidence:{referenceAnalysis:analysis,referenceAlignment:alignment},geometrySignature:emptySignature
  }));
  assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.CREATE_MESH",evidence:{},geometrySignature:emptySignature}),/REFERENCE.ANALYZE/);
+});
+
+test("profile cameras face the correct opposite sides of the TEC-9",()=>{
+ assert.equal(getTec9ProfileCameraAlpha("tec9-original-left"),Math.PI*1.5);
+ assert.equal(getTec9ProfileCameraAlpha("tec9-original-right"),Math.PI/2);
+ assert.throws(()=>getTec9ProfileCameraAlpha("unknown-view"),/Unknown TEC-9 profile camera/);
 });
 
 test("left profile is mirrored and excludes variant front end; right profile remains unflipped",()=>{
