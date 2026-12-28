@@ -204,7 +204,7 @@ import {listWorldForgeReferences,saveWorldForgeReferences,importWorldForgeRefere
 import {createWorldForgeAuthoringPlan,appendWorldForgeStageReceipt,inspectWorldForgeAuthoringPlan,fingerprintAuthoringGeometry,invalidateWorldForgeAuthoringQuality as invalidateAuthoringPlanQuality} from './worldforge-authoring-plan.mjs?v=1-reference-driven-stage-runner';
 import {evaluateModelMeshes,assertModelExportable,inspectMaterialQuality,inspectTransparentLayerIntersections,repairWorldForgeMaterials,repairWorldForgeGeometry,analyzeRenderedView} from './worldforge-quality-gate.mjs?v=17-mirrored-winding';
 import {compareReferenceFrames} from './worldforge-reference-critic.mjs?v=4-variant-aware';
-import {TEC9_GEOMETRY_MUTATION_OPS,auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,assertTec9ReferenceFirstAllowed} from './worldforge-tec9-reference-policy.mjs?v=2-silhouette-gate';
+import {TEC9_GEOMETRY_MUTATION_OPS,auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,fingerprintTec9GeometryIfPresent,assertTec9ReferenceFirstAllowed} from './worldforge-tec9-reference-policy.mjs?v=2-silhouette-gate';
 import {bakeStaticMeshesToAtlas,commitBakedReplacement,restoreBakedReplacement} from './worldforge-uv-baker.mjs?v=2-dynamic-texture-source';
 import {publishGeneratedAsset} from './worldforge-bridge.mjs?v=8-blueprint-contract';
 import {createWorldForgeToolRegistry,runWorldForgePlan,CAT_FIGURINE_AUTONOMOUS_PLAN,WORLD_FORGE_EMPTY_ARGS} from './worldforge-agent-orchestrator.mjs?v=2';
@@ -1541,7 +1541,7 @@ function worldForgeCommandPartRecords(){
   return {id:semantic?.id||null,label:semantic?.label||mesh.name,meshName:mesh.name,aliases:semantic?.aliases||[],group:semantic?.group||null,uniqueId:mesh.uniqueId,vertices:mesh.getTotalVertices?.()||0,triangles:Math.floor((mesh.getTotalIndices?.()||0)/3),visible:mesh.isVisible!==false};
  });
 }
-function tec9ReferenceGeometrySignature(){return fingerprintTec9Geometry(mfgMeshes(activeModelRoot));}
+function tec9ReferenceGeometrySignature(){return fingerprintTec9GeometryIfPresent(mfgMeshes(activeModelRoot));}
 function persistTec9ReferenceEvidence(){
  if(!/tec[-_]?9/i.test(String(activeModelId||'')))return;
  const world={...(activeModelRoot.metadata?.worldForge||{})};
