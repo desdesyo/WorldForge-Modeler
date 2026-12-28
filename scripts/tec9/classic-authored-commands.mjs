@@ -128,19 +128,19 @@ loft("Receiver · sculpted upper shell", [
   [.112, .066, .022, .032, 0]
 ], "steel", { exponent: 2.8, count: 48, steps: 4 });
 loft("Receiver · raised top cover", [
-  [-.139, .104, .002, .030, 0], [-.118, .111, .002, .034, 0],
-  [.061, .111, .002, .034, 0], [.094, .103, .002, .029, 0]
+  [-.139, .098, .002, .030, 0], [-.118, .105, .002, .034, 0],
+  [.061, .105, .002, .034, 0], [.094, .097, .002, .029, 0]
 ], "darkSteel", { exponent: 2.6, count: 40, steps: 3 });
 block("Receiver · rear end cap", -.169, -.151, .066, .027, .034, "edge");
 block("Receiver · front transition collar", .092, .112, .066, .032, .040, "edge");
 
 // Short front shroud with shallow cosmetic inset marks; the front is sealed.
 loft("Front shroud · rounded exterior", [
-  [.105, .069, .024, .035, 0], [.119, .069, .028, .041, 0],
-  [.166, .069, .028, .041, 0], [.181, .069, .024, .035, 0]
+  [.105, .066, .022, .035, 0], [.119, .066, .025, .041, 0],
+  [.166, .066, .025, .041, 0], [.181, .066, .022, .035, 0]
 ], "darkSteel", { exponent: 2, count: 48, steps: 3 });
-block("Front shroud · front rim", .176, .186, .069, .039, .039, "edge", 2, 40);
-block("Front shroud · sealed end face", .184, .188, .069, .030, .030, "steel", 2, 40);
+block("Front shroud · front rim",  .176, .186, .066, .036, .039, "edge", 2, 40);
+block("Front shroud · sealed end face",  .184, .188, .066, .027, .030, "steel", 2, 40);
 for (const side of [-1, 1]) for (let row = 0; row < 2; row++) for (let i = 0; i < 5; i++) {
   const x = .124 + i * .010, y = .069 + (row ? -.014 : .014);
   cylinderZ("Front shroud · shallow inset " + side + " " + row + " " + i,
@@ -148,10 +148,10 @@ for (const side of [-1, 1]) for (let row = 0; row < 2; row++) for (let i = 0; i 
 }
 
 // Raised top spine and simplified, static sight silhouettes.
-extrudeProfile("Front sight · low protective base", [[.145,.103],[.159,.103],[.162,.110],[.142,.110]], .012, "edge");
-extrudeProfile("Front sight · short fixed blade", [[.149,.108],[.153,.108],[.153,.114],[.149,.114]], .0025, "steel");
-extrudeProfile("Rear sight · compact block", [[-.143,.094],[-.120,.094],[-.118,.101],[-.145,.101]], .012, "edge");
-extrudeProfile("Rear sight · dark notch", [[-.137,.099],[-.126,.099],[-.126,.103],[-.137,.103]], .002, "recess");
+extrudeProfile("Front sight · low protective base", [[.145,.099],[.159,.099],[.162,.106],[.142,.106]], .012, "edge");
+extrudeProfile("Front sight · short fixed blade", [[.149,.104],[.153,.104],[.153,.110],[.149,.110]], .0025, "steel");
+extrudeProfile("Rear sight · compact block", [[-.143,.090],[-.120,.090],[-.118,.097],[-.145,.097]], .012, "edge");
+extrudeProfile("Rear sight · dark notch", [[-.137,.095],[-.126,.095],[-.126,.099],[-.137,.099]], .002, "recess");
 
 // Lower frame and angled grip: separate shaped shells with inset grip panels.
 loft("Lower frame · polymer shell", [
