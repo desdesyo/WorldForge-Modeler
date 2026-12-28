@@ -123,8 +123,8 @@ function block(name, x0, x1, y, ry, rz, material, exponent = 7, count = 28, cent
 
 // Main body: a deliberately shaped shell, not a primitive blockout.
 loft("Receiver · sculpted upper shell", [
-  [-.158, .066, .022, .030, 0], [-.137, .071, .030, .039, 0],
-  [-.045, .073, .032, .041, 0], [.072, .071, .030, .039, 0],
+  [-.158, .066, .022, .030, 0], [-.137, .071, .024, .039, 0],
+  [-.045, .073, .025, .041, 0], [.072, .071, .024, .039, 0],
   [.112, .066, .022, .032, 0]
 ], "steel", { exponent: 2.8, count: 48, steps: 4 });
 loft("Receiver · raised top cover", [
