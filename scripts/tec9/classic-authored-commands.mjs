@@ -35,7 +35,7 @@ function emit(name, positions, indices, material) {
   if (volume < 0) for (let i = 0; i < indices.length; i += 3) [indices[i + 1], indices[i + 2]] = [indices[i + 2], indices[i + 1]];
   emitted.push(Object.freeze({
     op: "GEOMETRY.CREATE_MESH", name,
-    positions: Object.freeze(positions.map((value, index) => round(index % 3 === 0 ? (value - .0095) * .89 + .0095 : index % 3 === 1 ? (value - .0235) * .85 + .0235 : value))),
+    positions: Object.freeze(positions.map((value, index) => round(index % 3 === 0 ? (value - .0095) * .89 + .0095 : index % 3 === 1 ? value : value))),
     indices: Object.freeze(indices.slice()),
     material: Object.freeze({ ...materials[material] })
   }));
