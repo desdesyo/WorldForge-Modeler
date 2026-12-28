@@ -103,6 +103,12 @@ export function getTec9ReferenceComparisonOptions(viewId) {
   throw new Error("Unknown TEC-9 profile reference: " + viewId);
 }
 
+export function getTec9ProfileCameraAlpha(viewId) {
+  if (viewId === "tec9-original-left") return Math.PI * 1.5;
+  if (viewId === "tec9-original-right") return Math.PI / 2;
+  throw new Error("Unknown TEC-9 profile camera: " + viewId);
+}
+
 export function createTec9ReferenceVerification({ modelId, scope, analysis, alignment, approvedViewIds, notes, geometrySignature } = {}) {
   if (!tec9(modelId) || analysis?.modelId !== modelId || alignment?.modelId !== modelId ||
       analysis?.policyVersion !== TEC9_REFERENCE_POLICY_VERSION || alignment?.policyVersion !== TEC9_REFERENCE_POLICY_VERSION) {
