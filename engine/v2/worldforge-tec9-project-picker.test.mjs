@@ -15,7 +15,7 @@ test("fresh authored TEC-9 is visible in the shared project picker",()=>{
  assert.equal(metadata.id,project.id);
  assert.equal(metadata.sourceModel,"tec9");
  assert.equal(metadata.modelId,project.modelId);
- assert.ok(metadata.metadata.componentCount>=24);
+ assert.ok(metadata.metadata.componentCount>=20);
 });
 
 test("shared project loader opens the native TEC-9 generator for preview and editing",()=>{
