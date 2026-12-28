@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   commands, TEC9_CLASSIC_MODEL_ID, TEC9_CLASSIC_ENVELOPE_MM,
-  TEC9_CLASSIC_COMPONENTS, getTec9ClassicManifest, getWorldForgeTypedCommands
+  TEC9_CLASSIC_COMPONENTS, getTec9ClassicManifest, getWorldForgeTypedCommands,
+  getTec9ClassicViewmodelCommands, TEC9_CLASSIC_VIEWMODEL_MODEL_ID
 } from "../../scripts/tec9/classic-authoring.mjs";
 import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs";
 
@@ -34,7 +35,19 @@ test("classic TEC-9 exposes only complete typed mesh commands with PBR materials
     assert.ok(command.indices.length>=36,command.name);
     assert.ok(command.positions.every(Number.isFinite),command.name);
     assert.ok(command.indices.every(i=>Number.isInteger(i)&&i>=0&&i<command.positions.length/3),command.name);
+    assert.equal(command.uvs.length,command.positions.length/3*2,command.name+" UV0 count");
+    assert.ok(command.uvs.every(value=>Number.isFinite(value)&&value>=0&&value<=1),command.name+" UV0 range");
   }
+});
+
+test("viewmodel is derived from the same authored components with camera-forward orientation",()=>{
+  const view=getTec9ClassicViewmodelCommands({scale:1.3,offset:{x:0,y:0,z:0},prefix:"VIEW |"});
+  assert.equal(TEC9_CLASSIC_VIEWMODEL_MODEL_ID,"tec9-classic-viewmodel-01");
+  assert.equal(view.length,commands.length);
+  assert.ok(view.every(command=>command.name.startsWith("VIEW | ")));
+  assert.ok(view.every(command=>command.positions.length===commands.find(source=>source.name==="VIEW | "+command.name.slice(7))?.positions.length));
+  assert.ok(view.every(command=>command.uvs.length===command.positions.length/3*2));
+  assert.ok(view.every(command=>command.positions.every(Number.isFinite)));
 });
 
 test("each authored component is a closed finite mesh without degenerate topology",()=>{
