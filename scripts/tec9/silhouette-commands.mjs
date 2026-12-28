@@ -93,7 +93,7 @@ extrudeProfile("TEC9 silhouette · broad angled grip",[
 ],0.021,materials.polymer);
 
 extrudeProfile("TEC9 silhouette · straight magazine",[
-  [0.004,0.014],[0.034,0.014],[0.034,-0.116],[0.029,-0.120],[0.006,-0.120],[0.001,-0.116]
+  [0.004,0.014],[0.034,0.014],[0.034,-0.130],[0.029,-0.135],[0.006,-0.135],[0.001,-0.130]
 ],0.016,materials.steel);
 
 sweep("TEC9 silhouette · trigger guard",[
@@ -107,7 +107,7 @@ sweep("TEC9 silhouette · trigger guard",[
 roundedBlock("TEC9 silhouette · front sight",[0.137,0.132,0],[0.014,0.022,0.010],materials.edge);
 roundedBlock("TEC9 silhouette · rear sight",[-0.135,0.130,0],[0.022,0.018,0.028],materials.edge);
 
-export const TEC9_ENVELOPE_MM=Object.freeze({length:318,height:273,width:52});
+export const TEC9_ENVELOPE_MM=Object.freeze({length:318,height:278,width:52});
 export const TEC9_SILHOUETTE_COMPONENTS=Object.freeze(["upper receiver","front shroud","lower frame","broad angled grip","straight magazine","trigger guard","front sight","rear sight"]);
 export const TEC9_SILHOUETTE_ORIENTATION=Object.freeze({muzzleSide:"positive-x",gripSide:"negative-x",magazineSide:"center"});
 export const commands=Object.freeze(emitted);
