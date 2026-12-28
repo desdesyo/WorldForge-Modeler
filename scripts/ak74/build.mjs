@@ -39,7 +39,8 @@ try {
   report.auditPassed = audit.passed === true; if (!report.auditPassed) report.failures.push({ audit });
   const shoot = async (file, alpha, beta, radius, target = { x: 0, y: -.04, z: 0 }) => {
     await run({ op: 'VIEW.SET_CAMERA', alpha, beta, radius, target });
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(3500); // software WebGL: let the new camera actually reach the screen
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.locator('#view').screenshot({ path: path.join(evidence, file + '.png') });
   };
   const H = Math.PI / 2;
@@ -70,6 +71,12 @@ try {
   // Reopen exactly as the link will: a fresh phone-sized page.
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   phone.on('pageerror', e => pageErrors.push(e.message));
+  // The editor reads shared projects from GitHub main; serve the just-built files instead.
+  await phone.route('https://raw.githubusercontent.com/desdesyo/WorldForge-Modeler/main/engine/v2/generated/**', async route => {
+    const rel = new URL(route.request().url()).pathname.split('/main/')[1];
+    try { await route.fulfill({ body: await readFile(path.join(root, decodeURIComponent(rel))), headers: { 'access-control-allow-origin': '*' } }); }
+    catch { await route.fulfill({ status: 404 }); }
+  });
   await phone.goto(base + '&editProject=' + ID, { waitUntil: 'domcontentloaded' });
   await phone.waitForFunction(id => window.__WORLDFORGE_WORKSPACE__?.activeModel?.id === id && window.__WORLDFORGE_WORKSPACE__.activeModel.meshCount > 0, ID, { timeout: 90000 });
   await phone.waitForTimeout(3000);
