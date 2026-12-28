@@ -1,4 +1,4 @@
-// TEC-9 classic authoring build. All Modeler mutations go through typed commands.
+// TEC-9 classic authoring build. All Modeler mutations go through typed commands; never access Babylon scene directly.
 import { createServer } from "node:http";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
