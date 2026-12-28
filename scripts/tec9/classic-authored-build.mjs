@@ -207,7 +207,7 @@ try {
       try { await route.fulfill({ body: await readFile(path.join(root, decodeURIComponent(rel))), headers: { "access-control-allow-origin": "*" } }); }
       catch { await route.fulfill({ status: 404 }); }
     });
-    await phone.goto(base.replace("view=editor", "view=picker") + "&project=" + id, { waitUntil: "domcontentloaded" });
+    await phone.goto(base, { waitUntil: "domcontentloaded" });
     await waitReady(phone);
     const opened = await run(phone, { op: "PROJECT.OPEN_SHARED", projectId: id, version: "latest" });
     const inspect = await run(phone, { op: "MODEL.INSPECT" });
