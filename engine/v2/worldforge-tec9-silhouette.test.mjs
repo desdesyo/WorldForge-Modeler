@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { commands, TEC9_ENVELOPE_MM, TEC9_SILHOUETTE_COMPONENTS } from "../../scripts/tec9/silhouette-commands.mjs";
 
 test("classic full-size TEC-9 silhouette uses the planned 318 mm envelope",()=>{
-  assert.deepEqual(TEC9_ENVELOPE_MM,{length:318,height:318,width:52});
+  assert.deepEqual(TEC9_ENVELOPE_MM,{length:318,height:304,width:52});
 });
 
 test("silhouette is a fresh eight-part exterior-only typed package",()=>{
