@@ -21,6 +21,8 @@ test("TEC-9 left and right profile source URLs stay synchronized between MFG imp
   const cameraHandlerEnd=modelerHtml.indexOf("if(op==='VIEW.FRAME')",cameraHandlerStart);
   const cameraHandler=modelerHtml.slice(cameraHandlerStart,cameraHandlerEnd);
   assert.ok(cameraHandler.indexOf("camera.setTarget")<cameraHandler.indexOf("camera.alpha=command.alpha"),"VIEW.SET_CAMERA must set target before camera angles to avoid setTarget resetting the requested view.");
+  assert.ok(modelerHtml.includes("getWorldForgeVisibleMeshBounds(mfgMeshes(root))"),"Camera limits must use visible authored meshes, not hidden helper/reference bounds.");
+  assert.ok(modelerHtml.includes("getWorldForgeVisibleMeshBounds(meshes)"),"TEC-9 silhouette framing must use the exact visible mesh set being compared.");
   assert.ok(independentBridge.includes(left));
   assert.ok(independentBridge.includes(right));
   assert.ok(modelerHtml.includes("симметричный proxy"));
