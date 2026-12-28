@@ -123,7 +123,7 @@ try {
 
   const saved=await page.evaluate(name=>window.__WORLDFORGE_WORKSPACE__.execute({op:"save_project",args:{name}}),projectName);
   if(!saved?.ok||!saved.id) throw new Error("Modeler-owned project save failed: "+JSON.stringify(saved));
-  const exported=await page.evaluate(()=>({glb:window.__WORLDFORGE_WORKSPACE__.execute({op:"export_glb",args:{}}),inspection:window.__WORLDFORGE_WORKSPACE__.execute({op:"inspect",args:{}})}));
+  const exported=await page.evaluate(async()=>({glb:await window.__WORLDFORGE_WORKSPACE__.execute({op:"export_glb",args:{}}),inspection:await window.__WORLDFORGE_WORKSPACE__.execute({op:"inspect",args:{}})}));
   if(!exported.glb?.base64||exported.glb.byteLength<1000) throw new Error("Independent project GLB export failed.");
   const glb=Buffer.from(exported.glb.base64,"base64");
   if(glb.subarray(0,4).toString()!=="glTF") throw new Error("Exported file is not a valid GLB.");
