@@ -73,6 +73,8 @@ jobs:
         if: success()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WORLDFORGE_PROJECT_ID: ${{ inputs.project_id }}
+          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
