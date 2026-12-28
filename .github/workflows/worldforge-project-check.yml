@@ -1,0 +1,45 @@
+name: WorldForge changed project check
+# Checks only the shared projects that the pull request changes. Nothing else is opened.
+on:
+  pull_request:
+    branches: [main]
+    paths: ["engine/v2/generated/worldforge-projects/*/**"]
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: Shared project ID to check
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Check the changed projects
+        env:
+          REQUESTED: ${{ inputs.project_id }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ -n "$REQUESTED" ]; then ids="$REQUESTED"
+          else ids=$(git diff --name-only --diff-filter=AMR "origin/$BASE...HEAD" -- engine/v2/generated/worldforge-projects | awk -F/ 'NF>=6 {print $5}' | sort -u); fi
+          echo "projects: $ids"
+          failed=0
+          for id in $ids; do PROJECT_ID="$id" node scripts/depth/probe.mjs || failed=1; done
+          exit $failed
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-check
+          path: evidence
+          if-no-files-found: ignore

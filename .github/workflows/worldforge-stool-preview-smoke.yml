@@ -1,8 +1,7 @@
 name: WorldForge Stool Preview Browser Smoke
 on:
-  workflow_run:
-    workflows: ["Publish WorldForge Modeler"]
-    types: [completed]
+  workflow_dispatch: # the stool is hidden in the Modeler; run by hand only when working on the stool
+
 permissions:
   contents: read
 jobs:
