@@ -98,14 +98,14 @@ export function fingerprintTec9GeometryIfPresent(meshes = []) {
 }
 
 export function getTec9ReferenceComparisonOptions(viewId) {
-  if (viewId === "tec9-original-left") return { threshold: 26, size: 192, flipReferenceX: true, ignoreStartFraction: 0.18 };
-  if (viewId === "tec9-original-right") return { threshold: 26, size: 192 };
+  if (viewId === "tec9-original-left") return { threshold: 26, size: 192, ignoreStartFraction: 0.18 };
+  if (viewId === "tec9-original-right") return { threshold: 26, size: 192, flipReferenceX: true };
   throw new Error("Unknown TEC-9 profile reference: " + viewId);
 }
 
 export function getTec9ProfileCameraAlpha(viewId) {
-  if (viewId === "tec9-original-left") return Math.PI / 2;
-  if (viewId === "tec9-original-right") return Math.PI * 1.5;
+  if (viewId === "tec9-original-left") return Math.PI * 1.5;
+  if (viewId === "tec9-original-right") return Math.PI / 2;
   throw new Error("Unknown TEC-9 profile camera: " + viewId);
 }
 
