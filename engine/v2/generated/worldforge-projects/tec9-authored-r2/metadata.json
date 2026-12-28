@@ -2,8 +2,8 @@
   "schema": "solo.worldforge.shared-project/v1",
   "id": "tec9-authored-r2",
   "name": "TEC-9 · Authored R2",
-  "modelId": "solo-tec9-exterior-r2",
-  "version": 1,
+  "modelId": "tec9-authored-r2",
+  "version": 2,
   "createdAt": "2026-12-29T00:00:00.000Z",
   "updatedAt": "2026-12-29T00:00:00.000Z",
   "sourceModel": "tec9",
@@ -13,7 +13,11 @@
     "authoring": "native-worldforge-module",
     "visualOnly": true,
     "componentCount": 23,
-    "assetKind": "native-generator",
-    "visualAcceptance": "pending-owner"
-  }
+    "assetKind": "glb-snapshot",
+    "visualAcceptance": "pending-owner",
+    "assetSourceProject": "tec9-new-authored-master-r4",
+    "assetSourceVersion": 2,
+    "nativeGenerator": "worldforge-tec9.mjs"
+  },
+  "asset": "model.glb"
 }
