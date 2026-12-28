@@ -100,7 +100,14 @@ try{
   report.referenceConfirmation=referenceConfirmation;
   report.referenceAnalysis=referenceAnalysis;
   report.referenceAlignment=referenceAlignment;
-  report.referenceStage=await run({op:"AUTOPILOT.RUN_CURRENT_STAGE"});
+  // Reference evidence may auto-complete the reference stage; only run the
+  // stage action if the inspector still reports "references". Never run the
+  // blockout action before a saved snapshot and user verification exist.
+  report.referenceStage=await run({op:"AUTOPILOT.INSPECT"});
+  if(report.referenceStage.currentStage==="references"){
+    report.referenceStageAction=await run({op:"AUTOPILOT.RUN_CURRENT_STAGE"});
+    report.referenceStage=await run({op:"AUTOPILOT.INSPECT"});
+  }
   if(report.referenceStage.currentStage!=="blockout") throw new Error("Reference gate did not advance to blockout: "+JSON.stringify(report.referenceStage));
 
   for(let i=0;i<commands.length;i++){
