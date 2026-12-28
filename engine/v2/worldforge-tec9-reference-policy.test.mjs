@@ -61,8 +61,8 @@ test("an empty reference-aligned TEC-9 project can accept its first typed geomet
 });
 
 test("profile cameras face the correct opposite sides of the TEC-9",()=>{
- assert.equal(getTec9ProfileCameraAlpha("tec9-original-left"),Math.PI*1.5);
- assert.equal(getTec9ProfileCameraAlpha("tec9-original-right"),Math.PI/2);
+ assert.equal(getTec9ProfileCameraAlpha("tec9-original-left"),Math.PI/2);
+ assert.equal(getTec9ProfileCameraAlpha("tec9-original-right"),Math.PI*1.5);
  assert.throws(()=>getTec9ProfileCameraAlpha("unknown-view"),/Unknown TEC-9 profile camera/);
 });
 
