@@ -265,7 +265,8 @@ try {
       region: { shape: "box", min: { x: -1, y: -1, z: -1 }, max: { x: 1, y: 1, z: 1 } },
       vector: { x: 0, y: 0.01, z: 0 }, falloff: 0
     });
-    report.viewmodelDeformationCommands.push({ target, result });
+    const applied = await run(viewPage, { op: "GEOMETRY.STACK.APPLY" });
+    report.viewmodelDeformationCommands.push({ target, result, applied });
   }
   const viewAuditAfterDeform = await run(viewPage, { op: "AUDIT.GEOMETRY", target: "all" });
   if (viewAuditAfterDeform.passed !== true) throw new Error("Viewmodel geometry audit failed after typed deformation: " + JSON.stringify(viewAuditAfterDeform));
