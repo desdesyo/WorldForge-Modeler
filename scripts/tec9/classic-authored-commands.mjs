@@ -35,7 +35,7 @@ function emit(name, positions, indices, material) {
   if (volume < 0) for (let i = 0; i < indices.length; i += 3) [indices[i + 1], indices[i + 2]] = [indices[i + 2], indices[i + 1]];
   emitted.push(Object.freeze({
     op: "GEOMETRY.CREATE_MESH", name,
-    positions: Object.freeze(positions.map((value, index) => round(index % 3 === 0 ? (value - .0095) * .89 + .0095 : index % 3 === 1 ? (value - .0235) * .94 + .0235 : value))),
+    positions: Object.freeze(positions.map((value, index) => round(index % 3 === 0 ? (value - .0095) * .89 + .0095 : index % 3 === 1 ? value : value))),
     indices: Object.freeze(indices.slice()),
     material: Object.freeze({ ...materials[material] })
   }));
@@ -158,23 +158,19 @@ loft("Lower frame · polymer shell", [
   [-.111, .033, .022, .032, 0], [-.081, .034, .027, .036, 0],
   [.052, .033, .026, .035, 0], [.091, .032, .020, .030, 0]
 ], "polymer", { exponent: 3.1, count: 36, steps: 3 });
-sweep("Grip · extended swept polymer core", [
-  [-.121,.024,0,.025,.031],[-.133,-.012,0,.029,.035],
-  [-.148,-.050,0,.030,.035],[-.163,-.083,0,.027,.032],
-  [-.171,-.101,0,.021,.027]
-], "warmPolymer", 40);
-loft("Grip · rounded heel cap", [
-  [-.178,-.096,.013,.024,0],[-.172,-.104,.016,.027,0],
-  [-.158,-.101,.015,.026,0],[-.151,-.091,.011,.022,0]
-], "polymer", { exponent: 2.8, count: 32, steps: 3 });
+sweep("Grip · curved polymer core", [
+  [-.130,.021,0,.026,.032],[-.135,-.010,0,.028,.034],
+  [-.145,-.042,0,.026,.032],[-.152,-.056,0,.022,.028],
+  [-.160,-.065,0,.017,.024]
+], "warmPolymer", 36);
 for (const side of [-1, 1]) {
   extrudeProfile("Grip · fitted textured side panel " + side, [
-    [-.119,.009],[-.101,.001],[-.139,-.057],[-.166,-.085],[-.181,-.076],[-.157,-.020]
-  ], .0018, "rubber", side * .033);
-  for (let i = 0; i < 8; i++) {
-    const y = -.012 - i * .009;
+    [-.129,.006],[-.104,.003],[-.140,-.042],[-.164,-.060],[-.170,-.047]
+  ], .0018, "rubber", side * .031);
+  for (let i = 0; i < 6; i++) {
+    const y = -.014 - i * .008;
     block("Grip · traction ridge " + side + " " + (i + 1),
-      -.145 - i * .0035, -.126 - i * .0035, y, .0015, .034, "edge", 3, 16);
+      -.147 - i * .004, -.128 - i * .004, y, .0015, .033, "edge", 3, 16);
   }
 }
 
