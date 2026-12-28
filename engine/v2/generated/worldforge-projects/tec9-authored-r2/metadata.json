@@ -12,7 +12,7 @@
     "modelId": "solo-tec9-exterior-r2",
     "authoring": "native-worldforge-module",
     "visualOnly": true,
-    "componentCount": 0,
+    "componentCount": 23,
     "assetKind": "native-generator",
     "visualAcceptance": "pending-owner"
   }
