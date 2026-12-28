@@ -8,11 +8,20 @@
   "contextDepthBits": 24,
   "contextStencilBits": 8,
   "alphaBlendedMeshes": [],
+  "windingRepair": {
+    "meshesRepaired": 0,
+    "flipped": 0
+  },
+  "culling": {
+    "poses": 24,
+    "worst": 0.000299745216565919,
+    "mean": 0.00003849919375070827
+  },
   "fitted": {
     "baseRadius": 5,
     "poses": 72,
-    "worst": 0.001941747572815534,
-    "mean": 0.00039713394434282955,
+    "worst": 0.006127450980392157,
+    "mean": 0.0006161088568120087,
     "minPainted": 0.0021570057115080812
   },
   "fittedRange": [
@@ -22,8 +31,8 @@
   "oldRange": {
     "baseRadius": 5,
     "poses": 72,
-    "worst": 0.1094139650872818,
-    "mean": 0.03626920998656373,
+    "worst": 0.1316747572815534,
+    "mean": 0.0461789024767335,
     "minPainted": 0.004089196743225179
   },
   "pageErrors": []
