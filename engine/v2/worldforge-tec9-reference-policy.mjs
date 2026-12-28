@@ -104,8 +104,8 @@ export function getTec9ReferenceComparisonOptions(viewId) {
 }
 
 export function getTec9ProfileCameraAlpha(viewId) {
-  if (viewId === "tec9-original-left") return Math.PI * 1.5;
-  if (viewId === "tec9-original-right") return Math.PI / 2;
+  if (viewId === "tec9-original-left") return Math.PI / 2;
+  if (viewId === "tec9-original-right") return Math.PI * 1.5;
   throw new Error("Unknown TEC-9 profile camera: " + viewId);
 }
 

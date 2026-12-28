@@ -115,7 +115,7 @@ html.picker-only #componentSelectionToolbar{display:none!important}
 <link rel="modulepreload" href="./worldforge-authoring-plan.mjs?v=1-reference-driven-stage-runner">
 <link rel="modulepreload" href="./worldforge-quality-gate.mjs?v=17-mirrored-winding">
 <link rel="modulepreload" href="./worldforge-reference-critic.mjs?v=4-variant-aware">
-<link rel="modulepreload" href="./worldforge-tec9-reference-policy.mjs?v=4-profile-camera-orientation">
+<link rel="modulepreload" href="./worldforge-tec9-reference-policy.mjs?v=5-profile-orientation-diagnostics">
 <link rel="modulepreload" href="./worldforge-uv-baker.mjs?v=2-dynamic-texture-source">
 <link rel="modulepreload" href="./worldforge-bridge.mjs?v=8-blueprint-contract">
 <link rel="modulepreload" href="./worldforge-agent-orchestrator.mjs?v=2">
@@ -204,7 +204,7 @@ import {listWorldForgeReferences,saveWorldForgeReferences,importWorldForgeRefere
 import {createWorldForgeAuthoringPlan,appendWorldForgeStageReceipt,inspectWorldForgeAuthoringPlan,fingerprintAuthoringGeometry,invalidateWorldForgeAuthoringQuality as invalidateAuthoringPlanQuality} from './worldforge-authoring-plan.mjs?v=1-reference-driven-stage-runner';
 import {evaluateModelMeshes,assertModelExportable,inspectMaterialQuality,inspectTransparentLayerIntersections,repairWorldForgeMaterials,repairWorldForgeGeometry,analyzeRenderedView} from './worldforge-quality-gate.mjs?v=17-mirrored-winding';
 import {compareReferenceFrames} from './worldforge-reference-critic.mjs?v=4-variant-aware';
-import {TEC9_GEOMETRY_MUTATION_OPS,auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,fingerprintTec9GeometryIfPresent,getTec9ReferenceComparisonOptions,getTec9ProfileCameraAlpha,assertTec9ReferenceFirstAllowed} from './worldforge-tec9-reference-policy.mjs?v=4-profile-camera-orientation';
+import {TEC9_GEOMETRY_MUTATION_OPS,auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,fingerprintTec9GeometryIfPresent,getTec9ReferenceComparisonOptions,getTec9ProfileCameraAlpha,assertTec9ReferenceFirstAllowed} from './worldforge-tec9-reference-policy.mjs?v=5-profile-orientation-diagnostics';
 import {bakeStaticMeshesToAtlas,commitBakedReplacement,restoreBakedReplacement} from './worldforge-uv-baker.mjs?v=2-dynamic-texture-source';
 import {publishGeneratedAsset} from './worldforge-bridge.mjs?v=8-blueprint-contract';
 import {createWorldForgeToolRegistry,runWorldForgePlan,CAT_FIGURINE_AUTONOMOUS_PLAN,WORLD_FORGE_EMPTY_ARGS} from './worldforge-agent-orchestrator.mjs?v=2';
@@ -1586,7 +1586,7 @@ async function loadTec9ReferenceImageData(reference,viewId){
  }
  return decodeWorldForgeImageData(reference.url||reference.sourceUrl,'референса '+viewId);
 }
-async function captureTec9ProfileImageData(viewId){
+async function captureTec9ProfileImageData(viewId,alphaOverride=null){
  const root=activeModelRoot;if(!root||root.isDisposed?.())throw new Error('Нет активной модели TEC-9.');
  const meshes=mfgMeshes(root).filter(mesh=>mesh&&!mesh.isDisposed?.()&&(mesh.getTotalVertices?.()||0)>0);
  if(!meshes.length)throw new Error('В TEC-9 нет отображаемой геометрии для сравнения.');
@@ -1612,7 +1612,7 @@ async function captureTec9ProfileImageData(viewId){
   scene.activeCameras=null;scene.activeCamera=camera;camera.layerMask=0x0FFFFFFF;scene.clearColor=new B.Color4(.025,.035,.055,1);
   camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.orthoLeft=-extent*aspect;camera.orthoRight=extent*aspect;camera.orthoTop=extent;camera.orthoBottom=-extent;
   camera.upVector.copyFrom(B.Vector3.Up());
-  camera.setTarget(center);camera.alpha=getTec9ProfileCameraAlpha(viewId);camera.beta=Math.PI/2;camera.radius=Math.max(1,size.length()*2.2);
+  camera.setTarget(center);camera.alpha=Number.isFinite(alphaOverride)?alphaOverride:getTec9ProfileCameraAlpha(viewId);camera.beta=Math.PI/2;camera.radius=Math.max(1,size.length()*2.2);
   const dataUrl=await new Promise((resolve,reject)=>{
    let settled=false,observer=null;const timer=setTimeout(()=>{if(!settled){settled=true;if(observer)scene.onAfterRenderObservable.remove(observer);reject(new Error('Таймаут чтения кадра TEC-9 после следующего кадра.'));}},15000);
    observer=scene.onAfterRenderObservable.addOnce(()=>{
@@ -2014,14 +2014,29 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
     const renderImage=await captureTec9ProfileImageData(viewId);
     const comparisonOptions=getTec9ReferenceComparisonOptions(viewId);
     const comparison=compareReferenceFrames(referenceImage,renderImage,comparisonOptions);
-    results.push({viewId,...comparison,comparisonOptions});
+    const alternateOptions={...comparisonOptions,flipReferenceX:!comparisonOptions.flipReferenceX};
+    const alternateFlip=compareReferenceFrames(referenceImage,renderImage,alternateOptions);
+    const alternateCameraAlpha=getTec9ProfileCameraAlpha(viewId==='tec9-original-left'?'tec9-original-right':'tec9-original-left');
+    const alternateCameraImage=await captureTec9ProfileImageData(viewId,alternateCameraAlpha);
+    const alternateCamera=compareReferenceFrames(referenceImage,alternateCameraImage,comparisonOptions);
+    const alternateCameraAndFlip=compareReferenceFrames(referenceImage,alternateCameraImage,alternateOptions);
+    const metric=item=>({iou:item.iou,percent:item.percent,referenceMissingPercent:item.referenceMissingPercent,excessSilhouettePercent:item.excessSilhouettePercent,verdict:item.verdict});
+    const orientationDiagnostics={
+      configured:metric(comparison),
+      flipReferenceOnly:metric(alternateFlip),
+      alternateCameraOnly:metric(alternateCamera),
+      alternateCameraAndFlip:metric(alternateCameraAndFlip),
+      configuredCameraAlpha:getTec9ProfileCameraAlpha(viewId),
+      alternateCameraAlpha
+    };
+    results.push({viewId,...comparison,comparisonOptions,orientationDiagnostics});
    }
    const geometrySignature=tec9ReferenceGeometrySignature();
    const evidence=createTec9SilhouetteEvidence({modelId:activeModelId,scope:command.scope,analysis:activeMfgEvidence.referenceAnalysis,alignment:activeMfgEvidence.referenceAlignment,geometrySignature,comparisons:results.map(item=>({viewId:item.viewId,iou:item.iou,percent:item.percent,referenceMissingPercent:item.referenceMissingPercent,excessSilhouettePercent:item.excessSilhouettePercent,verdict:item.verdict}))});
    activeMfgEvidence.modelId=activeModelId;activeMfgEvidence.referenceSilhouetteChecks={...(activeMfgEvidence.referenceSilhouetteChecks||{}),[command.scope]:evidence};
    if(!evidence.approved)delete activeMfgEvidence.referenceVerifications[command.scope];
    persistTec9ReferenceEvidence();renderTec9SilhouetteDiagnostic(results);renderMandatoryModelingPipeline();
-   return {ok:true,passed:evidence.approved,modelId:activeModelId,scope:command.scope,threshold:evidence.threshold,minIoU:evidence.minIoU,comparisons:evidence.comparisons,geometrySignature,requiredNextCommand:evidence.approved?'REFERENCE.VERIFY':'GEOMETRY.DEFORM'};
+   return {ok:true,passed:evidence.approved,modelId:activeModelId,scope:command.scope,threshold:evidence.threshold,minIoU:evidence.minIoU,comparisons:evidence.comparisons,orientationDiagnostics:results.map(item=>({viewId:item.viewId,...item.orientationDiagnostics})),geometrySignature,requiredNextCommand:evidence.approved?'REFERENCE.VERIFY':'GEOMETRY.DEFORM'};
   }catch(error){
    const status=$('mfgSilhouetteStatus');if(status)status.textContent='Автоматическая сверка остановлена без подтверждения: '+error.message;
    throw error;
