@@ -2,6 +2,22 @@
   "schema": "solo.worldforge.shared-project-index/v1",
   "projects": [
     {
+      "id": "tec9-classic-viewmodel-01",
+      "name": "TEC-9 · Classic FPS viewmodel — authored game prop",
+      "modelId": "tec9-classic-viewmodel-01",
+      "version": 1,
+      "updatedAt": "2026-12-28T17:02:56.050Z",
+      "asset": "./tec9-classic-viewmodel-01/model.glb"
+    },
+    {
+      "id": "tec9-classic-authored-01",
+      "name": "TEC-9 · Classic full-size — authored game prop",
+      "modelId": "tec9-classic-authored-01",
+      "version": 1,
+      "updatedAt": "2026-12-28T17:02:56.050Z",
+      "asset": "./tec9-classic-authored-01/model.glb"
+    },
+    {
       "id": "worldforge-stool-01",
       "name": "Деревянный мастерской табурет",
       "modelId": "worldforge-stool-01",

@@ -1,0 +1,207 @@
+{
+  "schema": "solo.worldforge.shared-project/v1",
+  "id": "tec9-classic-authored-01",
+  "name": "TEC-9 · Classic full-size — authored game prop",
+  "modelId": "tec9-classic-authored-01",
+  "version": 1,
+  "createdAt": "2026-12-28T17:02:03.127Z",
+  "updatedAt": "2026-12-28T17:02:03.127Z",
+  "asset": "model.glb",
+  "metadata": {
+    "modelName": "TEC-9 · Classic full-size — authored game prop",
+    "modelId": "tec9-classic-authored-01",
+    "meshCount": 89,
+    "componentCount": 89,
+    "triangleCount": 18232,
+    "vertexCount": 9290,
+    "envelopeMm": {
+      "length": 318,
+      "height": 230,
+      "width": 54
+    },
+    "visualOnly": true,
+    "functional": false,
+    "source": "new clean-scene authored typed-command package; no legacy TEC-9 or AK-74 geometry",
+    "materialCoverage": {
+      "steel": 3,
+      "edge": 39,
+      "darkSteel": 9,
+      "recess": 25,
+      "polymer": 2,
+      "accent": 9,
+      "rubber": 2
+    },
+    "uvSummary": {
+      "componentsWithUV0": 89,
+      "totalUvVertices": 9290,
+      "method": "dominant-axis planar UV0 provisional; full MFG triangle atlas pending owner blockout review"
+    },
+    "referenceConfirmation": {
+      "ok": true,
+      "modelId": "tec9-classic-authored-01",
+      "referenceCount": 4,
+      "userConfirmed": true,
+      "referenceNames": [
+        "TEC9_original_left_profile_reference.jpg",
+        "TEC9_original_right_profile_reference.jpg",
+        "TEC9_original_left_profile_reference.jpg",
+        "TEC9_original_right_profile_reference.jpg"
+      ]
+    },
+    "referenceAnalysis": {
+      "ok": true,
+      "modelId": "tec9-classic-authored-01",
+      "analysis": {
+        "policyVersion": "1.0.0",
+        "modelId": "tec9-classic-authored-01",
+        "referenceIds": [
+          "tec9-original-left",
+          "tec9-original-right"
+        ],
+        "observations": {
+          "tec9-original-left": [
+            "The forward section is a compact cylindrical shroud with a repeated circular perforation pattern.",
+            "The upper receiver is a long, mostly straight rectangular metal shell with softened edge transitions.",
+            "The lower frame forms a distinct downward-angled grip at the rear.",
+            "The magazine hangs vertically below the forward half of the receiver, ahead of the grip.",
+            "The trigger guard is a small open loop between the magazine well and grip."
+          ],
+          "tec9-original-right": [
+            "The opposite profile preserves the same compact overall silhouette and horizontal upper receiver.",
+            "The forward cylindrical shroud is visibly shorter than the receiver and has repeated round openings.",
+            "The magazine remains forward of the angled pistol grip and extends below the frame.",
+            "The rear grip has a broad textured polymer surface and a slanted heel.",
+            "The upper receiver has simple raised sight silhouettes and a small top-mounted visual detail."
+          ]
+        },
+        "analyzedAt": "2026-12-28T17:01:33.666Z",
+        "status": "reference-observations-recorded"
+      },
+      "requiredNextCommand": "REFERENCE.ALIGN"
+    },
+    "referenceAlignment": {
+      "ok": true,
+      "modelId": "tec9-classic-authored-01",
+      "alignment": {
+        "policyVersion": "1.0.0",
+        "modelId": "tec9-classic-authored-01",
+        "referenceIds": [
+          "tec9-original-left",
+          "tec9-original-right"
+        ],
+        "lengthMm": 318,
+        "axisMap": {
+          "length": "x",
+          "height": "y",
+          "width": "z"
+        },
+        "coordinateFrame": "right-handed",
+        "alignedAt": "2026-12-28T17:01:33.677Z",
+        "status": "reference-planes-and-scale-aligned"
+      },
+      "requiredNextCommand": "AUTOPILOT.RUN_CURRENT_STAGE"
+    },
+    "referenceSilhouetteCheck": {
+      "ok": true,
+      "passed": false,
+      "modelId": "tec9-classic-authored-01",
+      "scope": "blockout",
+      "threshold": 0.72,
+      "minIoU": 0.2702721809826794,
+      "comparisons": [
+        {
+          "viewId": "tec9-original-left",
+          "iou": 0.33778156350558397,
+          "percent": 33.8,
+          "referenceMissingPercent": 22.3,
+          "excessSilhouettePercent": 43.9,
+          "verdict": "reject"
+        },
+        {
+          "viewId": "tec9-original-right",
+          "iou": 0.2702721809826794,
+          "percent": 27,
+          "referenceMissingPercent": 28.3,
+          "excessSilhouettePercent": 44.6,
+          "verdict": "reject"
+        }
+      ],
+      "orientationDiagnostics": [
+        {
+          "viewId": "tec9-original-left",
+          "configured": {
+            "iou": 0.33778156350558397,
+            "percent": 33.8,
+            "referenceMissingPercent": 22.3,
+            "excessSilhouettePercent": 43.9,
+            "verdict": "reject"
+          },
+          "flipReferenceOnly": {
+            "iou": 0.292896174863388,
+            "percent": 29.3,
+            "referenceMissingPercent": 31,
+            "excessSilhouettePercent": 39.7,
+            "verdict": "reject"
+          },
+          "alternateCameraOnly": {
+            "iou": 0.27238000332170736,
+            "percent": 27.2,
+            "referenceMissingPercent": 22,
+            "excessSilhouettePercent": 50.8,
+            "verdict": "reject"
+          },
+          "alternateCameraAndFlip": {
+            "iou": 0.37534246575342467,
+            "percent": 37.5,
+            "referenceMissingPercent": 22,
+            "excessSilhouettePercent": 40.5,
+            "verdict": "reject"
+          },
+          "configuredCameraAlpha": 1.5707963267948966,
+          "alternateCameraAlpha": 4.71238898038469
+        },
+        {
+          "viewId": "tec9-original-right",
+          "configured": {
+            "iou": 0.2702721809826794,
+            "percent": 27,
+            "referenceMissingPercent": 28.3,
+            "excessSilhouettePercent": 44.6,
+            "verdict": "reject"
+          },
+          "flipReferenceOnly": {
+            "iou": 0.3555253623188406,
+            "percent": 35.6,
+            "referenceMissingPercent": 23.5,
+            "excessSilhouettePercent": 41,
+            "verdict": "reject"
+          },
+          "alternateCameraOnly": {
+            "iou": 0.3549675863108699,
+            "percent": 35.5,
+            "referenceMissingPercent": 23.5,
+            "excessSilhouettePercent": 41,
+            "verdict": "reject"
+          },
+          "alternateCameraAndFlip": {
+            "iou": 0.2687146892655367,
+            "percent": 26.9,
+            "referenceMissingPercent": 28.4,
+            "excessSilhouettePercent": 44.8,
+            "verdict": "reject"
+          },
+          "configuredCameraAlpha": 4.71238898038469,
+          "alternateCameraAlpha": 1.5707963267948966
+        }
+      ],
+      "geometrySignature": "tec9-geometry-fnv1a-a37a4add",
+      "requiredNextCommand": "GEOMETRY.DEFORM"
+    },
+    "mfgStage": "blockout",
+    "referenceVerificationPendingUser": true,
+    "visualAcceptance": "pending-owner",
+    "fullMfgAtlasUnwrap": "pending owner visual review",
+    "referenceSilhouetteError": null,
+    "uv0Status": "provisional UV0 provided in every GEOMETRY.CREATE_MESH typed command; atlas unwrap pending"
+  }
+}
