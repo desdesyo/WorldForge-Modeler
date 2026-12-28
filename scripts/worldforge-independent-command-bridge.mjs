@@ -200,7 +200,7 @@ try {
     projectName,projectId,localProject:saved,initial,command:commandDescriptor,audit,projectInit,
     methodStage,referenceImports,referenceImageEvidence,referenceConfirmation,referenceAnalysis,alignment,referenceStage,autopilotAtBlockout,
     commandCount:commandList.length,inspection,geometryAudit,silhouetteCheck,silhouetteUi,renderEvidence,
-    model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:glb.length,
+    model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:renderEvidence.front?.bytes??null,
     autopilotFinal,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true,
     referenceFirstWorkflow:true,manualReferenceVerification:"pending-owner-review",blockoutSnapshotSaved:false,
     visualAcceptance:"pending-owner-review"
