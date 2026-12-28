@@ -13,9 +13,14 @@ const githubRunner = readFileSync(new URL("../../scripts/worldforge-github-runne
 const independentBridge = readFileSync(new URL("../../scripts/worldforge-independent-command-bridge.mjs", import.meta.url), "utf8");
 
 test("TEC-9 profile source URLs stay synchronized between MFG import and independent runner",()=>{
-  const source="https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg";
-  assert.ok(modelerHtml.split(source).length>=3);
-  assert.ok(independentBridge.split(source).length>=3);
+  const left="https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg";
+  const right="https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z";
+  for (const source of [left,right]) {
+    assert.ok(modelerHtml.includes(source), "Modeler MFG import source " + source);
+    assert.ok(independentBridge.includes(source), "independent runner source " + source);
+  }
+  assert.ok(modelerHtml.includes("Rock Island Auction Lot 417"));
+  assert.ok(independentBridge.includes("Rock Island Auction Lot 417"));
   assert.ok(modelerHtml.includes("симметричный proxy"));
   assert.ok(independentBridge.includes("maxEdge=1600"));
   assert.ok(independentBridge.includes("image/jpeg"));
