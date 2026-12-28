@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,
-  createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,assertTec9ReferenceFirstAllowed
+  createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,fingerprintTec9GeometryIfPresent,assertTec9ReferenceFirstAllowed
 } from "./worldforge-tec9-reference-policy.mjs";
 const refs=[
  {id:"tec9-original-left",url:"https://example.test/left.jpg"},
@@ -49,6 +49,17 @@ test("geometry edits and snapshots are blocked until analysis, alignment and sta
  evidence.referenceSilhouetteChecks={blockout:{approved:true,modelId,geometrySignature:"geometry-hash-1",requiredViewIds:["tec9-original-left","tec9-original-right"]}};
  assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId,op:"MFG.BLOCKOUT.SAVE",evidence,geometrySignature:"geometry-hash-1"}));
 });
+
+test("an empty reference-aligned TEC-9 project can accept its first typed geometry command without a fake fingerprint",()=>{
+ const {analysis,alignment}=prepared(),modelId=analysis.modelId;
+ const emptySignature=fingerprintTec9GeometryIfPresent([]);
+ assert.equal(emptySignature,null);
+ assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({
+  modelId,op:"GEOMETRY.CREATE_MESH",evidence:{referenceAnalysis:analysis,referenceAlignment:alignment},geometrySignature:emptySignature
+ }));
+ assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.CREATE_MESH",evidence:{},geometrySignature:emptySignature}),/REFERENCE.ANALYZE/);
+});
+
 test("non-TEC9 projects are not affected by TEC-9 policy",()=>{
  assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId:"cat-figurine",op:"GEOMETRY.DEFORM"}));
 });

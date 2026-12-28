@@ -2,7 +2,7 @@
 export const TEC9_REFERENCE_POLICY_VERSION = "1.0.0";
 export const TEC9_REQUIRED_REFERENCE_VIEWS = Object.freeze(["tec9-original-left","tec9-original-right"]);
 export const TEC9_GEOMETRY_MUTATION_OPS = Object.freeze([
-  "TRANSFORM.APPLY","GEOMETRY.BEVEL","GEOMETRY.SUBDIVIDE","GEOMETRY.MIRROR","GEOMETRY.ARRAY",
+  "TRANSFORM.APPLY","GEOMETRY.CREATE_MESH","GEOMETRY.BEVEL","GEOMETRY.SUBDIVIDE","GEOMETRY.MIRROR","GEOMETRY.ARRAY",
   "GEOMETRY.STACK.APPLY","GEOMETRY.STACK.DISCARD","GEOMETRY.STACK.REFRESH","GEOMETRY.DEFORM"
 ]);
 const plain = value => !!value && typeof value === "object" && !Array.isArray(value);
@@ -91,6 +91,10 @@ export function fingerprintTec9Geometry(meshes = []) {
     for (const value of indices) feed(value);
   }
   return "tec9-geometry-fnv1a-" + (hash >>> 0).toString(16).padStart(8,"0");
+}
+
+export function fingerprintTec9GeometryIfPresent(meshes = []) {
+  return Array.isArray(meshes) && meshes.length ? fingerprintTec9Geometry(meshes) : null;
 }
 
 export function createTec9ReferenceVerification({ modelId, scope, analysis, alignment, approvedViewIds, notes, geometrySignature } = {}) {
