@@ -72,7 +72,9 @@ export function createTec9ReferenceAlignment({ modelId, analysis, lengthMm, axis
 }
 
 export function fingerprintTec9Geometry(meshes = []) {
-  if (!Array.isArray(meshes) || !meshes.length) throw new TypeError("A non-empty mesh list is required for a geometry fingerprint.");
+  if (!Array.isArray(meshes)) throw new TypeError("A mesh list is required for a geometry fingerprint.");
+  // An empty scene is a valid pre-geometry baseline for the first Blockout mesh.
+  // Snapshot/acceptance still require exact post-authoring signatures and evidence.
   let hash = 2166136261;
   const feed = value => {
     const text = String(value);
