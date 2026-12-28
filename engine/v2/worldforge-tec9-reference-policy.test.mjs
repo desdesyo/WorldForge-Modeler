@@ -52,6 +52,11 @@ test("geometry edits and snapshots are blocked until analysis, alignment and sta
 test("non-TEC9 projects are not affected by TEC-9 policy",()=>{
  assert.doesNotThrow(()=>assertTec9ReferenceFirstAllowed({modelId:"cat-figurine",op:"GEOMETRY.DEFORM"}));
 });
+test("empty scene has a stable initial geometry fingerprint",()=>{
+ assert.match(fingerprintTec9Geometry([]),/^tec9-geometry-fnv1a-[0-9a-f]{8}$/);
+ assert.equal(fingerprintTec9Geometry([]),fingerprintTec9Geometry([]));
+ assert.throws(()=>fingerprintTec9Geometry(null),/mesh list/);
+});
 test("geometry fingerprint changes when vertex coordinates change",()=>{
  const make=x=>({name:"receiver",getVerticesData:()=>[x,0,0],getIndices:()=>[0,1,2]});
  assert.notEqual(fingerprintTec9Geometry([make(1)]),fingerprintTec9Geometry([make(2)]));
