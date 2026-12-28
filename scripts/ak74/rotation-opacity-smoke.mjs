@@ -1,0 +1,151 @@
+// Mandatory AK-74 rotation/opacity regression gate.
+// Loads the exact generated shared GLB through the real phone Viewer, rotates through 24
+// camera poses, audits every renderable mesh/material, and compares baseline pixels against
+// a diagnostic pass with all unintended alpha/transparency paths forcibly disabled.
+// A clean metadata audit alone is never reported as proof of visual acceptance.
+import { createServer } from 'node:http';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const root = process.cwd();
+const out = path.resolve(process.env.OUT || 'docs/evidence/ak74/rotation-opacity');
+const id = 'ak74-classic-01';
+const port = 4182;
+const mime = { '.html':'text/html; charset=utf-8', '.mjs':'text/javascript', '.js':'text/javascript', '.json':'application/json', '.css':'text/css' };
+const server = createServer(async (req,res) => {
+  try {
+    const file = path.resolve(root, '.' + decodeURIComponent((req.url || '/').split('?')[0]));
+    if (!file.startsWith(root + path.sep)) throw new Error('blocked path');
+    res.writeHead(200, {'content-type':mime[path.extname(file)] || 'application/octet-stream','cache-control':'no-store'});
+    res.end(await readFile(file));
+  } catch { res.writeHead(404); res.end('not found'); }
+});
+await new Promise(resolve => server.listen(port,'127.0.0.1',resolve));
+const browser = await chromium.launch({ args:['--no-sandbox','--disable-dev-shm-usage','--no-proxy-server','--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'] });
+const report = { schema:'worldforge.rotation-opacity-gate/v1', modelId:id, status:'running', views:[], failures:[], limitations:[] };
+try {
+  await mkdir(out,{recursive:true});
+  const page = await browser.newPage({viewport:{width:900,height:900},deviceScaleFactor:1});
+  const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+  await page.route('https://raw.githubusercontent.com/desdesyo/WorldForge-Modeler/main/engine/v2/generated/**', async route => {
+    const rel = decodeURIComponent(new URL(route.request().url()).pathname.split('/main/')[1]);
+    try { await route.fulfill({body:await readFile(path.join(root,rel)),headers:{'access-control-allow-origin':'*'}}); }
+    catch { await route.fulfill({status:404}); }
+  });
+  const url = 'http://127.0.0.1:'+port+'/engine/v2/worldforge-reference.html?view=picker&wfui=1.0&project='+id;
+  const response = await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});
+  if (!response?.ok()) throw new Error('Viewer HTTP '+response?.status());
+  await page.waitForFunction(() => window.__WORLDFORGE_WORKSPACE__?.activeModel?.id === 'shared:ak74-classic-01' &&
+    window.__WORLDFORGE_WORKSPACE__.activeModel.meshCount >= 84,null,{timeout:120000});
+  await page.waitForTimeout(2500);
+  const setup = await page.evaluate(async () => {
+    const R=window.__WORLDFORGE_REFERENCE__, scene=R?.scene, engine=scene?.getEngine(), model=R?.activeModelRoot, camera=R?.camera;
+    if(!scene||!engine||!model||!camera) throw new Error('Viewer scene/model/camera unavailable');
+    const meshes=model.getChildMeshes(false).filter(m=>m&&!m.isDisposed?.()&&m.getTotalVertices()>0&&m.isEnabled()&&m.isVisible);
+    const materials=[...new Set(meshes.flatMap(m=>m.material?(m.material.subMaterials||[m.material]):[]).filter(Boolean))];
+    if(meshes.length<84) throw new Error('Expected >=84 AK-74 meshes; got '+meshes.length);
+    const meshAudit=meshes.map(m=>{
+      const colors=m.getVerticesData('color'), vertexAlpha=!!m.hasVertexAlpha;
+      let alphaMin=1,alphaMax=1,alphaSamples=0;
+      if(colors?.length>=4) for(let i=3;i<colors.length;i+=4){alphaMin=Math.min(alphaMin,colors[i]);alphaMax=Math.max(alphaMax,colors[i]);alphaSamples++;}
+      return {name:m.name,vertices:m.getTotalVertices(),triangles:Math.floor(m.getTotalIndices()/3),
+        visibility:m.visibility,isVisible:m.isVisible,hasVertexAlpha:vertexAlpha,
+        vertexAlphaMin:alphaSamples?alphaMin:null,vertexAlphaMax:alphaSamples?alphaMax:null};
+    });
+    const materialAudit=materials.map(m=>({name:m.name,alpha:m.alpha,transparencyMode:m.transparencyMode,
+      needAlphaBlending:!!m.needAlphaBlending?.(),needAlphaTesting:!!m.needAlphaTesting?.(),
+      backFaceCulling:m.backFaceCulling,forceDepthWrite:m.forceDepthWrite,disableDepthWrite:m.disableDepthWrite,
+      useAlphaFromAlbedoTexture:m.useAlphaFromAlbedoTexture,useAlphaFromDiffuseTexture:m.useAlphaFromDiffuseTexture,
+      opacityTexture:!!m.opacityTexture,albedoTexture:!!m.albedoTexture,diffuseTexture:!!m.diffuseTexture}));
+    const bounds=model.getHierarchyBoundingVectors(true), size=bounds.max.subtract(bounds.min).length();
+    if(!(size>0)) throw new Error('AK-74 has empty bounds');
+    camera.lowerRadiusLimit=null;camera.upperRadiusLimit=null;camera.setTarget(bounds.min.add(bounds.max).scale(.5));
+    camera.radius=size*1.35;camera.minZ=Math.max(size/1000,.001);camera.maxZ=size*100;
+    engine.stopRenderLoop();
+    return {meshCount:meshes.length,materialCount:materials.length,meshAudit,materialAudit,
+      center:bounds.min.add(bounds.max).scale(.5).asArray(),radius:size*1.35};
+  });
+  report.setup=setup;
+  const baselineFlags=await page.evaluate(()=>{
+    const R=window.__WORLDFORGE_REFERENCE__,model=R.activeModelRoot;
+    const meshes=model.getChildMeshes(false).filter(m=>m&&m.getTotalVertices()>0&&m.isEnabled()&&m.isVisible);
+    const materials=[...new Set(meshes.flatMap(m=>m.material?(m.material.subMaterials||[m.material]):[]).filter(Boolean))];
+    return {meshes:meshes.map(m=>({m,visibility:m.visibility,visible:m.isVisible,vertexAlpha:m.hasVertexAlpha})),
+      materials:materials.map(m=>({m,alpha:m.alpha,transparencyMode:m.transparencyMode,backFaceCulling:m.backFaceCulling,
+        forceDepthWrite:m.forceDepthWrite,disableDepthWrite:m.disableDepthWrite,needDepthPrePass:m.needDepthPrePass,
+        twoSidedLighting:m.twoSidedLighting,useAlphaFromAlbedoTexture:m.useAlphaFromAlbedoTexture,
+        useAlphaFromDiffuseTexture:m.useAlphaFromDiffuseTexture,opacityTexture:m.opacityTexture}))};
+  });
+  const capture=async (name,alpha,beta)=>{
+    await page.evaluate(({alpha,beta})=>{
+      const R=window.__WORLDFORGE_REFERENCE__,c=R.camera;
+      c.alpha=alpha;c.beta=beta;R.scene.render();R.scene.render();
+    },{alpha,beta});
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const pathName=path.join(out,name+'.png');
+    await page.locator('#view').screenshot({path:pathName});
+    const pixels=await page.evaluate(()=>{
+      const canvas=document.querySelector('#view'),copy=document.createElement('canvas');
+      copy.width=canvas.width;copy.height=canvas.height;
+      const ctx=copy.getContext('2d',{willReadFrequently:true});ctx.drawImage(canvas,0,0);
+      const data=ctx.getImageData(0,0,copy.width,copy.height).data;
+      let nonBackground=0,opaque=0;
+      for(let i=0;i<data.length;i+=4){if(data[i+3]===255)opaque++;if(data[i+3]===255&&(data[i]<5&&data[i+1]<8&&data[i+2]<15)===false)nonBackground++;}
+      return {width:copy.width,height:copy.height,opaquePixels:opaque,nonBackgroundPixels:nonBackground};
+    });
+    return {path:pathName,pixels};
+  };
+  const views=[];
+  for(const beta of [.52,1.05,1.57,2.25]) for(let k=0;k<6;k++) views.push({alpha:k*Math.PI/3+.13,beta});
+  for(let i=0;i<views.length;i++){
+    const v=views[i],name='view-'+String(i+1).padStart(2,'0');
+    const normal=await capture(name+'-baseline',v.alpha,v.beta);
+    await page.evaluate(flags=>{
+      for(const x of flags.meshes){x.m.visibility=1;x.m.isVisible=true;x.m.hasVertexAlpha=false;}
+      for(const x of flags.materials){
+        x.m.alpha=1;x.m.transparencyMode=0;x.m.backFaceCulling=true;x.m.forceDepthWrite=true;
+        x.m.disableDepthWrite=false;x.m.needDepthPrePass=false;x.m.twoSidedLighting=false;
+        x.m.useAlphaFromAlbedoTexture=false;x.m.useAlphaFromDiffuseTexture=false;x.m.opacityTexture=null;
+        for(const color of [x.m.albedoColor,x.m.diffuseColor,x.m.baseColor]) if(color&&'a' in color) color.a=1;
+      }
+    },baselineFlags);
+    const normalized=await capture(name+'-opaque-control',v.alpha,v.beta);
+    let delta=await page.evaluate(async ({a,b})=>{
+      const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});
+      const [ia,ib]=await Promise.all([load(a),load(b)]),c=document.createElement('canvas');c.width=ia.width;c.height=ia.height;
+      const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(ia,0,0);const da=x.getImageData(0,0,c.width,c.height).data;
+      x.clearRect(0,0,c.width,c.height);x.drawImage(ib,0,0);const db=x.getImageData(0,0,c.width,c.height).data;
+      let changed=0,area=0,total=0;
+      for(let i=0;i<da.length;i+=4){if(da[i+3]>8||db[i+3]>8)area++;if(Math.abs(da[i]-db[i])+Math.abs(da[i+1]-db[i+1])+Math.abs(da[i+2]-db[i+2])>24)changed++;total++;}
+      return {changedPixels:changed,comparedPixels:total,changedFraction:changed/Math.max(1,area),areaPixels:area};
+    },{a:normal.path,b:normalized.path});
+    report.views.push({index:i+1,alpha:v.alpha,beta:v.beta,baseline:normal.pixels,opaqueControl:normalized.pixels,delta});
+    if(normal.pixels.nonBackgroundPixels<500) report.failures.push('View '+(i+1)+' has near-empty model silhouette.');
+    if(delta.changedFraction>.002) report.failures.push('Opaque normalization materially changed rendered pixels at view '+(i+1)+': '+delta.changedFraction);
+  }
+  const stateFailures=[];
+  for(const m of setup.meshAudit){
+    if(m.visibility!==1||m.isVisible===false||m.hasVertexAlpha|| (m.vertexAlphaMin!==null&&(m.vertexAlphaMin<.999||m.vertexAlphaMax<.999)))
+      stateFailures.push('mesh alpha/visibility: '+m.name);
+  }
+  for(const m of setup.materialAudit){
+    if(m.alpha!==1||m.transparencyMode!==0||m.needAlphaBlending||m.forceDepthWrite!==true||m.disableDepthWrite===true||
+      m.useAlphaFromAlbedoTexture||m.useAlphaFromDiffuseTexture||m.opacityTexture)
+      stateFailures.push('material alpha/depth: '+m.name);
+  }
+  report.failures.push(...stateFailures);
+  report.pageErrors=errors;
+  if(errors.length) report.failures.push('Browser errors: '+errors.join('; '));
+  report.limitations.push('This gate detects alpha/material/vertex-alpha/depth-write state and pixel changes caused by opaque normalization across 24 camera poses.');
+  report.limitations.push('It does not prove absence of geometric gaps, z-fighting, intersecting shells, texture-driven visual illusions, or all GPU-specific transparency defects. Those require visual review and dedicated depth/topology diagnostics.');
+  report.status=report.failures.length?'failed':'passed';
+  await writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');
+  await page.screenshot({path:path.join(out,'viewer-final.png'),fullPage:true});
+  console.log(JSON.stringify({status:report.status,meshCount:setup.meshCount,materialCount:setup.materialCount,views:report.views.length,failures:report.failures},null,2));
+} catch(error) {
+  report.status='error';report.failures.push(error.stack||String(error));
+  await mkdir(out,{recursive:true});await writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');
+  console.error(error.stack||error);
+} finally { await browser.close();await new Promise(resolve=>server.close(resolve)); }
+if(report.status!=='passed') process.exit(1);
