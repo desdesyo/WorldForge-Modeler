@@ -45,7 +45,10 @@ test("viewmodel is derived from the same authored components with camera-forward
   assert.equal(TEC9_CLASSIC_VIEWMODEL_MODEL_ID,"tec9-classic-viewmodel-01");
   assert.equal(view.length,commands.length);
   assert.ok(view.every(command=>command.name.startsWith("VIEW | ")));
-  assert.ok(view.every(command=>command.positions.length===commands.find(source=>source.name==="VIEW | "+command.name.slice(7))?.positions.length));
+  assert.ok(view.every(command=>{
+    const source=commands.find(item=>item.name===command.name.slice("VIEW | ".length));
+    return !!source&&command.positions.length===source.positions.length;
+  }));
   assert.ok(view.every(command=>command.uvs.length===command.positions.length/3*2));
   assert.ok(view.every(command=>command.positions.every(Number.isFinite)));
 });
