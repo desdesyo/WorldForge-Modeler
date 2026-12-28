@@ -88,16 +88,16 @@ function sweep(name, stations, material, count = 24) {
   });
   skin(name, rings, material);
 }
-function extrudeProfile(name, points, halfDepth, material) {
+function extrudeProfile(name, points, halfDepth, material, centerZ = 0) {
   const P = [], I = [], n = points.length;
-  for (const z of [-halfDepth, halfDepth]) for (const [x, y] of points) P.push(x, y, z);
+  for (const z of [centerZ - halfDepth, centerZ + halfDepth]) for (const [x, y] of points) P.push(x, y, z);
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
     I.push(i, j, n + j, i, n + j, n + i);
   }
   for (const [offset, reverse] of [[0, true], [n, false]]) {
     const center = points.reduce((p, q) => [p[0] + q[0] / n, p[1] + q[1] / n], [0, 0]);
-    const ci = P.length / 3; P.push(center[0], center[1], offset ? halfDepth : -halfDepth);
+    const ci = P.length / 3; P.push(center[0], center[1], centerZ + (offset ? halfDepth : -halfDepth));
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
       if (reverse) I.push(ci, offset + j, offset + i); else I.push(ci, offset + i, offset + j);
@@ -113,9 +113,9 @@ function cylinderZ(name, x, y, z, radius, depth, material, count = 20) {
     }));
   skin(name, rings, material);
 }
-function block(name, x0, x1, y, ry, rz, material, exponent = 7, count = 28) {
-  loft(name, [[x0, y, ry * .82, rz * .82, 0], [x0 + (x1 - x0) * .12, y, ry, rz, 0],
-    [x1 - (x1 - x0) * .12, y, ry, rz, 0], [x1, y, ry * .82, rz * .82, 0]], material,
+function block(name, x0, x1, y, ry, rz, material, exponent = 7, count = 28, centerZ = 0) {
+  loft(name, [[x0, y, ry * .82, rz * .82, centerZ], [x0 + (x1 - x0) * .12, y, ry, rz, centerZ],
+    [x1 - (x1 - x0) * .12, y, ry, rz, centerZ], [x1, y, ry * .82, rz * .82, centerZ]], material,
   { exponent, count, steps: 2 });
 }
 
@@ -169,7 +169,7 @@ sweep("Grip · curved polymer core", [
 for (const side of [-1, 1]) {
   extrudeProfile("Grip · textured side panel " + side, [
     [-.029,.006],[-.004,.003],[-.043,-.080],[-.070,-.090],[-.075,-.075]
-  ], .0015, "rubber");
+  ], .0015, "rubber", side * .031);
   for (let i = 0; i < 6; i++) {
     const y = -.014 - i * .010;
     block("Grip · traction ridge " + side + " " + (i + 1),
@@ -198,15 +198,15 @@ block("Magazine · floor plate", .018, .035, -.116, .004, .024, "edge", 4, 24);
 for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
   const y = -.032 - i * .016;
   block("Magazine · shallow side rib " + side + " " + (i + 1),
-    .012, .040, y, .0018, .0015, "steel", 3, 16);
+    .012, .040, y, .0018, .0015, "steel", 3, 16, side * .027);
 }
 
 // Side panels, rails and fasteners are restrained surface details, not internals.
 for (const side of [-1, 1]) {
   extrudeProfile("Receiver · side inset plate " + side, [
     [-.083,.054],[-.061,.088],[.044,.088],[.073,.063],[.061,.045],[-.060,.045]
-  ], .0015, "darkSteel");
-  block("Receiver · side upper rail " + side, -.091, .083, .090, .003, .002, "edge", 4, 20);
+  ], .0015, "darkSteel", side * .041);
+  block("Receiver · side upper rail " + side, -.091, .083, .090, .003, .002, "edge", 4, 20, side * .041);
   for (const [i, x] of [-.118,-.075,.062,.098].entries()) {
     cylinderZ("Receiver · flush fastener " + side + " " + (i + 1),
       x, .060, side * .0415, .0024, .001, "edge", 16);
