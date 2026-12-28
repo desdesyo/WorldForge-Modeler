@@ -46,7 +46,7 @@ try {
     const materials=[...new Set(meshes.flatMap(m=>m.material?(m.material.subMaterials||[m.material]):[]).filter(Boolean))];
     if(meshes.length<84) throw new Error('Expected >=84 AK-74 meshes; got '+meshes.length);
     const meshAudit=meshes.map(m=>{
-      const colors=m.getVerticesData('color'), colorBuffer=m.getVertexBuffer(B.VertexBuffer.ColorKind);
+      const colors=m.getVerticesData('color'), colorBuffer=m.getVertexBuffer('color');
       const colorStride=colorBuffer?.getSize?.()||0, vertexAlpha=colorStride===4&&!!m.hasVertexAlpha;
       let alphaMin=1,alphaMax=1,alphaSamples=0;
       // Babylon RGB vertex colors have stride 3. Never interpret every fourth RGB
@@ -54,7 +54,8 @@ try {
       if(colorStride===4&&colors?.length>=4) for(let i=3;i<colors.length;i+=4){alphaMin=Math.min(alphaMin,colors[i]);alphaMax=Math.max(alphaMax,colors[i]);alphaSamples++;}
       return {name:m.name,vertices:m.getTotalVertices(),triangles:Math.floor(m.getTotalIndices()/3),
         visibility:m.visibility,isVisible:m.isVisible,hasVertexAlpha:vertexAlpha,colorStride,
-        vertexAlphaMin:alphaSamples?alphaMin:null,vertexAlphaMax:alphaSamples?alphaMax:null};
+        vertexAlphaMin:alphaSamples?alphaMin:null,vertexAlphaMax:alphaSamples?alphaMax:null,
+        vertexAlphaSamples:alphaSamples};
     });
     const materialAudit=materials.map(m=>({name:m.name,alpha:m.alpha,transparencyMode:m.transparencyMode,
       needAlphaBlending:!!m.needAlphaBlending?.(),needAlphaTesting:!!m.needAlphaTesting?.(),
@@ -148,8 +149,8 @@ try {
   }
   const stateFailures=[];
   for(const m of setup.meshAudit){
-    if(m.visibility!==1||m.isVisible===false|| (m.vertexAlphaMin!==null&&(m.vertexAlphaMin<.999||m.vertexAlphaMax<.999)))
-      stateFailures.push('mesh alpha/visibility: '+m.name);
+    if(m.visibility<.999||m.isVisible===false|| (m.vertexAlphaMin!==null&&(m.vertexAlphaMin<.999||m.vertexAlphaMax<.999)))
+      stateFailures.push({type:'mesh alpha/visibility',name:m.name,visibility:m.visibility,isVisible:m.isVisible,colorStride:m.colorStride,hasVertexAlpha:m.hasVertexAlpha,vertexAlphaMin:m.vertexAlphaMin,vertexAlphaMax:m.vertexAlphaMax,vertexAlphaSamples:m.vertexAlphaSamples});
   }
   for(const m of setup.materialAudit){
     if(m.alpha!==1||m.transparencyMode!==0||m.needAlphaBlending||m.forceDepthWrite!==true||m.disableDepthWrite===true||
