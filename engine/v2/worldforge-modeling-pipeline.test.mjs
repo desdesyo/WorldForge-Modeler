@@ -194,9 +194,9 @@ test("TEC-9 reference-copy runner deforms parts in mesh-local space and scales t
 
 test("TEC-9 copy pass uses a root transform for global scale and local geometry bounds for part edits",()=>{assert.ok(modelerHtml.includes("MODEL.ROOT.SCALE"));assert.ok(modelerHtml.includes("activeModelRoot.scaling.set(next.x,next.y,next.z)"));assert.ok(githubRunner.includes('space: "local"'));assert.ok(githubRunner.includes('op: "MODEL.ROOT.SCALE"'));assert.ok(githubRunner.includes("component.worldBounds"));assert.ok(githubRunner.includes("const finalLengthMm = (finalBounds.maxX-finalBounds.minX)*1000"));});
 
-test("TEC-9 reference profiles use matching camera orientation on each side",()=>{
- assert.ok(modelerHtml.includes("flipReferenceX:true"));
- assert.match(modelerHtml,/viewId==='tec9-original-left'\?\{threshold:26,size:192,ignoreStartFraction:\.18\}:\{threshold:26,size:192,flipReferenceX:true\}/);
+test("TEC-9 reference profiles use the centralized per-view comparison policy",()=>{
+ assert.ok(modelerHtml.includes("getTec9ReferenceComparisonOptions(viewId)"));
+ assert.ok(modelerHtml.includes("getTec9ReferenceComparisonOptions,assertTec9ReferenceFirstAllowed"));
 });
 
 test("TEC-9 reference-copy runner opens the explicit editor route, never the picker viewer",()=>{assert.ok(githubRunner.includes("?view=editor&wfui=1.0&editProject="));assert.ok(githubRunner.includes("document.documentElement.classList.contains(\"editor-mode\")"));});
