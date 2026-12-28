@@ -200,7 +200,8 @@ try {
   if (audit.passed !== true) throw new Error("World model geometry audit failed: " + JSON.stringify(audit));
   const silhouetteCheck = await run(page, { op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   report.worldSilhouetteCheck = silhouetteCheck;
-  await page.locator("#mfgSilhouetteDiagnostic").screenshot({ path: path.join(evidence, "00-world-silhouette-diagnostic.png") });
+  const worldDiagnostic = await page.evaluate(() => document.getElementById("mfgSilhouetteDiagnostic")?.toDataURL("image/png") || null);
+  if (worldDiagnostic) await writeFile(path.join(evidence, "00-world-silhouette-diagnostic.png"), Buffer.from(worldDiagnostic.split(",")[1], "base64"));
   const inspection = await run(page, { op: "MODEL.INSPECT" });
   report.worldAudit = audit;
   report.worldInspection = inspection;
@@ -251,7 +252,8 @@ try {
   if (viewAudit.passed !== true) throw new Error("Viewmodel geometry audit failed: " + JSON.stringify(viewAudit));
   const viewSilhouetteCheck = await run(viewPage, { op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   report.viewmodelSilhouetteCheck = viewSilhouetteCheck;
-  await viewPage.locator("#mfgSilhouetteDiagnostic").screenshot({ path: path.join(evidence, "00-viewmodel-silhouette-diagnostic.png") });
+  const viewDiagnostic = await viewPage.evaluate(() => document.getElementById("mfgSilhouetteDiagnostic")?.toDataURL("image/png") || null);
+  if (viewDiagnostic) await writeFile(path.join(evidence, "00-viewmodel-silhouette-diagnostic.png"), Buffer.from(viewDiagnostic.split(",")[1], "base64"));
   const viewInspection = await run(viewPage, { op: "MODEL.INSPECT" });
   const viewSaved = await run(viewPage, { op: "PROJECT.SAVE" });
   const viewGlb = Buffer.from(viewSaved.glb?.base64 || "", "base64");
