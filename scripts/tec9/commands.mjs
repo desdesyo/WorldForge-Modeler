@@ -16,7 +16,7 @@ export const TEC9_COMPONENTS = Object.freeze([
 ]);
 
 const round = v => Math.round(v * 1e6) / 1e6;
-const commands = [];
+const emittedCommands = [];
 function emit(name, positions, indices, material) {
   const cmd = { op: "GEOMETRY.CREATE_MESH", name, positions: positions.map(round), indices, material };
   // Closed shells are authored with outward winding for Babylon's left-handed scene.
@@ -28,7 +28,7 @@ function emit(name, positions, indices, material) {
       positions[a+2]*(positions[b]*positions[c+1]-positions[b+1]*positions[c]))/6;
   }
   if (volume > 0) for(let i=0;i<indices.length;i+=3) [indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];
-  commands.push(cmd);
+  emittedCommands.push(cmd);
 }
 const materials = {
   steel:{color:"#343a3d",metallic:.78,roughness:.38},
@@ -81,25 +81,29 @@ function sweep(name,stations,material,{n=24}={}) {
   emit(name,P,I,material);
 }
 function box(name,center,size,material,bevel=.12) {
-  // Custom bevelled box: six independently inset face loops joined by chamfer bands.
-  const [x,y,z]=center,[sx,sy,sz]=size.map(v=>v/2),b=Math.min(bevel,sx*.45,sy*.45,sz*.45);
-  const corners=[];
-  for(const ix of [-1,1])for(const iy of [-1,1])for(const iz of [-1,1])
-    corners.push([x+ix*sx,y+iy*sy,z+iz*sz]);
+  // Subdivided rounded-box surface. Each face is sampled onto a shared rounded
+  // core, producing a closed hard-surface shell with real corner radii.
+  const [cx,cy,cz]=center,[sx,sy,sz]=size.map(v=>v/2);
+  const b=Math.min(bevel,sx*.42,sy*.42,sz*.42),core=[sx-b,sy-b,sz-b],P=[],I=[],steps=5;
   const faces=[
-    [[0,2,6,4],[0,-1,0]],[[1,5,7,3],[0,1,0]],
-    [[0,4,5,1],[-1,0,0]],[[2,3,7,6],[1,0,0]],
-    [[0,1,3,2],[0,0,-1]],[[4,6,7,5],[0,0,1]]
+    {axis:0,sign:-1,u:1,v:2},{axis:0,sign:1,u:2,v:1},
+    {axis:1,sign:-1,u:2,v:0},{axis:1,sign:1,u:0,v:2},
+    {axis:2,sign:-1,u:0,v:1},{axis:2,sign:1,u:1,v:0}
   ];
-  const P=[],I=[];
-  for(const [ids] of faces){
+  for(const face of faces){
     const base=P.length/3;
-    for(const id of ids){const c=corners[id],q=c.map((v,k)=>v-(v-[x,y,z][k])*.08);P.push(...q);}
-    const inner=P.length/3;
-    const centerFace=ids.reduce((acc,id)=>acc.map((v,k)=>v+corners[id][k]/4),[0,0,0]);
-    for(const id of ids){const c=corners[id];P.push(...c.map((v,k)=>centerFace[k]+(v-centerFace[k])*.90));}
-    for(let j=0;j<4;j++){const a=base+j,b0=base+(j+1)%4,c=inner+(j+1)%4,d=inner+j;I.push(a,b0,c,a,c,d);}
-    I.push(inner,inner+1,inner+2,inner,inner+2,inner+3);
+    for(let j=0;j<=steps;j++)for(let i=0;i<=steps;i++){
+      const p=[0,0,0];p[face.axis]=face.sign*[sx,sy,sz][face.axis];
+      p[face.u]=(i/steps*2-1)*[sx,sy,sz][face.u];
+      p[face.v]=(j/steps*2-1)*[sx,sy,sz][face.v];
+      const q=p.map((v,k)=>Math.max(-core[k],Math.min(core[k],v))),d=p.map((v,k)=>v-q[k]),len=Math.hypot(...d);
+      const rounded=len>1e-9?q.map((v,k)=>v+d[k]*b/len):p;
+      P.push(cx+rounded[0],cy+rounded[1],cz+rounded[2]);
+    }
+    for(let j=0;j<steps;j++)for(let i=0;i<steps;i++){
+      const a=base+j*(steps+1)+i,b0=a+1,c=a+steps+1,d=c+1;
+      I.push(a,b0,d,a,d,c);
+    }
   }
   emit(name,P,I,material);
 }
@@ -181,7 +185,7 @@ for(const side of [-1,1]){
 }
 box("TEC9 lower frame seam",[-.010,.010,0],[.190,.003,.068],"darkSteel",.001);
 
-export const commands = Object.freeze(commands);
+export const commands = Object.freeze(emittedCommands);
 export const TEC9_COMMANDS = commands;
 export const TEC9_MATERIALS = Object.freeze(materials);
 export function getTec9AuthoringManifest(){
