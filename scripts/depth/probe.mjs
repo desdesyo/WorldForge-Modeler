@@ -11,7 +11,9 @@ const server = createServer(async (req, res) => {
   try {
     const file = path.resolve(root, '.' + decodeURIComponent(req.url.split('?')[0]));
     if (!file.startsWith(root + path.sep)) throw new Error('blocked');
-    const body = await readFile(file);
+    let body = await readFile(file);
+    // Probe only: the command-only guard hides the scene, so the served copy hands it to this script.
+    if (file.endsWith('worldforge-reference.html')) body = body.toString().replace('drawTrace();engine.runRenderLoop(', 'window.__PROBE__={B,scene,camera,engine};drawTrace();engine.runRenderLoop(');
     res.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
 });
@@ -36,7 +38,7 @@ try {
   }));
   await page.screenshot({ path: path.join(out, 'phone.png') });
   Object.assign(report, await page.evaluate(async () => {
-    const B = window.BABYLON, scene = window.__WORLDFORGE_WORKSPACE__.scene, engine = scene.getEngine(), gl = engine._gl, camera = scene.activeCamera;
+    const { B, scene, camera, engine } = window.__PROBE__, gl = engine._gl;
     const meshes = scene.meshes.filter(m => m.isEnabled() && m.isVisible && m.getTotalVertices() > 0);
     const info = {
       contextDepthBits: gl.getParameter(gl.DEPTH_BITS), contextStencilBits: gl.getParameter(gl.STENCIL_BITS),
