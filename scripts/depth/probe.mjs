@@ -66,7 +66,7 @@ try {
     const base = camera.radius;
     const sweep = async () => {
       let worst = 0, sum = 0, n = 0, painted = 1;
-      for (const radius of [base, base * 2.5]) for (const beta of [.6, 1.3, 2.2]) for (let a = 0; a < 8; a++) {
+      for (const radius of [camera.lowerRadiusLimit, base, base * 2.5]) for (const beta of [.6, 1.3, 2.2]) for (let a = 0; a < 8; a++) {
         camera.alpha = a * Math.PI / 4 + .1; camera.beta = beta; camera.radius = radius;
         const x = await shot(low), y = await shot(high);
         let diff = 0, fg = 0;
@@ -77,7 +77,12 @@ try {
         }
         const f = fg ? diff / fg : 1; worst = Math.max(worst, f); sum += f; n++; painted = Math.min(painted, fg / (width * height));
       }
-      return { poses: n, worst, mean: sum / n, minPainted: painted };
+      camera.alpha = -Math.PI / 2 + .5; camera.beta = 1.25; camera.radius = camera.lowerRadiusLimit * 2;
+      const pixels = await shot(low), c = document.createElement('canvas'); c.width = width; c.height = height;
+      const image = c.getContext('2d').createImageData(width, height);
+      for (let row = 0; row < height; row++) image.data.set(pixels.subarray(row * width * 4, (row + 1) * width * 4), (height - 1 - row) * width * 4);
+      c.getContext('2d').putImageData(image, 0, 0);
+      return { png: c.toDataURL(), baseRadius: base, poses: n, worst, mean: sum / n, minPainted: painted };
     };
     info.fitted = await sweep();
     info.fittedRange = [camera.minZ, camera.maxZ];
@@ -86,6 +91,10 @@ try {
     info.oldRange = await sweep();
     return info;
   }));
+  for (const key of ['fitted', 'oldRange']) {
+    await writeFile(path.join(out, key + '-16bit.png'), Buffer.from(report[key].png.split(',')[1], 'base64'));
+    delete report[key].png;
+  }
   report.pageErrors = errors;
 } catch (error) {
   report.error = error.stack || String(error);
