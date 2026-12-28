@@ -2,20 +2,20 @@
   "schema": "solo.worldforge.shared-project-index/v1",
   "projects": [
     {
+      "id": "worldforge-stool-01",
+      "name": "Деревянный мастерской табурет",
+      "modelId": "worldforge-stool-01",
+      "version": 1,
+      "updatedAt": "2026-12-28T10:57:20.589Z",
+      "asset": "./worldforge-stool-01/model.glb"
+    },
+    {
       "id": "ak74-classic-01",
       "name": "АК-74 · классический, дерево и бакелит",
       "modelId": "ak74-classic-01",
       "version": 1,
       "updatedAt": "2026-12-28T04:38:38.159Z",
       "asset": "./ak74-classic-01/model.glb"
-    },
-    {
-      "id": "worldforge-stool-01",
-      "name": "Деревянный мастерской табурет",
-      "modelId": "worldforge-stool-01",
-      "version": 1,
-      "updatedAt": "2026-12-27T12:40:43.033Z",
-      "asset": "./worldforge-stool-01/model.glb"
     },
     {
       "id": "knife-01",
