@@ -5,13 +5,14 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
-const root = process.cwd(), out = path.resolve('docs/evidence/depth');
+const root = process.cwd(), out = path.resolve(process.env.OLD_GATE ? 'docs/evidence/depth/before-fix' : 'docs/evidence/depth');
 const mime = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json' };
 const server = createServer(async (req, res) => {
   try {
     const file = path.resolve(root, '.' + decodeURIComponent(req.url.split('?')[0]));
     if (!file.startsWith(root + path.sep)) throw new Error('blocked');
-    let body = await readFile(file);
+    // Positive control: serve the geometry repair as it was before the fix.
+    let body = await readFile(process.env.OLD_GATE && file.endsWith('worldforge-quality-gate.mjs') ? process.env.OLD_GATE : file);
     // Probe only: the command-only guard hides the scene, so the served copy hands it to this script.
     if (file.endsWith('worldforge-reference.html')) body = body.toString().replace('drawTrace();engine.runRenderLoop(', 'window.__PROBE__={B,scene,camera,engine};drawTrace();engine.runRenderLoop(');
     res.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream' }); res.end(body);

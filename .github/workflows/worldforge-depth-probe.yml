@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -19,6 +21,10 @@ jobs:
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
       - run: node scripts/depth/probe.mjs
+      - name: Positive control with the old geometry repair
+        run: |
+          git show 5c27c6d:engine/v2/worldforge-quality-gate.mjs > /tmp/old-gate.mjs
+          OLD_GATE=/tmp/old-gate.mjs node scripts/depth/probe.mjs
       - name: Commit evidence
         if: always()
         run: |
