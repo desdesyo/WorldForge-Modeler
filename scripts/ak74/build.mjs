@@ -35,6 +35,29 @@ try {
   await page.goto(base, { waitUntil: 'domcontentloaded' }); await ready();
   await run({ op: 'PROJECT.CREATE', modelId: ID, name: NAME });
   for (const command of commands) await run(command);
+  // Apply the same Babylon winding/normal + opaque-material repair used for the accepted stool.
+  // Do this before audit, screenshots and GLB save so the published AK-74 is repaired at source.
+  report.surfaceRepair = await page.evaluate(async () => {
+    const { repairWorldForgeGeometry, repairWorldForgeMaterials, inspectMaterialQuality } =
+      await import('./worldforge-quality-gate.mjs');
+    const root = window.__WORLDFORGE_REFERENCE__?.activeModelRoot;
+    const meshes = root?.getChildMeshes?.(false)?.filter(mesh => mesh && !mesh.isDisposed?.() && (mesh.getTotalVertices?.() || 0) > 0) || [];
+    if (!root || !meshes.length) throw new Error('AK-74 surface repair found no active authored meshes.');
+    const geometry = repairWorldForgeGeometry(window.BABYLON, meshes);
+    const materials = repairWorldForgeMaterials(meshes);
+    const materialAudit = inspectMaterialQuality(meshes, { environmentReady: true });
+    return {
+      meshCount: meshes.length,
+      geometry,
+      materials,
+      materialAudit,
+      flippedMeshes: geometry.details.filter(item => item.windingFlipped).map(item => item.name),
+      remainingTransparentMaterials: materialAudit.details.filter(item => item.transparent && !item.intentional).map(item => item.name)
+    };
+  });
+  if (report.surfaceRepair.meshCount !== commands.length) throw new Error('Surface repair mesh count does not match authored parts.');
+  if (report.surfaceRepair.geometry.skipped.length) throw new Error('Surface repair skipped meshes: ' + JSON.stringify(report.surfaceRepair.geometry.skipped));
+  if (report.surfaceRepair.remainingTransparentMaterials.length) throw new Error('Unexpected transparent AK-74 materials: ' + report.surfaceRepair.remainingTransparentMaterials.join(', '));
   const audit = await run({ op: 'AUDIT.GEOMETRY', target: 'all' });
   report.auditPassed = audit.passed === true; if (!report.auditPassed) report.failures.push({ audit });
   const shoot = async (file, alpha, beta, radius, target = { x: 0, y: -.04, z: 0 }) => {
