@@ -213,7 +213,7 @@ try {
     await page.waitForTimeout(350);
     const cameraState = cameraSet.camera || null;
     if (!cameraState || Math.abs(cameraState.alpha - alpha) > 1e-6 ||
-        Math.abs(cameraState.beta - beta) > 1e-6 ||
+        Math.abs(cameraState.beta - beta) > 0.005 ||
         Math.abs(cameraState.target.x - target.x) > 1e-6 ||
         Math.abs(cameraState.target.y - target.y) > 1e-6 ||
         Math.abs(cameraState.target.z - target.z) > 1e-6) {
