@@ -158,6 +158,13 @@ test("persistent typed command center is mounted in the independent modeler",()=
  assert.ok(modelerHtml.includes("validateWorldForgeCommand"));
 });
 
+test("TEC-9 silhouette profile projection compensates for canvas aspect ratio",()=>{
+ assert.ok(modelerHtml.includes("const aspect=canvas.width/Math.max(1,canvas.height)"));
+ assert.ok(modelerHtml.includes("camera.orthoLeft=-extent*aspect"));
+ assert.ok(modelerHtml.includes("camera.orthoRight=extent*aspect"));
+ assert.ok(modelerHtml.includes("camera.orthoTop=extent"));
+ assert.ok(modelerHtml.includes("camera.orthoBottom=-extent"));
+});
 test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
  assert.ok(modelerHtml.includes("worldforge-tec9-reference-policy.mjs?v=4-profile-camera-orientation"));
  assert.ok(modelerHtml.includes("if(TEC9_GEOMETRY_MUTATION_OPS.includes(op)||op==='MFG.BLOCKOUT.SAVE'||op==='MFG.HIGH_POLY.SAVE')assertTec9ReferenceGate(op)"));
