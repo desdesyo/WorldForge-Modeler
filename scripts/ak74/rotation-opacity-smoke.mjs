@@ -45,27 +45,10 @@ try {
     const meshes=model.getChildMeshes(false).filter(m=>m&&!m.isDisposed?.()&&m.getTotalVertices()>0&&m.isEnabled()&&m.isVisible);
     const materials=[...new Set(meshes.flatMap(m=>m.material?(m.material.subMaterials||[m.material]):[]).filter(Boolean))];
     if(meshes.length<84) throw new Error('Expected >=84 AK-74 meshes; got '+meshes.length);
-    const topologyOf=m=>{
-      const p=m.getVerticesData('position'), ix=m.getIndices();
-      if(!p||!ix||ix.length<3) return {available:false};
-      const scale=Math.max(1,...p.map(Math.abs)), eps=scale*1e-6, welded=new Array(p.length/3), ids=new Map();
-      for(let i=0;i<p.length;i+=3){const key=[p[i],p[i+1],p[i+2]].map(v=>Math.round(v/eps)).join(',');
-        let id=ids.get(key);if(id===undefined){id=ids.size;ids.set(key,id);}welded[i/3]=id;}
-      const edges=new Map(),triangles=new Set();let degenerate=0,duplicate=0;
-      for(let i=0;i+2<ix.length;i+=3){const a=welded[ix[i]],b=welded[ix[i+1]],c=welded[ix[i+2]];
-        if(a===b||b===c||c===a){degenerate++;continue;}
-        const ax=p[ix[i]*3],ay=p[ix[i]*3+1],az=p[ix[i]*3+2],bx=p[ix[i+1]*3],by=p[ix[i+1]*3+1],bz=p[ix[i+1]*3+2],cx=p[ix[i+2]*3],cy=p[ix[i+2]*3+1],cz=p[ix[i+2]*3+2];
-        const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;
-        const area2=(uy*vz-uz*vy)**2+(uz*vx-ux*vz)**2+(ux*vy-uy*vx)**2;
-        if(area2<=eps**4){degenerate++;continue;}
-        const tri=[a,b,c].sort((x,y)=>x-y).join(':');if(triangles.has(tri))duplicate++;else triangles.add(tri);
-        for(const [u,v] of [[a,b],[b,c],[c,a]]){const key=u<v?u+':'+v:v+':'+u, e=edges.get(key)||{count:0,balance:0};e.count++;e.balance+=u<v?1:-1;edges.set(key,e);}
-      }
-      let boundary=0,nonManifold=0,inconsistentWinding=0;
-      for(const e of edges.values()){if(e.count===1)boundary++;else if(e.count>2)nonManifold++;else if(e.count===2&&e.balance!==0)inconsistentWinding++;}
-      return {available:true,uniqueWeldedVertices:ids.size,uniqueEdges:edges.size,boundaryEdges:boundary,nonManifoldEdges:nonManifold,
-        inconsistentWindingEdges:inconsistentWinding,degenerateTriangles:degenerate,duplicateTriangles:duplicate};
-    };
+    const { inspectTriangleGeometry } = await import('./worldforge-quality-gate.mjs');
+    const topologyOf=m=>inspectTriangleGeometry(m.getVerticesData('position')||[],m.getIndices()||[],{
+      expectedClosed:false,expectedConnected:false,detectSelfIntersections:true,maxSelfIntersectionPairs:250000
+    });
     const meshAudit=meshes.map(m=>{
       const colors=m.getVerticesData('color'), colorBuffer=m.getVertexBuffer('color');
       const colorStride=colorBuffer?.getSize?.()||0, vertexAlpha=colorStride===4&&!!m.hasVertexAlpha;
