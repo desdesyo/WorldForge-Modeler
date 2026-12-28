@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
@@ -79,7 +79,7 @@ try {
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror",error=>pageErrors.push(error.message));
-  const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0`;
+  const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0&debugSilhouette=1`;
   await page.goto(url,{waitUntil:"domcontentloaded",timeout:90000});
   await page.waitForFunction(()=>!!window.worldForgeCommandCenter?.execute && !!window.__WORLDFORGE_WORKSPACE__?.execute,null,{timeout:150000});
   const initial = await page.evaluate(()=>{
@@ -126,8 +126,10 @@ try {
       const info=await image.evaluate(img=>({naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight}));
       const file=path.join(referenceTemp,reference.file);
       await image.screenshot({path:file});
+      const referenceOutputName=reference.viewId==="tec9-original-left"?"reference-left.png":"reference-right.png";
+      await copyFile(file,path.join(output,referenceOutputName));
       await page.locator(reference.input).setInputFiles(file);
-      referenceImageEvidence.push({viewId:reference.viewId,url:reference.url,...info,uploadedLocally:true});
+      referenceImageEvidence.push({viewId:reference.viewId,url:reference.url,file:referenceOutputName,...info,uploadedLocally:true});
     } finally { await refPage.close(); }
   }
   await page.waitForFunction(()=>{
@@ -157,11 +159,30 @@ try {
   const silhouetteUi=await page.evaluate(()=>({
     status:document.getElementById("mfgSilhouetteStatus")?.textContent||""
   }));
-  // The diagnostic panel is intentionally hidden when no warning is present.
-  // Playwright's computed-style shortcut can misclassify it when an ancestor
-  // is hidden, so ask the locator visibility engine before taking a screenshot.
-  const diagnostic=page.locator("#mfgSilhouetteDiagnostic");
-  if(await diagnostic.isVisible()) await diagnostic.screenshot({path:path.join(output,"silhouette-diagnostic.png")});
+  // Capture diagnostic and exact profile frames directly from their canvases.
+  // The diagnostic canvas is intentionally display:none in the normal UI.
+  const silhouetteDebug=await page.evaluate(()=>{
+    const canvas=document.getElementById("mfgSilhouetteDiagnostic");
+    const toPng=element=>{try{return element?.toDataURL?.("image/png")||null;}catch(error){return null;}};
+    return {
+      diagnosticDataUrl:toPng(canvas),
+      leftProfileDataUrl:window.__TEC9_LAST_SILHOUETTE_DATA_URLS__?.["tec9-original-left"]||null,
+      rightProfileDataUrl:window.__TEC9_LAST_SILHOUETTE_DATA_URLS__?.["tec9-original-right"]||null,
+      captureDebug:window.__TEC9_CAPTURE_DEBUG__||{}
+    };
+  });
+  const writeDataUrl=async(name,dataUrl)=>{
+    if(typeof dataUrl==="string"&&dataUrl.startsWith("data:image/png;base64,"))
+      await writeFile(path.join(output,name),Buffer.from(dataUrl.split(",")[1],"base64"));
+  };
+  await writeDataUrl("silhouette-diagnostic.png",silhouetteDebug.diagnosticDataUrl);
+  await writeDataUrl("model-profile-left.png",silhouetteDebug.leftProfileDataUrl);
+  await writeDataUrl("model-profile-right.png",silhouetteDebug.rightProfileDataUrl);
+  const {diagnosticDataUrl,leftProfileDataUrl,rightProfileDataUrl,...silhouetteDebugMetadata}=silhouetteDebug;
+  await writeFile(path.join(output,"silhouette-check.json"),JSON.stringify({
+    silhouetteCheck,silhouetteUi,geometryAudit,referenceImageEvidence,
+    silhouetteDebug:silhouetteDebugMetadata
+  },null,2)+"\\n");
 
   const cameraViews=[
     {name:"front",alpha:0,beta:Math.PI/2},{name:"rear",alpha:Math.PI,beta:Math.PI/2},
