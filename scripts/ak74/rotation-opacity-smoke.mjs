@@ -46,11 +46,14 @@ try {
     const materials=[...new Set(meshes.flatMap(m=>m.material?(m.material.subMaterials||[m.material]):[]).filter(Boolean))];
     if(meshes.length<84) throw new Error('Expected >=84 AK-74 meshes; got '+meshes.length);
     const meshAudit=meshes.map(m=>{
-      const colors=m.getVerticesData('color'), vertexAlpha=!!m.hasVertexAlpha;
+      const colors=m.getVerticesData('color'), colorBuffer=m.getVertexBuffer(B.VertexBuffer.ColorKind);
+      const colorStride=colorBuffer?.getSize?.()||0, vertexAlpha=colorStride===4&&!!m.hasVertexAlpha;
       let alphaMin=1,alphaMax=1,alphaSamples=0;
-      if(colors?.length>=4) for(let i=3;i<colors.length;i+=4){alphaMin=Math.min(alphaMin,colors[i]);alphaMax=Math.max(alphaMax,colors[i]);alphaSamples++;}
+      // Babylon RGB vertex colors have stride 3. Never interpret every fourth RGB
+      // component as alpha: doing so falsely flags dark wood color channels as alpha.
+      if(colorStride===4&&colors?.length>=4) for(let i=3;i<colors.length;i+=4){alphaMin=Math.min(alphaMin,colors[i]);alphaMax=Math.max(alphaMax,colors[i]);alphaSamples++;}
       return {name:m.name,vertices:m.getTotalVertices(),triangles:Math.floor(m.getTotalIndices()/3),
-        visibility:m.visibility,isVisible:m.isVisible,hasVertexAlpha:vertexAlpha,
+        visibility:m.visibility,isVisible:m.isVisible,hasVertexAlpha:vertexAlpha,colorStride,
         vertexAlphaMin:alphaSamples?alphaMin:null,vertexAlphaMax:alphaSamples?alphaMax:null};
     });
     const materialAudit=materials.map(m=>({name:m.name,alpha:m.alpha,transparencyMode:m.transparencyMode,
