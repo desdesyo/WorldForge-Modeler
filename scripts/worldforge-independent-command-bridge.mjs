@@ -137,9 +137,11 @@ try {
   const referenceConfirmation=await runCommand({op:"MFG.REFERENCE.CONFIRM"});
   const referenceAnalysis=await runCommand({op:"REFERENCE.ANALYZE",observations});
   const alignment=await runCommand({op:"REFERENCE.ALIGN",...referenceAlignment});
-  const referenceStage=await runCommand({op:"AUTOPILOT.RUN_CURRENT_STAGE"});
-  if(referenceStage.currentStage!=="blockout") throw new Error("Reference-first MFG stage did not advance to Blockout.");
+  // Reference analysis/alignment complete the reference stage and expose Blockout.
+  // Do not run AUTOPILOT.RUN_CURRENT_STAGE here: that validates/saves Blockout
+  // and requires the owner's exact-geometry REFERENCE.VERIFY approval.
   const autopilotAtBlockout=await runCommand({op:"AUTOPILOT.INSPECT"});
+  if(autopilotAtBlockout.currentStage!=="blockout") throw new Error("Reference-first MFG workflow did not enter Blockout.");
 
   for(let i=0;i<commandList.length;i++){
     await runCommand(commandList[i]);
@@ -198,7 +200,7 @@ try {
     schema:"solo.worldforge.independent-command-bridge/v1",
     status:pageErrors.length?"failed":silhouetteCheck.passed===true?"passed":"silhouette-failed",
     projectName,projectId,localProject:saved,initial,command:commandDescriptor,audit,projectInit,
-    methodStage,referenceImports,referenceImageEvidence,referenceConfirmation,referenceAnalysis,alignment,referenceStage,autopilotAtBlockout,
+    methodStage,referenceImports,referenceImageEvidence,referenceConfirmation,referenceAnalysis,alignment,autopilotAtBlockout,
     commandCount:commandList.length,inspection,geometryAudit,silhouetteCheck,silhouetteUi,renderEvidence,
     model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:renderEvidence.front?.bytes??null,
     autopilotFinal,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true,
