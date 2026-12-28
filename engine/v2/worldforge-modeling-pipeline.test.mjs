@@ -24,7 +24,7 @@ test("TEC-9 profile source URLs stay synchronized between MFG import and indepen
   assert.ok(modelerHtml.includes("симметричный proxy"));
   assert.ok(independentBridge.includes("maxEdge=1600"));
   assert.ok(independentBridge.includes("image/jpeg"));
-  assert.ok(independentBridge.includes('referer:"https://www.hyattshootingcomplex.com/retail/retail-store/"'));
+  assert.ok(independentBridge.includes('referer:"https://www.rockislandauction.com/detail/2025/417/intratec-tec9-semiautomatic-pistol-with-accessories"'));
   assert.ok(independentBridge.includes("TEC-9 reference image did not decode"));
 });
 
