@@ -174,6 +174,28 @@ try {
   report.topologySummary=setup.meshAudit.map(m=>({name:m.name,...m.topology}))
     .sort((a,b)=>(b.nonManifoldEdges+a.inconsistentWindingEdges)-(a.nonManifoldEdges+b.inconsistentWindingEdges)||
       b.boundaryEdges-a.boundaryEdges||b.degenerateTriangles-a.degenerateTriangles||b.duplicateTriangles-a.duplicateTriangles);
+  // Cross-mesh AABB overlap candidates: these do not prove triangle intersection,
+  // but localize pairs whose world-space bounds occupy the same volume and may warrant
+  // a targeted z-fighting/depth inspection. Keep every pair with meaningful overlap.
+  const meshBounds=setup.meshAudit.map(m=>{
+    const source=setup.meshAudit.find(x=>x.name===m.name);
+    return source;
+  });
+  const pairCandidates=await page.evaluate(()=>{
+    const root=window.__WORLDFORGE_REFERENCE__.activeModelRoot;
+    const meshes=root.getChildMeshes(false).filter(m=>m&&!m.isDisposed?.()&&m.getTotalVertices()>0&&m.isEnabled()&&m.isVisible);
+    const entries=meshes.map(mesh=>{mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo()?.boundingBox;if(!b)return null;return {name:mesh.name,min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray()};}).filter(Boolean);
+    const out=[];
+    for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){
+      const a=entries[i],b=entries[j],d=[0,1,2].map(k=>Math.max(0,Math.min(a.max[k],b.max[k])-Math.max(a.min[k],b.min[k])));
+      if(d.some(v=>v<=1e-7))continue;
+      const va=a.max.reduce((v,x,k)=>v*Math.max(0,x-a.min[k]),1),vb=b.max.reduce((v,x,k)=>v*Math.max(0,x-b.min[k]),1),iv=d.reduce((v,x)=>v*x,1),ratio=iv/Math.max(1e-12,Math.min(va,vb));
+      if(ratio>=.025)out.push({a:a.name,b:b.name,overlapRatio:ratio,intersectionExtent:d.map(x=>Number(x.toFixed(6)))});
+    }
+    return out.sort((a,b)=>b.overlapRatio-a.overlapRatio).slice(0,160);
+  });
+  report.crossMeshOverlapCandidates=pairCandidates;
+  report.crossMeshOverlapCandidateCount=pairCandidates.length;
   report.limitations.push('Topology edge counts are welded-position diagnostics; open boundaries can be intentional for authored surface parts and require per-part interpretation.');
   report.limitations.push('This gate still cannot prove absence of z-fighting or all GPU-specific defects; it identifies mesh-level topology anomalies for targeted review.');
   report.status=report.failures.length?'failed':'passed';
