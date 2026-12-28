@@ -8,6 +8,8 @@ on:
     paths:
       - 'scripts/worldforge-independent-command-bridge.mjs'
       - 'scripts/tec9/silhouette-commands.mjs'
+      - 'engine/v2/worldforge-reference.html'
+      - 'engine/v2/worldforge-tec9-reference-policy.mjs'
       - '.github/workflows/worldforge-independent-command-bridge.yml'
       - 'docs/navaja-game-prop-command.json'
   workflow_dispatch:
