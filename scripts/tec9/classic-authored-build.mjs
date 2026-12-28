@@ -74,7 +74,7 @@ const prepareTec9References = async page => {
     const refPage = await browser.newPage();
     try {
       const response = await refPage.goto(reference.url, {
-        waitUntil: "load", timeout: 60000,
+        waitUntil: "domcontentloaded", timeout: 30000,
         referer: "https://www.rockislandauction.com/detail/2025/417/intratec-tec9-semiautomatic-pistol-with-accessories"
       });
       if (response && response.status() >= 400) throw new Error("Reference HTTP " + response.status() + " for " + reference.viewId);
