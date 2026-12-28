@@ -350,14 +350,20 @@ try{
     catch{await route.fulfill({status:404});}
   });
   await phone.goto(base+"&editProject="+TEC9_CLASSIC_MODEL_ID,{waitUntil:"domcontentloaded",timeout:90000});
-  await phone.waitForFunction(projectId=>window.__WORLDFORGE_WORKSPACE__?.activeModel?.id==="shared:"+projectId &&
-    window.__WORLDFORGE_WORKSPACE__.activeModel.meshCount>0,TEC9_CLASSIC_MODEL_ID,{timeout:90000});
+  const phoneRequestFailures=[];
+  phone.on("requestfailed",request=>phoneRequestFailures.push({url:request.url(),error:request.failure()?.errorText||"request failed"}));
+  await phone.waitForFunction(projectId=>window.__WORLDFORGE_WORKSPACE__?.getRemoteStateMetadata?.().modelId===projectId,
+    TEC9_CLASSIC_MODEL_ID,{timeout:90000});
+  const phoneInspection=await phone.evaluate(()=>window.worldForgeCommandCenter.execute({op:"MODEL.INSPECT"}));
+  const phoneMeshCount=phoneInspection.parts?.length??phoneInspection.meshes?.length??phoneInspection.meshCount??0;
+  if(phoneMeshCount<=0)throw new Error("Shared phone editor opened the project identity but returned no inspectable meshes: "+JSON.stringify(phoneInspection));
   const before=await phone.locator("#view").screenshot();
   const phoneRotation=await phone.evaluate(()=>window.worldForgeCommandCenter.execute({op:"VIEW.SET_CAMERA",alpha:-.65,beta:1.2,radius:.9,target:{x:0,y:.055,z:0}}));
   await phone.waitForTimeout(600);
   const after=await phone.locator("#view").screenshot();
-  report.phoneEditor={opened:true,meshCount:await phone.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.activeModel.meshCount),
-    rotationCommandOk:phoneRotation?.ok!==false,rotationResult:phoneRotation,screenshotChanged:before.compare(after)!==0};
+  report.phoneEditor={opened:true,modelId:TEC9_CLASSIC_MODEL_ID,meshCount:phoneMeshCount,
+    rotationCommandOk:phoneRotation?.ok!==false,rotationResult:phoneRotation,screenshotChanged:before.compare(after)!==0,
+    requestFailures:phoneRequestFailures};
   report.phoneEditor.rotationVerified=report.phoneEditor.rotationCommandOk&&report.phoneEditor.screenshotChanged;
   await phone.screenshot({path:path.join(evidence,"20-phone-editor-rotated.png")});
   await phone.setViewportSize({width:844,height:390});
