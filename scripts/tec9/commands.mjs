@@ -198,7 +198,7 @@ export function getWorldForgeTypedCommands() {
     const role = command.material;
     const material = TEC9_MATERIALS[role];
     if (!material) throw new Error("Unknown TEC-9 material role: " + role);
-    return { ...command, material: { ...material }, materialRole: role };
+    return { ...command, material: { ...material } };
   }));
 }
 export const TEC9_MATERIALS = Object.freeze(materials);
