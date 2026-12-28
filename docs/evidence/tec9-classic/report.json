@@ -99,10 +99,10 @@
     "width": 54
   },
   "failures": [
-    "page.evaluate: Error: Blockout requires a saved snapshot and a matching REFERENCE.VERIFY result for its exact geometry.\n    at Object.handler (http://127.0.0.1:4177/engine/v2/worldforge-reference.html?view=editor&wfui=1.0:1017:253)\n    at Object.execute (http://127.0.0.1:4177/engine/v2/worldforge-agent-orchestrator.mjs?v=2:63:19)\n    at executeWorldForgeCommand (http://127.0.0.1:4177/engine/v2/worldforge-reference.html?view=editor&wfui=1.0:2075:37)\n    at Object.execute (http://127.0.0.1:4177/engine/v2/worldforge-reference.html?view=editor&wfui=1.0:2480:90)\n    at eval (eval at evaluate (:377:30), <anonymous>:1:39)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)\n    at run (/home/runner/work/WorldForge-Modeler/WorldForge-Modeler/scripts/tec9/build-classic.mjs:64:29)\n    at /home/runner/work/WorldForge-Modeler/WorldForge-Modeler/scripts/tec9/build-classic.mjs:103:31"
+    "page.evaluate: Error: WORLD_FORGE_COMMAND_ONLY: Прямой доступ к Babylon.js scene заблокирована. Изменения модели разрешены только через run_modeler_command с валидной типизированной командой WorldForge. Если подходящей команды нет, остановись и сообщи, что операция пока не поддерживается; не обходи запрет генератором, Babylon.js или ручной геометрией.\n    at worldForgeCommandOnlyError (http://127.0.0.1:4177/engine/v2/worldforge-command-only-policy.mjs?v=2:27:17)\n    at Object.get (http://127.0.0.1:4177/engine/v2/worldforge-command-only-policy.mjs?v=2:44:15)\n    at eval (eval at evaluate (:377:30), <anonymous>:2:89)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)\n    at /home/runner/work/WorldForge-Modeler/WorldForge-Modeler/scripts/tec9/build-classic.mjs:130:24"
   ],
-  "runtimeExecuted": false,
-  "geometryAuditPassed": false,
+  "runtimeExecuted": true,
+  "geometryAuditPassed": true,
   "pbrApplied": false,
   "projectSaved": false,
   "projectReopened": false,
@@ -325,7 +325,7 @@
           "The upper receiver has simple raised sight silhouettes and a small top-mounted visual detail."
         ]
       },
-      "analyzedAt": "2026-12-28T16:36:43.560Z",
+      "analyzedAt": "2026-12-28T16:38:17.469Z",
       "status": "reference-observations-recorded"
     },
     "requiredNextCommand": "REFERENCE.ALIGN"
@@ -347,9 +347,826 @@
         "width": "z"
       },
       "coordinateFrame": "right-handed",
-      "alignedAt": "2026-12-28T16:36:43.561Z",
+      "alignedAt": "2026-12-28T16:38:17.475Z",
       "status": "reference-planes-and-scale-aligned"
     },
     "requiredNextCommand": "AUTOPILOT.RUN_CURRENT_STAGE"
-  }
+  },
+  "referenceStage": {
+    "ok": true,
+    "modelId": "tec9-classic-authored-01",
+    "currentStage": "blockout",
+    "currentStageLabel": "Blockout",
+    "completed": 2,
+    "total": 14,
+    "confirmedChecks": [
+      {
+        "id": "method",
+        "label": "Выбор метода",
+        "action": "select_mfg_method"
+      },
+      {
+        "id": "references",
+        "label": "Референсы и масштаб",
+        "action": "verify_mfg_references"
+      }
+    ],
+    "pendingChecks": [
+      {
+        "id": "blockout",
+        "label": "Blockout",
+        "action": "verify_mfg_blockout"
+      },
+      {
+        "id": "high-poly",
+        "label": "High Poly Master",
+        "action": "verify_mfg_high_poly"
+      },
+      {
+        "id": "low-poly",
+        "label": "Low Poly",
+        "action": "create_mfg_low_poly"
+      },
+      {
+        "id": "topology",
+        "label": "Топология",
+        "action": "inspect_mfg_topology"
+      },
+      {
+        "id": "uv",
+        "label": "UV",
+        "action": "validate_mfg_uv"
+      },
+      {
+        "id": "bake",
+        "label": "Запекание карт",
+        "action": "bake_mfg_textures"
+      },
+      {
+        "id": "pbr",
+        "label": "PBR",
+        "action": "inspect_mfg_pbr"
+      },
+      {
+        "id": "pipeline-audit",
+        "label": "Сводный аудит",
+        "action": "audit_mfg_pipeline"
+      },
+      {
+        "id": "export-roundtrip",
+        "label": "Экспорт и повторный импорт",
+        "action": "publish_current_model"
+      },
+      {
+        "id": "final-audit",
+        "label": "Финальный аудит",
+        "action": "audit_mfg_final"
+      },
+      {
+        "id": "visual-review",
+        "label": "Визуальная сверка",
+        "action": "confirm_visual_similarity"
+      },
+      {
+        "id": "acceptance",
+        "label": "Приёмка",
+        "action": "accept_artifact"
+      }
+    ],
+    "allowedActions": [
+      "verify_mfg_blockout"
+    ],
+    "blockedActions": [
+      "verify_mfg_high_poly",
+      "create_mfg_low_poly",
+      "inspect_mfg_topology",
+      "validate_mfg_uv",
+      "bake_mfg_textures",
+      "inspect_mfg_pbr",
+      "audit_mfg_pipeline",
+      "publish_current_model",
+      "audit_mfg_final",
+      "confirm_visual_similarity",
+      "accept_artifact"
+    ]
+  },
+  "geometryAudit": {
+    "ok": true,
+    "passed": true,
+    "reports": [
+      {
+        "mesh": "TEC9 | upper receiver shell",
+        "vertices": 1250,
+        "triangles": 2496,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | rear receiver cap",
+        "vertices": 202,
+        "triangles": 400,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | upper cover",
+        "vertices": 470,
+        "triangles": 936,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | top spine",
+        "vertices": 122,
+        "triangles": 240,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | top spine rib 1",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | top spine rib 2",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | top spine rib 3",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | top spine rib 4",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | top spine rib 5",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | perforated shroud outer shell",
+        "vertices": 482,
+        "triangles": 960,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | shroud front collar",
+        "vertices": 338,
+        "triangles": 672,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | shroud rear collar",
+        "vertices": 338,
+        "triangles": 672,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | sealed muzzle face",
+        "vertices": 202,
+        "triangles": 400,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 0 0",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 0 1",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 0 2",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 0 3",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 0 4",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 0 5",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 1 0",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 1 1",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 1 2",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 1 3",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 1 4",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess -1 1 5",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 0 0",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 0 1",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 0 2",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 0 3",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 0 4",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 0 5",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 1 0",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 1 1",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 1 2",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 1 3",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 1 4",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | circular shroud vent recess 1 1 5",
+        "vertices": 98,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | lower frame shell",
+        "vertices": 522,
+        "triangles": 1040,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | frame lower edge",
+        "vertices": 50,
+        "triangles": 96,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | receiver side plate -1",
+        "vertices": 50,
+        "triangles": 96,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | side plate trim -1",
+        "vertices": 50,
+        "triangles": 96,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | side fastener -1 0",
+        "vertices": 66,
+        "triangles": 128,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | side fastener -1 1",
+        "vertices": 66,
+        "triangles": 128,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | side fastener -1 2",
+        "vertices": 66,
+        "triangles": 128,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | side fastener -1 3",
+        "vertices": 66,
+        "triangles": 128,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | receiver side plate 1",
+        "vertices": 50,
+        "triangles": 96,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | side plate trim 1",
+        "vertices": 50,
+        "triangles": 96,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | side fastener 1 0",
+        "vertices": 66,
+        "triangles": 128,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | side fastener 1 1",
+        "vertices": 66,
+        "triangles": 128,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | side fastener 1 2",
+        "vertices": 66,
+        "triangles": 128,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | side fastener 1 3",
+        "vertices": 66,
+        "triangles": 128,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | front sight foot",
+        "vertices": 42,
+        "triangles": 80,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | front sight blade",
+        "vertices": 42,
+        "triangles": 80,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | rear sight foot",
+        "vertices": 42,
+        "triangles": 80,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | rear sight notch",
+        "vertices": 42,
+        "triangles": 80,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | angled pistol grip shell",
+        "vertices": 182,
+        "triangles": 360,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip side panel -1",
+        "vertices": 62,
+        "triangles": 120,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib -1 0",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib -1 1",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib -1 2",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib -1 3",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib -1 4",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib -1 5",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip side panel 1",
+        "vertices": 62,
+        "triangles": 120,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib 1 0",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib 1 1",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib 1 2",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib 1 3",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib 1 4",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | grip traction rib 1 5",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | trigger guard exterior loop",
+        "vertices": 122,
+        "triangles": 240,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | static trigger visual",
+        "vertices": 62,
+        "triangles": 120,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | forward magazine shell",
+        "vertices": 146,
+        "triangles": 288,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | magazine upper collar",
+        "vertices": 162,
+        "triangles": 320,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | magazine side rib -1 0",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | magazine side rib -1 1",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | magazine side rib -1 2",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | magazine side rib -1 3",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | magazine side rib 1 0",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | magazine side rib 1 1",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | magazine side rib 1 2",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | magazine side rib 1 3",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | magazine floor plate",
+        "vertices": 50,
+        "triangles": 96,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | receiver seam accent -1",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | rear sling loop -1",
+        "vertices": 96,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | receiver seam accent 1",
+        "vertices": 34,
+        "triangles": 64,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | rear sling loop 1",
+        "vertices": 96,
+        "triangles": 192,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | selector accent plate",
+        "vertices": 42,
+        "triangles": 80,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      },
+      {
+        "mesh": "TEC9 | selector accent fastener",
+        "vertices": 66,
+        "triangles": 128,
+        "finitePositions": true,
+        "validIndices": true,
+        "passed": true
+      }
+    ]
+  },
+  "referenceSilhouetteError": "page.evaluate: Error: Не удалось загрузить референса tec9-original-left. Проверь доступность фотографии.\n    at image.onerror (http://127.0.0.1:4177/engine/v2/worldforge-reference.html?view=editor&wfui=1.0:1560:298)"
 }
