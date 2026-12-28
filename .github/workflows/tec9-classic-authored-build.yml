@@ -1,0 +1,37 @@
+name: TEC-9 classic authored Modeler build
+on:
+  push:
+    branches: [chatgpt/tec9-classic-authored-20261228]
+    paths:
+      - "scripts/tec9/classic-authoring.mjs"
+      - "scripts/tec9/build-classic.mjs"
+      - "engine/v2/worldforge-tec9-classic-authored.test.mjs"
+      - ".github/workflows/tec9-classic-authored-build.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  authored-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser runtime
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run full Modeler regression suite
+        run: npm test
+      - name: Build and verify in the blue Modeler
+        run: node scripts/tec9/build-classic.mjs
+      - name: Commit actual project and visual evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- docs/evidence/tec9-classic engine/v2/generated/worldforge-projects
+          git commit -m "TEC-9 classic Modeler build evidence [skip stool publish]" || exit 0
+          git push origin "HEAD:${GITHUB_REF_NAME}"
