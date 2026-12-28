@@ -17,6 +17,10 @@ test("TEC-9 left and right profile source URLs stay synchronized between MFG imp
   const right="https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z";
   assert.ok(modelerHtml.includes(left));
   assert.ok(modelerHtml.includes(right));
+  const cameraHandlerStart=modelerHtml.indexOf("if(op==='VIEW.SET_CAMERA')");
+  const cameraHandlerEnd=modelerHtml.indexOf("if(op==='VIEW.FRAME')",cameraHandlerStart);
+  const cameraHandler=modelerHtml.slice(cameraHandlerStart,cameraHandlerEnd);
+  assert.ok(cameraHandler.indexOf("camera.setTarget")<cameraHandler.indexOf("camera.alpha=command.alpha"),"VIEW.SET_CAMERA must set target before camera angles to avoid setTarget resetting the requested view.");
   assert.ok(independentBridge.includes(left));
   assert.ok(independentBridge.includes(right));
   assert.ok(modelerHtml.includes("симметричный proxy"));
