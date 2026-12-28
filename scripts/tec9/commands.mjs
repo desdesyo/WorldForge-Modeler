@@ -189,6 +189,18 @@ box("TEC9 lower frame seam",[-.010,.010,0],[.190,.003,.068],"darkSteel",.001);
 
 export const commands = Object.freeze(emittedCommands);
 export const TEC9_COMMANDS = commands;
+
+// The legacy embedded Modeler adapter consumes material role strings. The typed
+// command center requires full PBR material objects, so expose an explicit adapter
+// without changing the legacy command shape or breaking its renderer.
+export function getWorldForgeTypedCommands() {
+  return Object.freeze(commands.map(command => {
+    const role = command.material;
+    const material = TEC9_MATERIALS[role];
+    if (!material) throw new Error("Unknown TEC-9 material role: " + role);
+    return { ...command, material: { ...material }, materialRole: role };
+  }));
+}
 export const TEC9_MATERIALS = Object.freeze(materials);
 export function getTec9AuthoringManifest(){
   return {id:TEC9_MODEL_ID,visualOnly:true,envelopeMm:TEC9_ENVELOPE_MM,componentCount:commands.length,components:commands.map(c=>c.name),
