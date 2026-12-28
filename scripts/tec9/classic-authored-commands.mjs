@@ -188,7 +188,7 @@ sweep("Lower frame · static trigger accent", [
 // Straight visual magazine shell, kept separate and editable.
 sweep("Magazine · straight exterior shell", [
   [.023,.018,0,.016,.024],[.025,-.018,0,.017,.025],
-  [.026,-.095,0,.016,.024],[.026,-.113,0,.013,.021]
+  [.026,-.105,0,.016,.024],[.026,-.130,0,.013,.021]
 ], "darkSteel", 36);
 block("Magazine · upper collar", .011, .040, .012, .006, .027, "edge", 4, 24);
 block("Magazine · floor plate", .018, .035, -.133, .004, .022, "edge", 4, 24);
