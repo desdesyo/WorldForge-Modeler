@@ -41,7 +41,7 @@ test("classic TEC-9 exposes only complete typed mesh commands with PBR materials
 });
 
 test("viewmodel is derived from the same authored components with camera-forward orientation",()=>{
-  const view=getTec9ClassicViewmodelCommands({scale:1.3,offset:{x:0,y:0,z:0},prefix:"VIEW |"});
+  const view=getTec9ClassicViewmodelCommands({scale:1.3,offset:{x:0,y:0,z:0},prefix:"VIEW | "});
   assert.equal(TEC9_CLASSIC_VIEWMODEL_MODEL_ID,"tec9-classic-viewmodel-01");
   assert.equal(view.length,commands.length);
   assert.ok(view.every(command=>command.name.startsWith("VIEW | ")));
