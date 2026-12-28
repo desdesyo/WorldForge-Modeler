@@ -35,7 +35,7 @@ function emit(name, positions, indices, material) {
   if (volume < 0) for (let i = 0; i < indices.length; i += 3) [indices[i + 1], indices[i + 2]] = [indices[i + 2], indices[i + 1]];
   emitted.push(Object.freeze({
     op: "GEOMETRY.CREATE_MESH", name,
-    positions: Object.freeze(positions.map((value, index) => round(index % 3 === 0 ? (value - .0095) * .89 + .0095 : value))),
+    positions: Object.freeze(positions.map((value, index) => round(index % 3 === 0 ? (value - .0095) * .89 + .0095 : index % 3 === 1 ? (value - .0235) * .68 + .0235 : value))),
     indices: Object.freeze(indices.slice()),
     material: Object.freeze({ ...materials[material] })
   }));
@@ -126,11 +126,11 @@ loft("Receiver · sculpted upper shell", [
   [-.158, .066, .024, .031, 0], [-.137, .071, .034, .039, 0],
   [-.045, .073, .036, .041, 0], [.072, .071, .034, .039, 0],
   [.112, .066, .026, .032, 0]
-], "steel", { exponent: 5.2, count: 48, steps: 4 });
+], "steel", { exponent: 2.8, count: 48, steps: 4 });
 loft("Receiver · raised top cover", [
   [-.139, .104, .009, .030, 0], [-.118, .111, .012, .034, 0],
   [.061, .111, .012, .034, 0], [.094, .103, .008, .029, 0]
-], "darkSteel", { exponent: 3, count: 40, steps: 3 });
+], "darkSteel", { exponent: 2.6, count: 40, steps: 3 });
 block("Receiver · rear end cap", -.169, -.151, .066, .027, .034, "edge");
 block("Receiver · front transition collar", .092, .112, .066, .032, .040, "edge");
 
