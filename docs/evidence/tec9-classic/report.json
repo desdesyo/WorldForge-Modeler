@@ -41,7 +41,7 @@
               "The upper receiver has simple raised sight silhouettes and a small top-mounted visual detail."
             ]
           },
-          "analyzedAt": "2026-12-28T17:01:33.666Z",
+          "analyzedAt": "2026-12-28T17:08:31.082Z",
           "status": "reference-observations-recorded"
         },
         "requiredNextCommand": "REFERENCE.ALIGN"
@@ -63,7 +63,7 @@
             "width": "z"
           },
           "coordinateFrame": "right-handed",
-          "alignedAt": "2026-12-28T17:01:33.677Z",
+          "alignedAt": "2026-12-28T17:08:31.084Z",
           "status": "reference-planes-and-scale-aligned"
         },
         "requiredNextCommand": "AUTOPILOT.RUN_CURRENT_STAGE"
@@ -6623,14 +6623,16 @@
           }
         },
         "actual": {
-          "alpha": 1.5458015331759765,
-          "beta": 1.5887887626285564,
-          "radius": 5.002371937391301,
+          "alpha": 0,
+          "beta": 1.5707963267948966,
+          "radius": 0.8,
           "target": {
             "x": -0.125,
             "y": 0.09,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6646,14 +6648,16 @@
           }
         },
         "actual": {
-          "alpha": 1.5957911204138169,
-          "beta": 1.5887887626285564,
-          "radius": 5.002371937391301,
+          "alpha": 3.141592653589793,
+          "beta": 1.5707963267948966,
+          "radius": 0.8,
           "target": {
             "x": 0.125,
             "y": 0.09,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6669,14 +6673,16 @@
           }
         },
         "actual": {
-          "alpha": 1.5707963267948968,
-          "beta": 1.5837955945358129,
-          "radius": 5.000422482150882,
+          "alpha": 1.5707963267948966,
+          "beta": 1.5707963267948966,
+          "radius": 0.8,
           "target": {
             "x": 0,
             "y": 0.065,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6699,7 +6705,9 @@
             "x": 0,
             "y": 0.065,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6722,7 +6730,9 @@
             "x": 0,
             "y": 0.065,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6739,13 +6749,15 @@
         },
         "actual": {
           "alpha": -1.5707963267948966,
-          "beta": 0.1704579601451378,
-          "radius": 0.8443114033819187,
+          "beta": 2.85,
+          "radius": 0.8,
           "target": {
             "x": 0,
             "y": 0.02,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6761,14 +6773,16 @@
           }
         },
         "actual": {
-          "alpha": 4.71238898038469,
-          "beta": 0.18000000000000044,
-          "radius": 0.8000000000000003,
+          "alpha": 5.263185307179587,
+          "beta": 1.18,
+          "radius": 0.8,
           "target": {
             "x": 0,
             "y": 0.065,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6791,7 +6805,9 @@
             "x": 0,
             "y": 0.065,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6814,7 +6830,9 @@
             "x": 0,
             "y": 0.065,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6837,7 +6855,9 @@
             "x": 0,
             "y": 0.065,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6853,14 +6873,16 @@
           }
         },
         "actual": {
-          "alpha": 4.166451866626841,
-          "beta": 1.177081328727356,
+          "alpha": 5.233185307179586,
+          "beta": 1.25,
           "radius": 0.8,
           "target": {
             "x": -0.115,
             "y": 0.09,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6876,14 +6898,16 @@
           }
         },
         "actual": {
-          "alpha": 4.010749166632881,
-          "beta": 1.2206497562540233,
-          "radius": 0.880076451822371,
+          "alpha": 5.333185307179586,
+          "beta": 1.22,
+          "radius": 0.8,
           "target": {
             "x": 0.035,
             "y": 0.095,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6899,14 +6923,16 @@
           }
         },
         "actual": {
-          "alpha": 4.0790566002632795,
-          "beta": 1.0817069372446404,
-          "radius": 0.8873514856832041,
+          "alpha": 5.333185307179586,
+          "beta": 1.3,
+          "radius": 0.8,
           "target": {
             "x": -0.035,
             "y": -0.02,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -6922,14 +6948,16 @@
           }
         },
         "actual": {
-          "alpha": 3.957844013611736,
-          "beta": 1.1365630008606502,
-          "radius": 0.9552724566029027,
+          "alpha": 5.333185307179586,
+          "beta": 1.3,
+          "radius": 0.8,
           "target": {
             "x": 0.095,
             "y": -0.005,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       }
     ],
@@ -6948,7 +6976,8 @@
       "meshCount": 89,
       "triangleCount": 18232,
       "geometryAuditPassed": true
-    }
+    },
+    "visualReview": "pending-owner"
   },
   "viewmodel": {
     "id": "tec9-classic-viewmodel-01",
@@ -6961,9 +6990,9 @@
         "userConfirmed": true,
         "referenceNames": [
           "TEC9_original_left_profile_reference.jpg",
+          "TEC9_original_right_profile_reference.jpg",
+          "TEC9_original_right_profile_reference.jpg",
           "TEC9_original_left_profile_reference.jpg",
-          "TEC9_original_right_profile_reference.jpg",
-          "TEC9_original_right_profile_reference.jpg",
           "TEC9_original_left_profile_reference.jpg",
           "TEC9_original_right_profile_reference.jpg"
         ]
@@ -6994,7 +7023,7 @@
               "The upper receiver has simple raised sight silhouettes and a small top-mounted visual detail."
             ]
           },
-          "analyzedAt": "2026-12-28T17:02:18.087Z",
+          "analyzedAt": "2026-12-28T17:09:20.608Z",
           "status": "reference-observations-recorded"
         },
         "requiredNextCommand": "REFERENCE.ALIGN"
@@ -7016,7 +7045,7 @@
             "width": "z"
           },
           "coordinateFrame": "right-handed",
-          "alignedAt": "2026-12-28T17:02:18.199Z",
+          "alignedAt": "2026-12-28T17:09:20.738Z",
           "status": "reference-planes-and-scale-aligned"
         },
         "requiredNextCommand": "AUTOPILOT.RUN_CURRENT_STAGE"
@@ -13575,14 +13604,16 @@
           }
         },
         "actual": {
-          "alpha": 7.853981633974483,
-          "beta": 1.5827957508446577,
-          "radius": 5.000359987040933,
+          "alpha": 4.71238898038469,
+          "beta": 1.5707963267948966,
+          "radius": 0.8,
           "target": {
             "x": 0,
             "y": 0.06,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -13598,14 +13629,16 @@
           }
         },
         "actual": {
-          "alpha": 1.5408053219380184,
-          "beta": 1.5887862912567272,
-          "radius": 5.003059064212614,
+          "alpha": 0,
+          "beta": 1.5707963267948966,
+          "radius": 0.8,
           "target": {
             "x": -0.15,
             "y": 0.09,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       },
       {
@@ -13621,14 +13654,16 @@
           }
         },
         "actual": {
-          "alpha": 7.853981633974483,
-          "beta": 1.5827957508446577,
-          "radius": 5.000359987040933,
+          "alpha": 5.5631853071795865,
+          "beta": 1.18,
+          "radius": 0.8,
           "target": {
             "x": 0,
             "y": 0.06,
             "z": 0
-          }
+          },
+          "lowerRadiusLimit": 0.8,
+          "upperRadiusLimit": 30
         }
       }
     ],
@@ -13697,7 +13732,8 @@
       "meshCount": 89,
       "triangleCount": 18232,
       "geometryAuditPassed": true
-    }
+    },
+    "visualReview": "pending-owner"
   },
   "commandCount": 89,
   "componentNames": [
@@ -13810,9 +13846,7 @@
     "totalUvVertices": 9290,
     "method": "dominant-axis planar UV0 provisional; full MFG triangle atlas pending owner blockout review"
   },
-  "failures": [
-    "page.waitForFunction: Timeout 90000ms exceeded.\n    at /home/runner/work/WorldForge-Modeler/WorldForge-Modeler/scripts/tec9/build-classic.mjs:353:15"
-  ],
+  "failures": [],
   "visualReview": "pending-owner",
   "referenceVerificationPendingUser": true,
   "mfgStage": "blockout",
@@ -13824,7 +13858,6 @@
       "referer": "https://www.rockislandauction.com/detail/2025/417/intratec-tec9-semiautomatic-pistol-with-accessories",
       "file": "TEC9_original_left_profile_reference.jpg",
       "input": "#mfgLocalLeftReference",
-      "filePath": "/home/runner/work/WorldForge-Modeler/WorldForge-Modeler/docs/evidence/tec9-classic/references/TEC9_original_left_profile_reference.jpg",
       "responseInfo": {
         "status": 200,
         "finalUrl": "https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg",
@@ -13842,7 +13875,6 @@
       "referer": "https://www.rockislandauction.com/detail/2025/417/intratec-tec9-semiautomatic-pistol-with-accessories",
       "file": "TEC9_original_right_profile_reference.jpg",
       "input": "#mfgLocalRightReference",
-      "filePath": "/home/runner/work/WorldForge-Modeler/WorldForge-Modeler/docs/evidence/tec9-classic/references/TEC9_original_right_profile_reference.jpg",
       "responseInfo": {
         "status": 200,
         "finalUrl": "https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z",
@@ -13855,5 +13887,31 @@
       "bytes": 3047
     }
   ],
-  "consoleErrors": []
+  "consoleErrors": [],
+  "phoneEditor": {
+    "opened": true,
+    "modelId": "tec9-classic-authored-01",
+    "meshCount": 89,
+    "rotationCommandOk": true,
+    "rotationResult": {
+      "ok": true,
+      "command": "VIEW.SET_CAMERA",
+      "camera": {
+        "alpha": -0.65,
+        "beta": 1.2,
+        "radius": 0.9,
+        "target": {
+          "x": 0,
+          "y": 0.055,
+          "z": 0
+        },
+        "lowerRadiusLimit": 0.8,
+        "upperRadiusLimit": 30
+      }
+    },
+    "screenshotChanged": true,
+    "requestFailures": [],
+    "rotationVerified": true
+  },
+  "pageErrors": []
 }

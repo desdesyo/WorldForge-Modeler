@@ -4,8 +4,8 @@
   "name": "TEC-9 · Classic full-size — authored game prop",
   "modelId": "tec9-classic-authored-01",
   "version": 1,
-  "createdAt": "2026-12-28T17:02:03.127Z",
-  "updatedAt": "2026-12-28T17:02:03.127Z",
+  "createdAt": "2026-12-28T17:09:03.309Z",
+  "updatedAt": "2026-12-28T17:09:03.309Z",
   "asset": "model.glb",
   "metadata": {
     "modelName": "TEC-9 · Classic full-size — authored game prop",
@@ -74,7 +74,7 @@
             "The upper receiver has simple raised sight silhouettes and a small top-mounted visual detail."
           ]
         },
-        "analyzedAt": "2026-12-28T17:01:33.666Z",
+        "analyzedAt": "2026-12-28T17:08:31.082Z",
         "status": "reference-observations-recorded"
       },
       "requiredNextCommand": "REFERENCE.ALIGN"
@@ -96,7 +96,7 @@
           "width": "z"
         },
         "coordinateFrame": "right-handed",
-        "alignedAt": "2026-12-28T17:01:33.677Z",
+        "alignedAt": "2026-12-28T17:08:31.084Z",
         "status": "reference-planes-and-scale-aligned"
       },
       "requiredNextCommand": "AUTOPILOT.RUN_CURRENT_STAGE"

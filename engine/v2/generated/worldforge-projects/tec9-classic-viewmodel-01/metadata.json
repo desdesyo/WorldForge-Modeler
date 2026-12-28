@@ -4,8 +4,8 @@
   "name": "TEC-9 · Classic FPS viewmodel — authored game prop",
   "modelId": "tec9-classic-viewmodel-01",
   "version": 1,
-  "createdAt": "2026-12-28T17:02:43.329Z",
-  "updatedAt": "2026-12-28T17:02:43.329Z",
+  "createdAt": "2026-12-28T17:09:51.915Z",
+  "updatedAt": "2026-12-28T17:09:51.915Z",
   "asset": "model.glb",
   "metadata": {
     "modelName": "TEC-9 · Classic FPS viewmodel — authored game prop",
@@ -43,9 +43,9 @@
       "userConfirmed": true,
       "referenceNames": [
         "TEC9_original_left_profile_reference.jpg",
+        "TEC9_original_right_profile_reference.jpg",
+        "TEC9_original_right_profile_reference.jpg",
         "TEC9_original_left_profile_reference.jpg",
-        "TEC9_original_right_profile_reference.jpg",
-        "TEC9_original_right_profile_reference.jpg",
         "TEC9_original_left_profile_reference.jpg",
         "TEC9_original_right_profile_reference.jpg"
       ]
@@ -76,7 +76,7 @@
             "The upper receiver has simple raised sight silhouettes and a small top-mounted visual detail."
           ]
         },
-        "analyzedAt": "2026-12-28T17:02:18.087Z",
+        "analyzedAt": "2026-12-28T17:09:20.608Z",
         "status": "reference-observations-recorded"
       },
       "requiredNextCommand": "REFERENCE.ALIGN"
@@ -98,7 +98,7 @@
           "width": "z"
         },
         "coordinateFrame": "right-handed",
-        "alignedAt": "2026-12-28T17:02:18.199Z",
+        "alignedAt": "2026-12-28T17:09:20.738Z",
         "status": "reference-planes-and-scale-aligned"
       },
       "requiredNextCommand": "AUTOPILOT.RUN_CURRENT_STAGE"
