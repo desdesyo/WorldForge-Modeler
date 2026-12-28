@@ -155,10 +155,13 @@ try {
   const silhouetteCheck=await runCommand({op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"});
   await page.waitForTimeout(500);
   const silhouetteUi=await page.evaluate(()=>({
-    status:document.getElementById("mfgSilhouetteStatus")?.textContent||"",
-    diagnosticVisible:!!document.getElementById("mfgSilhouetteDiagnostic")&&getComputedStyle(document.getElementById("mfgSilhouetteDiagnostic")).display!=="none"
+    status:document.getElementById("mfgSilhouetteStatus")?.textContent||""
   }));
-  if(silhouetteUi.diagnosticVisible) await page.locator("#mfgSilhouetteDiagnostic").screenshot({path:path.join(output,"silhouette-diagnostic.png")});
+  // The diagnostic panel is intentionally hidden when no warning is present.
+  // Playwright's computed-style shortcut can misclassify it when an ancestor
+  // is hidden, so ask the locator visibility engine before taking a screenshot.
+  const diagnostic=page.locator("#mfgSilhouetteDiagnostic");
+  if(await diagnostic.isVisible()) await diagnostic.screenshot({path:path.join(output,"silhouette-diagnostic.png")});
 
   const cameraViews=[
     {name:"front",alpha:0,beta:Math.PI/2},{name:"rear",alpha:Math.PI,beta:Math.PI/2},
