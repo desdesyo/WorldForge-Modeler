@@ -4,6 +4,8 @@
 // Every component is authored from its own profile/sweep; no prior TEC-9 or AK-74
 // geometry is imported or reused. Units are normalized metres for the Viewer.
 export const TEC9_MODEL_ID = "solo-tec9-exterior-r2";
+// Approximate visual bounding envelope of this game prop, not manufacturing dimensions.
+export const TEC9_ENVELOPE_MM = Object.freeze({ length: 442, height: 245, width: 100 });
 export const TEC9_COMPONENTS = Object.freeze([
   "upper receiver shell", "front cylindrical shroud", "shroud front collar",
   "shroud rear collar", "sealed muzzle cap", "receiver rear cap",
@@ -189,7 +191,9 @@ export const commands = Object.freeze(emittedCommands);
 export const TEC9_COMMANDS = commands;
 export const TEC9_MATERIALS = Object.freeze(materials);
 export function getTec9AuthoringManifest(){
-  return {id:TEC9_MODEL_ID,visualOnly:true,componentCount:commands.length,components:commands.map(c=>c.name),
+  return {id:TEC9_MODEL_ID,visualOnly:true,envelopeMm:TEC9_ENVELOPE_MM,componentCount:commands.length,components:commands.map(c=>c.name),
     materials:Object.keys(materials),construction:"bespoke profile lofts, swept shells, bevelled plates and shallow exterior insets",
     limitations:["non-functional visual game prop","no internal or operating mechanisms","not a manufacturing model"]};
 }
+
+export const auditTec9Manifest = getTec9AuthoringManifest;
