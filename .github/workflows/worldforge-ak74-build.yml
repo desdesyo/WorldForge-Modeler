@@ -1,7 +1,7 @@
 name: WorldForge AK-74 build
 on:
   push:
-    branches: [claude/ak74-classic, chatgpt/fix-ak74-surface-winding-20261228]
+    branches: [claude/ak74-classic, chatgpt/fix-ak74-surface-winding-20261228, chatgpt/ak74-rotation-transparency-gate-20261228]
     paths: ["scripts/ak74/**", ".github/workflows/worldforge-ak74-build.yml"]
   workflow_dispatch:
 permissions:
