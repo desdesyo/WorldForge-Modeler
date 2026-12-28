@@ -46,7 +46,7 @@ try {
     const materials=[...new Set(meshes.flatMap(m=>m.material?(m.material.subMaterials||[m.material]):[]).filter(Boolean))];
     if(meshes.length<84) throw new Error('Expected >=84 AK-74 meshes; got '+meshes.length);
     const topologyOf=m=>{
-      const p=m.getVerticesData(BABYLON.VertexBuffer.PositionKind), ix=m.getIndices();
+      const p=m.getVerticesData('position'), ix=m.getIndices();
       if(!p||!ix||ix.length<3) return {available:false};
       const scale=Math.max(1,...p.map(Math.abs)), eps=scale*1e-6, welded=new Array(p.length/3), ids=new Map();
       for(let i=0;i<p.length;i+=3){const key=[p[i],p[i+1],p[i+2]].map(v=>Math.round(v/eps)).join(',');
