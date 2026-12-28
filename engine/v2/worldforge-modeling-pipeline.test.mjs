@@ -13,11 +13,10 @@ const githubRunner = readFileSync(new URL("../../scripts/worldforge-github-runne
 const independentBridge = readFileSync(new URL("../../scripts/worldforge-independent-command-bridge.mjs", import.meta.url), "utf8");
 
 test("TEC-9 profile source URLs stay synchronized between MFG import and independent runner",()=>{
-  const sources=[
-    "https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1111.jpg",
-    "https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1112.jpg"
-  ];
-  for(const source of sources){assert.ok(modelerHtml.includes(source));assert.ok(independentBridge.includes(source));}
+  const source="https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg";
+  assert.ok(modelerHtml.split(source).length>=3);
+  assert.ok(independentBridge.split(source).length>=3);
+  assert.ok(modelerHtml.includes("симметричный proxy"));
   assert.ok(independentBridge.includes("maxEdge=1600"));
   assert.ok(independentBridge.includes("image/jpeg"));
 });
