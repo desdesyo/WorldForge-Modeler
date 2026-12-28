@@ -76,25 +76,25 @@ loft("TEC9 silhouette · upper receiver",[
   [-0.159,0.105,0.032,0.025],[-0.125,0.108,0.036,0.026],
   [-0.035,0.108,0.036,0.026],[0.045,0.106,0.034,0.025],
   [0.075,0.103,0.030,0.024]
-],"steel",{e:4.6,n:40,steps:2});
+],materials.steel,{e:4.6,n:40,steps:2});
 
 loft("TEC9 silhouette · front shroud",[
   [0.055,0.105,0.026,0.026],[0.070,0.105,0.026,0.026],
   [0.145,0.105,0.026,0.026],[0.159,0.105,0.025,0.025]
-],"edge",{e:2,n:40,steps:2});
+],materials.edge,{e:2,n:40,steps:2});
 
 loft("TEC9 silhouette · lower frame",[
   [-0.135,0.044,0.022,0.025],[-0.105,0.045,0.028,0.026],
   [-0.015,0.044,0.029,0.026],[0.060,0.040,0.022,0.023]
-],"polymer",{e:4.2,n:36,steps:2});
+],materials.polymer,{e:4.2,n:36,steps:2});
 
 extrudeProfile("TEC9 silhouette · broad angled grip",[
   [-0.020,0.020],[-0.080,0.020],[-0.150,-0.110],[-0.120,-0.145],[-0.035,-0.035]
-],0.025,"polymer");
+],0.025,materials.polymer);
 
 extrudeProfile("TEC9 silhouette · straight magazine",[
   [0.004,0.014],[0.038,0.014],[0.038,-0.140],[0.032,-0.145],[0.005,-0.145],[0.000,-0.140]
-],0.018,"steel");
+],0.018,materials.steel);
 
 sweep("TEC9 silhouette · trigger guard",[
   [-0.050,0.020,0,0.003,0.003],
@@ -102,10 +102,10 @@ sweep("TEC9 silhouette · trigger guard",[
   [-0.020,-0.035,0,0.003,0.003],
   [0.006,-0.020,0,0.003,0.003],
   [0.008,0.012,0,0.003,0.003]
-],"edge",{n:18});
+],materials.edge,{n:18});
 
-roundedBlock("TEC9 silhouette · front sight",[0.137,0.145,0],[0.014,0.026,0.010],"edge");
-roundedBlock("TEC9 silhouette · rear sight",[-0.135,0.139,0],[0.022,0.018,0.028],"edge");
+roundedBlock("TEC9 silhouette · front sight",[0.137,0.145,0],[0.014,0.026,0.010],materials.edge);
+roundedBlock("TEC9 silhouette · rear sight",[-0.135,0.139,0],[0.022,0.018,0.028],materials.edge);
 
 export const TEC9_ENVELOPE_MM=Object.freeze({length:318,height:304,width:52});
 export const TEC9_SILHOUETTE_COMPONENTS=Object.freeze(["upper receiver","front shroud","lower frame","broad angled grip","straight magazine","trigger guard","front sight","rear sight"]);
