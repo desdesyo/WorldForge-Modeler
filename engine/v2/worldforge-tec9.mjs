@@ -2,9 +2,9 @@
 // Visual-only asset: no operating internals, no moving mechanism, no manufacturing geometry.
 // Canonical component geometry lives in scripts/tec9/commands.mjs; this module materializes
 // those authored closed meshes in the blue Babylon.js Modeler.
-import { commands as TEC9_COMMANDS, TEC9_MODEL_ID, TEC9_COMPONENTS, TEC9_MATERIALS, getTec9AuthoringManifest } from "../../scripts/tec9/commands.mjs";
+import { commands as TEC9_COMMANDS, TEC9_MODEL_ID, TEC9_COMPONENTS, TEC9_ENVELOPE_MM, TEC9_MATERIALS, getTec9AuthoringManifest, auditTec9Manifest } from "../../scripts/tec9/commands.mjs";
 
-export { TEC9_MODEL_ID, TEC9_COMPONENTS, getTec9AuthoringManifest };
+export { TEC9_MODEL_ID, TEC9_COMPONENTS, TEC9_ENVELOPE_MM, getTec9AuthoringManifest, auditTec9Manifest };
 
 export function createTec9Model(B, scene, options = {}) {
   if (!B?.Mesh || !B?.PBRMaterial || !B?.VertexData || !scene) {
