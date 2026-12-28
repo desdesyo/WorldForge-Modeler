@@ -191,10 +191,10 @@ sweep("Lower frame · static trigger accent", [
 ], "darkSteel", 16);
 
 // Straight visual magazine shell, kept separate and editable.
-loft("Magazine · straight exterior shell", [
-  [.023,.018,.018,.026,0],[.025,-.018,.019,.027,0],
-  [.026,-.095,.018,.026,0],[.026,-.113,.015,.022,0]
-], "darkSteel", { exponent: 2.8, count: 36, steps: 4 });
+sweep("Magazine · straight exterior shell", [
+  [.023,.018,0,.018,.026],[.025,-.018,0,.019,.027],
+  [.026,-.095,0,.018,.026],[.026,-.113,0,.015,.022]
+], "darkSteel", 36);
 block("Magazine · upper collar", .011, .040, .012, .006, .029, "edge", 4, 24);
 block("Magazine · floor plate", .018, .035, -.116, .004, .024, "edge", 4, 24);
 for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
