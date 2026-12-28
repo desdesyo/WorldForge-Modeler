@@ -2,6 +2,7 @@ name: WorldForge Independent Command Bridge
 on:
   push:
     branches:
+      - main
       - feature/independent-command-bridge
       - feature/navaja-reference-rebuild
     paths:
@@ -13,15 +14,20 @@ on:
       project_id:
         description: Unique ID for the new shared Modeler project
         required: true
-        default: new-authored-project
+        default: tec9-authored-01
         type: string
       project_name:
         description: Name for the new shared Modeler project
         required: true
-        default: New authored project
+        default: TEC-9 · Авторская игровая модель
+        type: string
+      command_module:
+        description: Repository module exporting typed commands
+        required: false
+        default: scripts/tec9/commands.mjs
         type: string
       command_json:
-        description: Typed WorldForge command JSON (or BATCH.RUN JSON)
+        description: Optional typed WorldForge command JSON (used when command_module is empty)
         required: false
         default: ''
         type: string
@@ -29,15 +35,15 @@ permissions:
   contents: write
 
 concurrency:
-  group: worldforge-create-${{ inputs.project_id || 'new-authored-project' }}
+  group: worldforge-create-${{ inputs.project_id || 'tec9-authored-01' }}
   cancel-in-progress: false
 
 jobs:
   execute-typed-command:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - name: Checkout MAIN
+      - name: Checkout selected branch
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
@@ -49,10 +55,11 @@ jobs:
         run: npm install --no-save playwright
       - name: Install Chromium
         run: npx playwright install chromium --with-deps
-      - name: Execute through the blue modeler command center
+      - name: Execute typed authoring commands through the blue Modeler
         env:
-          WORLDFORGE_PROJECT_ID: ${{ inputs.project_id }}
-          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name }}
+          WORLDFORGE_PROJECT_ID: ${{ inputs.project_id || 'tec9-authored-01' }}
+          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'TEC-9 · Авторская игровая модель' }}
+          WORLDFORGE_COMMAND_MODULE: ${{ inputs.command_module || 'scripts/tec9/commands.mjs' }}
           WORLDFORGE_COMMAND_JSON: ${{ inputs.command_json || '' }}
         run: node scripts/worldforge-independent-command-bridge.mjs
       - name: Upload independent project and evidence
@@ -63,10 +70,12 @@ jobs:
           path: artifacts/worldforge-independent-bridge/
           if-no-files-found: warn
           retention-days: 30
-      - name: Publish verified project to the shared modeler library
+      - name: Publish verified project to the shared Modeler library
         if: success()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WORLDFORGE_PROJECT_ID: ${{ inputs.project_id || 'tec9-authored-01' }}
+          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'TEC-9 · Авторская игровая модель' }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
@@ -79,33 +88,28 @@ jobs:
             throw new Error("Refusing to publish: selected project identity or geometry acceptance gate failed.");
           }
           if (["tec9-r4-authored-independent-v2","tec9-r4-03","tec9-new-authored-master-r4"].includes(projectId)) {
-            throw new Error("Refusing to overwrite an accepted TEC-9 project with the new-project workflow.");
+            throw new Error("Refusing to overwrite an older TEC-9 project with the new-project workflow.");
           }
           const root = "engine/v2/generated/worldforge-projects";
-          const dir = path.join(root, projectId);
+          const indexPath = path.join(root, "index.json");
+          const index = JSON.parse(await readFile(indexPath, "utf8"));
           if ((index.projects || []).some(item => item.id === projectId)) {
-            throw new Error("Project ID already exists. Use the selected-project runner to edit an existing project, not the create-new-project workflow.");
+            throw new Error("Project ID already exists. Refusing to overwrite a shared project.");
           }
+          const dir = path.join(root, projectId);
           const versions = path.join(dir, "versions");
           const renders = path.join(dir, "renders");
           await mkdir(versions, { recursive: true });
           await mkdir(renders, { recursive: true });
           await copyFile(path.join(output, "model.glb"), path.join(dir, "model.glb"));
-          const existing = await readFile(path.join(dir, "metadata.json"), "utf8").then(JSON.parse).catch(() => null);
-          const nextVersion = (existing?.version || 0) + 1;
-          const versionName = "v" + String(nextVersion).padStart(4, "0");
-          await copyFile(path.join(output, "model.glb"), path.join(versions, versionName + ".glb"));
-          for (const view of ["front", "reverse", "three-quarter"]) {
-            await copyFile(path.join(output, view + ".png"), path.join(renders, view + ".png"));
-          }
           const now = new Date().toISOString();
           const metadata = {
             schema: "solo.worldforge.shared-project/v1",
             id: projectId,
             name: projectName,
             modelId: projectId,
-            version: nextVersion,
-            createdAt: existing?.createdAt || now,
+            version: 1,
+            createdAt: now,
             updatedAt: now,
             asset: "model.glb",
             metadata: {
@@ -115,30 +119,26 @@ jobs:
               sourceMeshName: null,
               liveModifiers: [],
               mfgMethod: "typed WorldForge command authoring",
+              commandModule: report.command?.module || null,
               meshCount: report.meshCount,
               geometryAudit: report.geometryAudit,
               renderEvidence: report.renderEvidence,
               sourceReferences: report.command?.referenceIds || [],
-              geometryChangedOnlyThroughTypedCommands: true
+              geometryChangedOnlyThroughTypedCommands: true,
+              visualAcceptance: "pending-owner"
             }
           };
+          await copyFile(path.join(output, "model.glb"), path.join(versions, "v0001.glb"));
           await writeFile(path.join(dir, "metadata.json"), JSON.stringify(metadata, null, 2) + "\n");
-          await writeFile(path.join(versions, versionName + ".json"), JSON.stringify(metadata, null, 2) + "\n");
-          const indexPath = path.join(root, "index.json");
-          const index = JSON.parse(await readFile(indexPath, "utf8"));
-          const entry = {
-            id: projectId,
-            name: projectName,
-            modelId: projectId,
-            version: nextVersion,
-            updatedAt: now,
-            asset: `./${projectId}/model.glb`
-          };
-          index.projects = [entry, ...(index.projects || [])];
+          await writeFile(path.join(versions, "v0001.json"), JSON.stringify(metadata, null, 2) + "\n");
+          for (const view of Object.keys(report.renderEvidence || {})) {
+            await copyFile(path.join(output, view + ".png"), path.join(renders, view + ".png"));
+          }
+          index.projects = [{ id: projectId, name: projectName, modelId: projectId, version: 1, updatedAt: now, asset: `./${projectId}/model.glb` }, ...(index.projects || [])];
           await writeFile(indexPath, JSON.stringify(index, null, 2) + "\n");
           NODE
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add engine/v2/generated/worldforge-projects/index.json "engine/v2/generated/worldforge-projects/${{ inputs.project_id }}"
-          git commit -m "Publish Navaja Negra game prop project"
+          git add engine/v2/generated/worldforge-projects/index.json "engine/v2/generated/worldforge-projects/${{ inputs.project_id || 'tec9-authored-01' }}"
+          git commit -m "Publish TEC-9 as an independent shared Modeler project"
           git push origin "HEAD:${GITHUB_REF_NAME}"
