@@ -20,6 +20,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Build through the Modeler command center
         run: node scripts/ak74/build.mjs
+      - name: Mandatory 24-view rotation and opacity regression gate
+        run: node scripts/ak74/rotation-opacity-smoke.mjs
       - name: Commit evidence and project back to the branch
         if: always()
         run: |
