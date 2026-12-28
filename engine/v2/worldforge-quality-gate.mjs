@@ -242,7 +242,8 @@ export function repairWorldForgeMaterials(meshes,{environmentIntensity=1.15}={})
    const wasBlended=material.transparencyMode===2||originalAlpha<.985||material.useAlphaFromAlbedoTexture===true||material.useAlphaFromDiffuseTexture===true||!!material.opacityTexture;
    material.alpha=1;
    if('transparencyMode' in material)material.transparencyMode=alphaTest?1:0;
-   if('backFaceCulling' in material)material.backFaceCulling=true;
+   // Solids are drawn from both sides: a face wound or built the wrong way must never look see-through.
+   if('backFaceCulling' in material)material.backFaceCulling=false;
    for(const color of [material.albedoColor,material.diffuseColor,material.baseColor])if(color&&'a' in color)color.a=1;
    if(!alphaTest){
     if('useAlphaFromAlbedoTexture' in material)material.useAlphaFromAlbedoTexture=false;
@@ -252,7 +253,7 @@ export function repairWorldForgeMaterials(meshes,{environmentIntensity=1.15}={})
    if('forceDepthWrite' in material)material.forceDepthWrite=true;
    if('disableDepthWrite' in material)material.disableDepthWrite=false;
    if('needDepthPrePass' in material)material.needDepthPrePass=false;
-   if('twoSidedLighting' in material)material.twoSidedLighting=false;
+   if('twoSidedLighting' in material)material.twoSidedLighting=true;
    if('separateCullingPass' in material)material.separateCullingPass=false;
    if(wasBlended)changes.push(name+': принудительно непрозрачный режим'+(alphaTest?' с сохранением Alpha Test':''));
   }
