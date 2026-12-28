@@ -115,7 +115,7 @@ html.picker-only #componentSelectionToolbar{display:none!important}
 <link rel="modulepreload" href="./worldforge-authoring-plan.mjs?v=1-reference-driven-stage-runner">
 <link rel="modulepreload" href="./worldforge-quality-gate.mjs?v=17-mirrored-winding">
 <link rel="modulepreload" href="./worldforge-reference-critic.mjs?v=4-variant-aware">
-<link rel="modulepreload" href="./worldforge-tec9-reference-policy.mjs?v=3-left-reference-mirror">
+<link rel="modulepreload" href="./worldforge-tec9-reference-policy.mjs?v=4-profile-camera-orientation">
 <link rel="modulepreload" href="./worldforge-uv-baker.mjs?v=2-dynamic-texture-source">
 <link rel="modulepreload" href="./worldforge-bridge.mjs?v=8-blueprint-contract">
 <link rel="modulepreload" href="./worldforge-agent-orchestrator.mjs?v=2">
@@ -204,7 +204,7 @@ import {listWorldForgeReferences,saveWorldForgeReferences,importWorldForgeRefere
 import {createWorldForgeAuthoringPlan,appendWorldForgeStageReceipt,inspectWorldForgeAuthoringPlan,fingerprintAuthoringGeometry,invalidateWorldForgeAuthoringQuality as invalidateAuthoringPlanQuality} from './worldforge-authoring-plan.mjs?v=1-reference-driven-stage-runner';
 import {evaluateModelMeshes,assertModelExportable,inspectMaterialQuality,inspectTransparentLayerIntersections,repairWorldForgeMaterials,repairWorldForgeGeometry,analyzeRenderedView} from './worldforge-quality-gate.mjs?v=17-mirrored-winding';
 import {compareReferenceFrames} from './worldforge-reference-critic.mjs?v=4-variant-aware';
-import {TEC9_GEOMETRY_MUTATION_OPS,auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,fingerprintTec9GeometryIfPresent,getTec9ReferenceComparisonOptions,assertTec9ReferenceFirstAllowed} from './worldforge-tec9-reference-policy.mjs?v=3-left-reference-mirror';
+import {TEC9_GEOMETRY_MUTATION_OPS,auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,fingerprintTec9GeometryIfPresent,getTec9ReferenceComparisonOptions,getTec9ProfileCameraAlpha,assertTec9ReferenceFirstAllowed} from './worldforge-tec9-reference-policy.mjs?v=3-left-reference-mirror';
 import {bakeStaticMeshesToAtlas,commitBakedReplacement,restoreBakedReplacement} from './worldforge-uv-baker.mjs?v=2-dynamic-texture-source';
 import {publishGeneratedAsset} from './worldforge-bridge.mjs?v=8-blueprint-contract';
 import {createWorldForgeToolRegistry,runWorldForgePlan,CAT_FIGURINE_AUTONOMOUS_PLAN,WORLD_FORGE_EMPTY_ARGS} from './worldforge-agent-orchestrator.mjs?v=2';
@@ -1610,7 +1610,7 @@ async function captureTec9ProfileImageData(viewId){
   scene.activeCameras=null;scene.activeCamera=camera;camera.layerMask=0x0FFFFFFF;scene.clearColor=new B.Color4(.025,.035,.055,1);
   camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.orthoLeft=-extent;camera.orthoRight=extent;camera.orthoTop=extent;camera.orthoBottom=-extent;
   camera.upVector.copyFrom(B.Vector3.Up());
-  camera.setTarget(center);camera.alpha=viewId==='tec9-original-left'?Math.PI/2:Math.PI*1.5;camera.beta=Math.PI/2;camera.radius=Math.max(1,size.length()*2.2);
+  camera.setTarget(center);camera.alpha=getTec9ProfileCameraAlpha(viewId);camera.beta=Math.PI/2;camera.radius=Math.max(1,size.length()*2.2);
   const canvas=engine.getRenderingCanvas?.();if(!canvas)throw new Error('Нет canvas для контрольного кадра TEC-9.');
   const dataUrl=await new Promise((resolve,reject)=>{
    let settled=false,observer=null;const timer=setTimeout(()=>{if(!settled){settled=true;if(observer)scene.onAfterRenderObservable.remove(observer);reject(new Error('Таймаут чтения кадра TEC-9 после следующего кадра.'));}},15000);
