@@ -81,7 +81,9 @@ html.editor-mode #componentSelectionToolbar{display:grid}
 #componentSelectionStatus{font:9px/1.35 ui-monospace,monospace;color:#d4e7ff;overflow-wrap:anywhere;min-height:24px}
 html.picker-only #componentSelectionToolbar{display:none!important}
 @media(max-width:760px){#componentSelectionToolbar{left:7px;top:114px;width:min(250px,56vw);padding:6px;gap:4px}#componentSelectionToolbar button,#componentSelectionToolbar select,#componentSelectionToolbar input{padding:6px 3px;font-size:9px}}
-#openPen,#modelMenu,.model-picker,html.picker-only .model-picker{display:none!important}\n/* TEC-9 is the sole active authoring target; legacy model entries remain stored but are not exposed. */\n.model-menu [data-model]:not([data-model="tec9"]),.model-menu [data-mode]{display:none!important}
+#openPen,#modelMenu,.model-picker,html.picker-only .model-picker{display:none!important}
+/* TEC-9 is the sole active authoring target; legacy model entries remain stored but are not exposed. */
+.model-menu [data-model]:not([data-model="tec9"]),.model-menu [data-mode]{display:none!important}
 </style><script>(function(){const params=new URLSearchParams(location.search);const canonicalUi='1.0';const view=params.get('view');const version=params.get('wfui');if(!['picker','editor'].includes(view)||version!==canonicalUi){params.set('view','picker');params.set('wfui',canonicalUi);const url=new URL(location.href);url.search=params.toString();location.replace(url.href);return;}document.documentElement.classList.add(view==='picker'?'picker-only':'editor-mode');})();</script>
 <link rel="modulepreload" href="./worldforge-spatial-system.mjs?v=2">
 <link rel="modulepreload" href="./worldforge-component-selection.mjs?v=2">
