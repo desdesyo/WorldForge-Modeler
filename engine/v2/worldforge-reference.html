@@ -3148,6 +3148,29 @@ async function openWorldForgeSharedProject(projectId=null,versionOverride=null,e
  const id=projectId||$("worldForgeSharedProjectSelect").value;
  if(projectId)$("worldForgeSharedProjectSelect").value=projectId;if(!id)throw new Error("Выбери опубликованный проект.");
  if(!/^[a-z0-9][a-z0-9._-]{2,63}$/i.test(id))throw new Error("Некорректный идентификатор проекта.");
+ if(id==="tec9-authored-r2"){
+  setLoadStatus("Создаю авторскую модель TEC-9…");
+  const metadataResponse=await timedFetch(WORLDFORGE_SHARED_PROJECTS_BASE+"tec9-authored-r2/metadata.json?refresh="+Date.now(),"Не удалось получить метаданные TEC-9",12000);
+  if(!metadataResponse.ok)throw new Error("Метаданные проекта TEC-9 недоступны: HTTP "+metadataResponse.status);
+  const metadata=await metadataResponse.json();
+  if(metadata.id!=="tec9-authored-r2"||metadata.sourceModel!=="tec9"||metadata.modelId!=="solo-tec9-exterior-r2")throw new Error("Идентификатор или источник проекта TEC-9 не прошёл проверку.");
+  openModel("tec9");
+  if(activeModelId!=="tec9"||!activeModelRoot||!activeModelRoot.getChildMeshes(false).some(mesh=>mesh.getTotalVertices?.()>0))throw new Error("Авторский генератор TEC-9 не создал отображаемую геометрию.");
+  activeModelRoot.metadata={...(activeModelRoot.metadata||{}),worldForge:{...(activeModelRoot.metadata?.worldForge||{}),sharedProjectId:id,sharedProjectVersion:metadata.version,sourceModel:"tec9"}};
+  const drawer=$("toolDrawer");
+  if(editMode){
+   drawer.style.display="";drawer.classList.add("open");$("drawerHeader").setAttribute("aria-expanded","true");
+   $("worldForgeSharedProjectStatus").textContent="РЕДАКТИРУЕМАЯ АВТОРСКАЯ МОДЕЛЬ · "+metadata.name+" · v"+metadata.version+". Геометрия создаётся штатным генератором; сохрани локальную GLB-копию или экспортируй её.";
+   const targets=$("mfgGeometryTarget");if(targets&&targets.options.length)targets.selectedIndex=0;
+   mfgStatus("Открыта авторская модель TEC-9 из каталога проектов. Это живая редактируемая геометрия; опубликованный генератор не изменяется.");
+   if(loadStatus){loadStatus.className="active";loadStatus.textContent=metadata.name+" · создана · режим редактирования";}
+   return {ok:true,id,version:String(metadata.version),name:metadata.name,readOnly:false,sessionOnly:true,nativeAuthored:true,meshCount:activeModelRoot.getChildMeshes(false).length};
+  }
+  drawer.dataset.previousDisplay=drawer.style.display;drawer.style.display="none";
+  $("worldForgeSharedProjectStatus").textContent="Открыта авторская модель "+metadata.name+". Просмотр: вращение и масштабирование.";
+  if(loadStatus){loadStatus.className="active";loadStatus.textContent=metadata.name+" · загружена · вращение и масштабирование";}
+  return {ok:true,id,version:String(metadata.version),name:metadata.name,readOnly:true,nativeAuthored:true,meshCount:activeModelRoot.getChildMeshes(false).length};
+ }
  const base=WORLDFORGE_SHARED_PROJECTS_BASE+encodeURIComponent(id)+"/";
  const selected=versionOverride===null?($("worldForgeSharedVersionSelect")?.value||"latest"):(versionOverride==="latest"?"latest":String(versionOverride));
  let assetPath="model.glb",metadataPath="metadata.json",versionLabel="latest";
