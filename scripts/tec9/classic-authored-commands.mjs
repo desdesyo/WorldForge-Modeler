@@ -128,8 +128,8 @@ loft("Receiver · sculpted upper shell", [
   [.112, .066, .022, .032, 0]
 ], "steel", { exponent: 2.8, count: 48, steps: 4 });
 loft("Receiver · raised top cover", [
-  [-.139, .104, .009, .030, 0], [-.118, .111, .012, .034, 0],
-  [.061, .111, .012, .034, 0], [.094, .103, .008, .029, 0]
+  [-.139, .104, .006, .030, 0], [-.118, .111, .006, .034, 0],
+  [.061, .111, .006, .034, 0], [.094, .103, .005, .029, 0]
 ], "darkSteel", { exponent: 2.6, count: 40, steps: 3 });
 block("Receiver · rear end cap", -.169, -.151, .066, .027, .034, "edge");
 block("Receiver · front transition collar", .092, .112, .066, .032, .040, "edge");
@@ -148,10 +148,10 @@ for (const side of [-1, 1]) for (let row = 0; row < 2; row++) for (let i = 0; i 
 }
 
 // Raised top spine and simplified, static sight silhouettes.
-extrudeProfile("Front sight · low protective base", [[.145,.108],[.159,.108],[.162,.119],[.142,.119]], .012, "edge");
-extrudeProfile("Front sight · short fixed blade", [[.149,.117],[.153,.117],[.153,.129],[.149,.129]], .0025, "steel");
-extrudeProfile("Rear sight · compact block", [[-.143,.096],[-.120,.096],[-.118,.108],[-.145,.108]], .012, "edge");
-extrudeProfile("Rear sight · dark notch", [[-.137,.106],[-.126,.106],[-.126,.110],[-.137,.110]], .002, "recess");
+extrudeProfile("Front sight · low protective base", [[.145,.105],[.159,.105],[.162,.113],[.142,.113]], .012, "edge");
+extrudeProfile("Front sight · short fixed blade", [[.149,.112],[.153,.112],[.153,.119],[.149,.119]], .0025, "steel");
+extrudeProfile("Rear sight · compact block", [[-.143,.095],[-.120,.095],[-.118,.104],[-.145,.104]], .012, "edge");
+extrudeProfile("Rear sight · dark notch", [[-.137,.102],[-.126,.102],[-.126,.106],[-.137,.106]], .002, "recess");
 
 // Lower frame and angled grip: separate shaped shells with inset grip panels.
 loft("Lower frame · polymer shell", [
@@ -159,9 +159,9 @@ loft("Lower frame · polymer shell", [
   [.052, .033, .026, .035, 0], [.091, .032, .020, .030, 0]
 ], "polymer", { exponent: 3.1, count: 36, steps: 3 });
 sweep("Grip · curved polymer core", [
-  [-.018,.021,0,.026,.032],[-.032,-.010,0,.028,.034],
-  [-.052,-.052,0,.026,.032],[-.070,-.064,0,.022,.028],
-  [-.078,-.075,0,.017,.024]
+  [.012,.021,0,.026,.032],[-.002,-.010,0,.028,.034],
+  [-.022,-.052,0,.026,.032],[-.040,-.064,0,.022,.028],
+  [-.048,-.075,0,.017,.024]
 ], "warmPolymer", 36);
 for (const side of [-1, 1]) {
   extrudeProfile("Grip · textured side panel " + side, [
@@ -170,32 +170,32 @@ for (const side of [-1, 1]) {
   for (let i = 0; i < 6; i++) {
     const y = -.014 - i * .008;
     block("Grip · traction ridge " + side + " " + (i + 1),
-      -.047 - i * .004, -.028 - i * .004, y, .0015, .033, "edge", 3, 16);
+      -.017 - i * .004, .002 - i * .004, y, .0015, .033, "edge", 3, 16);
   }
 }
 
 // Static guard loop and a non-moving exterior trigger accent.
 sweep("Lower frame · trigger guard loop", [
-  [-.015,.018,-.039,.0028,.0028],[-.014,-.028,-.039,.0028,.0028],
-  [.004,-.055,-.039,.0028,.0028],[.047,-.055,-.039,.0028,.0028],
-  [.061,-.028,-.039,.0028,.0028],[.058,.014,-.039,.0028,.0028]
+  [.005,.018,-.039,.0028,.0028],[.006,-.028,-.039,.0028,.0028],
+  [.024,-.055,-.039,.0028,.0028],[.067,-.055,-.039,.0028,.0028],
+  [.081,-.028,-.039,.0028,.0028],[.078,.014,-.039,.0028,.0028]
 ], "edge", 18);
 sweep("Lower frame · static trigger accent", [
-  [.017,.017,-.040,.002,.002],[.018,-.016,-.040,.002,.002],
-  [.025,-.030,-.040,.002,.002]
+  [.037,.017,-.040,.002,.002],[.038,-.016,-.040,.002,.002],
+  [.045,-.030,-.040,.002,.002]
 ], "darkSteel", 16);
 
 // Straight visual magazine shell, kept separate and editable.
 sweep("Magazine · straight exterior shell", [
-  [.023,.018,0,.016,.024],[.025,-.018,0,.017,.025],
-  [.026,-.105,0,.016,.024],[.026,-.130,0,.013,.021]
+  [.033,.018,0,.022,.024],[.035,-.018,0,.023,.025],
+  [.036,-.110,0,.022,.024],[.036,-.140,0,.018,.021]
 ], "darkSteel", 36);
-block("Magazine · upper collar", .011, .040, .012, .006, .027, "edge", 4, 24);
-block("Magazine · floor plate", .018, .035, -.133, .004, .022, "edge", 4, 24);
+block("Magazine · upper collar", .021, .050, .012, .006, .027, "edge", 4, 24);
+block("Magazine · floor plate", .028, .045, -.143, .004, .022, "edge", 4, 24);
 for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
   const y = -.032 - i * .016;
   block("Magazine · shallow side rib " + side + " " + (i + 1),
-    .014, .037, y, .0018, .0015, "steel", 3, 16, side * .025);
+    .024, .047, y, .0018, .0015, "steel", 3, 16, side * .025);
 }
 
 // Side panels, rails and fasteners are restrained surface details, not internals.
