@@ -14,8 +14,8 @@ const ids = {
   viewmodel: "tec9-classic-viewmodel-20261229"
 };
 const referenceSources = [
-  { viewId: "tec9-original-left", url: "https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg" },
-  { viewId: "tec9-original-right", url: "https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z" }
+  { viewId: "tec9-original-left", url: "https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg", input: "#mfgLocalLeftReference", file: "TEC9_RockIsland_Lot417_left_profile.jpg" },
+  { viewId: "tec9-original-right", url: "https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z", input: "#mfgLocalRightReference", file: "TEC9_RockIsland_Lot417_right_profile.jpg" }
 ];
 const observations = {
   "tec9-original-left": [
@@ -30,6 +30,7 @@ const observations = {
   ]
 };
 const referenceAlignment = { lengthMm: 318, axisMap: { length: "x", height: "y", width: "z" } };
+const referenceTemp = path.resolve("/tmp/tec9-classic-reference-images");
 
 const mime = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".css": "text/css" };
 const server = createServer(async (req, res) => {
@@ -66,17 +67,47 @@ const prepareTec9References = async page => {
   if (initial.currentStage === "method") await run(page, { op: "AUTOPILOT.RUN_CURRENT_STAGE" });
   const stage = await run(page, { op: "AUTOPILOT.INSPECT" });
   if (stage.currentStage !== "references") throw new Error("TEC-9 reference stage expected, got " + stage.currentStage);
+  await mkdir(referenceTemp, { recursive: true });
   const evidence = [];
   for (const reference of referenceSources) {
     const imported = await run(page, { op: "MFG.REFERENCE.IMPORT", viewId: reference.viewId });
-    if (!imported.reference?.id) throw new Error("MFG import did not persist local reference " + reference.viewId);
-    evidence.push({
-      viewId: reference.viewId, url: reference.url,
-      localReferenceId: imported.reference.id,
-      localName: imported.reference.name,
-      localBytes: imported.reference.size,
-      importedByTypedReferenceCommand: true
-    });
+    if (imported.stored !== true) throw new Error("MFG metadata import failed for " + reference.viewId);
+    const refPage = await browser.newPage();
+    try {
+      const response = await refPage.goto(reference.url, {
+        waitUntil: "domcontentloaded", timeout: 30000,
+        referer: "https://www.rockislandauction.com/detail/2025/417/intratec-tec9-semiautomatic-pistol-with-accessories"
+      });
+      if (response && response.status() >= 400) throw new Error("Reference HTTP " + response.status() + " for " + reference.viewId);
+      await refPage.waitForFunction(() => document.images.length > 0 && document.images[0].complete && document.images[0].naturalWidth > 0, null, { timeout: 20000 });
+      const prepared = await refPage.evaluate(() => {
+        const image = document.images[0];
+        const scale = Math.min(1, 1400 / image.naturalWidth, 1400 / image.naturalHeight);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        return { dataUrl: canvas.toDataURL("image/jpeg", .9), naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight, width: canvas.width, height: canvas.height };
+      });
+      const bytes = Buffer.from(prepared.dataUrl.split(",")[1], "base64");
+      if (bytes.length > 14 * 1024 * 1024) throw new Error("Reference exceeds safe upload size: " + reference.viewId);
+      const file = path.join(referenceTemp, reference.file);
+      await writeFile(file, bytes);
+      await page.locator(reference.input).setInputFiles(file);
+      await page.waitForFunction(viewId => {
+        const refs = window.__WORLDFORGE_WORKSPACE__?.getRemoteStateMetadata?.().mfgReferenceUrls || [];
+        return refs.some(item => item.id === viewId && item.localReferenceId);
+      }, reference.viewId, { timeout: 45000 });
+      evidence.push({
+        viewId: reference.viewId, url: reference.url,
+        responseStatus: response?.status() ?? null,
+        naturalWidth: prepared.naturalWidth, naturalHeight: prepared.naturalHeight,
+        uploadedWidth: prepared.width, uploadedHeight: prepared.height,
+        uploadedBytes: bytes.length, uploadedLocally: true,
+        metadataImportedByTypedCommand: true
+      });
+    } finally { await refPage.close(); }
   }
   const confirmed = await run(page, { op: "MFG.REFERENCE.CONFIRM" });
   const analysis = await run(page, { op: "REFERENCE.ANALYZE", observations });
