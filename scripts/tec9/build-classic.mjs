@@ -218,7 +218,7 @@ try{
     const sourceMeshes=projectRoot.getChildMeshes(false).filter(mesh=>mesh.metadata?.worldForgeMaterialRole);
     if(!sourceMeshes.length)throw new Error("No authored source meshes found for variant creation.");
     const worldRoot=new B.TransformNode("TEC-9 · WORLD MODEL",scene);worldRoot.parent=projectRoot;
-    worldRoot.metadata={worldForgeVariant:"world",lod:"LOD0",sourceGeometry:"classic-authoring"};
+    worldRoot.metadata={worldForge:{kind:"authored-variant-group",variant:"world"},worldForgeVariant:"world",lod:"LOD0",sourceGeometry:"classic-authoring"};
     for(const mesh of sourceMeshes){mesh.parent=worldRoot;mesh.metadata={...(mesh.metadata||{}),worldForgeVariant:"world"};}
     const viewRoot=new B.TransformNode("TEC-9 · VIEWMODEL PREVIEW",scene);viewRoot.parent=projectRoot;
     viewRoot.position.set(.42,0,0);viewRoot.rotation.y=Math.PI/2;viewRoot.scaling.setAll(1.3);
@@ -227,10 +227,12 @@ try{
       const clone=mesh.clone("VIEW | "+mesh.name,viewRoot);
       if(!clone)throw new Error("Could not clone viewmodel component: "+mesh.name);
       clone.metadata={...(clone.metadata||{}),worldForgeVariant:"viewmodel",sourceMesh:mesh.name};
+      clone.metadata.worldForge={kind:"authored-component",variant:"viewmodel",sourceMesh:mesh.name};
+      window.__WORLDFORGE_REFERENCE__.objects.push(clone);
       viewMeshes.push(clone);
     }
     const runtimeAttachment={parent:"camera",position:[.16,-.27,.68],rotation:[0,Math.PI/2,0],scale:1.3,forward:"+Z",up:"+Y",source:"CSS-Bot-Community engine/v2/weapon-viewmodel.mjs"};
-    viewRoot.metadata={worldForgeVariant:"viewmodel-preview",runtimeAttachment};
+    viewRoot.metadata={worldForge:{kind:"authored-variant-group",variant:"viewmodel"},worldForgeVariant:"viewmodel-preview",runtimeAttachment};
     projectRoot.metadata={...(projectRoot.metadata||{}),worldForge:{...(projectRoot.metadata?.worldForge||{}),variants:{
       world:{group:"TEC-9 · WORLD MODEL",meshCount:sourceMeshes.length},
       viewmodel:{group:"TEC-9 · VIEWMODEL PREVIEW",meshCount:viewMeshes.length,runtimeAttachment}
@@ -304,37 +306,37 @@ try{
   await sheet.close();
 
   // Export clean world and viewmodel variants from the same editable source set.
+  // The Modeler GLB exporter explicitly includes the shared objects array and
+  // TransformNodes carrying metadata.worldForge, so scope both for each export.
   const worldRootName="TEC-9 · WORLD MODEL",viewRootName="TEC-9 · VIEWMODEL PREVIEW";
-  await page.evaluate(({worldRootName,viewRootName})=>{
-    const root=window.__WORLDFORGE_REFERENCE__.activeModelRoot;
+  const exportVariant=async variant=>page.evaluate(async({variant,worldRootName,viewRootName})=>{
+    const refs=window.__WORLDFORGE_REFERENCE__,root=refs.activeModelRoot;
     const world=root.getChildTransformNodes(false).find(node=>node.name===worldRootName);
     const view=root.getChildTransformNodes(false).find(node=>node.name===viewRootName);
-    world?.setEnabled(true);view?.setEnabled(false);
-  },{worldRootName,viewRootName});
-  const worldSaved=await run({op:"PROJECT.SAVE"});
-  const worldGlb=decodeGlb(worldSaved.glb?.base64),worldGlbInfo=inspectGlb(worldGlb);
-  if(!worldGlbInfo.meshes)throw new Error("World model GLB export contains no meshes.");
-  await page.evaluate(({worldRootName,viewRootName})=>{
-    const root=window.__WORLDFORGE_REFERENCE__.activeModelRoot;
-    const world=root.getChildTransformNodes(false).find(node=>node.name===worldRootName);
-    const view=root.getChildTransformNodes(false).find(node=>node.name===viewRootName);
-    world?.setEnabled(false);view?.setEnabled(true);
-    view?.position.set(0,0,0);view?.rotation.set(0,0,0);view?.scaling.setAll(1);
-  },{worldRootName,viewRootName});
-  const viewSaved=await run({op:"PROJECT.SAVE"});
-  const viewGlb=decodeGlb(viewSaved.glb?.base64),viewGlbInfo=inspectGlb(viewGlb);
-  if(!viewGlbInfo.meshes)throw new Error("Viewmodel GLB export contains no meshes.");
-  await page.evaluate(({worldRootName,viewRootName})=>{
-    const root=window.__WORLDFORGE_REFERENCE__.activeModelRoot;
-    const world=root.getChildTransformNodes(false).find(node=>node.name===worldRootName);
-    const view=root.getChildTransformNodes(false).find(node=>node.name===viewRootName);
-    world?.setEnabled(true);view?.setEnabled(true);
-    view?.position.set(.42,0,0);view?.rotation.set(0,Math.PI/2,0);view?.scaling.setAll(1.3);
-  },{worldRootName,viewRootName});
+    const allObjects=[...refs.objects],worldMeta=world.metadata,viewMeta=view.metadata;
+    const worldMeshes=world.getChildMeshes(false),viewMeshes=view.getChildMeshes(false);
+    try{
+      refs.objects.splice(0,refs.objects.length,...(variant==="world"?worldMeshes:viewMeshes));
+      if(variant==="world")delete view.metadata.worldForge;
+      else delete world.metadata.worldForge;
+      if(variant==="viewmodel"){view.position.set(0,0,0);view.rotation.set(0,0,0);view.scaling.setAll(1);}
+      return await refs.exportGLBBase64();
+    }finally{
+      refs.objects.splice(0,refs.objects.length,...allObjects);
+      world.metadata=worldMeta;view.metadata=viewMeta;
+      if(variant==="viewmodel"){view.position.set(.42,0,0);view.rotation.set(0,Math.PI/2,0);view.scaling.setAll(1.3);}
+    }
+  },{variant,worldRootName,viewRootName});
+  const worldExport=await exportVariant("world");
+  const worldGlb=decodeGlb(worldExport.base64),worldGlbInfo=inspectGlb(worldGlb);
+  const viewExport=await exportVariant("viewmodel");
+  const viewGlb=decodeGlb(viewExport.base64),viewGlbInfo=inspectGlb(viewGlb);
+  if(worldGlbInfo.meshes!==variants.worldMeshCount)throw new Error("World GLB mesh count mismatch: "+JSON.stringify({expected:variants.worldMeshCount,actual:worldGlbInfo.meshes}));
+  if(viewGlbInfo.meshes!==variants.viewmodelMeshCount)throw new Error("Viewmodel GLB mesh count mismatch: "+JSON.stringify({expected:variants.viewmodelMeshCount,actual:viewGlbInfo.meshes}));
   const saved=await run({op:"PROJECT.SAVE"});
   const glb=decodeGlb(saved.glb?.base64),combinedGlbInfo=inspectGlb(glb);
-  if(!combinedGlbInfo.meshes)throw new Error("Combined editable project GLB contains no meshes.");
-  report.exports={world:worldGlbInfo,viewmodel:viewGlbInfo,combined:combinedGlbInfo,worldMeshCountMatches:worldGlbInfo.meshes===variants.worldMeshCount,viewmodelMeshCountMatches:viewGlbInfo.meshes===variants.viewmodelMeshCount};
+  if(combinedGlbInfo.meshes!==variants.worldMeshCount+variants.viewmodelMeshCount)throw new Error("Combined editable project GLB mesh count mismatch: "+JSON.stringify({expected:variants.worldMeshCount+variants.viewmodelMeshCount,actual:combinedGlbInfo.meshes}));
+  report.exports={world:worldGlbInfo,viewmodel:viewGlbInfo,combined:combinedGlbInfo,worldMeshCountMatches:true,viewmodelMeshCountMatches:true};
   report.glbBytes=glb.length;
   report.savedModelId=saved.modelId;
   report.projectSaved=true;
