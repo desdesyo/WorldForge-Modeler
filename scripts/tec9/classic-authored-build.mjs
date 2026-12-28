@@ -196,6 +196,8 @@ try {
   for (const command of commands) await run(page, command);
   const audit = await run(page, { op: "AUDIT.GEOMETRY", target: "all" });
   if (audit.passed !== true) throw new Error("World model geometry audit failed: " + JSON.stringify(audit));
+  const silhouetteCheck = await run(page, { op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
+  report.worldSilhouetteCheck = silhouetteCheck;
   const inspection = await run(page, { op: "MODEL.INSPECT" });
   report.worldAudit = audit;
   report.worldInspection = inspection;
@@ -244,6 +246,8 @@ try {
   for (const command of commands) await run(viewPage, command);
   const viewAudit = await run(viewPage, { op: "AUDIT.GEOMETRY", target: "all" });
   if (viewAudit.passed !== true) throw new Error("Viewmodel geometry audit failed: " + JSON.stringify(viewAudit));
+  const viewSilhouetteCheck = await run(viewPage, { op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
+  report.viewmodelSilhouetteCheck = viewSilhouetteCheck;
   const viewInspection = await run(viewPage, { op: "MODEL.INSPECT" });
   const viewSaved = await run(viewPage, { op: "PROJECT.SAVE" });
   const viewGlb = Buffer.from(viewSaved.glb?.base64 || "", "base64");
@@ -299,7 +303,7 @@ try {
   }
   report.pageErrors = [...new Set(report.pageErrors)];
   if (report.pageErrors.length) throw new Error("Browser page errors: " + report.pageErrors.join(" | "));
-  report.complete = report.views.length === 14 &&
+  report.complete = report.views.length === 14 && report.worldSilhouetteCheck?.passed === true && report.viewmodelSilhouetteCheck?.passed === true &&
     Object.values(report.projects).every(project => project.auditPassed && project.reopen?.opened && project.reopen?.orbitInput) &&
     report.projects.world.glbBytes > 0 && report.projects.viewmodel.glbBytes > 0;
   if (!report.complete) throw new Error("Final authoring acceptance incomplete");
