@@ -35,7 +35,7 @@ function emit(name, positions, indices, material) {
   if (volume < 0) for (let i = 0; i < indices.length; i += 3) [indices[i + 1], indices[i + 2]] = [indices[i + 2], indices[i + 1]];
   emitted.push(Object.freeze({
     op: "GEOMETRY.CREATE_MESH", name,
-    positions: Object.freeze(positions.map((value, index) => round(index % 3 === 0 ? (value - .0095) * .89 + .0095 : index % 3 === 1 ? (value - .0235) * .80 + .0235 : value))),
+    positions: Object.freeze(positions.map((value, index) => round(index % 3 === 0 ? (value - .0095) * .89 + .0095 : index % 3 === 1 ? (value - .0235) * .85 + .0235 : value))),
     indices: Object.freeze(indices.slice()),
     material: Object.freeze({ ...materials[material] })
   }));
@@ -164,13 +164,13 @@ loft("Lower frame · polymer shell", [
   [.052, .033, .026, .035, 0], [.091, .032, .020, .030, 0]
 ], "polymer", { exponent: 3.1, count: 36, steps: 3 });
 sweep("Grip · curved polymer core", [
-  [-.018,.021,0,.026,.032],[-.032,-.005,0,.028,.034],
-  [-.052,-.030,0,.026,.032],[-.069,-.057,0,.022,.028],
-  [-.080,-.076,0,.017,.024]
+  [-.018,.021,0,.026,.032],[-.032,-.010,0,.028,.034],
+  [-.052,-.052,0,.026,.032],[-.076,-.082,0,.022,.028],
+  [-.086,-.098,0,.017,.024]
 ], "warmPolymer", 36);
 for (const side of [-1, 1]) {
   extrudeProfile("Grip · textured side panel " + side, [
-    [-.029,.006],[-.004,.003],[-.043,-.055],[-.070,-.065],[-.075,-.050]
+    [-.029,.006],[-.004,.003],[-.043,-.075],[-.070,-.084],[-.075,-.068]
   ], .0015, "rubber", side * .031);
   for (let i = 0; i < 6; i++) {
     const y = -.014 - i * .008;
@@ -192,15 +192,15 @@ sweep("Lower frame · static trigger accent", [
 
 // Straight visual magazine shell, kept separate and editable.
 sweep("Magazine · straight exterior shell", [
-  [.023,.018,0,.012,.020],[.025,-.020,0,.012,.020],
-  [.026,-.095,0,.012,.020],[.026,-.113,0,.010,.018]
+  [.023,.018,0,.016,.024],[.025,-.018,0,.017,.025],
+  [.026,-.095,0,.016,.024],[.026,-.113,0,.013,.021]
 ], "darkSteel", 36);
-block("Magazine · upper collar", .013, .038, .002, .004, .022, "edge", 4, 24);
-block("Magazine · floor plate", .020, .033, -.116, .003, .019, "edge", 4, 24);
+block("Magazine · upper collar", .011, .040, .012, .006, .027, "edge", 4, 24);
+block("Magazine · floor plate", .018, .035, -.116, .004, .022, "edge", 4, 24);
 for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
   const y = -.032 - i * .016;
   block("Magazine · shallow side rib " + side + " " + (i + 1),
-    .014, .037, y, .0015, .0012, "steel", 3, 16, side * .020);
+    .014, .037, y, .0018, .0015, "steel", 3, 16, side * .025);
 }
 
 // Side panels, rails and fasteners are restrained surface details, not internals.
