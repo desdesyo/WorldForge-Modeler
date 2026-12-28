@@ -289,7 +289,8 @@ try {
     const opened = await run(phone, { op: "PROJECT.OPEN_SHARED", projectId: id, version: "latest" });
     const inspect = await run(phone, { op: "MODEL.INSPECT" });
     await run(phone, { op: "VIEW.SET_CAMERA", alpha: -.9, beta: 1.2, radius: .64, target: {x:0,y:.01,z:0} });
-    const canvas = phone.locator("#view canvas").first();
+    const canvas = phone.locator("canvas:visible").first();
+    await canvas.waitFor({ state: "visible", timeout: 45000 });
     const bounds = await canvas.boundingBox();
     if (!bounds) throw new Error(kind + " reopen has no visible model canvas");
     await phone.mouse.move(bounds.x + bounds.width * .55, bounds.y + bounds.height * .5);
