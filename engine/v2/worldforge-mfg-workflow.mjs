@@ -1,4 +1,4 @@
-import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs";
+import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs?v=16-explicit-foliage-category";
 
 // Executable modeling-method router and MFG operations for the blue WorldForge modeler.
 // This module performs mesh work and data validation; it is not a documentation-only policy layer.
