@@ -71,7 +71,7 @@ function roundedBlock(name,center,size,material){
   emit(name,P,I,material);
 }
 
-// Silhouette envelope: 318 × 273 × 52 mm. X=length, Y=height, Z=width.
+// Silhouette envelope: 318 × 260 × 52 mm. X=length, Y=height, Z=width.
 loft("TEC9 silhouette · upper receiver",[
   [-0.159,0.095,0.019,0.022],[-0.132,0.096,0.021,0.023],
   [-0.040,0.096,0.021,0.023],[0.045,0.095,0.020,0.022],
