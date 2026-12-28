@@ -4,7 +4,7 @@
 // Axis: X = length (muzzle -X, rear +X), Y = height, Z = width.
 export const TEC9_CLASSIC_MODEL_ID = "tec9-classic-authored-01";
 export const TEC9_CLASSIC_NAME = "TEC-9 · Classic full-size — authored game prop";
-export const TEC9_CLASSIC_ENVELOPE_MM = Object.freeze({ length: 318, height: 190, width: 54 });
+export const TEC9_CLASSIC_ENVELOPE_MM = Object.freeze({ length: 318, height: 230, width: 54 });
 
 const r = value => Math.round(value * 1e6) / 1e6;
 const lin = hex => [1,3,5].map(i => Math.pow(parseInt(hex.slice(i,i+2),16)/255,2.2));
@@ -132,8 +132,8 @@ function closedSweep(name, stations, material, { exponent=2.4, count=16 }={}) {
   }
   emit(name,positions,indices,material);
 }
-function strapLoop(name, points, width, material) {
-  const stations=points.map(([x,y])=>[x,y,0,width,width]);
+function strapLoop(name, points, width, material, z=0) {
+  const stations=points.map(([x,y])=>[x,y,z,width,width]);
   closedSweep(name,stations,material,{exponent:2.4,count:16});
 }
 
@@ -158,20 +158,20 @@ for(let i=0;i<5;i++){
 
 // Front cylindrical shroud and its collars establish the characteristic forward silhouette.
 loft("TEC9 | perforated shroud outer shell",[
-  [-.158,.091,.030,.030],[-.151,.091,.035,.035],[-.075,.091,.035,.035],[-.066,.091,.030,.030]
+  [-.158,.091,.019,.019],[-.151,.091,.021,.021],[-.075,.091,.021,.021],[-.066,.091,.019,.019]
 ],"darkSteel",{exponent:2,count:48,steps:3});
 loft("TEC9 | shroud front collar",[
-  [-.159,.091,.034,.034],[-.155,.091,.039,.039],[-.147,.091,.039,.039],[-.143,.091,.034,.034]
+  [-.159,.091,.020,.020],[-.155,.091,.024,.024],[-.147,.091,.024,.024],[-.143,.091,.020,.020]
 ],"edge",{exponent:2,count:48,steps:2});
 loft("TEC9 | shroud rear collar",[
-  [-.080,.091,.034,.034],[-.075,.091,.039,.039],[-.068,.091,.039,.039],[-.063,.091,.032,.032]
+  [-.080,.091,.020,.020],[-.075,.091,.024,.024],[-.068,.091,.024,.024],[-.063,.091,.020,.020]
 ],"edge",{exponent:2,count:48,steps:2});
 loft("TEC9 | sealed muzzle face",[
-  [-.160,.091,.026,.026],[-.157,.091,.030,.030],[-.154,.091,.030,.030]
+  [-.160,.091,.017,.017],[-.157,.091,.020,.020],[-.154,.091,.020,.020]
 ],"steel",{exponent:2,count:40,steps:2});
 for(const side of [-1,1]) for(let row=0;row<2;row++) for(let i=0;i<6;i++){
-  const x=-.137+i*.012, y=.091+(row===0?.014:-.014);
-  roundedPlateZ("TEC9 | shallow shroud vent "+side+" "+row+" "+i,x,y,side*.0348,.007,.004,.0012,"recess",.001,3);
+  const x=-.137+i*.012, y=.091+(row===0?.007:-.007);
+  discZ("TEC9 | circular shroud vent recess "+side+" "+row+" "+i,x,y,side*.0198,.0028,.0008,"recess",24);
 }
 
 // Lower frame and the clean exterior transition to the grip.
@@ -213,6 +213,11 @@ sweep("TEC9 | trigger guard exterior loop",[
   [.075,-.003,-.001,.003,.003],[.086,.008,-.001,.003,.003],[.087,.040,-.001,.003,.003]
 ],"edge",{exponent:2,count:20});
 
+// Static trigger-shaped exterior detail only; no moving or operating mechanism.
+sweep("TEC9 | static trigger visual",[
+  [.045,.038,-.002,.003,.003],[.049,.022,-.002,.003,.003],[.058,.018,-.002,.003,.003]
+],"edge",{exponent:2.4,count:20});
+
 // Forward sealed magazine shell with cosmetic ribs and floor plate.
 sweep("TEC9 | forward magazine shell",[
   [-.030,.040,0,.020,.022],[-.031,.006,0,.022,.024],[-.034,-.030,0,.022,.024],[-.037,-.064,0,.018,.021]
@@ -230,7 +235,7 @@ for(const side of [-1,1]){
   roundedPlateZ("TEC9 | receiver seam accent "+side,.090,.061,side*.0278,.060,.002,.0012,"edge",.0008,3);
   strapLoop("TEC9 | rear sling loop "+side,[
     [.135,.055],[.151,.051],[.156,.030],[.146,.022],[.133,.030],[.132,.046]
-  ],.0016,"darkSteel");
+  ],.0016,"darkSteel",side*.020);
 }
 roundedPlateZ("TEC9 | selector accent plate",.103,.072,.028,.018,.010,.0012,"darkSteel",.002,4);
 discZ("TEC9 | selector accent fastener",.103,.072,.029,.0022,.0012,"accent",16);
