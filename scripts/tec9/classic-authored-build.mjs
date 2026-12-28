@@ -250,34 +250,10 @@ try {
   for (const command of commands) await run(viewPage, command);
   const viewAudit = await run(viewPage, { op: "AUDIT.GEOMETRY", target: "all" });
   if (viewAudit.passed !== true) throw new Error("Viewmodel geometry audit failed: " + JSON.stringify(viewAudit));
-  const viewBaselineSilhouetteCheck = await run(viewPage, { op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
-  report.viewmodelBaselineSilhouetteCheck = viewBaselineSilhouetteCheck;
-  const viewDiagnostic = await viewPage.evaluate(() => document.getElementById("mfgSilhouetteDiagnostic")?.toDataURL("image/png") || null);
-  if (viewDiagnostic) await writeFile(path.join(evidence, "00-viewmodel-silhouette-diagnostic.png"), Buffer.from(viewDiagnostic.split(",")[1], "base64"));
-
-  // Follow the MFG critic's required next step through the typed command bridge.
-  // Controlled test: move the complete grip assembly outward by 20 mm in local space.
-  const deformationTargets = commands
-    .filter(command => String(command.name || "").startsWith("Grip ·"))
-    .map(command => command.name);
-  report.viewmodelDeformationExperiment = { targets: deformationTargets, vector: { x: -0.02, y: 0, z: 0 }, space: "local" };
-  report.viewmodelDeformationCommands = [];
-  for (const target of deformationTargets) {
-    const result = await run(viewPage, {
-      op: "GEOMETRY.DEFORM", target, space: "local", deformMode: "translate",
-      region: { shape: "box", min: { x: -1, y: -1, z: -1 }, max: { x: 1, y: 1, z: 1 } },
-      vector: { x: -0.02, y: 0, z: 0 }, falloff: 0
-    });
-    const applied = await run(viewPage, { op: "GEOMETRY.STACK.APPLY" });
-    report.viewmodelDeformationCommands.push({ target, result, applied });
-  }
-  const viewAuditAfterDeform = await run(viewPage, { op: "AUDIT.GEOMETRY", target: "all" });
-  if (viewAuditAfterDeform.passed !== true) throw new Error("Viewmodel geometry audit failed after typed deformation: " + JSON.stringify(viewAuditAfterDeform));
-  report.viewmodelAuditAfterDeform = viewAuditAfterDeform;
   const viewSilhouetteCheck = await run(viewPage, { op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   report.viewmodelSilhouetteCheck = viewSilhouetteCheck;
-  const viewDeformedDiagnostic = await viewPage.evaluate(() => document.getElementById("mfgSilhouetteDiagnostic")?.toDataURL("image/png") || null);
-  if (viewDeformedDiagnostic) await writeFile(path.join(evidence, "01-viewmodel-deformed-silhouette-diagnostic.png"), Buffer.from(viewDeformedDiagnostic.split(",")[1], "base64"));
+  const viewDiagnostic = await viewPage.evaluate(() => document.getElementById("mfgSilhouetteDiagnostic")?.toDataURL("image/png") || null);
+  if (viewDiagnostic) await writeFile(path.join(evidence, "00-viewmodel-silhouette-diagnostic.png"), Buffer.from(viewDiagnostic.split(",")[1], "base64"));
   const viewInspection = await run(viewPage, { op: "MODEL.INSPECT" });
   const viewSaved = await run(viewPage, { op: "PROJECT.SAVE" });
   const viewGlb = Buffer.from(viewSaved.glb?.base64 || "", "base64");
