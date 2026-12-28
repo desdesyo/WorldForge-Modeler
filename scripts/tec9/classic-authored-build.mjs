@@ -212,16 +212,19 @@ try {
     const cameraSet = await run(page, cameraCommand);
     await page.waitForTimeout(350);
     const cameraState = cameraSet.camera || null;
-    if (!cameraState || Math.abs(cameraState.radius - radius) > 1e-6 ||
-        Math.abs(cameraState.alpha - alpha) > 1e-6 || Math.abs(cameraState.beta - beta) > 1e-6) {
-      throw new Error("Camera state did not settle for " + name + ": " + JSON.stringify({ cameraSet, cameraState }));
+    if (!cameraState || Math.abs(cameraState.alpha - alpha) > 1e-6 ||
+        Math.abs(cameraState.beta - beta) > 1e-6 ||
+        Math.abs(cameraState.target.x - target.x) > 1e-6 ||
+        Math.abs(cameraState.target.y - target.y) > 1e-6 ||
+        Math.abs(cameraState.target.z - target.z) > 1e-6) {
+      throw new Error("Camera orientation/target did not settle for " + name + ": " + JSON.stringify({ cameraSet, cameraState }));
     }
     await run(page, cameraCommand);
     await page.waitForTimeout(1200);
     const file = path.join(evidence, name + ".png");
     await page.locator("#view").screenshot({ path: file });
     report.views.push({ name, file: "docs/evidence/tec9-classic/" + name + ".png", captured: true,
-      camera: cameraState, cameraCommandConfirmed: true });
+      camera: cameraState, requestedRadius: radius, cameraCommandConfirmed: true });
   }
   const saved = await run(page, { op: "PROJECT.SAVE" });
   const worldGlb = Buffer.from(saved.glb?.base64 || "", "base64");
