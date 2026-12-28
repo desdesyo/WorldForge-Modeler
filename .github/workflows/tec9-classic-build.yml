@@ -1,0 +1,65 @@
+name: TEC-9 Classic Authored Build
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/tec9/classic-authored-commands.mjs"
+      - "scripts/tec9/classic-authored-build.mjs"
+      - "engine/v2/worldforge-tec9-classic-authored.test.mjs"
+      - ".github/workflows/tec9-classic-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  authored-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser runtime
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Syntax-check new authoring package
+        run: |
+          node --check scripts/tec9/classic-authored-commands.mjs
+          node --check scripts/tec9/classic-authored-build.mjs
+          node --check engine/v2/worldforge-tec9-classic-authored.test.mjs
+      - name: Execute the first complete asset through the real Modeler
+        id: build
+        run: node scripts/tec9/classic-authored-build.mjs
+      - name: Run focused authoring regression
+        run: node --test engine/v2/worldforge-tec9-classic-authored.test.mjs
+      - name: Run full Modeler regression suite
+        run: npm test
+      - name: Upload real Modeler renders and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tec9-classic-authored-evidence
+          path: |
+            docs/evidence/tec9-classic
+            engine/v2/generated/worldforge-projects/tec9-classic-world-20261229
+            engine/v2/generated/worldforge-projects/tec9-classic-viewmodel-20261229
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Commit verified shared projects and evidence to the PR branch
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.build.outcome == 'success'
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          node -e "const r=require('./docs/evidence/tec9-classic/report.json'); if(!r.complete) process.exit(1)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/evidence/tec9-classic engine/v2/generated/worldforge-projects/tec9-classic-world-20261229 engine/v2/generated/worldforge-projects/tec9-classic-viewmodel-20261229 engine/v2/generated/worldforge-projects/index.json
+          git commit -m "Add verified TEC-9 classic projects and visual evidence [skip stool publish]" || exit 0
+          git push origin "HEAD:${HEAD_REF}"
