@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import {
-  commands, getTec9ClassicViewmodelCommands,
+  commands,
   TEC9_CLASSIC_MODEL_ID, TEC9_CLASSIC_NAME,
   TEC9_CLASSIC_VIEWMODEL_MODEL_ID, TEC9_CLASSIC_VIEWMODEL_NAME,
   TEC9_CLASSIC_ENVELOPE_MM, TEC9_CLASSIC_MATERIALS
@@ -272,17 +272,24 @@ try{
 
   // VIEWMODEL — same authored source geometry, converted by a pure coordinate transform,
   // then sent as ordinary GEOMETRY.CREATE_MESH typed commands to the blue Modeler.
-  const viewCommands=getTec9ClassicViewmodelCommands({scale:1,offset:{x:0,y:0,z:0},prefix:""});
   const viewSession=await openModelerPage(context,pageErrors,consoleErrors);
-  const viewSetup=await prepareProject(viewSession.page,viewSession.run,TEC9_CLASSIC_VIEWMODEL_MODEL_ID,TEC9_CLASSIC_VIEWMODEL_NAME,report.referenceFiles,{lengthMm:318,axisMap:{length:"z",height:"y",width:"x"}});
-  const viewBuild=await createGeometry(viewSession.run,viewCommands);
+  const viewSetup=await prepareProject(viewSession.page,viewSession.run,TEC9_CLASSIC_VIEWMODEL_MODEL_ID,TEC9_CLASSIC_VIEWMODEL_NAME,report.referenceFiles);
+  const viewBuild=await createGeometry(viewSession.run,commands);
+  const viewSilhouette=await viewSession.run({op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"});
+  const viewTransform=await viewSession.run({op:"TRANSFORM.APPLY",target:"all",
+    rotationDeg:{x:0,y:90,z:0},scale:{x:1.3,y:1.3,z:1.3},position:{x:0,y:0,z:0},space:"model"});
+  const viewAuditAfterTransform=await viewSession.run({op:"AUDIT.GEOMETRY",target:"all"});
+  if(viewAuditAfterTransform.passed!==true)throw new Error("Viewmodel transform geometry audit failed: "+JSON.stringify(viewAuditAfterTransform));
+  const viewInspectionAfterTransform=await viewSession.run({op:"MODEL.INSPECT"});
   report.viewmodel.referenceSetup=viewSetup;
-  report.viewmodel.geometryAuditPassed=viewBuild.geometryAudit.passed===true;
-  report.viewmodel.componentCount=viewBuild.geometryAudit.reports?.length??viewCommands.length;
-  report.viewmodel.triangleCount=viewBuild.geometryAudit.reports?.reduce((sum,item)=>sum+item.triangles,0)||0;
-  report.viewmodel.vertexCount=viewBuild.geometryAudit.reports?.reduce((sum,item)=>sum+item.vertices,0)||0;
-  report.viewmodel.geometryAudit=viewBuild.geometryAudit;
-  report.viewmodel.modelInspection=viewBuild.inspection;
+  report.viewmodel.referenceSilhouetteCheck=viewSilhouette;
+  report.viewmodel.transformCommand=viewTransform;
+  report.viewmodel.geometryAuditPassed=viewAuditAfterTransform.passed===true;
+  report.viewmodel.componentCount=viewAuditAfterTransform.reports?.length??commands.length;
+  report.viewmodel.triangleCount=viewAuditAfterTransform.reports?.reduce((sum,item)=>sum+item.triangles,0)||0;
+  report.viewmodel.vertexCount=viewAuditAfterTransform.reports?.reduce((sum,item)=>sum+item.vertices,0)||0;
+  report.viewmodel.geometryAudit=viewAuditAfterTransform;
+  report.viewmodel.modelInspection=viewInspectionAfterTransform;
   const viewViews=[
     ["16-viewmodel-profile",0,H,.48,{x:0,y:.06,z:0}],
     ["17-viewmodel-muzzle",H,H,.42,{x:0,y:.09,z:.19}],
