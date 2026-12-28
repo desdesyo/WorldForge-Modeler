@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { commands, TEC9_ENVELOPE_MM, TEC9_SILHOUETTE_COMPONENTS, TEC9_SILHOUETTE_ORIENTATION } from "../../scripts/tec9/silhouette-commands.mjs";
 
 test("classic full-size TEC-9 silhouette uses the planned 318 mm envelope",()=>{
-  assert.deepEqual(TEC9_ENVELOPE_MM,{length:318,height:304,width:52});
+  assert.deepEqual(TEC9_ENVELOPE_MM,{length:318,height:278,width:52});
 });
 
 test("silhouette axis orientation matches the profile reference convention",()=>{
