@@ -268,6 +268,13 @@ try {
     const applied = await run(viewPage, { op: "GEOMETRY.STACK.APPLY" });
     report.viewmodelDeformationCommands.push({ target, result, applied });
   }
+  const triggerGuardScale = await run(viewPage, {
+    op: "GEOMETRY.DEFORM", target: "Lower frame · trigger guard loop", space: "local", deformMode: "scale",
+    region: { shape: "box", min: { x: 0.02, y: -0.05, z: -0.05 }, max: { x: 0.10, y: 0.02, z: -0.03 } },
+    vector: { x: 0.75, y: 0.70, z: 1 }, falloff: 0
+  });
+  const triggerGuardScaleApplied = await run(viewPage, { op: "GEOMETRY.STACK.APPLY" });
+  report.viewmodelTriggerGuardScale = { result: triggerGuardScale, applied: triggerGuardScaleApplied };
   const viewAuditAfterDeform = await run(viewPage, { op: "AUDIT.GEOMETRY", target: "all" });
   if (viewAuditAfterDeform.passed !== true) throw new Error("Viewmodel geometry audit failed after typed deformation: " + JSON.stringify(viewAuditAfterDeform));
   report.viewmodelAuditAfterDeform = viewAuditAfterDeform;
