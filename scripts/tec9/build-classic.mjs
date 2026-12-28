@@ -270,8 +270,8 @@ try{
   report.world.projectSaved=true;
   report.world.roundtrip=await roundtripProject(context,pageErrors,TEC9_CLASSIC_MODEL_ID,TEC9_CLASSIC_NAME,worldSaved.glb,worldSaved.glbInfo.meshes,"15-world-glb-roundtrip.png");
 
-  // VIEWMODEL — same authored source geometry, converted by a pure coordinate transform,
-  // then sent as ordinary GEOMETRY.CREATE_MESH typed commands to the blue Modeler.
+  // VIEWMODEL — a second editable project from the same reference-approved geometry.
+  // The FPS rotation and scale live in the runtime manifest, not baked into the GLB.
   const viewSession=await openModelerPage(context,pageErrors,consoleErrors);
   const viewSetup=await prepareProject(viewSession.page,viewSession.run,TEC9_CLASSIC_VIEWMODEL_MODEL_ID,TEC9_CLASSIC_VIEWMODEL_NAME,report.referenceFiles);
   const viewBuild=await createGeometry(viewSession.run,commands);
@@ -295,11 +295,18 @@ try{
     report.viewmodel.cameraViews.push({name,requested:{alpha,beta,radius,target},actual:camera});
   }
   const viewStats={componentCount:report.viewmodel.componentCount,triangleCount:report.viewmodel.triangleCount,vertexCount:report.viewmodel.vertexCount};
-  const runtimeAttachment={parent:"camera",position:[.16,-.27,.68],rotation:[0,0,0],scale:1.3,forward:"+Z",up:"+Y",
-    geometryTransform:{rotationYDegrees:90,uniformScale:1},source:"CSS-Bot-Community engine/v2/weapon-viewmodel.mjs"};
+  const runtimeAttachment={parent:"camera",position:[.16,-.27,.68],rotation:[0,Math.PI/2,0],rotationDegrees:[0,90,0],scale:1.3,forward:"+Z",up:"+Y",
+    geometryTransform:{rotationYDegrees:90,uniformScale:1.3,appliedAtRuntime:true},
+    geometryOrientation:"world X-longitudinal; runtime rotates +90 degrees around Y to camera-forward +Z",
+    source:"CSS-Bot-Community engine/v2/weapon-viewmodel.mjs"};
   const viewSaved=await saveProject(viewSession.run,evidence,TEC9_CLASSIC_VIEWMODEL_MODEL_ID,TEC9_CLASSIC_VIEWMODEL_NAME,viewStats,viewSetup,{
-    sourceModelId:TEC9_CLASSIC_MODEL_ID,runtimeAttachment,uv0Status:"provisional UV0 provided in every typed mesh command; atlas unwrap pending"
+    sourceModelId:TEC9_CLASSIC_MODEL_ID,runtimeAttachment,
+    uv0Status:"provisional UV0 provided in every typed mesh command; atlas unwrap pending"
   });
+  const weaponPackManifest={version:1,weapons:[{id:"tec9-classic",file:"model.glb",
+    transform:{position:runtimeAttachment.position,rotation:runtimeAttachment.rotation,scale:runtimeAttachment.scale}}]};
+  await writeFile(path.join(viewSaved.directory,"manifest.json"),JSON.stringify(weaponPackManifest,null,2)+"\\n");
+  report.viewmodel.weaponPackManifest=weaponPackManifest;
   report.viewmodel.glb=viewSaved.glbInfo;
   report.viewmodel.runtimeAttachment=runtimeAttachment;
   report.viewmodel.projectSaved=true;
