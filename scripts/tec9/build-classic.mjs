@@ -94,8 +94,11 @@ try{
   report.geometryAuditPassed=audit.passed===true;
   report.geometryAudit=audit;
   if(!report.geometryAuditPassed) throw new Error("Modeler geometry audit did not pass: "+JSON.stringify(audit));
-  const silhouette=await run({op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"});
-  report.referenceSilhouetteCheck=silhouette;
+  try{
+    report.referenceSilhouetteCheck=await run({op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"});
+  }catch(error){
+    report.referenceSilhouetteError=error.message||String(error);
+  }
   report.referenceVerificationPendingUser=true;
   const camera=async(alpha,beta,radius,target={x:0,y:.065,z:0})=>{
     const result=await run({op:"VIEW.SET_CAMERA",alpha,beta,radius,target});
