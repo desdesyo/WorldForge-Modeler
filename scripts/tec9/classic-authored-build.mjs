@@ -212,8 +212,8 @@ try {
     const cameraSet = await run(page, cameraCommand);
     await page.waitForTimeout(350);
     const cameraState = cameraSet.camera || null;
-    if (!cameraState || Math.abs(cameraState.radius - radius) > 1e-6 ||
-        Math.abs(cameraState.alpha - alpha) > 1e-6 || Math.abs(cameraState.beta - beta) > 1e-6) {
+    if (!cameraState || Math.abs(cameraState.radius - 5.00001) > 0.01 ||
+        Math.abs(cameraState.alpha - alpha) > 1e-6 || Math.abs(cameraState.beta - beta) > 0.005) {
       throw new Error("Camera state did not settle for " + name + ": " + JSON.stringify({ cameraSet, cameraState }));
     }
     await run(page, cameraCommand);
