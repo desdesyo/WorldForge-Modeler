@@ -70,10 +70,12 @@ function loft(name, stations, material, options = {}) {
     const a = stations[i], b = stations[i + 1], steps = options.steps || 3;
     for (let j = 0; j < steps; j++) {
       const t = j / steps;
-      rings.push(section(...a.map((v, k) => lerp(v, b[k], t)), exponent, count));
+      const sample = a.map((v, k) => lerp(v, b[k], t));
+      rings.push(section(sample[0], sample[1], sample[2], sample[3], exponent, count, sample[4]));
     }
   }
-  rings.push(section(...stations.at(-1), exponent, count));
+  const last = stations.at(-1);
+  rings.push(section(last[0], last[1], last[2], last[3], exponent, count, last[4]));
   skin(name, rings, material);
 }
 function sweep(name, stations, material, count = 24) {
