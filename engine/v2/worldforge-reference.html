@@ -1894,8 +1894,8 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
  if(op==='MFG.REFERENCE.IMPORT'){
   const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__;if(!autopilot||autopilot.complete)throw new Error('Reference import is available only while the MFG pipeline is active.');
   const sources={
-   'tec9-original-left':{url:'https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg',name:'TEC9_original_left_profile_reference.jpg',sourceTitle:'Intratec TEC-9 · left-side profile · Hyatt Shooting Complex'},
-   'tec9-original-right':{url:'https://cdn.rockislandauction.com/dev_cdn/5014/853.jpg?cachebust=2025-06-02T20%3A02%3A48.000Z',name:'TEC9_original_right_profile_reference.jpg',sourceTitle:'Intratec TEC-9 · right-side profile · Hyatt Shooting Complex'}
+   'tec9-original-left':{url:'https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg',name:'TEC9_original_left_profile_reference.jpg',sourceTitle:'Intratec TEC-9 · left-side profile · Rock Island Auction'},
+   'tec9-original-right':{url:'https://cdn.rockislandauction.com/dev_cdn/5014/853.jpg?cachebust=2025-06-02T20%3A02%3A48.000Z',name:'TEC9_original_right_profile_reference.jpg',sourceTitle:'Intratec TEC-9 · right-side profile · Rock Island Auction'}
   };
   const source=sources[command.viewId];if(!source)throw new Error('Источник референса не входит в проверенный набор TEC-9.');
   const existing=activeModelRoot.metadata?.worldForge?.mfgReferenceUrls||[];
