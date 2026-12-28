@@ -325,7 +325,7 @@
           "The upper receiver has simple raised sight silhouettes and a small top-mounted visual detail."
         ]
       },
-      "analyzedAt": "2026-12-28T16:38:17.469Z",
+      "analyzedAt": "2026-12-28T16:39:43.712Z",
       "status": "reference-observations-recorded"
     },
     "requiredNextCommand": "REFERENCE.ALIGN"
@@ -347,7 +347,7 @@
         "width": "z"
       },
       "coordinateFrame": "right-handed",
-      "alignedAt": "2026-12-28T16:38:17.475Z",
+      "alignedAt": "2026-12-28T16:39:43.715Z",
       "status": "reference-planes-and-scale-aligned"
     },
     "requiredNextCommand": "AUTOPILOT.RUN_CURRENT_STAGE"
