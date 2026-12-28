@@ -10,14 +10,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809968
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 17442,
+        "silhouetteFraction": 0.04943373125191307
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809968
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 17442,
+        "silhouetteFraction": 0.04943373125191307
       },
       "delta": {
         "changedPixels": 0,
@@ -33,14 +47,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809992
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 33859,
+        "silhouetteFraction": 0.0959624301375143
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809992
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 33859,
+        "silhouetteFraction": 0.0959624301375143
       },
       "delta": {
         "changedPixels": 0,
@@ -56,14 +84,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 35055,
+        "silhouetteFraction": 0.0993521069278645
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 35055,
+        "silhouetteFraction": 0.0993521069278645
       },
       "delta": {
         "changedPixels": 0,
@@ -79,14 +121,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809993
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 18495,
+        "silhouetteFraction": 0.052418120599938785
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809993
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 18495,
+        "silhouetteFraction": 0.052418120599938785
       },
       "delta": {
         "changedPixels": 0,
@@ -102,14 +158,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809991
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 33586,
+        "silhouetteFraction": 0.09518869956580395
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809991
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 33586,
+        "silhouetteFraction": 0.09518869956580395
       },
       "delta": {
         "changedPixels": 0,
@@ -125,14 +195,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809985
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 33552,
+        "silhouetteFraction": 0.09509233751657994
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809985
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 33552,
+        "silhouetteFraction": 0.09509233751657994
       },
       "delta": {
         "changedPixels": 0,
@@ -148,14 +232,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809999
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 16753,
+        "silhouetteFraction": 0.04748098266616785
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809999
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 16753,
+        "silhouetteFraction": 0.04748098266616785
       },
       "delta": {
         "changedPixels": 0,
@@ -171,14 +269,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 45331,
+        "silhouetteFraction": 0.12847611921685995
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 45331,
+        "silhouetteFraction": 0.12847611921685995
       },
       "delta": {
         "changedPixels": 0,
@@ -194,14 +306,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 44812,
+        "silhouetteFraction": 0.12700518087723475
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 44812,
+        "silhouetteFraction": 0.12700518087723475
       },
       "delta": {
         "changedPixels": 0,
@@ -217,14 +343,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809998
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 22899,
+        "silhouetteFraction": 0.0648998401523654
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 809998
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 22899,
+        "silhouetteFraction": 0.0648998401523654
       },
       "delta": {
         "changedPixels": 0,
@@ -240,14 +380,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 44626,
+        "silhouetteFraction": 0.12647802378442108
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 44626,
+        "silhouetteFraction": 0.12647802378442108
       },
       "delta": {
         "changedPixels": 0,
@@ -263,14 +417,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 41889,
+        "silhouetteFraction": 0.11872087882188892
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 41889,
+        "silhouetteFraction": 0.11872087882188892
       },
       "delta": {
         "changedPixels": 0,
@@ -286,14 +454,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 13535,
+        "silhouetteFraction": 0.03836059812490789
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 13535,
+        "silhouetteFraction": 0.03836059812490789
       },
       "delta": {
         "changedPixels": 0,
@@ -309,14 +491,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 45597,
+        "silhouetteFraction": 0.12923001054314184
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 45597,
+        "silhouetteFraction": 0.12923001054314184
       },
       "delta": {
         "changedPixels": 0,
@@ -332,14 +528,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 44805,
+        "silhouetteFraction": 0.12698534163180628
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 44805,
+        "silhouetteFraction": 0.12698534163180628
       },
       "delta": {
         "changedPixels": 0,
@@ -355,14 +565,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 19483,
+        "silhouetteFraction": 0.05521828838327155
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 19483,
+        "silhouetteFraction": 0.05521828838327155
       },
       "delta": {
         "changedPixels": 0,
@@ -378,14 +602,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 44852,
+        "silhouetteFraction": 0.12711854799396888
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 44852,
+        "silhouetteFraction": 0.12711854799396888
       },
       "delta": {
         "changedPixels": 0,
@@ -401,14 +639,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 41648,
+        "silhouetteFraction": 0.11803784194356585
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 41648,
+        "silhouetteFraction": 0.11803784194356585
       },
       "delta": {
         "changedPixels": 0,
@@ -424,14 +676,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 15365,
+        "silhouetteFraction": 0.04354714371549388
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 15365,
+        "silhouetteFraction": 0.04354714371549388
       },
       "delta": {
         "changedPixels": 0,
@@ -447,14 +713,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 38708,
+        "silhouetteFraction": 0.10970535886360802
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 38708,
+        "silhouetteFraction": 0.10970535886360802
       },
       "delta": {
         "changedPixels": 0,
@@ -470,14 +750,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 38610,
+        "silhouetteFraction": 0.10942760942760943
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 38610,
+        "silhouetteFraction": 0.10942760942760943
       },
       "delta": {
         "changedPixels": 0,
@@ -493,14 +787,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 16917,
+        "silhouetteFraction": 0.047945787844777744
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 16917,
+        "silhouetteFraction": 0.047945787844777744
       },
       "delta": {
         "changedPixels": 0,
@@ -516,14 +824,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 38882,
+        "silhouetteFraction": 0.11019850582140145
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 38882,
+        "silhouetteFraction": 0.11019850582140145
       },
       "delta": {
         "changedPixels": 0,
@@ -539,14 +861,28 @@
       "baseline": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 36725,
+        "silhouetteFraction": 0.10408518405151401
       },
       "opaqueControl": {
         "width": 900,
         "height": 900,
-        "opaquePixels": 810000,
-        "nonBackgroundPixels": 810000
+        "backgroundRgb": [
+          185,
+          120,
+          75
+        ],
+        "opaquePixels": 352836,
+        "centralPixels": 352836,
+        "silhouettePixels": 36725,
+        "silhouetteFraction": 0.10408518405151401
       },
       "delta": {
         "changedPixels": 0,
@@ -559,7 +895,8 @@
   "failures": [],
   "limitations": [
     "This gate detects alpha/material/vertex-alpha/depth-write state and pixel changes caused by opaque normalization across 24 camera poses.",
-    "It does not prove absence of geometric gaps, z-fighting, intersecting shells, texture-driven visual illusions, or all GPU-specific transparency defects. Those require visual review and dedicated depth/topology diagnostics."
+    "Topology edge counts are welded-position diagnostics; open boundaries can be intentional for authored surface parts and require per-part interpretation.",
+    "This gate still cannot prove absence of z-fighting or all GPU-specific defects; it identifies mesh-level topology anomalies for targeted review."
   ],
   "setup": {
     "meshCount": 84,
@@ -575,7 +912,35 @@
         "colorStride": 3,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 5434,
+          "triangleCount": 10864,
+          "edgeCount": 16296,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 11,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 218,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 2.6943938712891873e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 62088,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            10864
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "buttplate",
@@ -587,7 +952,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 242,
+          "triangleCount": 480,
+          "edgeCount": 720,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 10,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.317004231201016e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3702,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            480
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "stock_groove_right",
@@ -599,7 +992,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 502,
+          "triangleCount": 1000,
+          "edgeCount": 1500,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 20,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.1458517794328221e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 5880,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1000
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "stock_groove_left",
@@ -611,7 +1032,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 502,
+          "triangleCount": 1000,
+          "edgeCount": 1500,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 20,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.1458517794328221e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 5880,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1000
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "buttplate_screw_0",
@@ -623,7 +1072,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 86,
+          "triangleCount": 168,
+          "edgeCount": 252,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 4,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1428,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            168
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "buttplate_screw_1",
@@ -635,7 +1112,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 86,
+          "triangleCount": 168,
+          "edgeCount": 252,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 4,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1428,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            168
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rear_sling_loop",
@@ -647,7 +1152,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 182,
+          "triangleCount": 360,
+          "edgeCount": 540,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 8,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 4199,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            360
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "receiver",
@@ -659,7 +1192,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 522,
+          "triangleCount": 1040,
+          "edgeCount": 1560,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 2,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 21,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 2.742425973125896e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 7756,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1040
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "receiver_cover",
@@ -671,7 +1232,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 522,
+          "triangleCount": 1040,
+          "edgeCount": 1560,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 2,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 21,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 2.536946912544743e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 7331,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1040
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "cover_rib_0",
@@ -683,7 +1272,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 202,
+          "triangleCount": 400,
+          "edgeCount": 600,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 8,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3275,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            400
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "cover_rib_1",
@@ -695,7 +1312,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 202,
+          "triangleCount": 400,
+          "edgeCount": 600,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 8,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3275,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            400
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "cover_rib_2",
@@ -707,7 +1352,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 202,
+          "triangleCount": 400,
+          "edgeCount": 600,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 8,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3275,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            400
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "cover_latch",
@@ -719,7 +1392,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 162,
+          "triangleCount": 320,
+          "edgeCount": 480,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 7,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3246,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            320
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "ejection_port",
@@ -731,7 +1432,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 322,
+          "triangleCount": 640,
+          "edgeCount": 960,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 13,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 4801,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            640
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "bolt_carrier",
@@ -743,7 +1472,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 162,
+          "triangleCount": 320,
+          "edgeCount": 480,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 7,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2964,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            320
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "charging_handle",
@@ -755,7 +1512,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 110,
+          "triangleCount": 216,
+          "edgeCount": 324,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2017,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            216
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "charging_handle_knob",
@@ -767,7 +1552,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "selector_lever",
@@ -779,7 +1592,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 182,
+          "triangleCount": 360,
+          "edgeCount": 540,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 8,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.4993291944634526e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3131,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            360
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "selector_tab",
@@ -791,7 +1632,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 74,
+          "triangleCount": 144,
+          "edgeCount": 216,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1844,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            144
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "selector_pivot",
@@ -803,7 +1672,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_0_r",
@@ -815,7 +1712,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_0_l",
@@ -827,7 +1752,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_1_r",
@@ -839,7 +1792,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_1_l",
@@ -851,7 +1832,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_2_r",
@@ -863,7 +1872,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_2_l",
@@ -875,7 +1912,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_3_r",
@@ -887,7 +1952,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_3_l",
@@ -899,7 +1992,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_4_r",
@@ -911,7 +2032,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_4_l",
@@ -923,7 +2072,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_5_r",
@@ -935,7 +2112,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_5_l",
@@ -947,7 +2152,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_6_r",
@@ -959,7 +2192,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_6_l",
@@ -971,7 +2232,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_7_r",
@@ -983,7 +2272,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rivet_7_l",
@@ -995,7 +2312,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "magwell_dimple_right",
@@ -1007,7 +2352,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 362,
+          "triangleCount": 720,
+          "edgeCount": 1080,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 15,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 5876,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            720
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "magwell_dimple_left",
@@ -1019,7 +2392,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 362,
+          "triangleCount": 720,
+          "edgeCount": 1080,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 15,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 5876,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            720
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "pistol_grip",
@@ -1031,7 +2432,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 218,
+          "triangleCount": 432,
+          "edgeCount": 648,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 9,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.2965883893972199e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3168,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            432
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "grip_screw",
@@ -1043,7 +2472,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 66,
+          "triangleCount": 128,
+          "edgeCount": 192,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 792,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            128
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "trigger_guard",
@@ -1055,7 +2512,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 218,
+          "triangleCount": 432,
+          "edgeCount": 648,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 9,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3929,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            432
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "trigger",
@@ -1067,7 +2552,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 146,
+          "triangleCount": 288,
+          "edgeCount": 432,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 6,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2917,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            288
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "magazine_catch",
@@ -1079,7 +2592,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 110,
+          "triangleCount": 216,
+          "edgeCount": 324,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2414,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            216
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "magazine_body",
@@ -1091,7 +2632,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 902,
+          "triangleCount": 1800,
+          "edgeCount": 2700,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 2,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 36,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 2.386155656269803e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 9919,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1800
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "magazine_rib_0",
@@ -1103,7 +2672,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 602,
+          "triangleCount": 1200,
+          "edgeCount": 1800,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 2,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 24,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.6786802545716557e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 6954,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1200
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "magazine_rib_1",
@@ -1115,7 +2712,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 602,
+          "triangleCount": 1200,
+          "edgeCount": 1800,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 2,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 24,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.596845077737664e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 6900,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1200
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "magazine_rib_2",
@@ -1127,7 +2752,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 602,
+          "triangleCount": 1200,
+          "edgeCount": 1800,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 2,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 24,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.5151412428484166e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 6852,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1200
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "magazine_front_lip",
@@ -1139,7 +2792,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 502,
+          "triangleCount": 1000,
+          "edgeCount": 1500,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 20,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.826633404652017e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 5760,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1000
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "magazine_rear_spine",
@@ -1151,7 +2832,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 502,
+          "triangleCount": 1000,
+          "edgeCount": 1500,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 20,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 2.1881036882244137e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 6087,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1000
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "magazine_floorplate",
@@ -1163,7 +2872,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 902,
+          "triangleCount": 1800,
+          "edgeCount": 2700,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 2,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 36,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 23730,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1800
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rear_sight_block",
@@ -1175,7 +2912,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 442,
+          "triangleCount": 880,
+          "edgeCount": 1320,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 18,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 6539,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            880
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rear_sight_leaf",
@@ -1187,7 +2952,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 110,
+          "triangleCount": 216,
+          "edgeCount": 324,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2112,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            216
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rear_sight_notch_r",
@@ -1199,7 +2992,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 162,
+          "triangleCount": 320,
+          "edgeCount": 480,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 7,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3014,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            320
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rear_sight_notch_l",
@@ -1211,7 +3032,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 162,
+          "triangleCount": 320,
+          "edgeCount": 480,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 7,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3014,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            320
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "rear_sight_slider",
@@ -1223,7 +3072,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 162,
+          "triangleCount": 320,
+          "edgeCount": 480,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 7,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3068,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            320
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "lower_handguard",
@@ -1235,7 +3112,35 @@
         "colorStride": 3,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 4258,
+          "triangleCount": 8512,
+          "edgeCount": 12768,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 9,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 171,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.7867289003326573e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 48024,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            8512
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "upper_handguard",
@@ -1247,7 +3152,35 @@
         "colorStride": 3,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 2642,
+          "triangleCount": 5280,
+          "edgeCount": 7920,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 6,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 106,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.1074745890872666e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 32356,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            5280
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "handguard_vent_r_0",
@@ -1259,7 +3192,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 130,
+          "triangleCount": 256,
+          "edgeCount": 384,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 6,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1604,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            256
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "handguard_vent_r_1",
@@ -1271,7 +3232,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 130,
+          "triangleCount": 256,
+          "edgeCount": 384,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 6,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1604,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            256
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "handguard_vent_r_2",
@@ -1283,7 +3272,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 130,
+          "triangleCount": 256,
+          "edgeCount": 384,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 6,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1604,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            256
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "handguard_vent_l_0",
@@ -1295,7 +3312,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 130,
+          "triangleCount": 256,
+          "edgeCount": 384,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 6,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1604,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            256
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "handguard_vent_l_1",
@@ -1307,7 +3352,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 130,
+          "triangleCount": 256,
+          "edgeCount": 384,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 6,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1604,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            256
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "handguard_vent_l_2",
@@ -1319,7 +3392,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 130,
+          "triangleCount": 256,
+          "edgeCount": 384,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 6,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1604,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            256
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "gas_tube",
@@ -1331,7 +3432,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 114,
+          "triangleCount": 224,
+          "edgeCount": 336,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1.4451989923166322e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1680,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            224
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "handguard_ferrule",
@@ -1343,7 +3472,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 162,
+          "triangleCount": 320,
+          "edgeCount": 480,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 7,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2868,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            320
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "upper_ferrule",
@@ -1355,7 +3512,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 114,
+          "triangleCount": 224,
+          "edgeCount": 336,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1680,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            224
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "barrel",
@@ -1367,7 +3552,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 114,
+          "triangleCount": 224,
+          "edgeCount": 336,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 3.766139539819011e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1680,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            224
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "gas_block",
@@ -1379,7 +3592,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 522,
+          "triangleCount": 1040,
+          "edgeCount": 1560,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 2,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 21,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 6871,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1040
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "front_sling_stud",
@@ -1391,7 +3632,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 114,
+          "triangleCount": 224,
+          "edgeCount": 336,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1688,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            224
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "front_sling_loop",
@@ -1403,7 +3672,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 182,
+          "triangleCount": 360,
+          "edgeCount": 540,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 8,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 3868,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            360
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "cleaning_rod",
@@ -1415,7 +3712,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 114,
+          "triangleCount": 224,
+          "edgeCount": 336,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 2.061312056783296e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1688,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            224
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "cleaning_rod_head",
@@ -1427,7 +3752,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 114,
+          "triangleCount": 224,
+          "edgeCount": 336,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1688,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            224
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "front_sight_base",
@@ -1439,7 +3792,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 362,
+          "triangleCount": 720,
+          "edgeCount": 1080,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 15,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 5377,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            720
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "front_sight_tower",
@@ -1451,7 +3832,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 110,
+          "triangleCount": 216,
+          "edgeCount": 324,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2012,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            216
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "front_sight_post",
@@ -1463,7 +3872,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 114,
+          "triangleCount": 224,
+          "edgeCount": 336,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1752,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            224
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "front_sight_post_stem",
@@ -1475,7 +3912,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 74,
+          "triangleCount": 144,
+          "edgeCount": 216,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 1688,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            144
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "front_sight_ear_r",
@@ -1487,7 +3952,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 146,
+          "triangleCount": 288,
+          "edgeCount": 432,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 6,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2696,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            288
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "front_sight_ear_l",
@@ -1499,7 +3992,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 146,
+          "triangleCount": 288,
+          "edgeCount": 432,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 6,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2696,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            288
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "bayonet_lug",
@@ -1511,7 +4032,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 110,
+          "triangleCount": 216,
+          "edgeCount": 324,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 5,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2424,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            216
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "muzzle_brake",
@@ -1523,7 +4072,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 506,
+          "triangleCount": 1008,
+          "edgeCount": 1512,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 2,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 21,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 6768,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            1008
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "brake_port_r",
@@ -1535,7 +4112,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 162,
+          "triangleCount": 320,
+          "edgeCount": 480,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 7,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2052,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            320
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "brake_port_l",
@@ -1547,7 +4152,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 162,
+          "triangleCount": 320,
+          "edgeCount": 480,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 7,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2052,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            320
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "brake_top_port",
@@ -1559,7 +4192,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 162,
+          "triangleCount": 320,
+          "edgeCount": 480,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 7,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 2880,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            320
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       },
       {
         "name": "muzzle_bore",
@@ -1571,7 +4232,35 @@
         "colorStride": 0,
         "vertexAlphaMin": null,
         "vertexAlphaMax": null,
-        "vertexAlphaSamples": 0
+        "vertexAlphaSamples": 0,
+        "topology": {
+          "valid": true,
+          "closed": true,
+          "vertexCount": 42,
+          "triangleCount": 80,
+          "edgeCount": 120,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "nonFiniteVertices": 0,
+          "invalidIndices": 0,
+          "degenerateTriangles": 0,
+          "degenerateLimit": 1,
+          "collapsedTriangles": 0,
+          "collapsedLimit": 3,
+          "duplicateTriangles": 0,
+          "duplicateBackfaceTriangles": 0,
+          "coincidentTolerance": 1e-8,
+          "selfIntersectionCount": 0,
+          "selfIntersectionPairs": [],
+          "selfIntersectionAuditComplete": true,
+          "selfIntersectionCandidatePairs": 632,
+          "connectedComponentCount": 1,
+          "componentTriangleCounts": [
+            80
+          ],
+          "isolatedVertexCount": 0,
+          "warnings": []
+        }
       }
     ],
     "materialAudit": [
@@ -2767,5 +5456,6 @@
       "changedFraction": 0.02320864197530864
     }
   },
-  "pageErrors": []
+  "pageErrors": [],
+  "topologySummary": []
 }
