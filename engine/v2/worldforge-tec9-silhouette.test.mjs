@@ -20,6 +20,8 @@ test("silhouette is a fresh eight-part exterior-only typed package",()=>{
   assert.equal(TEC9_SILHOUETTE_COMPONENTS.length,8);
   assert.ok(commands.every(command=>command.op==="GEOMETRY.CREATE_MESH"));
   assert.ok(commands.every(command=>command.material&&typeof command.material==="object"));
+  assert.ok(commands.every(command=>/^#[0-9a-f]{6}$/i.test(command.material.color||"")));
+  assert.ok(commands.every(command=>Number.isFinite(command.material.roughness)&&Number.isFinite(command.material.metallic)));
   assert.ok(commands.every(command=>!Object.hasOwn(command,"materialRole")));
 });
 
