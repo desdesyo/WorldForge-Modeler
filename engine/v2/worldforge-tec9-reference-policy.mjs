@@ -91,6 +91,10 @@ export function fingerprintTec9Geometry(meshes = []) {
   return "tec9-geometry-fnv1a-" + (hash >>> 0).toString(16).padStart(8,"0");
 }
 
+export function fingerprintTec9GeometryIfPresent(meshes = []) {
+  return Array.isArray(meshes) && meshes.length ? fingerprintTec9Geometry(meshes) : null;
+}
+
 export function createTec9ReferenceVerification({ modelId, scope, analysis, alignment, approvedViewIds, notes, geometrySignature } = {}) {
   if (!tec9(modelId) || analysis?.modelId !== modelId || alignment?.modelId !== modelId ||
       analysis?.policyVersion !== TEC9_REFERENCE_POLICY_VERSION || alignment?.policyVersion !== TEC9_REFERENCE_POLICY_VERSION) {
