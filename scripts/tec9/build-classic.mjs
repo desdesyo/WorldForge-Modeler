@@ -151,9 +151,10 @@ async function createGeometry(run,commandList){
   return {inspection,geometryAudit};
 }
 async function captureView(page,run,folder,name,alpha,beta,radius,target){
-  await run({op:"VIEW.SET_CAMERA",alpha,beta,radius,target});
-  await page.waitForTimeout(550);
+  const cameraResult=await run({op:"VIEW.SET_CAMERA",alpha,beta,radius,target});
+  await page.waitForTimeout(700);
   await page.locator("#view").screenshot({path:path.join(folder,name+".png")});
+  return cameraResult.camera||null;
 }
 async function saveProject(run,folder,modelId,name,stats,setup,extraMetadata={}){
   const saved=await run({op:"PROJECT.SAVE"});
@@ -242,20 +243,23 @@ try{
     ["01-front-end",0,H,.42,{x:-.125,y:.09,z:0}],
     ["02-rear-end",Math.PI,H,.42,{x:.125,y:.09,z:0}],
     ["03-left-profile",H,H,.47,{x:0,y:.065,z:0}],
-    ["04-right-profile",-H,H,.47,{x:0,y:.065,z:0}],
+    ["04-right-profile",3*H,H,.47,{x:0,y:.065,z:0}],
     ["05-top",-H,.18,.48,{x:0,y:.065,z:0}],
     ["06-underside",-H,2.85,.48,{x:0,y:.02,z:0}],
-    ["07-front-left-three-quarter",-1.02,1.18,.48,{x:0,y:.065,z:0}],
+    ["07-front-left-three-quarter",2*Math.PI-1.02,1.18,.48,{x:0,y:.065,z:0}],
     ["08-front-right-three-quarter",1.02,1.18,.48,{x:0,y:.065,z:0}],
     ["09-rear-left-three-quarter",2.25,1.18,.48,{x:0,y:.065,z:0}],
-    ["10-rear-right-three-quarter",-2.25,1.18,.48,{x:0,y:.065,z:0}],
-    ["11-front-shroud-detail",-1.05,1.25,.23,{x:-.115,y:.09,z:0}],
-    ["12-upper-receiver-detail",-.95,1.22,.22,{x:.035,y:.095,z:0}],
-    ["13-magazine-detail",-.95,1.30,.2,{x:-.035,y:-.02,z:0}],
-    ["14-grip-trigger-detail",-.95,1.30,.2,{x:.095,y:-.005,z:0}]
+    ["10-rear-right-three-quarter",2*Math.PI-2.25,1.18,.48,{x:0,y:.065,z:0}],
+    ["11-front-shroud-detail",2*Math.PI-1.05,1.25,.23,{x:-.115,y:.09,z:0}],
+    ["12-upper-receiver-detail",2*Math.PI-.95,1.22,.22,{x:.035,y:.095,z:0}],
+    ["13-magazine-detail",2*Math.PI-.95,1.30,.2,{x:-.035,y:-.02,z:0}],
+    ["14-grip-trigger-detail",2*Math.PI-.95,1.30,.2,{x:.095,y:-.005,z:0}]
   ];
-  for(const [name,alpha,beta,radius,target] of worldViews)
-    await captureView(worldSession.page,worldSession.run,evidence,name,alpha,beta,radius,target);
+  report.world.cameraViews=[];
+  for(const [name,alpha,beta,radius,target] of worldViews){
+    const camera=await captureView(worldSession.page,worldSession.run,evidence,name,alpha,beta,radius,target);
+    report.world.cameraViews.push({name,requested:{alpha,beta,radius,target},actual:camera});
+  }
   const worldStats={componentCount:report.world.componentCount,triangleCount:report.world.triangleCount,vertexCount:report.world.vertexCount};
   const worldSaved=await saveProject(worldSession.run,evidence,TEC9_CLASSIC_MODEL_ID,TEC9_CLASSIC_NAME,worldStats,worldSetup,{
     referenceSilhouetteCheck:silhouette,
@@ -280,12 +284,15 @@ try{
   report.viewmodel.geometryAudit=viewBuild.geometryAudit;
   report.viewmodel.modelInspection=viewBuild.inspection;
   const viewViews=[
-    ["16-viewmodel-profile",0,H,.48,{x:0,y:.06,z:0}],
+    ["16-viewmodel-profile",3*H,H,.48,{x:0,y:.06,z:0}],
     ["17-viewmodel-muzzle",H,H,.42,{x:0,y:.09,z:.19}],
-    ["18-viewmodel-three-quarter",.72,1.18,.52,{x:0,y:.06,z:0}]
+    ["18-viewmodel-three-quarter",2*Math.PI-.72,1.18,.52,{x:0,y:.06,z:0}]
   ];
-  for(const [name,alpha,beta,radius,target] of viewViews)
-    await captureView(viewSession.page,viewSession.run,evidence,name,alpha,beta,radius,target);
+  report.viewmodel.cameraViews=[];
+  for(const [name,alpha,beta,radius,target] of viewViews){
+    const camera=await captureView(viewSession.page,viewSession.run,evidence,name,alpha,beta,radius,target);
+    report.viewmodel.cameraViews.push({name,requested:{alpha,beta,radius,target},actual:camera});
+  }
   const viewStats={componentCount:report.viewmodel.componentCount,triangleCount:report.viewmodel.triangleCount,vertexCount:report.viewmodel.vertexCount};
   const runtimeAttachment={parent:"camera",position:[.16,-.27,.68],rotation:[0,0,0],scale:1.3,forward:"+Z",up:"+Y",
     geometryTransform:{rotationYDegrees:90,uniformScale:1},source:"CSS-Bot-Community engine/v2/weapon-viewmodel.mjs"};
