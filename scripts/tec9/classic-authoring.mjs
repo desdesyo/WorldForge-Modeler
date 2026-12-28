@@ -263,7 +263,7 @@ export { TEC9_CLASSIC_COMMANDS as commands };
 export function getWorldForgeTypedCommands(){
   return TEC9_CLASSIC_COMMANDS.map(command=>({...command,positions:[...command.positions],indices:[...command.indices],uvs:[...command.uvs],material:{...command.material}}));
 }
-export function getTec9ClassicViewmodelCommands({scale=1.3,offset={x:0,y:0,z:0},prefix="VIEW |"}={}){
+export function getTec9ClassicViewmodelCommands({scale=1.3,offset={x:0,y:0,z:0},prefix="VIEW | "}={}){
   return TEC9_CLASSIC_COMMANDS.map(command=>{
     const positions=[];
     for(let i=0;i<command.positions.length;i+=3){
