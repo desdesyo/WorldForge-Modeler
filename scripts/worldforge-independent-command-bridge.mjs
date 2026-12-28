@@ -40,8 +40,8 @@ if (modulePath) {
 if (!Array.isArray(commandList) || !commandList.length || commandList.length > 256) throw new Error("Expected 1–256 typed authoring commands.");
 
 const referenceSources = [
-  {viewId:"tec9-original-left", url:"https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg", file:"TEC9_original_left_profile_reference.jpg", input:"#mfgLocalLeftReference"},
-  {viewId:"tec9-original-right", url:"https://cdn.rockislandauction.com/dev_cdn/5014/853.jpg?cachebust=2025-06-02T20%3A02%3A48.000Z", file:"TEC9_original_right_profile_reference.jpg", input:"#mfgLocalRightReference"}
+  {viewId:"tec9-original-left", url:"https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg", referer:source.referer, file:"TEC9_original_left_profile_reference.jpg", input:"#mfgLocalLeftReference"},
+  {viewId:"tec9-original-right", url:"https://cdn.rockislandauction.com/dev_cdn/5014/853.jpg?cachebust=2025-06-02T20%3A02%3A48.000Z", referer:"https://www.rockislandauction.com/detail/5014/853/intratec-model-tec9-semiautomatic-pistol", file:"TEC9_original_right_profile_reference.jpg", input:"#mfgLocalRightReference"}
 ];
 const observations = {
   "tec9-original-left": [
