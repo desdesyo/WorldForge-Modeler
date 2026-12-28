@@ -20,10 +20,12 @@
     {
       "id": "tec9-authored-r2",
       "name": "TEC-9 · Authored R2",
-      "modelId": "solo-tec9-exterior-r2",
-      "version": 1,
+      "modelId": "tec9-authored-r2",
+      "version": 2,
       "updatedAt": "2026-12-29T00:00:00.000Z",
-      "sourceModel": "tec9"
+      "sourceModel": "tec9",
+      "asset": "./tec9-authored-r2/model.glb",
+      "assetSource": "TEC-9 R4 authored master snapshot; native R2 generator remains available for regeneration"
     },
     {
       "id": "knife-01",
