@@ -40,8 +40,8 @@ if (modulePath) {
 if (!Array.isArray(commandList) || !commandList.length || commandList.length > 256) throw new Error("Expected 1–256 typed authoring commands.");
 
 const referenceSources = [
-  {viewId:"tec9-original-left", url:"https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1111.jpg", file:"left-profile.png", input:"#mfgLocalLeftReference"},
-  {viewId:"tec9-original-right", url:"https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1112.jpg", file:"right-profile.png", input:"#mfgLocalRightReference"}
+  {viewId:"tec9-original-left", url:"https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1111.jpg", file:"TEC9_original_left_profile_reference.jpg", input:"#mfgLocalLeftReference"},
+  {viewId:"tec9-original-right", url:"https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1112.jpg", file:"TEC9_original_right_profile_reference.jpg", input:"#mfgLocalRightReference"}
 ];
 const observations = {
   "tec9-original-left": [
@@ -122,14 +122,35 @@ try {
     try{
       await refPage.goto(reference.url,{waitUntil:"load",timeout:60000});
       await refPage.waitForFunction(()=>document.images.length>0&&document.images[0].complete&&document.images[0].naturalWidth>0,null,{timeout:30000});
-      const image=refPage.locator("img").first();
-      const info=await image.evaluate(img=>({naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight}));
+      const prepared=await refPage.evaluate(()=>{
+        const img=document.images[0],naturalWidth=img.naturalWidth,naturalHeight=img.naturalHeight;
+        const maxEdge=1600,scale=Math.min(1,maxEdge/Math.max(naturalWidth,naturalHeight));
+        const width=Math.max(1,Math.round(naturalWidth*scale)),height=Math.max(1,Math.round(naturalHeight*scale));
+        const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+        const context=canvas.getContext("2d");context.drawImage(img,0,0,width,height);
+        return {naturalWidth,naturalHeight,width,height,dataUrl:canvas.toDataURL("image/jpeg",0.9)};
+      });
       const file=path.join(referenceTemp,reference.file);
-      await image.screenshot({path:file});
-      const referenceOutputName=reference.viewId==="tec9-original-left"?"reference-left.png":"reference-right.png";
-      await copyFile(file,path.join(output,referenceOutputName));
+      const bytes=Buffer.from(prepared.dataUrl.split(",")[1],"base64");
+      if(bytes.length>14*1024*1024)throw new Error("Compressed reference exceeds safe upload size: "+reference.viewId+" ("+bytes.length+" bytes).");
+      await writeFile(file,bytes);
       await page.locator(reference.input).setInputFiles(file);
-      referenceImageEvidence.push({viewId:reference.viewId,url:reference.url,file:referenceOutputName,...info,uploadedLocally:true});
+      try{
+        await page.waitForFunction(viewId=>{
+          const refs=window.__WORLDFORGE_WORKSPACE__?.getRemoteStateMetadata?.().mfgReferenceUrls||[];
+          return refs.some(item=>item.id===viewId&&item.localReferenceId);
+        },reference.viewId,{timeout:30000});
+      }catch(error){
+        const status=await page.locator("#mfgSilhouetteStatus").textContent().catch(()=>"");
+        const refs=await page.evaluate(()=>window.__WORLDFORGE_WORKSPACE__?.getRemoteStateMetadata?.().mfgReferenceUrls?.map(item=>({id:item.id,hasLocal:!!item.localReferenceId,localName:item.localReferenceName}))||[]);
+        throw new Error("Local reference upload failed for "+reference.viewId+"; status="+status+"; refs="+JSON.stringify(refs)+"; "+error.message);
+      }
+      referenceImageEvidence.push({
+        viewId:reference.viewId,url:reference.url,
+        naturalWidth:prepared.naturalWidth,naturalHeight:prepared.naturalHeight,
+        uploadedWidth:prepared.width,uploadedHeight:prepared.height,uploadedBytes:bytes.length,
+        mimeType:"image/jpeg",uploadedLocally:true
+      });
     } finally { await refPage.close(); }
   }
   await page.waitForFunction(()=>{
