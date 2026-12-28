@@ -40,8 +40,8 @@ if (modulePath) {
 if (!Array.isArray(commandList) || !commandList.length || commandList.length > 256) throw new Error("Expected 1–256 typed authoring commands.");
 
 const referenceSources = [
-  {viewId:"tec9-original-left", url:"https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg", file:"TEC9_RockIsland_Lot417_left_profile.jpg", input:"#mfgLocalLeftReference"},
-  {viewId:"tec9-original-right", url:"https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z", file:"TEC9_RockIsland_Lot417_right_profile.jpg", input:"#mfgLocalRightReference"}
+  {viewId:"tec9-original-left", url:"https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg", file:"TEC9_RockIsland_Lot417_left_profile.jpg", input:"#mfgLocalLeftReference", sourceTitle:"Intratec Tec-9 Semi-Automatic Pistol · Rock Island Auction Lot 417 · left profile"},
+  {viewId:"tec9-original-right", url:"https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z", file:"TEC9_RockIsland_Lot417_right_profile.jpg", input:"#mfgLocalRightReference", sourceTitle:"Intratec Tec-9 Semi-Automatic Pistol · Rock Island Auction Lot 417 · opposite-side profile"}
 ];
 const observations = {
   "tec9-original-left": [
