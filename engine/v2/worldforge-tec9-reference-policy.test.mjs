@@ -66,9 +66,9 @@ test("profile cameras face the correct opposite sides of the TEC-9",()=>{
  assert.throws(()=>getTec9ProfileCameraAlpha("unknown-view"),/Unknown TEC-9 profile camera/);
 });
 
-test("left profile is mirrored and excludes variant front end; right profile remains unflipped",()=>{
- assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-left"),{threshold:26,size:192,flipReferenceX:true,ignoreStartFraction:0.18});
- assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-right"),{threshold:26,size:192});
+test("left profile uses original reference orientation; right profile is mirrored for the opposite camera",()=>{
+ assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-left"),{threshold:26,size:192,ignoreStartFraction:0.18});
+ assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-right"),{threshold:26,size:192,flipReferenceX:true});
  assert.throws(()=>getTec9ReferenceComparisonOptions("unknown-view"),/Unknown TEC-9 profile reference/);
 });
 
