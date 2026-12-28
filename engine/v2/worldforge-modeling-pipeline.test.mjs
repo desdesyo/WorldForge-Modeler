@@ -209,7 +209,9 @@ test("TEC-9 copy pass uses a root transform for global scale and local geometry 
 
 test("TEC-9 reference profiles use the centralized per-view comparison policy",()=>{
  assert.ok(modelerHtml.includes("getTec9ReferenceComparisonOptions(viewId)"));
- assert.ok(modelerHtml.includes("getTec9ReferenceComparisonOptions,assertTec9ReferenceFirstAllowed"));
+ assert.ok(modelerHtml.includes("getTec9ReferenceComparisonOptions"));
+ assert.ok(modelerHtml.includes("getTec9ProfileCameraAlpha"));
+ assert.ok(modelerHtml.includes("assertTec9ReferenceFirstAllowed"));
 });
 
 test("TEC-9 reference-copy runner opens the explicit editor route, never the picker viewer",()=>{assert.ok(githubRunner.includes("?view=editor&wfui=1.0&editProject="));assert.ok(githubRunner.includes("document.documentElement.classList.contains(\"editor-mode\")"));});
