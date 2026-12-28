@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { commands, TEC9_MODEL_ID, TEC9_COMPONENTS, TEC9_MATERIALS, getTec9AuthoringManifest } from "../../scripts/tec9/commands.mjs";
+import { commands, TEC9_MODEL_ID, TEC9_COMPONENTS, TEC9_MATERIALS, getTec9AuthoringManifest, getWorldForgeTypedCommands } from "../../scripts/tec9/commands.mjs";
 import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs";
 
 test("fresh TEC-9 authoring manifest is visual-only and componentized", () => {
@@ -12,6 +12,17 @@ test("fresh TEC-9 authoring manifest is visual-only and componentized", () => {
   assert.ok(manifest.components.includes("TEC9 forward magazine shell"));
   assert.ok(manifest.components.every(name => !/AK-74|ak74/i.test(name)));
   assert.ok(TEC9_COMPONENTS.length >= 20);
+});
+
+test("typed TEC-9 command adapter supplies full PBR material objects without changing legacy roles", () => {
+  const typed = getWorldForgeTypedCommands();
+  assert.equal(typed.length, commands.length);
+  assert.ok(commands.every(command => typeof command.material === "string"));
+  assert.ok(typed.every(command => command.material && typeof command.material === "object"));
+  assert.ok(typed.every(command => typeof command.material.color === "string"));
+  assert.ok(typed.every(command => Number.isFinite(command.material.metallic)));
+  assert.ok(typed.every(command => Number.isFinite(command.material.roughness)));
+  assert.ok(typed.every(command => Object.hasOwn(TEC9_MATERIALS, command.materialRole)));
 });
 
 test("every TEC-9 authored component is a closed, finite, opaque-ready shell", () => {
