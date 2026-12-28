@@ -38,6 +38,6 @@ test("every TEC-9 authored component is a closed, finite, opaque-ready shell", (
 test("TEC-9 exterior does not encode operating mechanisms or transparent material channels", () => {
   const names = commands.map(command => command.name).join(" ").toLowerCase();
   assert.doesNotMatch(names, /bolt|firing|feed|chamber|spring|sear|trigger mechanism|internal channel/);
-  assert.ok(commands.every(command => !("alpha" in command.material)));
+  assert.ok(commands.every(command => !Object.hasOwn(TEC9_MATERIALS[command.material], "alpha")));
   assert.ok(commands.every(command => command.material !== "transparent"));
 });
