@@ -1,0 +1,2607 @@
+{
+  "schema": "worldforge.rotation-opacity-gate/v1",
+  "modelId": "ak74-classic-01",
+  "status": "failed",
+  "views": [
+    {
+      "index": 1,
+      "alpha": 0.13,
+      "beta": 0.52,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809968
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809968
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 2,
+      "alpha": 1.1771975511965977,
+      "beta": 0.52,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809992
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809992
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 3,
+      "alpha": 2.224395102393195,
+      "beta": 0.52,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 4,
+      "alpha": 3.271592653589793,
+      "beta": 0.52,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809993
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809993
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 5,
+      "alpha": 4.31879020478639,
+      "beta": 0.52,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809991
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809991
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 6,
+      "alpha": 5.365987755982989,
+      "beta": 0.52,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809985
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809985
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 7,
+      "alpha": 0.13,
+      "beta": 1.05,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809999
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809999
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 8,
+      "alpha": 1.1771975511965977,
+      "beta": 1.05,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 9,
+      "alpha": 2.224395102393195,
+      "beta": 1.05,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 10,
+      "alpha": 3.271592653589793,
+      "beta": 1.05,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809998
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 809998
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 11,
+      "alpha": 4.31879020478639,
+      "beta": 1.05,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 12,
+      "alpha": 5.365987755982989,
+      "beta": 1.05,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 13,
+      "alpha": 0.13,
+      "beta": 1.57,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 14,
+      "alpha": 1.1771975511965977,
+      "beta": 1.57,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 15,
+      "alpha": 2.224395102393195,
+      "beta": 1.57,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 16,
+      "alpha": 3.271592653589793,
+      "beta": 1.57,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 17,
+      "alpha": 4.31879020478639,
+      "beta": 1.57,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 18,
+      "alpha": 5.365987755982989,
+      "beta": 1.57,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 19,
+      "alpha": 0.13,
+      "beta": 2.25,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 20,
+      "alpha": 1.1771975511965977,
+      "beta": 2.25,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 21,
+      "alpha": 2.224395102393195,
+      "beta": 2.25,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 22,
+      "alpha": 3.271592653589793,
+      "beta": 2.25,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 23,
+      "alpha": 4.31879020478639,
+      "beta": 2.25,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    },
+    {
+      "index": 24,
+      "alpha": 5.365987755982989,
+      "beta": 2.25,
+      "baseline": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "opaqueControl": {
+        "width": 900,
+        "height": 900,
+        "opaquePixels": 810000,
+        "nonBackgroundPixels": 810000
+      },
+      "delta": {
+        "changedPixels": 0,
+        "comparedPixels": 810000,
+        "changedFraction": 0,
+        "areaPixels": 810000
+      }
+    }
+  ],
+  "failures": [
+    "mesh alpha/visibility: buttstock",
+    "mesh alpha/visibility: lower_handguard",
+    "mesh alpha/visibility: upper_handguard"
+  ],
+  "limitations": [
+    "This gate detects alpha/material/vertex-alpha/depth-write state and pixel changes caused by opaque normalization across 24 camera poses.",
+    "It does not prove absence of geometric gaps, z-fighting, intersecting shells, texture-driven visual illusions, or all GPU-specific transparency defects. Those require visual review and dedicated depth/topology diagnostics."
+  ],
+  "setup": {
+    "meshCount": 84,
+    "materialCount": 84,
+    "meshAudit": [
+      {
+        "name": "buttstock",
+        "vertices": 5434,
+        "triangles": 10864,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": 0.002486000070348382,
+        "vertexAlphaMax": 1
+      },
+      {
+        "name": "buttplate",
+        "vertices": 242,
+        "triangles": 480,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "stock_groove_right",
+        "vertices": 502,
+        "triangles": 1000,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "stock_groove_left",
+        "vertices": 502,
+        "triangles": 1000,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "buttplate_screw_0",
+        "vertices": 86,
+        "triangles": 168,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "buttplate_screw_1",
+        "vertices": 86,
+        "triangles": 168,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rear_sling_loop",
+        "vertices": 182,
+        "triangles": 360,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "receiver",
+        "vertices": 522,
+        "triangles": 1040,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "receiver_cover",
+        "vertices": 522,
+        "triangles": 1040,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "cover_rib_0",
+        "vertices": 202,
+        "triangles": 400,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "cover_rib_1",
+        "vertices": 202,
+        "triangles": 400,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "cover_rib_2",
+        "vertices": 202,
+        "triangles": 400,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "cover_latch",
+        "vertices": 162,
+        "triangles": 320,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "ejection_port",
+        "vertices": 322,
+        "triangles": 640,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "bolt_carrier",
+        "vertices": 162,
+        "triangles": 320,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "charging_handle",
+        "vertices": 110,
+        "triangles": 216,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "charging_handle_knob",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "selector_lever",
+        "vertices": 182,
+        "triangles": 360,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "selector_tab",
+        "vertices": 74,
+        "triangles": 144,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "selector_pivot",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_0_r",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_0_l",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_1_r",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_1_l",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_2_r",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_2_l",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_3_r",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_3_l",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_4_r",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_4_l",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_5_r",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_5_l",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_6_r",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_6_l",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_7_r",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rivet_7_l",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "magwell_dimple_right",
+        "vertices": 362,
+        "triangles": 720,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "magwell_dimple_left",
+        "vertices": 362,
+        "triangles": 720,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "pistol_grip",
+        "vertices": 218,
+        "triangles": 432,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "grip_screw",
+        "vertices": 66,
+        "triangles": 128,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "trigger_guard",
+        "vertices": 218,
+        "triangles": 432,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "trigger",
+        "vertices": 146,
+        "triangles": 288,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "magazine_catch",
+        "vertices": 110,
+        "triangles": 216,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "magazine_body",
+        "vertices": 902,
+        "triangles": 1800,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "magazine_rib_0",
+        "vertices": 602,
+        "triangles": 1200,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "magazine_rib_1",
+        "vertices": 602,
+        "triangles": 1200,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "magazine_rib_2",
+        "vertices": 602,
+        "triangles": 1200,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "magazine_front_lip",
+        "vertices": 502,
+        "triangles": 1000,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "magazine_rear_spine",
+        "vertices": 502,
+        "triangles": 1000,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "magazine_floorplate",
+        "vertices": 902,
+        "triangles": 1800,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rear_sight_block",
+        "vertices": 442,
+        "triangles": 880,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rear_sight_leaf",
+        "vertices": 110,
+        "triangles": 216,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rear_sight_notch_r",
+        "vertices": 162,
+        "triangles": 320,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rear_sight_notch_l",
+        "vertices": 162,
+        "triangles": 320,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "rear_sight_slider",
+        "vertices": 162,
+        "triangles": 320,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "lower_handguard",
+        "vertices": 4258,
+        "triangles": 8512,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": 0.0031679999083280563,
+        "vertexAlphaMax": 1
+      },
+      {
+        "name": "upper_handguard",
+        "vertices": 2642,
+        "triangles": 5280,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": 0.0025889999233186245,
+        "vertexAlphaMax": 1
+      },
+      {
+        "name": "handguard_vent_r_0",
+        "vertices": 130,
+        "triangles": 256,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "handguard_vent_r_1",
+        "vertices": 130,
+        "triangles": 256,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "handguard_vent_r_2",
+        "vertices": 130,
+        "triangles": 256,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "handguard_vent_l_0",
+        "vertices": 130,
+        "triangles": 256,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "handguard_vent_l_1",
+        "vertices": 130,
+        "triangles": 256,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "handguard_vent_l_2",
+        "vertices": 130,
+        "triangles": 256,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "gas_tube",
+        "vertices": 114,
+        "triangles": 224,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "handguard_ferrule",
+        "vertices": 162,
+        "triangles": 320,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "upper_ferrule",
+        "vertices": 114,
+        "triangles": 224,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "barrel",
+        "vertices": 114,
+        "triangles": 224,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "gas_block",
+        "vertices": 522,
+        "triangles": 1040,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "front_sling_stud",
+        "vertices": 114,
+        "triangles": 224,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "front_sling_loop",
+        "vertices": 182,
+        "triangles": 360,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "cleaning_rod",
+        "vertices": 114,
+        "triangles": 224,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "cleaning_rod_head",
+        "vertices": 114,
+        "triangles": 224,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "front_sight_base",
+        "vertices": 362,
+        "triangles": 720,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "front_sight_tower",
+        "vertices": 110,
+        "triangles": 216,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "front_sight_post",
+        "vertices": 114,
+        "triangles": 224,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "front_sight_post_stem",
+        "vertices": 74,
+        "triangles": 144,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "front_sight_ear_r",
+        "vertices": 146,
+        "triangles": 288,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "front_sight_ear_l",
+        "vertices": 146,
+        "triangles": 288,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "bayonet_lug",
+        "vertices": 110,
+        "triangles": 216,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "muzzle_brake",
+        "vertices": 506,
+        "triangles": 1008,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "brake_port_r",
+        "vertices": 162,
+        "triangles": 320,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "brake_port_l",
+        "vertices": 162,
+        "triangles": 320,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "brake_top_port",
+        "vertices": 162,
+        "triangles": 320,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      },
+      {
+        "name": "muzzle_bore",
+        "vertices": 42,
+        "triangles": 80,
+        "visibility": 1,
+        "isVisible": true,
+        "hasVertexAlpha": false,
+        "vertexAlphaMin": null,
+        "vertexAlphaMax": null
+      }
+    ],
+    "materialAudit": [
+      {
+        "name": "buttstock · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "buttplate · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "stock_groove_right · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "stock_groove_left · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "buttplate_screw_0 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "buttplate_screw_1 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rear_sling_loop · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "receiver · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "receiver_cover · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "cover_rib_0 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "cover_rib_1 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "cover_rib_2 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "cover_latch · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "ejection_port · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "bolt_carrier · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "charging_handle · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "charging_handle_knob · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "selector_lever · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "selector_tab · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "selector_pivot · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_0_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_0_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_1_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_1_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_2_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_2_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_3_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_3_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_4_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_4_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_5_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_5_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_6_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_6_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_7_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rivet_7_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "magwell_dimple_right · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "magwell_dimple_left · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "pistol_grip · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "grip_screw · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "trigger_guard · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "trigger · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "magazine_catch · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "magazine_body · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "magazine_rib_0 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "magazine_rib_1 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "magazine_rib_2 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "magazine_front_lip · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "magazine_rear_spine · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "magazine_floorplate · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rear_sight_block · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rear_sight_leaf · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rear_sight_notch_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rear_sight_notch_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "rear_sight_slider · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "lower_handguard · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "upper_handguard · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "handguard_vent_r_0 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "handguard_vent_r_1 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "handguard_vent_r_2 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "handguard_vent_l_0 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "handguard_vent_l_1 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "handguard_vent_l_2 · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "gas_tube · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "handguard_ferrule · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "upper_ferrule · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "barrel · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "gas_block · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "front_sling_stud · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "front_sling_loop · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "cleaning_rod · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "cleaning_rod_head · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "front_sight_base · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "front_sight_tower · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "front_sight_post · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "front_sight_post_stem · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "front_sight_ear_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "front_sight_ear_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "bayonet_lug · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "muzzle_brake · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "brake_port_r · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "brake_port_l · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "brake_top_port · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      },
+      {
+        "name": "muzzle_bore · authored PBR",
+        "alpha": 1,
+        "transparencyMode": 0,
+        "needAlphaBlending": false,
+        "needAlphaTesting": false,
+        "backFaceCulling": true,
+        "forceDepthWrite": true,
+        "disableDepthWrite": false,
+        "useAlphaFromAlbedoTexture": false,
+        "opacityTexture": false,
+        "albedoTexture": false,
+        "diffuseTexture": false
+      }
+    ],
+    "center": [
+      -0.00020000338554382324,
+      -0.08359150215983391,
+      -0.0030000004917383194
+    ],
+    "radius": 1.3491064466953753
+  },
+  "positiveControl": {
+    "material": "84 materials",
+    "delta": {
+      "changedPixels": 18799,
+      "areaPixels": 810000,
+      "changedFraction": 0.02320864197530864
+    }
+  },
+  "pageErrors": []
+}
