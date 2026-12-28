@@ -1,0 +1,381 @@
+[
+ {
+  "id": "ak74-classic-01",
+  "way": "viewer",
+  "meshes": 84,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "ak74-classic-01",
+  "way": "editor",
+  "meshes": 84,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "worldforge-stool-01",
+  "way": "viewer",
+  "meshes": 9,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "worldforge-stool-01",
+  "way": "editor",
+  "meshes": 9,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "knife-01",
+  "way": "viewer",
+  "meshes": 33,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "knife-01",
+  "way": "editor",
+  "meshes": 33,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "tec9-r4-authored-independent-v2",
+  "way": "viewer",
+  "meshes": 26,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "tec9-r4-authored-independent-v2",
+  "way": "editor",
+  "meshes": 26,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "tec9-r4-03",
+  "way": "viewer",
+  "meshes": 26,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "tec9-r4-03",
+  "way": "editor",
+  "meshes": 26,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "tec9-new-authored-master-r4",
+  "way": "viewer",
+  "meshes": 27,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "tec9-new-authored-master-r4",
+  "way": "editor",
+  "meshes": 27,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "wf-smoke-project",
+  "way": "viewer",
+  "meshes": 53,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "wf-smoke-project",
+  "way": "editor",
+  "meshes": 53,
+  "transparent": [],
+  "worst": {
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "tec9",
+  "way": "menu",
+  "meshes": 53,
+  "transparent": [],
+  "worst": {
+   "fraction": 0.02136756762607839,
+   "alpha": 3,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "p90",
+  "way": "menu",
+  "meshes": 48,
+  "transparent": [],
+  "worst": {
+   "fraction": 0.4849562112843673,
+   "alpha": 4,
+   "beta": 1.35
+  }
+ },
+ {
+  "id": "ballpoint-pen",
+  "way": "menu",
+  "meshes": 25,
+  "transparent": [],
+  "worst": {
+   "fraction": 0.04982367934080514,
+   "alpha": 2,
+   "beta": 1.35
+  }
+ },
+ {
+  "id": "hunting-knife",
+  "way": "menu",
+  "error": "page.waitForFunction: Timeout 90000ms exceeded."
+ },
+ {
+  "id": "mp5a3-r4",
+  "way": "menu",
+  "meshes": 127,
+  "transparent": [],
+  "worst": {
+   "fraction": 0.021341463414634148,
+   "alpha": 7,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "ak74",
+  "way": "menu",
+  "meshes": 80,
+  "transparent": [],
+  "worst": {
+   "fraction": 0.03784555319997481,
+   "alpha": 5,
+   "beta": 2.4
+  }
+ },
+ {
+  "id": "diamond-fork",
+  "way": "menu",
+  "meshes": 7,
+  "transparent": [
+   "Diamond · clear optical crystal"
+  ],
+  "worst": {
+   "fraction": 0.008014523556500177,
+   "alpha": 3,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "tarrhun-bottle",
+  "way": "menu",
+  "meshes": 34,
+  "transparent": [
+   "Bottle · transparent emerald glass",
+   "Bottle · inner glass reflections",
+   "Tarrhun soda · deep emerald carbonated liquid",
+   "Carbonation · tiny bright bubbles"
+  ],
+  "worst": {
+   "fraction": 0.0013713487838629649,
+   "alpha": 4,
+   "beta": 0.55
+  }
+ },
+ {
+  "id": "gaming-monitor",
+  "way": "menu",
+  "meshes": 89,
+  "transparent": [],
+  "worst": {
+   "fraction": 0.10436809984228211,
+   "alpha": 0,
+   "beta": 2.4
+  }
+ },
+ {
+  "id": "car-wheel",
+  "way": "menu",
+  "meshes": 59,
+  "transparent": [],
+  "worst": {
+   "fraction": 0.2977312515267486,
+   "alpha": 2,
+   "beta": 1.35
+  }
+ },
+ {
+  "id": "cat-figurine",
+  "way": "menu",
+  "meshes": 50,
+  "transparent": [],
+  "worst": {
+   "fraction": 0.0056320825134016424,
+   "alpha": 2,
+   "beta": 2.4
+  }
+ },
+ {
+  "id": "cottage",
+  "way": "menu",
+  "meshes": 342,
+  "transparent": [
+   "Cottage · glass"
+  ],
+  "worst": {
+   "fraction": 0.33891683059335104,
+   "alpha": 4,
+   "beta": 2.4
+  }
+ },
+ {
+  "id": "cottage-nordic",
+  "way": "menu",
+  "meshes": 350,
+  "transparent": [
+   "Cottage · glass"
+  ],
+  "worst": {
+   "fraction": 0.33261843252582035,
+   "alpha": 4,
+   "beta": 2.4
+  }
+ },
+ {
+  "id": "cottage-mediterranean",
+  "way": "menu",
+  "meshes": 351,
+  "transparent": [
+   "Cottage · glass"
+  ],
+  "worst": {
+   "fraction": 0.36549944939329865,
+   "alpha": 4,
+   "beta": 2.4
+  }
+ },
+ {
+  "id": "cottage-alpine",
+  "way": "menu",
+  "meshes": 352,
+  "transparent": [
+   "Cottage · glass"
+  ],
+  "worst": {
+   "fraction": 0.3174203260659345,
+   "alpha": 3,
+   "beta": 2.4
+  }
+ },
+ {
+  "id": "cottage-contemporary",
+  "way": "menu",
+  "meshes": 349,
+  "transparent": [
+   "Cottage · glass"
+  ],
+  "worst": {
+   "fraction": 0.36164120120881676,
+   "alpha": 4,
+   "beta": 2.4
+  }
+ },
+ {
+  "id": "cottage-brick",
+  "way": "menu",
+  "meshes": 351,
+  "transparent": [
+   "Cottage · glass"
+  ],
+  "worst": {
+   "fraction": 0.32801893994099324,
+   "alpha": 3,
+   "beta": 2.4
+  }
+ },
+ {
+  "id": "legacy-solo-cottage",
+  "way": "menu",
+  "error": "page.waitForFunction: Timeout 90000ms exceeded."
+ },
+ {
+  "id": "legacy-antique-casket-key",
+  "way": "menu",
+  "error": "page.waitForFunction: Timeout 90000ms exceeded."
+ },
+ {
+  "id": "legacy-faceted-glass-tray",
+  "way": "menu",
+  "error": "page.waitForFunction: Timeout 90000ms exceeded."
+ },
+ {
+  "id": "legacy-forest-stump-diorama",
+  "way": "menu",
+  "error": "page.waitForFunction: Timeout 90000ms exceeded."
+ },
+ {
+  "id": "legacy-solo-ga-neon-sign",
+  "way": "menu",
+  "error": "page.waitForFunction: Timeout 90000ms exceeded."
+ }
+]
