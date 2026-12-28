@@ -81,15 +81,16 @@ try {
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const pathName=path.join(out,name+'.png');
     const shot=await page.locator('#view').screenshot({path:pathName});
-    const pixels=await page.evaluate(()=>{
-      const canvas=document.querySelector('#view'),copy=document.createElement('canvas');
-      copy.width=canvas.width;copy.height=canvas.height;
-      const ctx=copy.getContext('2d',{willReadFrequently:true});ctx.drawImage(canvas,0,0);
-      const data=ctx.getImageData(0,0,copy.width,copy.height).data;
-      let nonBackground=0,opaque=0;
-      for(let i=0;i<data.length;i+=4){if(data[i+3]===255)opaque++;if(data[i+3]===255&&(data[i]<5&&data[i+1]<8&&data[i+2]<15)===false)nonBackground++;}
-      return {width:copy.width,height:copy.height,opaquePixels:opaque,nonBackgroundPixels:nonBackground};
-    });
+    const pixels=await page.evaluate(base64=>new Promise((resolve,reject)=>{
+      const img=new Image();img.onload=()=>{
+        const copy=document.createElement('canvas');copy.width=img.width;copy.height=img.height;
+        const ctx=copy.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+        const data=ctx.getImageData(0,0,copy.width,copy.height).data;
+        let nonBackground=0,opaque=0;
+        for(let i=0;i<data.length;i+=4){if(data[i+3]===255)opaque++;if(data[i+3]===255&&!(data[i]<5&&data[i+1]<8&&data[i+2]<15))nonBackground++;}
+        resolve({width:copy.width,height:copy.height,opaquePixels:opaque,nonBackgroundPixels:nonBackground});
+      };img.onerror=reject;img.src='data:image/png;base64,'+base64;
+    }),shot.toString('base64'));
     return {path:pathName,pixels,base64:shot.toString('base64')};
   };
   const views=[];
