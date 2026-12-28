@@ -1,0 +1,9 @@
+{
+  "menu": {
+    "modelPickerShown": false,
+    "projects": [
+      "ak74-classic-01"
+    ]
+  },
+  "error": "page.evaluate: Error: WORLD_FORGE_COMMAND_ONLY: Прямой доступ к Babylon.js scene заблокирована. Изменения модели разрешены только через run_modeler_command с валидной типизированной командой WorldForge. Если подходящей команды нет, остановись и сообщи, что операция пока не поддерживается; не обходи запрет генератором, Babylon.js или ручной геометрией.\n    at worldForgeCommandOnlyError (http://127.0.0.1:4178/engine/v2/worldforge-command-only-policy.mjs?v=2:27:17)\n    at Object.get (http://127.0.0.1:4178/engine/v2/worldforge-command-only-policy.mjs?v=2:44:15)\n    at eval (eval at evaluate (:377:30), <anonymous>:2:71)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)\n    at /home/runner/work/WorldForge-Modeler/WorldForge-Modeler/scripts/depth/probe.mjs:38:36"
+}
