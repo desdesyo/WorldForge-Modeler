@@ -284,9 +284,9 @@ try{
   report.viewmodel.geometryAudit=viewBuild.geometryAudit;
   report.viewmodel.modelInspection=viewBuild.inspection;
   const viewViews=[
-    ["16-viewmodel-profile",3*H,H,.48,{x:0,y:.06,z:0}],
+    ["16-viewmodel-profile",0,H,.48,{x:0,y:.06,z:0}],
     ["17-viewmodel-muzzle",H,H,.42,{x:0,y:.09,z:.19}],
-    ["18-viewmodel-three-quarter",2*Math.PI-.72,1.18,.52,{x:0,y:.06,z:0}]
+    ["18-viewmodel-three-quarter",.72,1.18,.52,{x:0,y:.06,z:0}]
   ];
   report.viewmodel.cameraViews=[];
   for(const [name,alpha,beta,radius,target] of viewViews){
