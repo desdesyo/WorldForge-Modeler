@@ -38,7 +38,11 @@ try {
   const audit = await run({ op: 'AUDIT.GEOMETRY', target: 'all' });
   report.auditPassed = audit.passed === true; if (!report.auditPassed) report.failures.push({ audit });
   const shoot = async (file, alpha, beta, radius, target = { x: 0, y: -.04, z: 0 }) => {
-    await run({ op: 'VIEW.SET_CAMERA', alpha, beta, radius, target });
+    for (let i = 0; i < 2; i++) {
+      await run({ op: 'VIEW.SET_CAMERA', alpha, beta, radius, target });
+      await page.waitForTimeout(1500);
+      await page.locator('#view').screenshot();
+    }
     await page.waitForTimeout(3500); // software WebGL: let the new camera actually reach the screen
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.locator('#view').screenshot({ path: path.join(evidence, file + '.png') });
@@ -77,11 +81,15 @@ try {
     try { await route.fulfill({ body: await readFile(path.join(root, decodeURIComponent(rel))), headers: { 'access-control-allow-origin': '*' } }); }
     catch { await route.fulfill({ status: 404 }); }
   });
-  await phone.goto(base + '&editProject=' + ID, { waitUntil: 'domcontentloaded' });
-  await phone.waitForFunction(id => window.__WORLDFORGE_WORKSPACE__?.activeModel?.id === id && window.__WORLDFORGE_WORKSPACE__.activeModel.meshCount > 0, ID, { timeout: 90000 });
+  await phone.goto(base.replace('view=editor', 'view=picker') + '&project=' + ID, { waitUntil: 'domcontentloaded' });
+  await phone.waitForFunction(id => window.__WORLDFORGE_WORKSPACE__?.activeModel?.id === 'shared:' + id && window.__WORLDFORGE_WORKSPACE__.activeModel.meshCount > 0, ID, { timeout: 90000 });
   await phone.waitForTimeout(3000);
   report.reopenedMeshes = await phone.evaluate(() => window.__WORLDFORGE_WORKSPACE__.activeModel.meshCount);
-  await phone.screenshot({ path: path.join(evidence, '08-phone-reopened.png') });
+  await phone.waitForTimeout(8000);
+  await phone.screenshot({ path: path.join(evidence, '08-phone-viewer.png') });
+  await phone.setViewportSize({ width: 844, height: 390 });
+  await phone.waitForTimeout(5000);
+  await phone.screenshot({ path: path.join(evidence, '09-phone-landscape.png') });
   report.pageErrors = pageErrors;
   if (pageErrors.length) report.failures.push('page errors');
 } catch (error) {
