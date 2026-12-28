@@ -117,7 +117,7 @@ sweep("TEC9 silhouette · trigger guard",[
 ],materials.edge,{n:16});
 
 roundedBlock("TEC9 silhouette · front sight",[-0.137,0.145,0],[0.014,0.026,0.010],materials.edge);
-roundedBlock("TEC9 silhouette · rear sight",[0.132,0.139,0],[0.022,0.018,0.028],"edge");
+roundedBlock("TEC9 silhouette · rear sight",[0.132,0.139,0],[0.022,0.018,0.028],materials.edge);
 
 export const TEC9_ENVELOPE_MM = Object.freeze({length:318,height:304,width:52});
 export const TEC9_SILHOUETTE_COMPONENTS = Object.freeze([
