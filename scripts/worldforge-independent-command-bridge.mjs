@@ -154,11 +154,26 @@ try {
 
   const silhouetteCheck=await runCommand({op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"});
   await page.waitForTimeout(500);
-  const silhouetteUi=await page.evaluate(()=>({
-    status:document.getElementById("mfgSilhouetteStatus")?.textContent||"",
-    diagnosticVisible:!!document.getElementById("mfgSilhouetteDiagnostic")&&getComputedStyle(document.getElementById("mfgSilhouetteDiagnostic")).display!=="none"
-  }));
-  if(silhouetteUi.diagnosticVisible) await page.locator("#mfgSilhouetteDiagnostic").screenshot({path:path.join(output,"silhouette-diagnostic.png")});
+  const silhouetteUi=await page.evaluate(()=>{
+    const canvas=document.getElementById("mfgSilhouetteDiagnostic");
+    let diagnosticDataUrl=null,diagnosticError=null;
+    if(canvas&&canvas.width>0&&canvas.height>0){
+      try{diagnosticDataUrl=canvas.toDataURL("image/png");}
+      catch(error){diagnosticError=error.message;}
+    }
+    return {
+      status:document.getElementById("mfgSilhouetteStatus")?.textContent||"",
+      diagnosticWidth:canvas?.width||0,
+      diagnosticHeight:canvas?.height||0,
+      diagnosticDataUrl,
+      diagnosticError
+    };
+  });
+  const silhouetteDiagnosticDataUrl=silhouetteUi.diagnosticDataUrl;
+  delete silhouetteUi.diagnosticDataUrl;
+  if(typeof silhouetteDiagnosticDataUrl==="string"&&silhouetteDiagnosticDataUrl.startsWith("data:image/png;base64,")){
+    await writeFile(path.join(output,"silhouette-diagnostic.png"),Buffer.from(silhouetteDiagnosticDataUrl.split(",")[1],"base64"));
+  }
 
   const cameraViews=[
     {name:"front",alpha:0,beta:Math.PI/2},{name:"rear",alpha:Math.PI,beta:Math.PI/2},
