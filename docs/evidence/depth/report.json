@@ -9,19 +9,21 @@
   "contextStencilBits": 8,
   "alphaBlendedMeshes": [],
   "fitted": {
-    "poses": 48,
+    "baseRadius": 5,
+    "poses": 72,
     "worst": 0.001941747572815534,
-    "mean": 0.0003182279033141548,
+    "mean": 0.00039713394434282955,
     "minPainted": 0.0021570057115080812
   },
   "fittedRange": [
-    11.925380587518637,
-    42.5
+    0.4646922205284071,
+    31.03931163300977
   ],
   "oldRange": {
-    "poses": 48,
+    "baseRadius": 5,
+    "poses": 72,
     "worst": 0.1094139650872818,
-    "mean": 0.05351822766077988,
+    "mean": 0.03626920998656373,
     "minPainted": 0.004089196743225179
   },
   "pageErrors": []
