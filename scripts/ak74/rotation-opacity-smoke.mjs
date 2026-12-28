@@ -67,15 +67,11 @@ try {
       center:bounds.min.add(bounds.max).scale(.5).asArray(),radius:size*1.35};
   });
   report.setup=setup;
-  const baselineFlags=await page.evaluate(()=>{
+  await page.evaluate(()=>{
     const R=window.__WORLDFORGE_REFERENCE__,model=R.activeModelRoot;
     const meshes=model.getChildMeshes(false).filter(m=>m&&m.getTotalVertices()>0&&m.isEnabled()&&m.isVisible);
     const materials=[...new Set(meshes.flatMap(m=>m.material?(m.material.subMaterials||[m.material]):[]).filter(Boolean))];
-    return {meshes:meshes.map(m=>({m,visibility:m.visibility,visible:m.isVisible,vertexAlpha:m.hasVertexAlpha})),
-      materials:materials.map(m=>({m,alpha:m.alpha,transparencyMode:m.transparencyMode,backFaceCulling:m.backFaceCulling,
-        forceDepthWrite:m.forceDepthWrite,disableDepthWrite:m.disableDepthWrite,needDepthPrePass:m.needDepthPrePass,
-        twoSidedLighting:m.twoSidedLighting,useAlphaFromAlbedoTexture:m.useAlphaFromAlbedoTexture,
-        useAlphaFromDiffuseTexture:m.useAlphaFromDiffuseTexture,opacityTexture:m.opacityTexture}))};
+    window.__AK74_ROTATION_GATE_FLAGS__={meshes:meshes.map(m=>m),materials:materials.map(m=>m)};
   });
   const capture=async (name,alpha,beta)=>{
     await page.evaluate(({alpha,beta})=>{
@@ -84,7 +80,7 @@ try {
     },{alpha,beta});
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const pathName=path.join(out,name+'.png');
-    await page.locator('#view').screenshot({path:pathName});
+    const shot=await page.locator('#view').screenshot({path:pathName});
     const pixels=await page.evaluate(()=>{
       const canvas=document.querySelector('#view'),copy=document.createElement('canvas');
       copy.width=canvas.width;copy.height=canvas.height;
@@ -94,33 +90,54 @@ try {
       for(let i=0;i<data.length;i+=4){if(data[i+3]===255)opaque++;if(data[i+3]===255&&(data[i]<5&&data[i+1]<8&&data[i+2]<15)===false)nonBackground++;}
       return {width:copy.width,height:copy.height,opaquePixels:opaque,nonBackgroundPixels:nonBackground};
     });
-    return {path:pathName,pixels};
+    return {path:pathName,pixels,base64:shot.toString('base64')};
   };
   const views=[];
   for(const beta of [.52,1.05,1.57,2.25]) for(let k=0;k<6;k++) views.push({alpha:k*Math.PI/3+.13,beta});
   for(let i=0;i<views.length;i++){
     const v=views[i],name='view-'+String(i+1).padStart(2,'0');
     const normal=await capture(name+'-baseline',v.alpha,v.beta);
-    await page.evaluate(flags=>{
-      for(const x of flags.meshes){x.m.visibility=1;x.m.isVisible=true;x.m.hasVertexAlpha=false;}
-      for(const x of flags.materials){
-        x.m.alpha=1;x.m.transparencyMode=0;x.m.backFaceCulling=true;x.m.forceDepthWrite=true;
-        x.m.disableDepthWrite=false;x.m.needDepthPrePass=false;x.m.twoSidedLighting=false;
-        x.m.useAlphaFromAlbedoTexture=false;x.m.useAlphaFromDiffuseTexture=false;x.m.opacityTexture=null;
-        for(const color of [x.m.albedoColor,x.m.diffuseColor,x.m.baseColor]) if(color&&'a' in color) color.a=1;
+    await page.evaluate(()=>{
+      const flags=window.__AK74_ROTATION_GATE_FLAGS__;
+      for(const m of flags.meshes){m.visibility=1;m.isVisible=true;m.hasVertexAlpha=false;}
+      for(const m of flags.materials){
+        m.alpha=1;m.transparencyMode=0;m.backFaceCulling=true;m.forceDepthWrite=true;
+        m.disableDepthWrite=false;m.needDepthPrePass=false;m.twoSidedLighting=false;
+        m.useAlphaFromAlbedoTexture=false;m.useAlphaFromDiffuseTexture=false;m.opacityTexture=null;
+        for(const color of [m.albedoColor,m.diffuseColor,m.baseColor]) if(color&&'a' in color) color.a=1;
       }
-    },baselineFlags);
+    });
     const normalized=await capture(name+'-opaque-control',v.alpha,v.beta);
     let delta=await page.evaluate(async ({a,b})=>{
-      const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});
+      const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='data:image/png;base64,'+src;});
       const [ia,ib]=await Promise.all([load(a),load(b)]),c=document.createElement('canvas');c.width=ia.width;c.height=ia.height;
       const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(ia,0,0);const da=x.getImageData(0,0,c.width,c.height).data;
       x.clearRect(0,0,c.width,c.height);x.drawImage(ib,0,0);const db=x.getImageData(0,0,c.width,c.height).data;
       let changed=0,area=0,total=0;
       for(let i=0;i<da.length;i+=4){if(da[i+3]>8||db[i+3]>8)area++;if(Math.abs(da[i]-db[i])+Math.abs(da[i+1]-db[i+1])+Math.abs(da[i+2]-db[i+2])>24)changed++;total++;}
       return {changedPixels:changed,comparedPixels:total,changedFraction:changed/Math.max(1,area),areaPixels:area};
-    },{a:normal.path,b:normalized.path});
+    },{a:normal.base64,b:normalized.base64});
     report.views.push({index:i+1,alpha:v.alpha,beta:v.beta,baseline:normal.pixels,opaqueControl:normalized.pixels,delta});
+    if(i===0){
+      const injected=await page.evaluate(()=>{
+        const flags=window.__AK74_ROTATION_GATE_FLAGS__,m=flags.materials.find(x=>x.alpha===1)||flags.materials[0];
+        if(!m) throw new Error('No material available for positive control');
+        window.__AK74_ROTATION_GATE_INJECTED__={material:m,alpha:m.alpha,transparencyMode:m.transparencyMode,forceDepthWrite:m.forceDepthWrite};
+        m.alpha=.28;m.transparencyMode=2;m.forceDepthWrite=false;return m.name;
+      });
+      const fault=await capture('positive-control-transparent-injected',v.alpha,v.beta);
+      const faultDelta=await page.evaluate(async ({a,b})=>{
+        const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='data:image/png;base64,'+src;});
+        const [ia,ib]=await Promise.all([load(a),load(b)]),c=document.createElement('canvas');c.width=ia.width;c.height=ia.height;
+        const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(ia,0,0);const da=x.getImageData(0,0,c.width,c.height).data;
+        x.clearRect(0,0,c.width,c.height);x.drawImage(ib,0,0);const db=x.getImageData(0,0,c.width,c.height).data;
+        let changed=0,area=0;for(let j=0;j<da.length;j+=4){if(da[j+3]>8||db[j+3]>8)area++;if(Math.abs(da[j]-db[j])+Math.abs(da[j+1]-db[j+1])+Math.abs(da[j+2]-db[j+2])>24)changed++;}
+        return {changedPixels:changed,areaPixels:area,changedFraction:changed/Math.max(1,area)};
+      },{a:normalized.base64,b:fault.base64});
+      report.positiveControl={material:injected,delta:faultDelta};
+      if(faultDelta.changedFraction<.002) report.failures.push('Positive control failed: injected transparent material did not produce detectable pixel changes.');
+      await page.evaluate(()=>{const x=window.__AK74_ROTATION_GATE_INJECTED__;x.material.alpha=x.alpha;x.material.transparencyMode=x.transparencyMode;x.material.forceDepthWrite=x.forceDepthWrite;delete window.__AK74_ROTATION_GATE_INJECTED__;});
+    }
     if(normal.pixels.nonBackgroundPixels<500) report.failures.push('View '+(i+1)+' has near-empty model silhouette.');
     if(delta.changedFraction>.002) report.failures.push('Opaque normalization materially changed rendered pixels at view '+(i+1)+': '+delta.changedFraction);
   }
