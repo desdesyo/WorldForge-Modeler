@@ -5,7 +5,10 @@ concurrency:
 on:
   push:
     branches: [claude/ak74-classic, chatgpt/fix-ak74-surface-winding-20261228, chatgpt/ak74-rotation-transparency-gate-20261228]
-    paths: ["scripts/ak74/**", ".github/workflows/worldforge-ak74-build.yml"]
+    paths: ["scripts/ak74/**", "engine/v2/worldforge-reference.html", ".github/workflows/worldforge-ak74-build.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["scripts/ak74/**", "engine/v2/worldforge-reference.html", ".github/workflows/worldforge-ak74-build.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -33,7 +36,7 @@ jobs:
           path: docs/evidence/ak74/rotation-opacity/
           if-no-files-found: warn
       - name: Commit evidence and project back to the branch
-        if: always()
+        if: always() && github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
