@@ -20,7 +20,9 @@ if (modulePath) {
   if (!absolute.startsWith(root + path.sep)) throw new Error("Command module must stay inside the repository.");
   const loaded = await import(pathToFileURL(absolute).href);
   if (!Array.isArray(loaded.commands) || !loaded.commands.length) throw new Error("Command module must export a non-empty commands array.");
-  commandList = loaded.commands;
+  commandList = typeof loaded.getWorldForgeTypedCommands === "function"
+    ? loaded.getWorldForgeTypedCommands()
+    : loaded.commands;
   commandDescriptor = { op: "AUTHORED_COMMAND_MODULE", module: modulePath, commandCount: commandList.length };
 } else {
   const commandJson = (process.env.WORLDFORGE_COMMAND_JSON || "").trim() || (await readFile("docs/navaja-game-prop-command.json","utf8")).trim();
