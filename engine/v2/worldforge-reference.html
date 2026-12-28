@@ -3148,7 +3148,7 @@ async function openWorldForgeSharedProject(projectId=null,versionOverride=null,e
  const id=projectId||$("worldForgeSharedProjectSelect").value;
  if(projectId)$("worldForgeSharedProjectSelect").value=projectId;if(!id)throw new Error("Выбери опубликованный проект.");
  if(!/^[a-z0-9][a-z0-9._-]{2,63}$/i.test(id))throw new Error("Некорректный идентификатор проекта.");
- if(id==="tec9-authored-r2"){
+ if(id==="tec9-authored-r2"&&versionOverride==="native"){
   setLoadStatus("Создаю авторскую модель TEC-9…");
   const metadataResponse=await timedFetch(WORLDFORGE_SHARED_PROJECTS_BASE+"tec9-authored-r2/metadata.json?refresh="+Date.now(),"Не удалось получить метаданные TEC-9",12000);
   if(!metadataResponse.ok)throw new Error("Метаданные проекта TEC-9 недоступны: HTTP "+metadataResponse.status);
