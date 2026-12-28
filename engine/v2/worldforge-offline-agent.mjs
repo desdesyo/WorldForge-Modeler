@@ -1,9 +1,9 @@
 // Provider-independent local task runner for WorldForge.
 // It executes a strict geometry-only allowlist; no network, API keys, eval or shell.
 import { buildSweepGeometry, buildExtrudedPolygonGeometry } from "./worldforge-reference-modeler.mjs";
-import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs";
-import { buildCatFigurineGeometry } from "./worldforge-cat-figurine.mjs";
-import { buildCottageGeometry } from "./worldforge-cottage.mjs";
+import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs?v=16-explicit-foliage-category";
+import { buildCatFigurineGeometry } from "./worldforge-cat-figurine.mjs?v=3";
+import { buildCottageGeometry } from "./worldforge-cottage.mjs?v=20261205-six-house-collection";
 
 export const OFFLINE_TASK_SCHEMA_VERSION = 1;
 export const OFFLINE_TASK_ACTIONS = Object.freeze(["build-sweep", "build-extrusion", "build-cat-figurine", "build-cottage", "audit-mesh", "audit-batch"]);
