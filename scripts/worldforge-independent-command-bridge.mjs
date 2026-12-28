@@ -40,8 +40,8 @@ if (modulePath) {
 if (!Array.isArray(commandList) || !commandList.length || commandList.length > 256) throw new Error("Expected 1–256 typed authoring commands.");
 
 const referenceSources = [
-  {viewId:"tec9-original-left", url:"https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg", file:"TEC9_original_left_profile_reference.jpg", input:"#mfgLocalLeftReference"},
-  {viewId:"tec9-original-right", url:"https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg", file:"TEC9_original_right_profile_reference.jpg", input:"#mfgLocalRightReference"}
+  {viewId:"tec9-original-left", url:"https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1112.jpg", file:"TEC9_original_left_profile_reference.jpg", input:"#mfgLocalLeftReference"},
+  {viewId:"tec9-original-right", url:"https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1111.jpg", file:"TEC9_original_right_profile_reference.jpg", input:"#mfgLocalRightReference"}
 ];
 const observations = {
   "tec9-original-left": [
