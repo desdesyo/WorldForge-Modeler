@@ -15,9 +15,10 @@
     "componentCount": 23,
     "assetKind": "glb-snapshot",
     "visualAcceptance": "pending-owner",
-    "assetSourceProject": "tec9-new-authored-master-r4",
-    "assetSourceVersion": 2,
-    "nativeGenerator": "worldforge-tec9.mjs"
+    "assetSourceProject": "tec9-r4-authored-independent-v2",
+    "assetSourceVersion": 27,
+    "nativeGenerator": "worldforge-tec9.mjs",
+    "assetProvenance": "Existing independently authored R4 master snapshot; not an export of native R2 generator."
   },
   "asset": "model.glb"
 }
