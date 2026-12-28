@@ -7,7 +7,8 @@ on:
       - feature/navaja-reference-rebuild
     paths:
       - 'scripts/worldforge-independent-command-bridge.mjs'
-      - 'scripts/tec9/commands.mjs'
+      - 'scripts/tec9/silhouette-commands.mjs'
+      - 'scripts/tec9/silhouette-commands.mjs'
       - '.github/workflows/worldforge-independent-command-bridge.yml'
       - 'docs/navaja-game-prop-command.json'
   workflow_dispatch:
@@ -20,12 +21,12 @@ on:
       project_name:
         description: Name for the new shared Modeler project
         required: true
-        default: TEC-9 · Авторская игровая модель
+        default: TEC-9 · Classic full-size — silhouette review
         type: string
       command_module:
         description: Repository module exporting typed commands
         required: false
-        default: scripts/tec9/commands.mjs
+        default: scripts/tec9/silhouette-commands.mjs
         type: string
       command_json:
         description: Optional typed WorldForge command JSON (used when command_module is empty)
@@ -59,8 +60,8 @@ jobs:
       - name: Execute typed authoring commands through the blue Modeler
         env:
           WORLDFORGE_PROJECT_ID: ${{ inputs.project_id || 'tec9-authored-01' }}
-          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'TEC-9 · Авторская игровая модель' }}
-          WORLDFORGE_COMMAND_MODULE: ${{ inputs.command_module || 'scripts/tec9/commands.mjs' }}
+          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'TEC-9 · Classic full-size — silhouette review' }}
+          WORLDFORGE_COMMAND_MODULE: ${{ inputs.command_module || 'scripts/tec9/silhouette-commands.mjs' }}
           WORLDFORGE_COMMAND_JSON: ${{ inputs.command_json || '' }}
         run: node scripts/worldforge-independent-command-bridge.mjs
       - name: Upload independent project and evidence
@@ -76,7 +77,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WORLDFORGE_PROJECT_ID: ${{ inputs.project_id || 'tec9-authored-01' }}
-          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'TEC-9 · Авторская игровая модель' }}
+          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'TEC-9 · Classic full-size — silhouette review' }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
@@ -85,8 +86,8 @@ jobs:
           const report = JSON.parse(await readFile(path.join(output, "result.json"), "utf8"));
           const projectId = process.env.WORLDFORGE_PROJECT_ID || "";
           const projectName = process.env.WORLDFORGE_PROJECT_NAME || projectId;
-          if (report.status !== "passed" || report.projectId !== projectId || report.geometryAudit?.passed !== true) {
-            throw new Error("Refusing to publish: selected project identity or geometry acceptance gate failed.");
+          if (report.status !== "passed" || report.projectId !== projectId || report.geometryAudit?.passed !== true || report.silhouetteCheck?.passed !== true) {
+            throw new Error("Refusing to publish: geometry or two-profile silhouette reference gate failed.");
           }
           if (["tec9-r4-authored-independent-v2","tec9-r4-03","tec9-new-authored-master-r4"].includes(projectId)) {
             throw new Error("Refusing to overwrite an older TEC-9 project with the new-project workflow.");
@@ -94,14 +95,20 @@ jobs:
           const root = "engine/v2/generated/worldforge-projects";
           const indexPath = path.join(root, "index.json");
           const index = JSON.parse(await readFile(indexPath, "utf8"));
-          if ((index.projects || []).some(item => item.id === projectId)) {
-            throw new Error("Project ID already exists. Refusing to overwrite a shared project.");
-          }
+          const existing = (index.projects || []).find(item => item.id === projectId) || null;
+          const previousVersion = Number(existing?.version || 0);
+          const version = previousVersion + 1;
+          const versionName = `v${String(version).padStart(4, "0")}`;
           const dir = path.join(root, projectId);
           const versions = path.join(dir, "versions");
           const renders = path.join(dir, "renders");
           await mkdir(versions, { recursive: true });
           await mkdir(renders, { recursive: true });
+          if (existing && previousVersion > 0) {
+            const previousVersionPath = path.join(versions, `v${String(previousVersion).padStart(4, "0")}.glb`);
+            try { await readFile(previousVersionPath); }
+            catch { try { await copyFile(path.join(dir, "model.glb"), previousVersionPath); } catch {} }
+          }
           await copyFile(path.join(output, "model.glb"), path.join(dir, "model.glb"));
           const now = new Date().toISOString();
           const metadata = {
@@ -109,8 +116,9 @@ jobs:
             id: projectId,
             name: projectName,
             modelId: projectId,
-            version: 1,
-            createdAt: now,
+            version,
+            previousVersion: previousVersion || null,
+            createdAt: existing?.createdAt || now,
             updatedAt: now,
             asset: "model.glb",
             metadata: {
@@ -119,27 +127,40 @@ jobs:
               camera: report.model?.camera || null,
               sourceMeshName: null,
               liveModifiers: [],
-              mfgMethod: "typed WorldForge command authoring",
+              mfgMethod: "reference-first typed WorldForge silhouette authoring",
               commandModule: report.command?.module || null,
+              envelopeMm: report.command?.envelopeMm || null,
               meshCount: report.meshCount,
               geometryAudit: report.geometryAudit,
+              silhouetteCheck: report.silhouetteCheck,
+              referenceAnalysis: report.referenceAnalysis,
+              referenceAlignment: report.alignment,
+              referenceImages: report.referenceImageEvidence,
               renderEvidence: report.renderEvidence,
-              sourceReferences: report.command?.referenceIds || [],
+              sourceReferences: report.referenceImageEvidence?.map(item => item.url) || [],
               geometryChangedOnlyThroughTypedCommands: true,
-              visualAcceptance: "pending-owner"
+              referenceFirstWorkflow: true,
+              mfgStage: "blockout",
+              blockoutSnapshotSaved: false,
+              manualReferenceVerification: "pending-owner-review",
+              visualAcceptance: "pending-owner-review"
             }
           };
-          await copyFile(path.join(output, "model.glb"), path.join(versions, "v0001.glb"));
+          await copyFile(path.join(output, "model.glb"), path.join(versions, versionName + ".glb"));
           await writeFile(path.join(dir, "metadata.json"), JSON.stringify(metadata, null, 2) + "\n");
-          await writeFile(path.join(versions, "v0001.json"), JSON.stringify(metadata, null, 2) + "\n");
+          await writeFile(path.join(versions, versionName + ".json"), JSON.stringify(metadata, null, 2) + "\n");
           for (const view of Object.keys(report.renderEvidence || {})) {
             await copyFile(path.join(output, view + ".png"), path.join(renders, view + ".png"));
           }
-          index.projects = [{ id: projectId, name: projectName, modelId: projectId, version: 1, updatedAt: now, asset: `./${projectId}/model.glb` }, ...(index.projects || [])];
+          try { await copyFile(path.join(output, "silhouette-diagnostic.png"), path.join(renders, "silhouette-diagnostic.png")); } catch {}
+          index.projects = [
+            { id: projectId, name: projectName, modelId: projectId, version, updatedAt: now, asset: `./${projectId}/model.glb` },
+            ...(index.projects || []).filter(item => item.id !== projectId)
+          ];
           await writeFile(indexPath, JSON.stringify(index, null, 2) + "\n");
           NODE
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add engine/v2/generated/worldforge-projects/index.json "engine/v2/generated/worldforge-projects/${{ inputs.project_id || 'tec9-authored-01' }}"
-          git commit -m "Publish TEC-9 as an independent shared Modeler project"
+          git commit -m "Publish TEC-9 silhouette review as a shared Modeler project"
           git push origin "HEAD:${GITHUB_REF_NAME}"
