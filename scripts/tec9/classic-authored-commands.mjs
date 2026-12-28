@@ -165,7 +165,7 @@ sweep("Grip · curved polymer core", [
 ], "warmPolymer", 36);
 for (const side of [-1, 1]) {
   extrudeProfile("Grip · textured side panel " + side, [
-    [-.029,.006],[-.004,.003],[-.040,-.050],[-.064,-.064],[-.070,-.050]
+    [.001,.006],[.026,.003],[-.010,-.050],[-.034,-.064],[-.040,-.050]
   ], .0015, "rubber", side * .031);
   for (let i = 0; i < 6; i++) {
     const y = -.014 - i * .008;
