@@ -40,8 +40,8 @@ if (modulePath) {
 if (!Array.isArray(commandList) || !commandList.length || commandList.length > 256) throw new Error("Expected 1–256 typed authoring commands.");
 
 const referenceSources = [
-  {viewId:"tec9-original-left", url:"https://images.guns.com/prod/2021/02/15/58-TEC-9-12712-1.jpg?imwidth=700", file:"left-profile.png", input:"#mfgLocalLeftReference"},
-  {viewId:"tec9-original-right", url:"https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg", file:"right-profile.png", input:"#mfgLocalRightReference"}
+  {viewId:"tec9-original-left", url:"https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1111.jpg", file:"left-profile.png", input:"#mfgLocalLeftReference"},
+  {viewId:"tec9-original-right", url:"https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1112.jpg", file:"right-profile.png", input:"#mfgLocalRightReference"}
 ];
 const observations = {
   "tec9-original-left": [
