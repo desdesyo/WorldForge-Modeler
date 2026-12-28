@@ -13,8 +13,8 @@ const githubRunner = readFileSync(new URL("../../scripts/worldforge-github-runne
 const independentBridge = readFileSync(new URL("../../scripts/worldforge-independent-command-bridge.mjs", import.meta.url), "utf8");
 
 test("TEC-9 left and right profile source URLs stay synchronized between MFG import and independent runner",()=>{
-  const left="https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1112.jpg";
-  const right="https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1111.jpg";
+  const left="https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg";
+  const right="https://cdn.rockislandauction.com/dev_cdn/5014/853.jpg?cachebust=2025-06-02T20%3A02%3A48.000Z";
   assert.ok(modelerHtml.includes(left));
   assert.ok(modelerHtml.includes(right));
   assert.ok(independentBridge.includes(left));
