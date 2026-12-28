@@ -71,7 +71,7 @@ try {
     const R=window.__WORLDFORGE_REFERENCE__,model=R.activeModelRoot;
     const meshes=model.getChildMeshes(false).filter(m=>m&&m.getTotalVertices()>0&&m.isEnabled()&&m.isVisible);
     const materials=[...new Set(meshes.flatMap(m=>m.material?(m.material.subMaterials||[m.material]):[]).filter(Boolean))];
-    window.__AK74_ROTATION_GATE_FLAGS__={meshes:meshes.map(m=>m),materials:materials.map(m=>m)};
+    window.__AK74_ROTATION_GATE_FLAGS__={meshes:meshes.map(m=>({mesh:m,visibility:m.visibility,isVisible:m.isVisible,hasVertexAlpha:m.hasVertexAlpha})),materials:materials.map(m=>({material:m,alpha:m.alpha,transparencyMode:m.transparencyMode,backFaceCulling:m.backFaceCulling,forceDepthWrite:m.forceDepthWrite,disableDepthWrite:m.disableDepthWrite,needDepthPrePass:m.needDepthPrePass,twoSidedLighting:m.twoSidedLighting,useAlphaFromAlbedoTexture:m.useAlphaFromAlbedoTexture,useAlphaFromDiffuseTexture:m.useAlphaFromDiffuseTexture,opacityTexture:m.opacityTexture}))};
   });
   const capture=async (name,alpha,beta)=>{
     await page.evaluate(({alpha,beta})=>{
@@ -96,11 +96,12 @@ try {
   for(const beta of [.52,1.05,1.57,2.25]) for(let k=0;k<6;k++) views.push({alpha:k*Math.PI/3+.13,beta});
   for(let i=0;i<views.length;i++){
     const v=views[i],name='view-'+String(i+1).padStart(2,'0');
+    await page.evaluate(()=>{const f=window.__AK74_ROTATION_GATE_FLAGS__;for(const x of f.meshes){x.mesh.visibility=x.visibility;x.mesh.isVisible=x.isVisible;x.mesh.hasVertexAlpha=x.hasVertexAlpha;}for(const x of f.materials){const m=x.material;m.alpha=x.alpha;m.transparencyMode=x.transparencyMode;m.backFaceCulling=x.backFaceCulling;m.forceDepthWrite=x.forceDepthWrite;m.disableDepthWrite=x.disableDepthWrite;m.needDepthPrePass=x.needDepthPrePass;m.twoSidedLighting=x.twoSidedLighting;m.useAlphaFromAlbedoTexture=x.useAlphaFromAlbedoTexture;m.useAlphaFromDiffuseTexture=x.useAlphaFromDiffuseTexture;m.opacityTexture=x.opacityTexture;}});
     const normal=await capture(name+'-baseline',v.alpha,v.beta);
     await page.evaluate(()=>{
       const flags=window.__AK74_ROTATION_GATE_FLAGS__;
-      for(const m of flags.meshes){m.visibility=1;m.isVisible=true;m.hasVertexAlpha=false;}
-      for(const m of flags.materials){
+      for(const x of flags.meshes){const m=x.mesh;m.visibility=1;m.isVisible=true;m.hasVertexAlpha=false;}
+      for(const x of flags.materials){const m=x.material;
         m.alpha=1;m.transparencyMode=0;m.backFaceCulling=true;m.forceDepthWrite=true;
         m.disableDepthWrite=false;m.needDepthPrePass=false;m.twoSidedLighting=false;
         m.useAlphaFromAlbedoTexture=false;m.useAlphaFromDiffuseTexture=false;m.opacityTexture=null;
@@ -120,10 +121,10 @@ try {
     report.views.push({index:i+1,alpha:v.alpha,beta:v.beta,baseline:normal.pixels,opaqueControl:normalized.pixels,delta});
     if(i===0){
       const injected=await page.evaluate(()=>{
-        const flags=window.__AK74_ROTATION_GATE_FLAGS__,m=flags.materials.find(x=>x.alpha===1)||flags.materials[0];
-        if(!m) throw new Error('No material available for positive control');
-        window.__AK74_ROTATION_GATE_INJECTED__={material:m,alpha:m.alpha,transparencyMode:m.transparencyMode,forceDepthWrite:m.forceDepthWrite};
-        m.alpha=.28;m.transparencyMode=2;m.forceDepthWrite=false;return m.name;
+        const flags=window.__AK74_ROTATION_GATE_FLAGS__,materials=flags.materials.map(x=>x.material);
+        if(!materials.length) throw new Error('No material available for positive control');
+        window.__AK74_ROTATION_GATE_INJECTED__=materials.map(m=>({m,alpha:m.alpha,transparencyMode:m.transparencyMode,forceDepthWrite:m.forceDepthWrite}));
+        for(const m of materials){m.alpha=.28;m.transparencyMode=2;m.forceDepthWrite=false;}return materials.length+' materials';
       });
       const fault=await capture('positive-control-transparent-injected',v.alpha,v.beta);
       const faultDelta=await page.evaluate(async ({a,b})=>{
@@ -136,7 +137,7 @@ try {
       },{a:normalized.base64,b:fault.base64});
       report.positiveControl={material:injected,delta:faultDelta};
       if(faultDelta.changedFraction<.002) report.failures.push('Positive control failed: injected transparent material did not produce detectable pixel changes.');
-      await page.evaluate(()=>{const x=window.__AK74_ROTATION_GATE_INJECTED__;x.material.alpha=x.alpha;x.material.transparencyMode=x.transparencyMode;x.material.forceDepthWrite=x.forceDepthWrite;delete window.__AK74_ROTATION_GATE_INJECTED__;});
+      await page.evaluate(()=>{for(const x of window.__AK74_ROTATION_GATE_INJECTED__){x.m.alpha=x.alpha;x.m.transparencyMode=x.transparencyMode;x.m.forceDepthWrite=x.forceDepthWrite;}delete window.__AK74_ROTATION_GATE_INJECTED__;});
     }
     if(normal.pixels.nonBackgroundPixels<500) report.failures.push('View '+(i+1)+' has near-empty model silhouette.');
     if(delta.changedFraction>.002) report.failures.push('Opaque normalization materially changed rendered pixels at view '+(i+1)+': '+delta.changedFraction);
