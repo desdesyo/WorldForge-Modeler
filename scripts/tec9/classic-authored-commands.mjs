@@ -128,16 +128,16 @@ loft("Receiver · sculpted upper shell", [
   [.112, .066, .022, .032, 0]
 ], "steel", { exponent: 2.8, count: 48, steps: 4 });
 loft("Receiver · raised top cover", [
-  [-.139, .104, .006, .030, 0], [-.118, .111, .006, .034, 0],
-  [.061, .111, .006, .034, 0], [.094, .103, .005, .029, 0]
+  [-.139, .104, .002, .030, 0], [-.118, .111, .002, .034, 0],
+  [.061, .111, .002, .034, 0], [.094, .103, .002, .029, 0]
 ], "darkSteel", { exponent: 2.6, count: 40, steps: 3 });
 block("Receiver · rear end cap", -.169, -.151, .066, .027, .034, "edge");
 block("Receiver · front transition collar", .092, .112, .066, .032, .040, "edge");
 
 // Short front shroud with shallow cosmetic inset marks; the front is sealed.
 loft("Front shroud · rounded exterior", [
-  [.105, .069, .029, .035, 0], [.119, .069, .034, .041, 0],
-  [.166, .069, .034, .041, 0], [.181, .069, .029, .035, 0]
+  [.105, .069, .024, .035, 0], [.119, .069, .028, .041, 0],
+  [.166, .069, .028, .041, 0], [.181, .069, .024, .035, 0]
 ], "darkSteel", { exponent: 2, count: 48, steps: 3 });
 block("Front shroud · front rim", .176, .186, .069, .039, .039, "edge", 2, 40);
 block("Front shroud · sealed end face", .184, .188, .069, .030, .030, "steel", 2, 40);
@@ -148,10 +148,10 @@ for (const side of [-1, 1]) for (let row = 0; row < 2; row++) for (let i = 0; i 
 }
 
 // Raised top spine and simplified, static sight silhouettes.
-extrudeProfile("Front sight · low protective base", [[.145,.105],[.159,.105],[.162,.113],[.142,.113]], .012, "edge");
-extrudeProfile("Front sight · short fixed blade", [[.149,.112],[.153,.112],[.153,.119],[.149,.119]], .0025, "steel");
-extrudeProfile("Rear sight · compact block", [[-.143,.095],[-.120,.095],[-.118,.104],[-.145,.104]], .012, "edge");
-extrudeProfile("Rear sight · dark notch", [[-.137,.102],[-.126,.102],[-.126,.106],[-.137,.106]], .002, "recess");
+extrudeProfile("Front sight · low protective base", [[.145,.103],[.159,.103],[.162,.110],[.142,.110]], .012, "edge");
+extrudeProfile("Front sight · short fixed blade", [[.149,.108],[.153,.108],[.153,.114],[.149,.114]], .0025, "steel");
+extrudeProfile("Rear sight · compact block", [[-.143,.094],[-.120,.094],[-.118,.101],[-.145,.101]], .012, "edge");
+extrudeProfile("Rear sight · dark notch", [[-.137,.099],[-.126,.099],[-.126,.103],[-.137,.103]], .002, "recess");
 
 // Lower frame and angled grip: separate shaped shells with inset grip panels.
 loft("Lower frame · polymer shell", [
@@ -159,43 +159,43 @@ loft("Lower frame · polymer shell", [
   [.052, .033, .026, .035, 0], [.091, .032, .020, .030, 0]
 ], "polymer", { exponent: 3.1, count: 36, steps: 3 });
 sweep("Grip · curved polymer core", [
-  [.012,.021,0,.026,.032],[-.002,-.010,0,.028,.034],
-  [-.022,-.052,0,.026,.032],[-.040,-.064,0,.022,.028],
-  [-.048,-.075,0,.017,.024]
+  [-.018,.021,0,.026,.032],[-.032,-.010,0,.028,.034],
+  [-.052,-.042,0,.026,.032],[-.070,-.056,0,.022,.028],
+  [-.078,-.065,0,.017,.024]
 ], "warmPolymer", 36);
 for (const side of [-1, 1]) {
   extrudeProfile("Grip · textured side panel " + side, [
-    [.001,.006],[.026,.003],[-.010,-.050],[-.034,-.064],[-.040,-.050]
+    [-.029,.006],[-.004,.003],[-.040,-.042],[-.064,-.054],[-.070,-.040]
   ], .0015, "rubber", side * .031);
   for (let i = 0; i < 6; i++) {
     const y = -.014 - i * .008;
     block("Grip · traction ridge " + side + " " + (i + 1),
-      -.017 - i * .004, .002 - i * .004, y, .0015, .033, "edge", 3, 16);
+      -.047 - i * .004, -.028 - i * .004, y, .0015, .033, "edge", 3, 16);
   }
 }
 
 // Static guard loop and a non-moving exterior trigger accent.
 sweep("Lower frame · trigger guard loop", [
-  [.005,.018,-.039,.0028,.0028],[.006,-.028,-.039,.0028,.0028],
-  [.024,-.055,-.039,.0028,.0028],[.067,-.055,-.039,.0028,.0028],
-  [.081,-.028,-.039,.0028,.0028],[.078,.014,-.039,.0028,.0028]
+  [-.025,.018,-.039,.0028,.0028],[-.024,-.028,-.039,.0028,.0028],
+  [-.006,-.055,-.039,.0028,.0028],[.037,-.055,-.039,.0028,.0028],
+  [.051,-.028,-.039,.0028,.0028],[.048,.014,-.039,.0028,.0028]
 ], "edge", 18);
 sweep("Lower frame · static trigger accent", [
-  [.037,.017,-.040,.002,.002],[.038,-.016,-.040,.002,.002],
-  [.045,-.030,-.040,.002,.002]
+  [.007,.017,-.040,.002,.002],[.008,-.016,-.040,.002,.002],
+  [.015,-.030,-.040,.002,.002]
 ], "darkSteel", 16);
 
 // Straight visual magazine shell, kept separate and editable.
 sweep("Magazine · straight exterior shell", [
-  [.033,.018,0,.022,.024],[.035,-.018,0,.023,.025],
-  [.036,-.110,0,.022,.024],[.036,-.140,0,.018,.021]
+  [.007,.018,0,.024,.024],[.009,-.018,0,.025,.025],
+  [.010,-.120,0,.024,.024],[.010,-.155,0,.020,.021]
 ], "darkSteel", 36);
-block("Magazine · upper collar", .021, .050, .012, .006, .027, "edge", 4, 24);
-block("Magazine · floor plate", .028, .045, -.143, .004, .022, "edge", 4, 24);
+block("Magazine · upper collar", -.005, .024, .012, .006, .027, "edge", 4, 24);
+block("Magazine · floor plate", .002, .025, -.158, .004, .022, "edge", 4, 24);
 for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
   const y = -.032 - i * .016;
   block("Magazine · shallow side rib " + side + " " + (i + 1),
-    .024, .047, y, .0018, .0015, "steel", 3, 16, side * .025);
+    -.002, .021, y, .0018, .0015, "steel", 3, 16, side * .025);
 }
 
 // Side panels, rails and fasteners are restrained surface details, not internals.
