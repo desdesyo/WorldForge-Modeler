@@ -120,8 +120,28 @@ try {
   for(const reference of referenceSources){
     const refPage=await context.newPage();
     try{
-      await refPage.goto(reference.url,{waitUntil:"load",timeout:60000});
-      await refPage.waitForFunction(()=>document.images.length>0&&document.images[0].complete&&document.images[0].naturalWidth>0,null,{timeout:30000});
+      const response=await refPage.goto(reference.url,{
+        waitUntil:"load",timeout:60000,
+        referer:"https://www.hyattshootingcomplex.com/retail/retail-store/"
+      });
+      const responseInfo={
+        status:response?.status()??null,
+        finalUrl:response?.url()||reference.url,
+        contentType:response?.headers?.()["content-type"]||""
+      };
+      if(responseInfo.status!==null&&responseInfo.status>=400){
+        throw new Error("TEC-9 reference server returned HTTP "+responseInfo.status+" for "+reference.viewId+" ("+responseInfo.finalUrl+").");
+      }
+      try{
+        await refPage.waitForFunction(()=>document.images.length>0&&document.images[0].complete&&document.images[0].naturalWidth>0,null,{timeout:15000});
+      }catch(error){
+        const imageState=await refPage.evaluate(()=>({
+          title:document.title,contentType:document.contentType,
+          bodyText:(document.body?.innerText||"").slice(0,240),
+          images:Array.from(document.images).slice(0,4).map(img=>({src:img.currentSrc||img.src,complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight}))
+        }));
+        throw new Error("TEC-9 reference image did not decode for "+reference.viewId+"; response="+JSON.stringify(responseInfo)+"; page="+JSON.stringify(imageState)+"; "+error.message);
+      }
       const prepared=await refPage.evaluate(()=>{
         const img=document.images[0],naturalWidth=img.naturalWidth,naturalHeight=img.naturalHeight;
         const maxEdge=1600,scale=Math.min(1,maxEdge/Math.max(naturalWidth,naturalHeight));
@@ -147,6 +167,7 @@ try {
       }
       referenceImageEvidence.push({
         viewId:reference.viewId,url:reference.url,
+        responseStatus:responseInfo.status,responseContentType:responseInfo.contentType,finalUrl:responseInfo.finalUrl,
         naturalWidth:prepared.naturalWidth,naturalHeight:prepared.naturalHeight,
         uploadedWidth:prepared.width,uploadedHeight:prepared.height,uploadedBytes:bytes.length,
         mimeType:"image/jpeg",uploadedLocally:true
