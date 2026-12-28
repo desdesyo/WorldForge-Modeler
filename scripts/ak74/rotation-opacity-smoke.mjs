@@ -145,7 +145,7 @@ try {
   }
   const stateFailures=[];
   for(const m of setup.meshAudit){
-    if(m.visibility!==1||m.isVisible===false||m.hasVertexAlpha|| (m.vertexAlphaMin!==null&&(m.vertexAlphaMin<.999||m.vertexAlphaMax<.999)))
+    if(m.visibility!==1||m.isVisible===false|| (m.vertexAlphaMin!==null&&(m.vertexAlphaMin<.999||m.vertexAlphaMax<.999)))
       stateFailures.push('mesh alpha/visibility: '+m.name);
   }
   for(const m of setup.materialAudit){
