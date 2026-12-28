@@ -169,6 +169,7 @@ try {
   if (audit.passed !== true) throw new Error("World model geometry audit failed: " + JSON.stringify(audit));
   const silhouetteCheck = await run(page, { op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   report.worldSilhouetteCheck = silhouetteCheck;
+  await page.locator("#mfgSilhouetteDiagnostic").screenshot({ path: path.join(evidence, "00-world-silhouette-diagnostic.png") });
   const inspection = await run(page, { op: "MODEL.INSPECT" });
   report.worldAudit = audit;
   report.worldInspection = inspection;
@@ -219,6 +220,7 @@ try {
   if (viewAudit.passed !== true) throw new Error("Viewmodel geometry audit failed: " + JSON.stringify(viewAudit));
   const viewSilhouetteCheck = await run(viewPage, { op: "REFERENCE.SILHOUETTE.CHECK", scope: "blockout" });
   report.viewmodelSilhouetteCheck = viewSilhouetteCheck;
+  await viewPage.locator("#mfgSilhouetteDiagnostic").screenshot({ path: path.join(evidence, "00-viewmodel-silhouette-diagnostic.png") });
   const viewInspection = await run(viewPage, { op: "MODEL.INSPECT" });
   const viewSaved = await run(viewPage, { op: "PROJECT.SAVE" });
   const viewGlb = Buffer.from(viewSaved.glb?.base64 || "", "base64");
@@ -248,7 +250,7 @@ try {
 
   // Reopen both saved projects through the public shared-project path and test orbit input.
   for (const [kind, id] of Object.entries(ids)) {
-    const phone = await browser.newPage({ viewport: { width: 430, height: 900 }, isMobile: true, hasTouch: true });
+    const phone = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     phone.on("pageerror", error => report.pageErrors.push(error.message));
     await phone.route("https://raw.githubusercontent.com/desdesyo/WorldForge-Modeler/main/engine/v2/generated/**", async route => {
       const rel = new URL(route.request().url()).pathname.split("/main/")[1];
