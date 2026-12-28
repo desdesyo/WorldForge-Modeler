@@ -9,7 +9,7 @@ test("fresh classic TEC-9 package is an independent visual-only authored asset",
   assert.ok(commands.length >= 35, "expected a detailed component package, not a silhouette blockout");
   assert.equal(manifest.componentCount, commands.length);
   assert.ok(manifest.components.includes("Receiver · sculpted upper shell"));
-  assert.ok(manifest.components.includes("Grip · curved polymer core"));
+  assert.ok(manifest.components.includes("Grip · extended swept polymer core"));
   assert.ok(manifest.components.includes("Magazine · straight exterior shell"));
   assert.equal(new Set(manifest.components).size, commands.length, "component names must be unique");
   assert.ok(manifest.components.every(name => !/AK-74|R[1-4]|old TEC-9/i.test(name)));
