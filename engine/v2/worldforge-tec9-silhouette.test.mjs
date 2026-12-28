@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { commands, TEC9_ENVELOPE_MM, TEC9_SILHOUETTE_COMPONENTS } from "../../scripts/tec9/silhouette-commands.mjs";
+
+test("classic full-size TEC-9 silhouette uses the planned 318 mm envelope",()=>{
+  assert.deepEqual(TEC9_ENVELOPE_MM,{length:318,height:304,width:52});
+});
+
+test("silhouette is a fresh eight-part exterior-only typed package",()=>{
+  assert.equal(commands.length,8);
+  assert.equal(TEC9_SILHOUETTE_COMPONENTS.length,8);
+  assert.ok(commands.every(command=>command.op==="GEOMETRY.CREATE_MESH"));
+  assert.ok(commands.every(command=>command.material&&typeof command.material==="object"));
+  assert.ok(commands.every(command=>!Object.hasOwn(command,"materialRole")));
+});
+
+test("all silhouette meshes have finite indexed closed-shell input",()=>{
+  for(const command of commands){
+    assert.ok(command.positions.length>=24,command.name);
+    assert.equal(command.positions.length%3,0,command.name);
+    assert.ok(command.positions.every(Number.isFinite),command.name);
+    assert.ok(command.indices.length>=36,command.name);
+    assert.equal(command.indices.length%3,0,command.name);
+    const vertexCount=command.positions.length/3;
+    assert.ok(command.indices.every(index=>Number.isInteger(index)&&index>=0&&index<vertexCount),command.name);
+  }
+});

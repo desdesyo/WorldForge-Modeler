@@ -6,12 +6,13 @@ import { chromium } from "playwright";
 
 const root = process.cwd();
 const output = path.resolve("artifacts/worldforge-independent-bridge");
+const referenceTemp = path.resolve("/tmp/tec9-reference-images");
 const port = 4174;
-const projectName = (process.env.WORLDFORGE_PROJECT_NAME || "SOLO — Independent Authored Project").slice(0, 120);
+const projectName = (process.env.WORLDFORGE_PROJECT_NAME || "TEC-9 · Classic full-size — silhouette review").slice(0, 120);
 const projectId = (process.env.WORLDFORGE_PROJECT_ID || "").trim();
 const modulePath = (process.env.WORLDFORGE_COMMAND_MODULE || "").trim();
 if (!/^[a-z0-9][a-z0-9._-]{1,79}$/i.test(projectId)) throw new Error("Set WORLDFORGE_PROJECT_ID to a unique safe project ID.");
-if (["tec9-r4-authored-independent-v2","tec9-r4-03","tec9-new-authored-master-r4"].includes(projectId)) throw new Error("This workflow creates new projects; it cannot overwrite accepted TEC-9 project identities.");
+if (["tec9-r4-authored-independent-v2","tec9-r4-03","tec9-new-authored-master-r4"].includes(projectId)) throw new Error("This workflow creates new projects; it cannot overwrite accepted legacy TEC-9 identities.");
 
 let commandList = [];
 let commandDescriptor;
@@ -19,21 +20,42 @@ if (modulePath) {
   const absolute = path.resolve(root, modulePath);
   if (!absolute.startsWith(root + path.sep)) throw new Error("Command module must stay inside the repository.");
   const loaded = await import(pathToFileURL(absolute).href);
-  if (!Array.isArray(loaded.commands) || !loaded.commands.length) throw new Error("Command module must export a non-empty commands array.");
-  commandList = typeof loaded.getWorldForgeTypedCommands === "function"
-    ? loaded.getWorldForgeTypedCommands()
-    : loaded.commands;
-  commandDescriptor = { op: "AUTHORED_COMMAND_MODULE", module: modulePath, commandCount: commandList.length };
+  commandList = typeof loaded.getWorldForgeTypedCommands === "function" ? loaded.getWorldForgeTypedCommands() : loaded.commands;
+  if (!Array.isArray(commandList) || !commandList.length) throw new Error("Command module must export a non-empty typed commands array.");
+  commandDescriptor = {
+    op: "AUTHORED_COMMAND_MODULE",
+    module: modulePath,
+    commandCount: commandList.length,
+    envelopeMm: loaded.TEC9_ENVELOPE_MM || null,
+    components: loaded.TEC9_SILHOUETTE_COMPONENTS || null
+  };
 } else {
   const commandJson = (process.env.WORLDFORGE_COMMAND_JSON || "").trim() || (await readFile("docs/navaja-game-prop-command.json","utf8")).trim();
   if (!commandJson || commandJson.length > 131072) throw new Error("Provide WORLDFORGE_COMMAND_JSON (1–131072 characters).");
-  let command;
-  try { command = JSON.parse(commandJson); } catch (error) { throw new Error("Invalid command JSON: " + error.message); }
+  const command = JSON.parse(commandJson);
   if (!command || typeof command !== "object" || Array.isArray(command) || typeof command.op !== "string") throw new Error("Expected a typed command object with string op.");
   commandDescriptor = command;
   commandList = command.op === "BATCH.RUN" ? command.commands : [command];
 }
 if (!Array.isArray(commandList) || !commandList.length || commandList.length > 256) throw new Error("Expected 1–256 typed authoring commands.");
+
+const referenceSources = [
+  {viewId:"tec9-original-left", url:"https://images.guns.com/prod/2021/02/15/58-TEC-9-12712-1.jpg?imwidth=700", file:"left-profile.png", input:"#mfgLocalLeftReference"},
+  {viewId:"tec9-original-right", url:"https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg", file:"right-profile.png", input:"#mfgLocalRightReference"}
+];
+const observations = {
+  "tec9-original-left": [
+    "horizontal rounded upper receiver with a continuous top line",
+    "compact forward cylindrical shroud with a clearly perforated outer silhouette",
+    "straight magazine ahead of the rearward angled grip"
+  ],
+  "tec9-original-right": [
+    "rounded rear receiver cap and long shallow upper receiver profile",
+    "broad angled polymer grip with a clearly visible textured panel",
+    "straight detachable magazine hanging forward of the grip"
+  ]
+};
+const referenceAlignment = { lengthMm:318, axisMap:{length:"x",height:"y",width:"z"} };
 
 const mime = new Map([[".html","text/html; charset=utf-8"],[".js","text/javascript; charset=utf-8"],[".mjs","text/javascript; charset=utf-8"],[".css","text/css; charset=utf-8"],[".json","application/json; charset=utf-8"],[".glb","model/gltf-binary"],[".png","image/png"],[".jpg","image/jpeg"],[".svg","image/svg+xml"],[".woff2","font/woff2"]]);
 const server = createServer(async (req,res) => {
@@ -51,8 +73,10 @@ await new Promise(resolve => server.listen(port,"127.0.0.1",resolve));
 let browser;
 try {
   await mkdir(output,{recursive:true});
+  await mkdir(referenceTemp,{recursive:true});
   browser = await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
-  const page = await browser.newPage({viewport:{width:1600,height:1100},deviceScaleFactor:1});
+  const context = await browser.newContext({viewport:{width:1600,height:1100},deviceScaleFactor:1});
+  const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror",error=>pageErrors.push(error.message));
   const url = `http://127.0.0.1:${port}/engine/v2/worldforge-reference.html?view=editor&wfui=1.0`;
@@ -73,26 +97,66 @@ try {
       if(!capability||capability.status!=="implemented") throw new Error("Command is not implemented by the modeler: "+item.op);
       if(capability.mutates!==true) throw new Error("Authoring command must mutate the project: "+item.op);
       if(["PROJECT.CREATE","PROJECT.OPEN_SHARED","PROJECT.CHECKPOINT.RESTORE"].includes(item.op)) throw new Error("Project identity commands are controlled by the runner.");
+      if(!item.material||typeof item.material!=="object"||Array.isArray(item.material)) throw new Error("Every silhouette mesh must carry a full PBR material object.");
     }
     return {mutates:true,operationCount:items.length,schema:center.schema,version:center.version};
   },commandList);
 
-  const projectCommand={op:"PROJECT.CREATE",modelId:projectId,name:projectName};
-  const projectInit=await page.evaluate(command=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command,args:{command}}),projectCommand);
-  if(!projectInit||projectInit.ok===false) throw new Error("Typed project initialization failed: "+JSON.stringify(projectInit));
-  const commandResult=[];
-  for(let i=0;i<commandList.length;i++){
-    const command=commandList[i];
+  const runCommand = async command => {
     const result=await page.evaluate(value=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:value,args:{command:value}}),command);
-    if(!result||result.ok===false) throw new Error("Modeler rejected command "+(i+1)+"/"+commandList.length+" "+command.op+" "+(command.name||"")+": "+JSON.stringify(result));
-    commandResult.push({index:i+1,op:command.op,name:command.name||null,ok:true});
+    if(!result||result.ok===false) throw new Error("Modeler rejected "+command.op+": "+JSON.stringify(result));
+    return result;
+  };
+  const projectCommand={op:"PROJECT.CREATE",modelId:projectId,name:projectName};
+  const projectInit=await runCommand(projectCommand);
+  const autopilotInitial=await runCommand({op:"AUTOPILOT.INSPECT"});
+  if(autopilotInitial.currentStage!=="method") throw new Error("New TEC-9 project must begin at MFG method selection, got "+autopilotInitial.currentStage);
+  const methodStage=await runCommand({op:"AUTOPILOT.RUN_CURRENT_STAGE"});
+  if(methodStage.currentStage!=="references") throw new Error("MFG method stage did not advance to references.");
+
+  const referenceImports=[];
+  for(const reference of referenceSources) referenceImports.push(await runCommand({op:"MFG.REFERENCE.IMPORT",viewId:reference.viewId}));
+  const referenceImageEvidence=[];
+  for(const reference of referenceSources){
+    const refPage=await context.newPage();
+    try{
+      await refPage.goto(reference.url,{waitUntil:"load",timeout:60000});
+      await refPage.waitForFunction(()=>document.images.length>0&&document.images[0].complete&&document.images[0].naturalWidth>0,null,{timeout:30000});
+      const image=refPage.locator("img").first();
+      const info=await image.evaluate(img=>({naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight}));
+      const file=path.join(referenceTemp,reference.file);
+      await image.screenshot({path:file});
+      await page.locator(reference.input).setInputFiles(file);
+      referenceImageEvidence.push({viewId:reference.viewId,url:reference.url,...info,uploadedLocally:true});
+    } finally { await refPage.close(); }
+  }
+  await page.waitForFunction(()=>{
+    const refs=window.__WORLDFORGE_WORKSPACE__?.getRemoteStateMetadata?.().mfgReferenceUrls||[];
+    return refs.filter(item=>item.localReferenceId).length===2;
+  },null,{timeout:45000});
+  const referenceConfirmation=await runCommand({op:"MFG.REFERENCE.CONFIRM"});
+  const referenceAnalysis=await runCommand({op:"REFERENCE.ANALYZE",observations});
+  const alignment=await runCommand({op:"REFERENCE.ALIGN",...referenceAlignment});
+  const referenceStage=await runCommand({op:"AUTOPILOT.RUN_CURRENT_STAGE"});
+  if(referenceStage.currentStage!=="blockout") throw new Error("Reference-first MFG stage did not advance to Blockout.");
+  const autopilotAtBlockout=await runCommand({op:"AUTOPILOT.INSPECT"});
+
+  for(let i=0;i<commandList.length;i++){
+    await runCommand(commandList[i]);
   }
   const activeAfterCommand=await page.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.activeModel);
   if(!activeAfterCommand?.id) throw new Error("Typed commands did not leave an active independent project model.");
-  const inspection=await page.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"MODEL.INSPECT"},args:{command:{op:"MODEL.INSPECT"}}}));
-  if(!inspection||inspection.ok===false) throw new Error("MODEL.INSPECT failed: "+JSON.stringify(inspection));
-  const geometryAudit=await page.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"run_modeler_command",command:{op:"AUDIT.GEOMETRY",target:"all"},args:{command:{op:"AUDIT.GEOMETRY",target:"all"}}}));
-  if(!geometryAudit?.ok||geometryAudit.passed!==true) throw new Error("AUDIT.GEOMETRY failed: "+JSON.stringify(geometryAudit));
+  const inspection=await runCommand({op:"MODEL.INSPECT"});
+  const geometryAudit=await runCommand({op:"AUDIT.GEOMETRY",target:"all"});
+  if(geometryAudit.passed!==true) throw new Error("AUDIT.GEOMETRY failed: "+JSON.stringify(geometryAudit));
+
+  const silhouetteCheck=await runCommand({op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"});
+  await page.waitForTimeout(500);
+  const silhouetteUi=await page.evaluate(()=>({
+    status:document.getElementById("mfgSilhouetteStatus")?.textContent||"",
+    diagnosticVisible:!!document.getElementById("mfgSilhouetteDiagnostic")&&getComputedStyle(document.getElementById("mfgSilhouetteDiagnostic")).display!=="none"
+  }));
+  if(silhouetteUi.diagnosticVisible) await page.locator("#mfgSilhouetteDiagnostic").screenshot({path:path.join(output,"silhouette-diagnostic.png")});
 
   const cameraViews=[
     {name:"front",alpha:0,beta:Math.PI/2},{name:"rear",alpha:Math.PI,beta:Math.PI/2},
@@ -119,8 +183,7 @@ try {
     await writeFile(path.join(output,view.name+".png"),png);
     renderEvidence[view.name]={bytes:png.length,width:rendered.width,height:rendered.height,modelId:rendered.modelId};
   }
-  const png=await readFile(path.join(output,"front.png"));
-  await writeFile(path.join(output,"render.png"),png);
+  await writeFile(path.join(output,"render.png"),await readFile(path.join(output,"front.png")));
   await page.screenshot({path:path.join(output,"viewport.png"),fullPage:true});
 
   const saved=await page.evaluate(name=>window.__WORLDFORGE_WORKSPACE__.execute({op:"save_project",args:{name}}),projectName);
@@ -130,10 +193,22 @@ try {
   const glb=Buffer.from(exported.glb.base64,"base64");
   if(glb.subarray(0,4).toString()!=="glTF") throw new Error("Exported file is not a valid GLB.");
   await writeFile(path.join(output,"model.glb"),glb);
-  const report={schema:"solo.worldforge.independent-command-bridge/v1",status:pageErrors.length?"failed":"passed",projectName,projectId,localProject:saved,initial,command:commandDescriptor,audit,projectInit,commandResult,inspection,geometryAudit,renderEvidence,model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:png.length,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true};
-  if(pageErrors.length) throw new Error("Browser page errors: "+pageErrors.join("; "));
+  const autopilotFinal=await runCommand({op:"AUTOPILOT.INSPECT"});
+  const report={
+    schema:"solo.worldforge.independent-command-bridge/v1",
+    status:pageErrors.length?"failed":silhouetteCheck.passed===true?"passed":"silhouette-failed",
+    projectName,projectId,localProject:saved,initial,command:commandDescriptor,audit,projectInit,
+    methodStage,referenceImports,referenceImageEvidence,referenceConfirmation,referenceAnalysis,alignment,referenceStage,autopilotAtBlockout,
+    commandCount:commandList.length,inspection,geometryAudit,silhouetteCheck,silhouetteUi,renderEvidence,
+    model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:renderEvidence.front?.bytes??null,
+    autopilotFinal,pageErrors,protectedR4Touched:false,geometryChangedOnlyThroughTypedCommands:true,
+    referenceFirstWorkflow:true,manualReferenceVerification:"pending-owner-review",blockoutSnapshotSaved:false,
+    visualAcceptance:"pending-owner-review"
+  };
   await writeFile(path.join(output,"result.json"),JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify(report,null,2));
+  if(pageErrors.length) throw new Error("Browser page errors: "+pageErrors.join("; "));
+  if(silhouetteCheck.passed!==true) throw new Error("TEC-9 silhouette did not meet the two-profile 72% reference gate. The diagnostic and 14 views are uploaded; no project will be published.");
 } catch(error) {
   await writeFile(path.join(output,"failure.txt"),error?.stack||String(error)).catch(()=>{});
   throw error;
