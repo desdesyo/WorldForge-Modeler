@@ -1,8 +1,14 @@
 name: WorldForge AK-74 build
+concurrency:
+  group: ak74-build-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
-    branches: [claude/ak74-classic, chatgpt/fix-ak74-surface-winding-20261228]
-    paths: ["scripts/ak74/**", ".github/workflows/worldforge-ak74-build.yml"]
+    branches: [claude/ak74-classic, chatgpt/fix-ak74-surface-winding-20261228, chatgpt/ak74-rotation-transparency-gate-20261228]
+    paths: ["scripts/ak74/**", "engine/v2/worldforge-reference.html", ".github/workflows/worldforge-ak74-build.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["scripts/ak74/**", "engine/v2/worldforge-reference.html", ".github/workflows/worldforge-ak74-build.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,8 +26,17 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Build through the Modeler command center
         run: node scripts/ak74/build.mjs
-      - name: Commit evidence and project back to the branch
+      - name: Mandatory 24-view rotation and opacity regression gate
+        run: node scripts/ak74/rotation-opacity-smoke.mjs
+      - name: Preserve rotation-opacity diagnostics even on failure
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ak74-rotation-opacity-diagnostics
+          path: docs/evidence/ak74/rotation-opacity/
+          if-no-files-found: warn
+      - name: Commit evidence and project back to the branch
+        if: always() && github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
