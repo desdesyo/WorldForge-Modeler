@@ -40,8 +40,8 @@ if (modulePath) {
 if (!Array.isArray(commandList) || !commandList.length || commandList.length > 256) throw new Error("Expected 1–256 typed authoring commands.");
 
 const referenceSources = [
-  {viewId:"tec9-original-left", url:"https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg", file:"TEC9_original_left_profile_reference.jpg", input:"#mfgLocalLeftReference"},
-  {viewId:"tec9-original-right", url:"https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg", file:"TEC9_original_right_profile_reference.jpg", input:"#mfgLocalRightReference"}
+  {viewId:"tec9-original-left", url:"https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg", file:"TEC9_RockIsland_Lot417_left_profile.jpg", input:"#mfgLocalLeftReference"},
+  {viewId:"tec9-original-right", url:"https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z", file:"TEC9_RockIsland_Lot417_right_profile.jpg", input:"#mfgLocalRightReference"}
 ];
 const observations = {
   "tec9-original-left": [
@@ -122,7 +122,7 @@ try {
     try{
       const response=await refPage.goto(reference.url,{
         waitUntil:"load",timeout:60000,
-        referer:"https://www.hyattshootingcomplex.com/retail/retail-store/"
+        referer:"https://www.rockislandauction.com/detail/2025/417/intratec-tec9-semiautomatic-pistol-with-accessories"
       });
       const responseInfo={
         status:response?.status()??null,
