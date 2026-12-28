@@ -38,8 +38,10 @@ jobs:
         id: build
         run: node scripts/tec9/classic-authored-build.mjs
       - name: Run focused authoring regression
+        if: always() && steps.build.outcome != 'cancelled'
         run: node --test engine/v2/worldforge-tec9-classic-authored.test.mjs
       - name: Run full Modeler regression suite
+        if: always() && steps.build.outcome != 'cancelled'
         run: npm test
       - name: Upload real Modeler renders and report
         if: always()
