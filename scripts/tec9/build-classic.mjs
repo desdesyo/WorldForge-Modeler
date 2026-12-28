@@ -313,7 +313,9 @@ try{
     const refs=window.__WORLDFORGE_REFERENCE__,root=refs.activeModelRoot;
     const world=root.getChildTransformNodes(false).find(node=>node.name===worldRootName);
     const view=root.getChildTransformNodes(false).find(node=>node.name===viewRootName);
-    const allObjects=[...refs.objects],worldMeta=world.metadata,viewMeta=view.metadata;
+    const allObjects=[...refs.objects];
+    const worldMeta={...(world.metadata||{}),worldForge:{...(world.metadata?.worldForge||{})}};
+    const viewMeta={...(view.metadata||{}),worldForge:{...(view.metadata?.worldForge||{})}};
     const worldMeshes=world.getChildMeshes(false),viewMeshes=view.getChildMeshes(false);
     try{
       refs.objects.splice(0,refs.objects.length,...(variant==="world"?worldMeshes:viewMeshes));
