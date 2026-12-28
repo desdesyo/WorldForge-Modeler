@@ -5,7 +5,9 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
-const root = process.cwd(), out = path.resolve(process.env.OLD_GATE ? 'docs/evidence/depth/before-fix' : 'docs/evidence/depth');
+const ID = process.env.PROJECT_ID || 'ak74-classic-01';
+if (!/^[a-z0-9][a-z0-9._-]{2,63}$/i.test(ID)) throw new Error('bad PROJECT_ID');
+const root = process.cwd(), out = path.resolve('evidence', ID);
 const mime = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json' };
 const server = createServer(async (req, res) => {
   try {
@@ -30,8 +32,8 @@ try {
     try { await route.fulfill({ body: await readFile(path.join(root, rel)), headers: { 'access-control-allow-origin': '*' } }); }
     catch { await route.fulfill({ status: 404 }); }
   });
-  await page.goto('http://127.0.0.1:4178/engine/v2/worldforge-reference.html?view=picker&wfui=1.0&project=ak74-classic-01');
-  await page.waitForFunction(() => window.__WORLDFORGE_WORKSPACE__?.activeModel?.meshCount >= 84, null, { timeout: 120000 });
+  await page.goto('http://127.0.0.1:4178/engine/v2/worldforge-reference.html?view=picker&wfui=1.0&project=' + ID);
+  await page.waitForFunction(() => window.__WORLDFORGE_WORKSPACE__?.activeModel?.meshCount > 0, null, { timeout: 120000 });
   await page.waitForTimeout(8000);
   report.menu = await page.evaluate(() => ({
     modelPickerShown: !!document.querySelector('.model-picker')?.offsetParent,
@@ -124,3 +126,8 @@ try {
   console.log(JSON.stringify(report, null, 2));
   await browser.close(); server.close();
 }
+// Fails on: load error, page errors, the repair flipping faces, or faces visible only when drawn from both sides.
+if (report.error || report.pageErrors?.length || report.windingRepair?.flipped || !(report.culling?.mean < 0.01)) {
+  console.error('FAIL ' + ID); process.exit(1);
+}
+console.log('PASS ' + ID);

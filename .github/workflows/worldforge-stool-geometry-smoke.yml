@@ -1,12 +1,7 @@
 name: WorldForge Stool Geometry Acceptance
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "engine/v2/worldforge-reference.html"
-      - "engine/v2/worldforge-object-authoring.mjs"
-      - "scripts/worldforge-stool-geometry-smoke.mjs"
-      - ".github/workflows/worldforge-stool-geometry-smoke.yml"
+  workflow_dispatch: # the stool is hidden in the Modeler; run by hand only when working on the stool
+
 concurrency:
   group: worldforge-stool-geometry-${{ github.event.pull_request.number }}
   cancel-in-progress: true

@@ -16,13 +16,14 @@ test('the whole model stays inside the range', () => {
   const { near, far } = depthRange(1.6, 0.5);
   assert.ok(near <= 1.1 && far >= 2.1);
 });
-test('the viewer installs the range and asks for a 24-bit depth buffer, projects other than AK are hidden', async () => {
+test('the viewer installs the range and asks for a 24-bit depth buffer, old projects stay hidden', async () => {
   const html = await readFile(new URL('./worldforge-reference.html', import.meta.url), 'utf8');
   assert.match(html, /installDepthRange\(scene,camera,\(\)=>activeModelRoot\)/);
   assert.match(html, /new B\.Engine\(\$\('view'\),true,\{antialias:true,stencil:true\}\)/);
   const index = JSON.parse(await readFile(new URL('./generated/worldforge-projects/index.json', import.meta.url), 'utf8'));
   const visible = index.projects.filter(p => !index.hiddenProjects.includes(p.id)).map(p => p.id);
-  assert.deepEqual(visible, ['ak74-classic-01']);
+  assert.ok(visible.includes('ak74-classic-01'));
+  for (const id of ['worldforge-stool-01', 'knife-01']) assert.ok(!visible.includes(id), id + ' stays hidden');
 });
 
 test('geometry repair keeps the correct winding of meshes under a mirrored glTF root', async () => {
