@@ -14,7 +14,7 @@ const observations={
 };
 function prepared(){
  const analysis=createTec9ReferenceAnalysis({modelId:"tec9-r4-authored-independent-v2",references:refs,observations});
- const alignment=createTec9ReferenceAlignment({modelId:analysis.modelId,analysis,lengthMm:330,axisMap:{length:"x",height:"y",width:"z"}});
+ const alignment=createTec9ReferenceAlignment({modelId:analysis.modelId,analysis,lengthMm:318,axisMap:{length:"x",height:"y",width:"z"}});
  return {analysis,alignment};
 }
 test("TEC-9 inventory requires both named real reference views",()=>{
@@ -60,15 +60,15 @@ test("an empty reference-aligned TEC-9 project can accept its first typed geomet
  assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.CREATE_MESH",evidence:{},geometrySignature:emptySignature}),/REFERENCE.ANALYZE/);
 });
 
-test("profile cameras face the correct opposite sides of the TEC-9",()=>{
- assert.equal(getTec9ProfileCameraAlpha("tec9-original-left"),Math.PI/2);
- assert.equal(getTec9ProfileCameraAlpha("tec9-original-right"),Math.PI*1.5);
+test("profile cameras use the measured opposite-side orientation",()=>{
+ assert.equal(getTec9ProfileCameraAlpha("tec9-original-left"),Math.PI*1.5);
+ assert.equal(getTec9ProfileCameraAlpha("tec9-original-right"),Math.PI/2);
  assert.throws(()=>getTec9ProfileCameraAlpha("unknown-view"),/Unknown TEC-9 profile camera/);
 });
 
-test("left profile is mirrored and excludes variant front end; right profile remains unflipped",()=>{
- assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-left"),{threshold:26,size:192,flipReferenceX:true,ignoreStartFraction:0.18});
- assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-right"),{threshold:26,size:192});
+test("left profile uses original reference orientation; right profile mirrors it",()=>{
+ assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-left"),{threshold:26,size:192,ignoreStartFraction:0.18});
+ assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-right"),{threshold:26,size:192,flipReferenceX:true});
  assert.throws(()=>getTec9ReferenceComparisonOptions("unknown-view"),/Unknown TEC-9 profile reference/);
 });
 
