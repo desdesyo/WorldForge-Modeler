@@ -206,11 +206,22 @@ try {
   report.worldAudit = audit;
   report.worldInspection = inspection;
   for (const [name, alpha, beta, radius, target] of viewSet) {
-    await run(page, { op: "VIEW.SET_CAMERA", alpha, beta, radius, target });
-    await page.waitForTimeout(900);
+    // Re-apply after the render loop settles: the first profile capture previously
+    // retained the startup framing even though later camera commands were applied.
+    const cameraCommand = { op: "VIEW.SET_CAMERA", alpha, beta, radius, target };
+    const cameraSet = await run(page, cameraCommand);
+    await page.waitForTimeout(350);
+    const cameraState = cameraSet.camera || null;
+    if (!cameraState || Math.abs(cameraState.radius - radius) > 1e-6 ||
+        Math.abs(cameraState.alpha - alpha) > 1e-6 || Math.abs(cameraState.beta - beta) > 1e-6) {
+      throw new Error("Camera state did not settle for " + name + ": " + JSON.stringify({ cameraSet, cameraState }));
+    }
+    await run(page, cameraCommand);
+    await page.waitForTimeout(1200);
     const file = path.join(evidence, name + ".png");
     await page.locator("#view").screenshot({ path: file });
-    report.views.push({ name, file: "docs/evidence/tec9-classic/" + name + ".png", captured: true });
+    report.views.push({ name, file: "docs/evidence/tec9-classic/" + name + ".png", captured: true,
+      camera: cameraState, cameraCommandConfirmed: true });
   }
   const saved = await run(page, { op: "PROJECT.SAVE" });
   const worldGlb = Buffer.from(saved.glb?.base64 || "", "base64");
