@@ -17,7 +17,7 @@ const referenceTemp=path.join(evidence,"references");
 const base="http://127.0.0.1:4177/engine/v2/worldforge-reference.html?view=editor&wfui=1.0";
 const referenceSources=[
   {id:"tec9-original-left",url:"https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg",referer:"https://www.rockislandauction.com/detail/2025/417/intratec-tec9-semiautomatic-pistol-with-accessories",file:"TEC9_original_left_profile_reference.jpg",input:"#mfgLocalLeftReference"},
-  {id:"tec9-original-right",url:"https://cdn.rockislandauction.com/dev_cdn/5014/853.jpg?cachebust=2025-06-02T20%3A02%3A48.000Z",referer:"https://www.rockislandauction.com/detail/5014/853/intratec-model-tec9-semiautomatic-pistol",file:"TEC9_original_right_profile_reference.jpg",input:"#mfgLocalRightReference"}
+  {id:"tec9-original-right",url:"https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z",referer:"https://www.rockislandauction.com/detail/2025/417/intratec-tec9-semiautomatic-pistol-with-accessories",file:"TEC9_original_right_profile_reference.jpg",input:"#mfgLocalRightReference"}
 ];
 const observations={
   "tec9-original-left":[
