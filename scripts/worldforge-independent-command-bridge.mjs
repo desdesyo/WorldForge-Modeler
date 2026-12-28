@@ -182,7 +182,7 @@ try {
   await writeFile(path.join(output,"silhouette-check.json"),JSON.stringify({
     silhouetteCheck,silhouetteUi,geometryAudit,referenceImageEvidence,
     silhouetteDebug:silhouetteDebugMetadata
-  },null,2)+"\\n");
+  },null,2));
 
   const cameraViews=[
     {name:"front",alpha:0,beta:Math.PI/2},{name:"rear",alpha:Math.PI,beta:Math.PI/2},
