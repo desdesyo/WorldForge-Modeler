@@ -327,7 +327,7 @@ try{
   const saved=await run({op:"PROJECT.SAVE"});
   const glb=decodeGlb(saved.glb?.base64),combinedGlbInfo=inspectGlb(glb);
   if(!combinedGlbInfo.meshes)throw new Error("Combined editable project GLB contains no meshes.");
-  report.exports={world:worldGlbInfo,viewmodel:viewGlbInfo,combined:combinedGlbInfo};
+  report.exports={world:worldGlbInfo,viewmodel:viewGlbInfo,combined:combinedGlbInfo,worldMeshCountMatches:worldGlbInfo.meshes===variants.worldMeshCount,viewmodelMeshCountMatches:viewGlbInfo.meshes===variants.viewmodelMeshCount};
   report.glbBytes=glb.length;
   report.savedModelId=saved.modelId;
   report.projectSaved=true;
@@ -407,11 +407,11 @@ try{
     window.__WORLDFORGE_WORKSPACE__.activeModel.meshCount>0,id,{timeout:90000});
   report.projectReopened=true;
   report.reopenedMeshCount=await phone.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.activeModel.meshCount);
-  const beforeAlpha=await phone.evaluate(()=>window.__WORLDFORGE_REFERENCE__.camera?.alpha??null);
+  const beforeAlpha=await phone.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.scene.activeCamera?.alpha??null);
   const rotated=await phone.evaluate(async()=>{
     const result=await window.worldForgeCommandCenter.execute({op:"VIEW.SET_CAMERA",alpha:-.65,beta:1.2,radius:.9,target:{x:.21,y:.055,z:0}});
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    return {ok:result?.ok!==false,result,alpha:window.__WORLDFORGE_REFERENCE__.camera?.alpha??null};
+    return {ok:result?.ok!==false,result,alpha:window.__WORLDFORGE_WORKSPACE__.scene.activeCamera?.alpha??null};
   });
   if(!rotated.ok||!Number.isFinite(rotated.alpha)||rotated.alpha===beforeAlpha)throw new Error("Saved project reopened but viewer rotation was not verified: "+JSON.stringify({beforeAlpha,rotated}));
   report.rotationVerified=true;
