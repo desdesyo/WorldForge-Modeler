@@ -80,17 +80,17 @@ loft("TEC9 silhouette · upper receiver",[
   [-0.111,0.105,0.032,0.024],[-0.075,0.108,0.036,0.026],
   [0.075,0.108,0.036,0.026],[0.137,0.105,0.033,0.024],
   [0.159,0.103,0.028,0.022]
-],"steel",{e:2.55,n:36,steps:2});
+],materials.steel,{e:2.55,n:36,steps:2});
 
 loft("TEC9 silhouette · front shroud",[
   [-0.159,0.105,0.026,0.026],[-0.145,0.105,0.026,0.026],
   [-0.075,0.105,0.026,0.026],[-0.061,0.105,0.026,0.026]
-],"edge",{e:2,n:36,steps:2});
+],materials.edge,{e:2,n:36,steps:2});
 
 loft("TEC9 silhouette · lower frame",[
   [-0.108,0.045,0.022,0.025],[-0.075,0.045,0.027,0.026],
   [0.018,0.043,0.027,0.026],[0.092,0.041,0.022,0.023]
-],"polymer",{e:2.8,n:32,steps:2});
+],materials.polymer,{e:2.8,n:32,steps:2});
 
 sweep("TEC9 silhouette · angled grip",[
   [0.040,0.025,0,0.024,0.024],
@@ -98,7 +98,7 @@ sweep("TEC9 silhouette · angled grip",[
   [0.082,-0.067,0,0.032,0.026],
   [0.121,-0.111,0,0.028,0.024],
   [0.142,-0.132,0,0.020,0.020]
-],"polymer",{n:28});
+],materials.polymer,{n:28});
 
 sweep("TEC9 silhouette · straight magazine",[
   [-0.038,0.018,0,0.018,0.018],
@@ -106,7 +106,7 @@ sweep("TEC9 silhouette · straight magazine",[
   [-0.045,-0.085,0,0.018,0.017],
   [-0.051,-0.132,0,0.015,0.015],
   [-0.052,-0.145,0,0.014,0.014]
-],"steel",{n:28});
+],materials.steel,{n:28});
 
 sweep("TEC9 silhouette · trigger guard",[
   [0.002,0.022,0,0.003,0.003],
@@ -114,9 +114,9 @@ sweep("TEC9 silhouette · trigger guard",[
   [0.024,-0.031,0,0.003,0.003],
   [0.061,-0.029,0,0.003,0.003],
   [0.072,0.018,0,0.003,0.003]
-],"edge",{n:16});
+],materials.edge,{n:16});
 
-roundedBlock("TEC9 silhouette · front sight",[-0.137,0.145,0],[0.014,0.026,0.010],"edge");
+roundedBlock("TEC9 silhouette · front sight",[-0.137,0.145,0],[0.014,0.026,0.010],materials.edge);
 roundedBlock("TEC9 silhouette · rear sight",[0.132,0.139,0],[0.022,0.018,0.028],"edge");
 
 export const TEC9_ENVELOPE_MM = Object.freeze({length:318,height:304,width:52});
