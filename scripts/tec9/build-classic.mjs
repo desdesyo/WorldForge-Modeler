@@ -251,8 +251,8 @@ try{
     ["10-rear-right-three-quarter",-2.25,1.18,.48,{x:0,y:.065,z:0}],
     ["11-front-shroud-detail",-1.05,1.25,.23,{x:-.115,y:.09,z:0}],
     ["12-upper-receiver-detail",-.95,1.22,.22,{x:.035,y:.095,z:0}],
-    ["13-magazine-detail",-.95,1.30,.19,{x:-.035,y:-.02,z:0}],
-    ["14-grip-trigger-detail",-.95,1.30,.18,{x:.095,y:-.005,z:0}]
+    ["13-magazine-detail",-.95,1.30,.2,{x:-.035,y:-.02,z:0}],
+    ["14-grip-trigger-detail",-.95,1.30,.2,{x:.095,y:-.005,z:0}]
   ];
   for(const [name,alpha,beta,radius,target] of worldViews)
     await captureView(worldSession.page,worldSession.run,evidence,name,alpha,beta,radius,target);
