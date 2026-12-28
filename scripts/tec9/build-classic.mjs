@@ -268,9 +268,9 @@ try{
 
   // VIEWMODEL — same authored source geometry, converted by a pure coordinate transform,
   // then sent as ordinary GEOMETRY.CREATE_MESH typed commands to the blue Modeler.
-  const viewCommands=getTec9ClassicViewmodelCommands({scale:1.3,offset:{x:0,y:0,z:0},prefix:""});
+  const viewCommands=getTec9ClassicViewmodelCommands({scale:1,offset:{x:0,y:0,z:0},prefix:""});
   const viewSession=await openModelerPage(context,pageErrors,consoleErrors);
-  const viewSetup=await prepareProject(viewSession.page,viewSession.run,TEC9_CLASSIC_VIEWMODEL_MODEL_ID,TEC9_CLASSIC_VIEWMODEL_NAME,report.referenceFiles,{lengthMm:413.4,axisMap:{length:"z",height:"y",width:"x"}});
+  const viewSetup=await prepareProject(viewSession.page,viewSession.run,TEC9_CLASSIC_VIEWMODEL_MODEL_ID,TEC9_CLASSIC_VIEWMODEL_NAME,report.referenceFiles,{lengthMm:318,axisMap:{length:"z",height:"y",width:"x"}});
   const viewBuild=await createGeometry(viewSession.run,viewCommands);
   report.viewmodel.referenceSetup=viewSetup;
   report.viewmodel.geometryAuditPassed=viewBuild.geometryAudit.passed===true;
@@ -287,10 +287,10 @@ try{
   for(const [name,alpha,beta,radius,target] of viewViews)
     await captureView(viewSession.page,viewSession.run,evidence,name,alpha,beta,radius,target);
   const viewStats={componentCount:report.viewmodel.componentCount,triangleCount:report.viewmodel.triangleCount,vertexCount:report.viewmodel.vertexCount};
-  const runtimeAttachment={parent:"camera",position:[.16,-.27,.68],rotation:[0,0,0],scale:1,forward:"+Z",up:"+Y",
-    geometryTransform:{rotationYDegrees:90,uniformScale:1.3},source:"CSS-Bot-Community engine/v2/weapon-viewmodel.mjs"};
+  const runtimeAttachment={parent:"camera",position:[.16,-.27,.68],rotation:[0,0,0],scale:1.3,forward:"+Z",up:"+Y",
+    geometryTransform:{rotationYDegrees:90,uniformScale:1},source:"CSS-Bot-Community engine/v2/weapon-viewmodel.mjs"};
   const viewSaved=await saveProject(viewSession.run,evidence,TEC9_CLASSIC_VIEWMODEL_MODEL_ID,TEC9_CLASSIC_VIEWMODEL_NAME,viewStats,viewSetup,{
-    sourceModelId:TEC9_CLASSIC_MODEL_ID,envelopeMm:{length:413,height:299,width:70},runtimeAttachment,uv0Status:"provisional UV0 provided in every typed mesh command; atlas unwrap pending"
+    sourceModelId:TEC9_CLASSIC_MODEL_ID,runtimeAttachment,uv0Status:"provisional UV0 provided in every typed mesh command; atlas unwrap pending"
   });
   report.viewmodel.glb=viewSaved.glbInfo;
   report.viewmodel.runtimeAttachment=runtimeAttachment;
