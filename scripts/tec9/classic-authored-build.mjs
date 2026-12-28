@@ -211,11 +211,7 @@ try {
     const cameraCommand = { op: "VIEW.SET_CAMERA", alpha, beta, radius, target };
     const cameraSet = await run(page, cameraCommand);
     await page.waitForTimeout(350);
-    const cameraState = await page.evaluate(() => {
-      const camera = window.scene?.activeCamera || window.worldForgeWorkspace?.scene?.activeCamera;
-      return camera ? { alpha: camera.alpha, beta: camera.beta, radius: camera.radius,
-        target: { x: camera.target.x, y: camera.target.y, z: camera.target.z } } : null;
-    });
+    const cameraState = cameraSet.camera || null;
     if (!cameraState || Math.abs(cameraState.radius - radius) > 1e-6 ||
         Math.abs(cameraState.alpha - alpha) > 1e-6 || Math.abs(cameraState.beta - beta) > 1e-6) {
       throw new Error("Camera state did not settle for " + name + ": " + JSON.stringify({ cameraSet, cameraState }));
