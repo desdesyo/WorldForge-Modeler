@@ -23,7 +23,7 @@ test("TEC-9 left and right profile source URLs stay synchronized between MFG imp
   assert.ok(independentBridge.includes("maxEdge=1600"));
   assert.ok(independentBridge.includes("image/jpeg"));
   assert.ok(independentBridge.includes('referer:"https://www.rockislandauction.com/detail/2025/417/intratec-tec9-semiautomatic-pistol-with-accessories"'));
-  assert.ok(independentBridge.includes('referer:"https://www.rockislandauction.com/detail/5014/853/intratec-model-tec9-semiautomatic-pistol"'));
+  assert.ok(independentBridge.includes('referer:source.referer'));
   assert.ok(independentBridge.includes("TEC-9 reference image did not decode"));
 });
 
