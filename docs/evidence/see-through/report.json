@@ -159,8 +159,8 @@
   "meshes": 53,
   "transparent": [],
   "worst": {
-   "fraction": 0.02136756762607839,
-   "alpha": 3,
+   "fraction": 0,
+   "alpha": 0,
    "beta": 0.55
   }
  },
@@ -170,9 +170,9 @@
   "meshes": 48,
   "transparent": [],
   "worst": {
-   "fraction": 0.4849562112843673,
-   "alpha": 4,
-   "beta": 1.35
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
   }
  },
  {
@@ -181,9 +181,9 @@
   "meshes": 25,
   "transparent": [],
   "worst": {
-   "fraction": 0.04982367934080514,
-   "alpha": 2,
-   "beta": 1.35
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
   }
  },
  {
@@ -197,8 +197,8 @@
   "meshes": 127,
   "transparent": [],
   "worst": {
-   "fraction": 0.021341463414634148,
-   "alpha": 7,
+   "fraction": 0,
+   "alpha": 0,
    "beta": 0.55
   }
  },
@@ -208,9 +208,9 @@
   "meshes": 80,
   "transparent": [],
   "worst": {
-   "fraction": 0.03784555319997481,
-   "alpha": 5,
-   "beta": 2.4
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
   }
  },
  {
@@ -221,8 +221,8 @@
    "Diamond · clear optical crystal"
   ],
   "worst": {
-   "fraction": 0.008014523556500177,
-   "alpha": 3,
+   "fraction": 0,
+   "alpha": 0,
    "beta": 0.55
   }
  },
@@ -237,9 +237,9 @@
    "Carbonation · tiny bright bubbles"
   ],
   "worst": {
-   "fraction": 0.0013713487838629649,
+   "fraction": 0.00008466468551302566,
    "alpha": 4,
-   "beta": 0.55
+   "beta": 2.4
   }
  },
  {
@@ -248,7 +248,7 @@
   "meshes": 89,
   "transparent": [],
   "worst": {
-   "fraction": 0.10436809984228211,
+   "fraction": 0.09296783926489749,
    "alpha": 0,
    "beta": 2.4
   }
@@ -259,9 +259,9 @@
   "meshes": 59,
   "transparent": [],
   "worst": {
-   "fraction": 0.2977312515267486,
-   "alpha": 2,
-   "beta": 1.35
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
   }
  },
  {
@@ -270,9 +270,9 @@
   "meshes": 50,
   "transparent": [],
   "worst": {
-   "fraction": 0.0056320825134016424,
-   "alpha": 2,
-   "beta": 2.4
+   "fraction": 0,
+   "alpha": 0,
+   "beta": 0.55
   }
  },
  {
@@ -283,9 +283,9 @@
    "Cottage · glass"
   ],
   "worst": {
-   "fraction": 0.33891683059335104,
-   "alpha": 4,
-   "beta": 2.4
+   "fraction": 0.000014812071838548417,
+   "alpha": 2,
+   "beta": 1.35
   }
  },
  {
@@ -296,9 +296,9 @@
    "Cottage · glass"
   ],
   "worst": {
-   "fraction": 0.33261843252582035,
-   "alpha": 4,
-   "beta": 2.4
+   "fraction": 0.000023186927210438753,
+   "alpha": 6,
+   "beta": 0.55
   }
  },
  {
@@ -309,9 +309,9 @@
    "Cottage · glass"
   ],
   "worst": {
-   "fraction": 0.36549944939329865,
-   "alpha": 4,
-   "beta": 2.4
+   "fraction": 0.00003666226719460331,
+   "alpha": 2,
+   "beta": 1.35
   }
  },
  {
@@ -322,9 +322,9 @@
    "Cottage · glass"
   ],
   "worst": {
-   "fraction": 0.3174203260659345,
-   "alpha": 3,
-   "beta": 2.4
+   "fraction": 0.000026447854748381722,
+   "alpha": 4,
+   "beta": 1.35
   }
  },
  {
@@ -335,9 +335,9 @@
    "Cottage · glass"
   ],
   "worst": {
-   "fraction": 0.36164120120881676,
+   "fraction": 0.00005215123859191656,
    "alpha": 4,
-   "beta": 2.4
+   "beta": 1.35
   }
  },
  {
@@ -348,8 +348,8 @@
    "Cottage · glass"
   ],
   "worst": {
-   "fraction": 0.32801893994099324,
-   "alpha": 3,
+   "fraction": 0.000010839462145888321,
+   "alpha": 4,
    "beta": 2.4
   }
  },
