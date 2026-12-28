@@ -166,7 +166,7 @@ test("TEC-9 silhouette profile projection compensates for canvas aspect ratio",(
  assert.ok(modelerHtml.includes("camera.orthoBottom=-extent"));
 });
 test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
- assert.ok(modelerHtml.includes("worldforge-tec9-reference-policy.mjs?v=4-profile-camera-orientation"));
+ assert.ok(modelerHtml.includes("worldforge-tec9-reference-policy.mjs?v=5-profile-orientation-diagnostics"));
  assert.ok(modelerHtml.includes("if(TEC9_GEOMETRY_MUTATION_OPS.includes(op)||op==='MFG.BLOCKOUT.SAVE'||op==='MFG.HIGH_POLY.SAVE')assertTec9ReferenceGate(op)"));
  assert.ok(modelerHtml.includes("if(op==='REFERENCE.ANALYZE')"));
  assert.ok(modelerHtml.includes("if(op==='REFERENCE.ALIGN')"));
@@ -178,6 +178,8 @@ test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
  assert.ok(modelerHtml.includes("if(op==='REFERENCE.SILHOUETTE.CHECK')"));
  assert.ok(modelerHtml.includes("getTec9ReferenceComparisonOptions(viewId)"));
  assert.ok(modelerHtml.includes("getTec9ProfileCameraAlpha(viewId)"));
+ assert.ok(modelerHtml.includes("orientationDiagnostics"));
+ assert.ok(modelerHtml.includes("alternateCameraAndFlip"));
  assert.ok(modelerHtml.includes("перфорированный кожух"));
  assert.ok(modelerHtml.includes("createTec9SilhouetteEvidence"));
  assert.ok(modelerHtml.includes("captureTec9ProfileImageData"));
