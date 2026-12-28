@@ -14,7 +14,7 @@ const independentBridge = readFileSync(new URL("../../scripts/worldforge-indepen
 
 test("TEC-9 left and right profile source URLs stay synchronized between MFG import and independent runner",()=>{
   const left="https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg";
-  const right="https://cdn.rockislandauction.com/dev_cdn/5014/853.jpg?cachebust=2025-06-02T20%3A02%3A48.000Z";
+  const right="https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z";
   assert.ok(modelerHtml.includes(left));
   assert.ok(modelerHtml.includes(right));
   assert.ok(independentBridge.includes(left));
