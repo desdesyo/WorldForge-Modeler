@@ -13,6 +13,25 @@ const ids = {
   world: "tec9-classic-world-20261229",
   viewmodel: "tec9-classic-viewmodel-20261229"
 };
+const referenceSources = [
+  { viewId: "tec9-original-left", url: "https://cdn.rockislandauction.com/dev_cdn/2025/417.jpg", input: "#mfgLocalLeftReference", file: "TEC9_RockIsland_Lot417_left_profile.jpg" },
+  { viewId: "tec9-original-right", url: "https://cdn.rockislandauction.com/dev_cdn/2025/thumbs/417-1.jpg?cachebust=2019-09-19T17%3A05%3A53.000Z", input: "#mfgLocalRightReference", file: "TEC9_RockIsland_Lot417_right_profile.jpg" }
+];
+const observations = {
+  "tec9-original-left": [
+    "rounded horizontal upper receiver with a continuous top line",
+    "short forward cylindrical shroud with shallow external vent marks",
+    "rearward angled polymer grip and separate straight magazine"
+  ],
+  "tec9-original-right": [
+    "rounded rear receiver cap and compact upper receiver profile",
+    "broad angled grip with inset textured side panels",
+    "straight magazine below the frame, separate from the grip silhouette"
+  ]
+};
+const referenceAlignment = { lengthMm: 318, axisMap: { length: "x", height: "y", width: "z" } };
+const referenceTemp = path.resolve("/tmp/tec9-classic-reference-images");
+
 const mime = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".css": "text/css" };
 const server = createServer(async (req, res) => {
   try {
@@ -43,6 +62,58 @@ const run = async (page, command) => {
   return result;
 };
 const waitReady = page => page.waitForFunction(() => !!window.worldForgeCommandCenter?.execute, null, { timeout: 90000 });
+const prepareTec9References = async page => {
+  const initial = await run(page, { op: "AUTOPILOT.INSPECT" });
+  if (initial.currentStage === "method") await run(page, { op: "AUTOPILOT.RUN_CURRENT_STAGE" });
+  const stage = await run(page, { op: "AUTOPILOT.INSPECT" });
+  if (stage.currentStage !== "references") throw new Error("TEC-9 reference stage expected, got " + stage.currentStage);
+  await mkdir(referenceTemp, { recursive: true });
+  for (const reference of referenceSources) await run(page, { op: "MFG.REFERENCE.IMPORT", viewId: reference.viewId });
+  const evidence = [];
+  for (const reference of referenceSources) {
+    const refPage = await browser.newPage();
+    try {
+      const response = await refPage.goto(reference.url, {
+        waitUntil: "load", timeout: 60000,
+        referer: "https://www.rockislandauction.com/"
+      });
+      if (response && response.status() >= 400) throw new Error("Reference HTTP " + response.status() + " for " + reference.viewId);
+      await refPage.waitForFunction(() => document.images.length > 0 && document.images[0].complete && document.images[0].naturalWidth > 0, null, { timeout: 20000 });
+      const prepared = await refPage.evaluate(() => {
+        const image = document.images[0];
+        const scale = Math.min(1, 1400 / image.naturalWidth, 1400 / image.naturalHeight);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        return { dataUrl: canvas.toDataURL("image/jpeg", .9), naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight, width: canvas.width, height: canvas.height };
+      });
+      const bytes = Buffer.from(prepared.dataUrl.split(",")[1], "base64");
+      if (bytes.length > 14 * 1024 * 1024) throw new Error("Reference exceeds safe upload size: " + reference.viewId);
+      const file = path.join(referenceTemp, reference.file);
+      await writeFile(file, bytes);
+      await page.locator(reference.input).setInputFiles(file);
+      await page.waitForFunction(viewId => {
+        const refs = window.__WORLDFORGE_WORKSPACE__?.getRemoteStateMetadata?.().mfgReferenceUrls || [];
+        return refs.some(item => item.id === viewId && item.localReferenceId);
+      }, reference.viewId, { timeout: 45000 });
+      evidence.push({
+        viewId: reference.viewId, url: reference.url,
+        responseStatus: response?.status() ?? null,
+        naturalWidth: prepared.naturalWidth, naturalHeight: prepared.naturalHeight,
+        uploadedWidth: prepared.width, uploadedHeight: prepared.height,
+        uploadedBytes: bytes.length, uploadedLocally: true
+      });
+    } finally { await refPage.close(); }
+  }
+  const confirmed = await run(page, { op: "MFG.REFERENCE.CONFIRM" });
+  const analysis = await run(page, { op: "REFERENCE.ANALYZE", observations });
+  const alignment = await run(page, { op: "REFERENCE.ALIGN", ...referenceAlignment });
+  const after = await run(page, { op: "AUTOPILOT.INSPECT" });
+  if (after.currentStage !== "blockout") throw new Error("TEC-9 did not advance to Blockout after reference analysis/alignment: " + after.currentStage);
+  return { imports: referenceSources.map(item => item.viewId), evidence, confirmed, analysis, alignment, currentStage: after.currentStage };
+};
 const openFreshPage = async () => {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   page.on("pageerror", error => report.pageErrors.push(error.message));
@@ -121,6 +192,7 @@ try {
   await mkdir(evidence, { recursive: true });
   const page = await openFreshPage();
   await run(page, { op: "PROJECT.CREATE", modelId: ids.world, name: TEC9_CLASSIC_NAME + " · World" });
+  report.referenceWorkflow = await prepareTec9References(page);
   for (const command of commands) await run(page, command);
   const audit = await run(page, { op: "AUDIT.GEOMETRY", target: "all" });
   if (audit.passed !== true) throw new Error("World model geometry audit failed: " + JSON.stringify(audit));
@@ -168,6 +240,7 @@ try {
 
   const viewPage = await openFreshPage();
   await run(viewPage, { op: "PROJECT.CREATE", modelId: ids.viewmodel, name: TEC9_CLASSIC_NAME + " · Viewmodel" });
+  report.viewmodelReferenceWorkflow = await prepareTec9References(viewPage);
   for (const command of commands) await run(viewPage, command);
   const viewAudit = await run(viewPage, { op: "AUDIT.GEOMETRY", target: "all" });
   if (viewAudit.passed !== true) throw new Error("Viewmodel geometry audit failed: " + JSON.stringify(viewAudit));
