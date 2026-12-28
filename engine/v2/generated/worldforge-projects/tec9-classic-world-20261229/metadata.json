@@ -1,0 +1,20 @@
+{
+  "schema": "solo.worldforge.shared-project/v1",
+  "id": "tec9-classic-world-20261229",
+  "name": "TEC-9 · Classic authored game prop · World",
+  "modelId": "tec9-classic-world-20261229",
+  "version": 1,
+  "createdAt": "2026-12-28T21:44:51.086Z",
+  "updatedAt": "2026-12-28T21:44:51.086Z",
+  "asset": "model.glb",
+  "metadata": {
+    "modelName": "TEC-9 · Classic authored game prop · World",
+    "modelId": "tec9-classic-world-20261229",
+    "meshCount": 74,
+    "authoringPackage": "tec9-classic-authored-20261229",
+    "geometryChangedOnlyThroughTypedCommands": true,
+    "visualAcceptance": "pending-independent-review",
+    "materialMaps": "PBR material values authored; baked texture maps not claimed",
+    "projectKind": "world"
+  }
+}
