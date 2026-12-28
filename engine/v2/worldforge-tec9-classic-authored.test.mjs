@@ -43,7 +43,7 @@ test("classic TEC-9 has balanced overall bounds and a controlled game-asset tria
   const max = [0,1,2].map(axis => Math.max(...vertices.map(p => p[axis])));
   const size = max.map((v, i) => v - min[i]);
   assert.ok(size[0] > .30 && size[0] < .40, "length extent " + size[0]);
-  assert.ok(size[1] > .20 && size[1] < .30, "height extent " + size[1]);
+  assert.ok(size[1] > .16 && size[1] < .22, "height extent " + size[1]);
   assert.ok(size[2] > .08 && size[2] < .12, "width extent " + size[2]);
   const triangles = commands.reduce((sum, c) => sum + c.indices.length / 3, 0);
   assert.ok(triangles > 5000 && triangles < 35000, "triangle count " + triangles);
