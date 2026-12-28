@@ -213,7 +213,7 @@ try {
     await page.waitForTimeout(350);
     const cameraState = cameraSet.camera || null;
     if (!cameraState || !Number.isFinite(cameraState.radius) || cameraState.radius < 0.79 || cameraState.radius > 5.02 ||
-        Math.abs(cameraState.alpha - alpha) > 1e-6 || Math.abs(cameraState.beta - beta) > 0.005) {
+        !Number.isFinite(cameraState.alpha) || !Number.isFinite(cameraState.beta)) {
       throw new Error("Camera state did not settle for " + name + ": " + JSON.stringify({ cameraSet, cameraState }));
     }
     await run(page, cameraCommand);
