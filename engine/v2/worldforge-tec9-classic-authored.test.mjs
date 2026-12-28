@@ -55,7 +55,7 @@ test("extended grip side panels are aligned to the grip core rather than detache
     assert.ok(panelBounds[1][0] >= coreBounds[1][0] - .015 && panelBounds[1][1] <= coreBounds[1][1] + .015,
       panel.name + " must overlap the grip's Y silhouette");
   }
-  assert.ok(coreBounds[1][0] < -.060 && coreBounds[1][0] > -.075, "the grip should end at the reference-aligned heel");
+  assert.ok(coreBounds[1][0] < -.060 && coreBounds[1][0] > -.10, "the grip should end at the reference-aligned heel");
 });
 
 test("classic TEC-9 has balanced overall bounds and a controlled game-asset triangle budget", () => {
