@@ -1,9 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { commands, TEC9_ENVELOPE_MM, TEC9_SILHOUETTE_COMPONENTS } from "../../scripts/tec9/silhouette-commands.mjs";
+import { commands, TEC9_ENVELOPE_MM, TEC9_SILHOUETTE_COMPONENTS, TEC9_SILHOUETTE_ORIENTATION } from "../../scripts/tec9/silhouette-commands.mjs";
 
 test("classic full-size TEC-9 silhouette uses the planned 318 mm envelope",()=>{
   assert.deepEqual(TEC9_ENVELOPE_MM,{length:318,height:304,width:52});
+});
+
+test("silhouette axis orientation matches the profile reference convention",()=>{
+  assert.deepEqual(TEC9_SILHOUETTE_ORIENTATION,{muzzleSide:"positive-x",gripSide:"negative-x",magazineSide:"center"});
+  const xBounds=command=>({min:Math.min(...command.positions.filter((_,i)=>i%3===0)),max:Math.max(...command.positions.filter((_,i)=>i%3===0))});
+  const shroud=commands.find(command=>command.name.includes("front shroud"));
+  const grip=commands.find(command=>command.name.includes("angled grip"));
+  assert.ok(xBounds(shroud).min>0);
+  assert.ok(xBounds(grip).max<0);
 });
 
 test("silhouette is a fresh eight-part exterior-only typed package",()=>{
