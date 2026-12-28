@@ -148,15 +148,10 @@ for (const side of [-1, 1]) for (let row = 0; row < 2; row++) for (let i = 0; i 
 }
 
 // Raised top spine and simplified, static sight silhouettes.
-block("Top spine · compact rear rail base", -.135, -.065, .118, .004, .016, "edge", 4, 28);
-for (let i = 0; i < 3; i++) {
-  const x = -.124 + i * .022;
-  block("Top spine · short raised rib " + (i + 1), x, x + .010, .123, .0025, .013, "steel", 5, 20);
-}
-extrudeProfile("Front sight · compact protective base", [[.145,.112],[.159,.112],[.162,.128],[.142,.128]], .014, "edge");
-extrudeProfile("Front sight · fixed blade", [[.149,.126],[.153,.126],[.153,.144],[.149,.144]], .003, "steel");
-extrudeProfile("Rear sight · compact block", [[-.143,.097],[-.120,.097],[-.118,.115],[-.145,.115]], .014, "edge");
-extrudeProfile("Rear sight · dark notch", [[-.137,.113],[-.126,.113],[-.126,.117],[-.137,.117]], .002, "recess");
+extrudeProfile("Front sight · low protective base", [[.145,.108],[.159,.108],[.162,.119],[.142,.119]], .012, "edge");
+extrudeProfile("Front sight · short fixed blade", [[.149,.117],[.153,.117],[.153,.129],[.149,.129]], .0025, "steel");
+extrudeProfile("Rear sight · compact block", [[-.143,.096],[-.120,.096],[-.118,.108],[-.145,.108]], .012, "edge");
+extrudeProfile("Rear sight · dark notch", [[-.137,.106],[-.126,.106],[-.126,.110],[-.137,.110]], .002, "recess");
 
 // Lower frame and angled grip: separate shaped shells with inset grip panels.
 loft("Lower frame · polymer shell", [
@@ -165,12 +160,12 @@ loft("Lower frame · polymer shell", [
 ], "polymer", { exponent: 3.1, count: 36, steps: 3 });
 sweep("Grip · curved polymer core", [
   [-.018,.021,0,.026,.032],[-.032,-.010,0,.028,.034],
-  [-.052,-.052,0,.026,.032],[-.076,-.082,0,.022,.028],
-  [-.086,-.098,0,.017,.024]
+  [-.052,-.052,0,.026,.032],[-.070,-.064,0,.022,.028],
+  [-.078,-.075,0,.017,.024]
 ], "warmPolymer", 36);
 for (const side of [-1, 1]) {
   extrudeProfile("Grip · textured side panel " + side, [
-    [-.029,.006],[-.004,.003],[-.043,-.075],[-.070,-.084],[-.075,-.068]
+    [-.029,.006],[-.004,.003],[-.040,-.050],[-.064,-.064],[-.070,-.050]
   ], .0015, "rubber", side * .031);
   for (let i = 0; i < 6; i++) {
     const y = -.014 - i * .008;
@@ -196,7 +191,7 @@ sweep("Magazine · straight exterior shell", [
   [.026,-.095,0,.016,.024],[.026,-.113,0,.013,.021]
 ], "darkSteel", 36);
 block("Magazine · upper collar", .011, .040, .012, .006, .027, "edge", 4, 24);
-block("Magazine · floor plate", .018, .035, -.116, .004, .022, "edge", 4, 24);
+block("Magazine · floor plate", .018, .035, -.133, .004, .022, "edge", 4, 24);
 for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
   const y = -.032 - i * .016;
   block("Magazine · shallow side rib " + side + " " + (i + 1),
