@@ -4,6 +4,8 @@
 // Axis: X = length (muzzle -X, rear +X), Y = height, Z = width.
 export const TEC9_CLASSIC_MODEL_ID = "tec9-classic-authored-01";
 export const TEC9_CLASSIC_NAME = "TEC-9 · Classic full-size — authored game prop";
+export const TEC9_CLASSIC_VIEWMODEL_MODEL_ID = "tec9-classic-viewmodel-01";
+export const TEC9_CLASSIC_VIEWMODEL_NAME = "TEC-9 · Classic FPS viewmodel — authored game prop";
 export const TEC9_CLASSIC_ENVELOPE_MM = Object.freeze({ length: 318, height: 230, width: 54 });
 
 const r = value => Math.round(value * 1e6) / 1e6;
@@ -21,13 +23,29 @@ const materials = Object.freeze({
 });
 export const TEC9_CLASSIC_MATERIALS = materials;
 const commands = [];
+function makePlanarUVs(positions) {
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<positions.length;i+=3) for(let axis=0;axis<3;axis++){
+    min[axis]=Math.min(min[axis],positions[i+axis]);
+    max[axis]=Math.max(max[axis],positions[i+axis]);
+  }
+  const axes=[0,1,2].sort((a,b)=>(max[b]-min[b])-(max[a]-min[a]));
+  const uAxis=axes[0],vAxis=axes[1],uRange=max[uAxis]-min[uAxis]||1,vRange=max[vAxis]-min[vAxis]||1;
+  const uvs=[];
+  for(let i=0;i<positions.length;i+=3){
+    uvs.push(r((positions[i+uAxis]-min[uAxis])/uRange),r((positions[i+vAxis]-min[vAxis])/vRange));
+  }
+  return uvs;
+}
 function emit(name, positions, indices, material) {
   if (!materials[material]) throw new Error("Unknown TEC-9 material role: " + material);
+  const cleanPositions=positions.map(r);
   commands.push({
     op: "GEOMETRY.CREATE_MESH",
     name,
-    positions: positions.map(r),
+    positions: cleanPositions,
     indices,
+    uvs: makePlanarUVs(cleanPositions),
     material: { ...materials[material] }
   });
 }
@@ -243,7 +261,19 @@ discZ("TEC9 | selector accent fastener",.103,.072,.029,.0022,.0012,"accent",16);
 export const TEC9_CLASSIC_COMMANDS = Object.freeze(commands);
 export { TEC9_CLASSIC_COMMANDS as commands };
 export function getWorldForgeTypedCommands(){
-  return TEC9_CLASSIC_COMMANDS.map(command=>({...command,material:{...command.material}}));
+  return TEC9_CLASSIC_COMMANDS.map(command=>({...command,positions:[...command.positions],indices:[...command.indices],uvs:[...command.uvs],material:{...command.material}}));
+}
+export function getTec9ClassicViewmodelCommands({scale=1.3,offset={x:0,y:0,z:0},prefix="VIEW |"}={}){
+  return TEC9_CLASSIC_COMMANDS.map(command=>{
+    const positions=[];
+    for(let i=0;i<command.positions.length;i+=3){
+      const x=command.positions[i],y=command.positions[i+1],z=command.positions[i+2];
+      // X-longitudinal, muzzle -X becomes camera-forward +Z after Y +90°.
+      positions.push(r(z*scale+offset.x),r(y*scale+offset.y),r(-x*scale+offset.z));
+    }
+    return {...command,name:prefix+command.name,positions,uvs:makePlanarUVs(positions),
+      indices:[...command.indices],material:{...command.material}};
+  });
 }
 export const TEC9_CLASSIC_COMPONENTS = Object.freeze(commands.map(command=>command.name));
 export function getTec9ClassicManifest(){
@@ -256,6 +286,7 @@ export function getTec9ClassicManifest(){
     componentCount:commands.length,
     components:[...TEC9_CLASSIC_COMPONENTS],
     materialRoles:Object.keys(materials),
+    uv0:"dominant-axis planar provisional; full MFG triangle atlas pending owner visual review",
     construction:"authored closed lofts, swept shells, rounded exterior plates and cosmetic surface accents",
     source:"new clean-scene authoring package; no legacy TEC-9 or AK-74 geometry"
   };
