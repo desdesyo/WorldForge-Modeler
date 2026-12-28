@@ -9,7 +9,7 @@ test("fresh classic TEC-9 package is an independent visual-only authored asset",
   assert.ok(commands.length >= 35, "expected a detailed component package, not a silhouette blockout");
   assert.equal(manifest.componentCount, commands.length);
   assert.ok(manifest.components.includes("Receiver · sculpted upper shell"));
-  assert.ok(manifest.components.includes("Grip · extended swept polymer core"));
+  assert.ok(manifest.components.includes("Grip · curved polymer core"));
   assert.ok(manifest.components.includes("Magazine · straight exterior shell"));
   assert.equal(new Set(manifest.components).size, commands.length, "component names must be unique");
   assert.ok(manifest.components.every(name => !/AK-74|R[1-4]|old TEC-9/i.test(name)));
@@ -36,7 +36,7 @@ test("every component is a typed, finite, closed PBR mesh", () => {
 });
 
 test("extended grip side panels are aligned to the grip core rather than detached under the receiver", () => {
-  const core = commands.find(c => c.name === "Grip · extended swept polymer core");
+  const core = commands.find(c => c.name === "Grip · curved polymer core");
   const panels = commands.filter(c => c.name.startsWith("Grip · fitted textured side panel "));
   assert.ok(core && panels.length === 2);
   const bounds = mesh => {
@@ -55,7 +55,7 @@ test("extended grip side panels are aligned to the grip core rather than detache
     assert.ok(panelBounds[1][0] >= coreBounds[1][0] - .015 && panelBounds[1][1] <= coreBounds[1][1] + .015,
       panel.name + " must overlap the grip's Y silhouette");
   }
-  assert.ok(coreBounds[1][0] < -.085, "the grip must extend below the previous short nub");
+  assert.ok(coreBounds[1][0] < -.060 && coreBounds[1][0] > -.075, "the grip should end at the reference-aligned heel");
 });
 
 test("classic TEC-9 has balanced overall bounds and a controlled game-asset triangle budget", () => {
