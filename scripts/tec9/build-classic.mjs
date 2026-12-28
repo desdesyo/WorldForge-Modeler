@@ -45,6 +45,46 @@ try{
   };
   const created=await run({op:"PROJECT.CREATE",modelId:id,name:TEC9_CLASSIC_NAME});
   if(created.modelId && created.modelId!==id) throw new Error("Modeler created a different project identity: "+JSON.stringify(created));
+
+  // TEC-9 has a mandatory reference-first gate. Use the project's two distinct,
+  // private-use profile photos and record the actual visual observations/scale
+  // before the first geometry mutation.
+  let autopilot=await run({op:"AUTOPILOT.INSPECT"});
+  report.autopilotBefore=autopilot;
+  if(autopilot.currentStage==="method"){
+    const methodStage=await run({op:"AUTOPILOT.RUN_CURRENT_STAGE"});
+    report.methodStage=methodStage;
+    autopilot=await run({op:"AUTOPILOT.INSPECT"});
+  }
+  if(autopilot.currentStage!=="references") throw new Error("Expected reference stage after method selection; got "+autopilot.currentStage);
+  await run({op:"MFG.REFERENCE.IMPORT",viewId:"tec9-original-left"});
+  await run({op:"MFG.REFERENCE.IMPORT",viewId:"tec9-original-right"});
+  const referenceConfirmation=await run({op:"MFG.REFERENCE.CONFIRM"});
+  if(referenceConfirmation.referenceCount<2) throw new Error("Both profile references were not confirmed.");
+  const referenceAnalysis=await run({op:"REFERENCE.ANALYZE",observations:{
+    "tec9-original-left":[
+      "The forward section is a compact cylindrical shroud with a repeated circular perforation pattern.",
+      "The upper receiver is a long, mostly straight rectangular metal shell with softened edge transitions.",
+      "The lower frame forms a distinct downward-angled grip at the rear.",
+      "The magazine hangs vertically below the forward half of the receiver, ahead of the grip.",
+      "The trigger guard is a small open loop between the magazine well and grip."
+    ],
+    "tec9-original-right":[
+      "The right profile preserves the same compact overall silhouette and horizontal upper receiver.",
+      "The forward cylindrical shroud is visibly shorter than the receiver and has repeated round openings.",
+      "The magazine remains forward of the angled pistol grip and extends below the frame.",
+      "The rear grip has a broad textured polymer surface and a slanted heel.",
+      "The upper receiver has simple raised sight silhouettes and a small top-mounted control detail."
+    ]
+  }});
+  const referenceAlignment=await run({op:"REFERENCE.ALIGN",lengthMm:318,axisMap:{length:"x",height:"y",width:"z"}});
+  report.referenceConfirmation=referenceConfirmation;
+  report.referenceAnalysis=referenceAnalysis;
+  report.referenceAlignment=referenceAlignment;
+  const referenceStage=await run({op:"AUTOPILOT.RUN_CURRENT_STAGE"});
+  report.referenceStage=referenceStage;
+  if(referenceStage.currentStage!=="blockout") throw new Error("Reference gate did not advance to blockout: "+JSON.stringify(referenceStage));
+
   for(let i=0;i<commands.length;i++){
     const result=await run(commands[i]);
     if(result?.ok===false) throw new Error("Command "+(i+1)+" failed: "+commands[i].name);
@@ -54,6 +94,9 @@ try{
   report.geometryAuditPassed=audit.passed===true;
   report.geometryAudit=audit;
   if(!report.geometryAuditPassed) throw new Error("Modeler geometry audit did not pass: "+JSON.stringify(audit));
+  const silhouette=await run({op:"REFERENCE.SILHOUETTE.CHECK",scope:"blockout"});
+  report.referenceSilhouetteCheck=silhouette;
+  report.referenceVerificationPendingUser=true;
   const camera=async(alpha,beta,radius,target={x:0,y:.065,z:0})=>{
     const result=await run({op:"VIEW.SET_CAMERA",alpha,beta,radius,target});
     if(result?.ok===false) throw new Error("Camera command failed: "+JSON.stringify(result));
