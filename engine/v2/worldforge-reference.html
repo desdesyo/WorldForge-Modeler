@@ -318,7 +318,7 @@ try{worldForgeEnvironment=B.CubeTexture.CreateFromPrefilteredData('https://asset
 const camera=new B.ArcRotateCamera('camera',Math.PI/2,1.15,5,new B.Vector3(0,0,0),scene);camera.attachControl($('view'),true);camera.lowerRadiusLimit=.8;camera.upperRadiusLimit=30;camera.pinchPrecision=240;camera.pinchDeltaPercentage=0;camera.wheelPrecision=180;camera.inertia=.82;camera.minZ=.01;camera.maxZ=1000;
 function updateViewerCameraLimits(root,initialRadius=camera.radius){
  let diagonal=0;
- try{const bounds=root?.getHierarchyBoundingVectors?.(true);if(bounds)diagonal=bounds.max.subtract(bounds.min).length();}catch{}
+ try{const bounds=getWorldForgeVisibleMeshBounds(mfgMeshes(root));if(bounds)diagonal=bounds.max.subtract(bounds.min).length();}catch{}
  const minimum=Math.max(.12,diagonal*.52);
  camera.lowerRadiusLimit=minimum;
  camera.upperRadiusLimit=Math.max(30,initialRadius*12,diagonal*20);
@@ -1211,6 +1211,15 @@ async function runWorldForgeProductionAgent(){
 $('runProductionAgent').addEventListener('click',runWorldForgeProductionAgent);
 
 function mfgMeshes(root){return root?.getChildMeshes?.(false)?.filter(mesh=>mesh&&!mesh.isDisposed?.()&&mesh.isVisible!==false&&mesh.getTotalVertices?.()>0)||[];}
+function getWorldForgeVisibleMeshBounds(meshes){
+ const boxes=(meshes||[]).filter(mesh=>mesh&&!mesh.isDisposed?.()&&mesh.isVisible!==false&&(mesh.getTotalVertices?.()||0)>0).map(mesh=>{
+  mesh.computeWorldMatrix?.(true);mesh.refreshBoundingInfo?.();return mesh.getBoundingInfo?.()?.boundingBox||null;
+ }).filter(Boolean);
+ if(!boxes.length)return null;
+ const min=new B.Vector3(Math.min(...boxes.map(box=>box.minimumWorld.x)),Math.min(...boxes.map(box=>box.minimumWorld.y)),Math.min(...boxes.map(box=>box.minimumWorld.z)));
+ const max=new B.Vector3(Math.max(...boxes.map(box=>box.maximumWorld.x)),Math.max(...boxes.map(box=>box.maximumWorld.y)),Math.max(...boxes.map(box=>box.maximumWorld.z)));
+ return{min,max,center:min.add(max).scale(.5),size:max.subtract(min)};
+}
 function mfgAllSourceMeshes(){return activeModelRoot?.getChildMeshes?.(false)?.filter(mesh=>mesh&&!mesh.isDisposed?.()&&mesh.getTotalVertices?.()>0&&mesh.metadata?.worldForgeMfg?.operation!=='live-modifier-stack')||[];}
 function mfgSelectedGeometryMesh(){
  const meshes=mfgAllSourceMeshes(),selected=$('mfgGeometryTarget')?.value;
@@ -1592,8 +1601,8 @@ async function captureTec9ProfileImageData(viewId,alphaOverride=null){
  if(!meshes.length)throw new Error('В TEC-9 нет отображаемой геометрии для сравнения.');
  const alignment=activeMfgEvidence.referenceAlignment;
  if(alignment?.axisMap?.length!=='x'||alignment?.axisMap?.height!=='y'||alignment?.axisMap?.width!=='z')throw new Error('Автосверка профиля пока поддерживает привязку длина=X, высота=Y, ширина=Z. Выполни REFERENCE.ALIGN с этой системой осей.');
- const bounds=root.getHierarchyBoundingVectors(true),min=bounds.min,max=bounds.max;
- const center=min.add(max).scale(.5),size=max.subtract(min),extent=Math.max(size.x,size.y)*.58;
+ const bounds=getWorldForgeVisibleMeshBounds(meshes);if(!bounds)throw new Error('Не удалось определить границы отображаемых мешей TEC-9.');
+ const min=bounds.min,max=bounds.max,center=bounds.center,size=bounds.size,extent=Math.max(size.x,size.y)*.58;
  if(!Number.isFinite(extent)||extent<=.001)throw new Error('Не удалось определить габариты профиля TEC-9.');
  const canvas=engine.getRenderingCanvas?.();if(!canvas)throw new Error('Нет canvas для контрольного кадра TEC-9.');
  const aspect=canvas.width/Math.max(1,canvas.height);
