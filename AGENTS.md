@@ -2,6 +2,32 @@
 
 These instructions are mandatory for every coding/modeling agent working in this repository.
 
+## Mandatory development sequence — Claude-parity workflow
+
+This section controls the order of engineering work. It does not weaken the typed-command safety model or the final acceptance requirements below.
+
+**Regression tests are not a prerequisite for starting implementation.** Do not hold an assigned task at the pre-implementation stage while attempting to pass tests for code that has not yet been implemented. Existing baseline checks may be inspected to understand current health, but the implementation must begin once the task, target result and safe work boundary are clear.
+
+Use two separate gates:
+
+- **Implementation-start gate:** understand the requested outcome and constraints, inspect current MAIN/PR/branch state, preserve other work, choose a safe branch and define observable acceptance criteria. Once these are clear, start implementation immediately.
+- **Final acceptance gate:** after a concrete implementation exists, run the relevant build, regression, runtime/browser, geometry/material and visual checks. Do not merge, publish or call the work complete until the applicable checks and evidence pass.
+
+Required cycle:
+1. Define the exact user-visible result and acceptance criteria. Keep the requested product/asset type unchanged.
+2. Inspect current MAIN, relevant open PRs, branch/HEAD/base SHAs, existing implementation, current failures and prior evidence. Never overwrite another agent's branch or work.
+3. Start the actual implementation in a dedicated branch. Deliver a complete useful unit, not just a plan, stub, placeholder, infrastructure-only change or random primitive blockout.
+4. If the required typed modeling operation is missing, do not bypass the command-only runtime guard. Implement the smallest real typed command/capability (schema, validation, handler, deterministic output, failure handling and focused tests) as part of the task, then use it to continue authoring. A runtime request may fail closed while the capability is absent; that runtime block is an engineering gap to implement, not a reason for the coding task to end at a status report.
+5. Build and run the first complete implementation. Verify that the actual target project/runtime uses it and that it produces the requested result.
+6. Only now run the applicable regression suite and isolated browser/geometry fixtures. Inspect failures, identify root causes, fix them and rerun affected checks plus necessary regression coverage.
+7. Independently inspect the real output against the original request. For 3D assets, inspect proportions, silhouette, component construction, surfaces, topology, normals/winding, materials/opacity, 14 views where applicable, editability and save/reopen/GLB round-trip as required.
+8. Repeat implementation → build/run → focused regression → visual review until accepted or a concrete external blocker is evidenced.
+9. Verify all reported tests/evidence refer to the same exact HEAD. Prepare a concise handoff/PR with changed files, branch/commit, run IDs, evidence, unresolved issues and one next step.
+10. Merge/publish only under the task's authorization and project rules. Verify the actual deployed URL and runtime before sharing it.
+
+Do not confuse a green workflow with a correct model, a successful build with final acceptance, or a regression gate with permission to begin work. Preserve existing accepted work and never lower a gate merely to obtain PASS.
+
+
 ## First action on every task
 1. Read `.worldforge/agent/TOOL_ROADMAP.md` and `.worldforge/agent/TOOL_ROADMAP.json`.
 2. Recheck the normative upstream specifications in `desdesyo/CSS-Bot-Community`: `docs/MODELER_CARTOGRAPHER_UNIFIED_WORKSHOP_TZ.md`, `docs/WORLDFORGE_REMASTER_TZ.md`, and `docs/WORLDFORGE_ULTIMATE_TZ.md`; also read this repository's `docs/WORLDFORGE_TEC9_MODELING_TZ.md`, `engine/v2/worldforge-modeling-standard.md`, and `docs/WORLDFORGE_PRODUCTION_AGENT.md`. Use `docs/WORLDFORGE_REMASTER_PROGRESS.md` and `docs/WORLDFORGE_MODEL_REWORK_TRACKER.md` as evidence, not as proof that a feature exists in this repository.
@@ -14,11 +40,13 @@ These instructions are mandatory for every coding/modeling agent working in this
 7. For geometry-tool development, use a dedicated disposable fixture model. Never use a user's accepted production asset as a test fixture.
 
 ## Reference-driven asset creation
-- Every new authored asset must start with a typed AUTHORING.PLAN.CREATE command linked to at least two saved reference images with SHA-256 provenance. Do not invent missing dimensions, source URLs, authors or licenses; unknown licenses stay unspecified.
-- Advance only with AUTHORING.STAGE.COMPLETE in this order: references → blockout → primary-forms → details → technical-review → visual-review. Inspect with AUTHORING.PLAN.INSPECT.
-- References and final visual acceptance require an explicit user confirmation dialog. Geometry stages must record distinct fingerprints of actual visible geometry; a note alone is not evidence.
+- Use a reference-driven AUTHORING.PLAN when the user requests reference matching, when the specific asset workflow (for example the MFG/TEC-9 route) explicitly requires it, or when the available evidence is insufficient to author the requested result honestly.
+- Do not impose external photo references or a formal AUTHORING.PLAN on every ordinary modeling request by default. For an unconstrained/stylized asset, proceed from the user's description and the agreed visual target; state any meaningful assumptions rather than inventing reference provenance.
+- When a reference-driven plan is required, link saved reference images with SHA-256 provenance; do not invent dimensions, source URLs, authors or licenses. Unknown licenses stay unspecified.
+- Advance a required staged plan only with AUTHORING.STAGE.COMPLETE in its defined order and inspect with AUTHORING.PLAN.INSPECT.
+- Explicit user confirmation remains required for reference approval and final visual acceptance where those product gates apply. Geometry stages must record distinct fingerprints of actual visible geometry; a note alone is not evidence.
 - Technical review must run the live mesh audit. Geometry or material changes after technical review invalidate technical and visual approval.
-- The authoring plan orchestrates work; it does not authorize direct Babylon.js editing or bypass missing typed commands. If a needed operation is unsupported, stop and add the typed capability first.
+- The authoring plan orchestrates work; it does not authorize direct Babylon.js editing or bypass missing typed commands. If a needed operation is unsupported, implement the typed capability first, then continue through the command bridge.
 
 ## Universal project/model access rules
 - The command bridge, automation runner, save/version pipeline and project selector are project-agnostic. Never hardcode TEC-9 R4, Navaja, or any one model ID as the only editable target.
