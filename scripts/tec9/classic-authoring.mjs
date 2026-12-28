@@ -112,9 +112,29 @@ function discZ(name,x,y,z,radius,depth,material,count=24) {
 function rodX(name,x0,x1,y,radius,material,z=0) {
   loft(name,[[x0,y,radius*.92,radius*.92,z],[x0+.001,y,radius,radius,z],[x1-.001,y,radius,radius,z],[x1,y,radius*.92,radius*.92,z]],material,{exponent:2,count:32,steps:2});
 }
+function closedSweep(name, stations, material, { exponent=2.4, count=16 }={}) {
+  const rings=stations.map((station,i)=>{
+    const [x,y,z,halfHeight,halfWidth]=station;
+    const previous=stations[(i-1+stations.length)%stations.length];
+    const next=stations[(i+1)%stations.length];
+    let dx=next[0]-previous[0],dy=next[1]-previous[1],length=Math.hypot(dx,dy)||1;
+    dx/=length; dy/=length;
+    return section(0,0,halfHeight,halfWidth,exponent,count).map(([,u,w])=>[
+      x-dy*u,y+dx*u,z+w
+    ]);
+  });
+  const positions=[],indices=[];
+  for(const ring of rings) for(const point of ring) positions.push(...point);
+  for(let row=0;row<rings.length;row++) for(let i=0;i<count;i++){
+    const nextRow=(row+1)%rings.length;
+    const a=row*count+i,b=row*count+(i+1)%count,c=nextRow*count+i,d=nextRow*count+(i+1)%count;
+    indices.push(a,b,d,a,d,c);
+  }
+  emit(name,positions,indices,material);
+}
 function strapLoop(name, points, width, material) {
   const stations=points.map(([x,y])=>[x,y,0,width,width]);
-  sweep(name,stations,material,{exponent:2.4,count:16});
+  closedSweep(name,stations,material,{exponent:2.4,count:16});
 }
 
 // Main upper receiver: broad, shallow, softly rounded body with a restrained rear taper.
@@ -209,7 +229,7 @@ roundedPlateZ("TEC9 | magazine floor plate",-.037,-.065,0,.034,.006,.042,"edge",
 for(const side of [-1,1]){
   roundedPlateZ("TEC9 | receiver seam accent "+side,.090,.061,side*.0278,.060,.002,.0012,"edge",.0008,3);
   strapLoop("TEC9 | rear sling loop "+side,[
-    [.135,.055],[.151,.051],[.156,.030],[.146,.022],[.133,.030],[.132,.046],[.135,.055]
+    [.135,.055],[.151,.051],[.156,.030],[.146,.022],[.133,.030],[.132,.046]
   ],.0016,"darkSteel");
 }
 roundedPlateZ("TEC9 | selector accent plate",.103,.072,.028,.018,.010,.0012,"darkSteel",.002,4);
