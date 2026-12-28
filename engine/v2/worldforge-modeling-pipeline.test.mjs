@@ -12,10 +12,13 @@ const mfgWorkflow = readFileSync(new URL("./worldforge-mfg-workflow.mjs", import
 const githubRunner = readFileSync(new URL("../../scripts/worldforge-github-runner.mjs", import.meta.url), "utf8");
 const independentBridge = readFileSync(new URL("../../scripts/worldforge-independent-command-bridge.mjs", import.meta.url), "utf8");
 
-test("TEC-9 profile source URLs stay synchronized between MFG import and independent runner",()=>{
-  const source="https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg";
-  assert.ok(modelerHtml.split(source).length>=3);
-  assert.ok(independentBridge.split(source).length>=3);
+test("TEC-9 left and right profile source URLs stay synchronized between MFG import and independent runner",()=>{
+  const left="https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1112.jpg";
+  const right="https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1111.jpg";
+  assert.ok(modelerHtml.includes(left));
+  assert.ok(modelerHtml.includes(right));
+  assert.ok(independentBridge.includes(left));
+  assert.ok(independentBridge.includes(right));
   assert.ok(modelerHtml.includes("симметричный proxy"));
   assert.ok(independentBridge.includes("maxEdge=1600"));
   assert.ok(independentBridge.includes("image/jpeg"));
