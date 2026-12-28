@@ -171,7 +171,7 @@ try {
   report.pageErrors=errors;
   if(errors.length) report.failures.push('Browser errors: '+errors.join('; '));
   report.limitations.push('This gate detects alpha/material/vertex-alpha/depth-write state and pixel changes caused by opaque normalization across 24 camera poses.');
-  report.topologySummary=setup.meshAudit.map(m=>({name:m.name,...m.topology})).filter(m=>m.available)
+  report.topologySummary=setup.meshAudit.map(m=>({name:m.name,...m.topology}))
     .sort((a,b)=>(b.nonManifoldEdges+a.inconsistentWindingEdges)-(a.nonManifoldEdges+b.inconsistentWindingEdges)||
       b.boundaryEdges-a.boundaryEdges||b.degenerateTriangles-a.degenerateTriangles||b.duplicateTriangles-a.duplicateTriangles);
   report.limitations.push('Topology edge counts are welded-position diagnostics; open boundaries can be intentional for authored surface parts and require per-part interpretation.');
