@@ -97,6 +97,12 @@ export function fingerprintTec9GeometryIfPresent(meshes = []) {
   return Array.isArray(meshes) && meshes.length ? fingerprintTec9Geometry(meshes) : null;
 }
 
+export function getTec9ReferenceComparisonOptions(viewId) {
+  if (viewId === "tec9-original-left") return { threshold: 26, size: 192, flipReferenceX: true, ignoreStartFraction: 0.18 };
+  if (viewId === "tec9-original-right") return { threshold: 26, size: 192 };
+  throw new Error("Unknown TEC-9 profile reference: " + viewId);
+}
+
 export function createTec9ReferenceVerification({ modelId, scope, analysis, alignment, approvedViewIds, notes, geometrySignature } = {}) {
   if (!tec9(modelId) || analysis?.modelId !== modelId || alignment?.modelId !== modelId ||
       analysis?.policyVersion !== TEC9_REFERENCE_POLICY_VERSION || alignment?.policyVersion !== TEC9_REFERENCE_POLICY_VERSION) {
