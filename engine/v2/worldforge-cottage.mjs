@@ -1,7 +1,7 @@
 // WorldForge native parametric architecture authoring: standalone cottage + attached garage.
 // Geometry is authored as closed architectural meshes (wall panels, openings, frames, roof profiles,
 // cladding, joinery and site elements), not imported assets or primitive placeholders.
-import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs?v=16-explicit-foliage-category";
+import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs?v=17-mirrored-winding";
 
 const finite = Number.isFinite;
 const MATERIALS = Object.freeze({

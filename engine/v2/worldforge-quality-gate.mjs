@@ -167,7 +167,10 @@ export function repairWorldForgeGeometry(BABYLON,meshes,{maxRemovalRatio=.75}={}
      const a=point(filtered[i]),b=point(filtered[i+1]),c=point(filtered[i+2]);
      signedVolume+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;
     }
-    if(signedVolume> Math.max(1e-18,diagonal*diagonal*diagonal*1e-12)){
+    // A mirrored world matrix (the __root__ node of every loaded glTF) reverses the sign:
+    // there positive volume is the correct outward winding and must not be flipped.
+    const mirrored=(mesh.computeWorldMatrix?.(true)?.determinant?.()??1)<0;
+    if((mirrored?-signedVolume:signedVolume)> Math.max(1e-18,diagonal*diagonal*diagonal*1e-12)){
      for(let i=0;i<filtered.length;i+=3){const swap=filtered[i+1];filtered[i+1]=filtered[i+2];filtered[i+2]=swap;}
      windingFlipped=true;
     }

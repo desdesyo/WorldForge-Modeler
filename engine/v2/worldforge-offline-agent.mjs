@@ -1,7 +1,7 @@
 // Provider-independent local task runner for WorldForge.
 // It executes a strict geometry-only allowlist; no network, API keys, eval or shell.
 import { buildSweepGeometry, buildExtrudedPolygonGeometry } from "./worldforge-reference-modeler.mjs";
-import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs?v=16-explicit-foliage-category";
+import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs?v=17-mirrored-winding";
 import { buildCatFigurineGeometry } from "./worldforge-cat-figurine.mjs?v=3";
 import { buildCottageGeometry } from "./worldforge-cottage.mjs?v=20261205-six-house-collection";
 
