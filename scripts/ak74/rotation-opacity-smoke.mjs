@@ -45,17 +45,36 @@ try {
     const meshes=model.getChildMeshes(false).filter(m=>m&&!m.isDisposed?.()&&m.getTotalVertices()>0&&m.isEnabled()&&m.isVisible);
     const materials=[...new Set(meshes.flatMap(m=>m.material?(m.material.subMaterials||[m.material]):[]).filter(Boolean))];
     if(meshes.length<84) throw new Error('Expected >=84 AK-74 meshes; got '+meshes.length);
+    const topologyOf=m=>{
+      const p=m.getVerticesData(BABYLON.VertexBuffer.PositionKind), ix=m.getIndices();
+      if(!p||!ix||ix.length<3) return {available:false};
+      const scale=Math.max(1,...p.map(Math.abs)), eps=scale*1e-6, welded=new Array(p.length/3), ids=new Map();
+      for(let i=0;i<p.length;i+=3){const key=[p[i],p[i+1],p[i+2]].map(v=>Math.round(v/eps)).join(',');
+        let id=ids.get(key);if(id===undefined){id=ids.size;ids.set(key,id);}welded[i/3]=id;}
+      const edges=new Map(),triangles=new Set();let degenerate=0,duplicate=0;
+      for(let i=0;i+2<ix.length;i+=3){const a=welded[ix[i]],b=welded[ix[i+1]],c=welded[ix[i+2]];
+        if(a===b||b===c||c===a){degenerate++;continue;}
+        const ax=p[ix[i]*3],ay=p[ix[i]*3+1],az=p[ix[i]*3+2],bx=p[ix[i+1]*3],by=p[ix[i+1]*3+1],bz=p[ix[i+1]*3+2],cx=p[ix[i+2]*3],cy=p[ix[i+2]*3+1],cz=p[ix[i+2]*3+2];
+        const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;
+        const area2=(uy*vz-uz*vy)**2+(uz*vx-ux*vz)**2+(ux*vy-uy*vx)**2;
+        if(area2<=eps**4){degenerate++;continue;}
+        const tri=[a,b,c].sort((x,y)=>x-y).join(':');if(triangles.has(tri))duplicate++;else triangles.add(tri);
+        for(const [u,v] of [[a,b],[b,c],[c,a]]){const key=u<v?u+':'+v:v+':'+u, e=edges.get(key)||{count:0,balance:0};e.count++;e.balance+=u<v?1:-1;edges.set(key,e);}
+      }
+      let boundary=0,nonManifold=0,inconsistentWinding=0;
+      for(const e of edges.values()){if(e.count===1)boundary++;else if(e.count>2)nonManifold++;else if(e.count===2&&e.balance!==0)inconsistentWinding++;}
+      return {available:true,uniqueWeldedVertices:ids.size,uniqueEdges:edges.size,boundaryEdges:boundary,nonManifoldEdges:nonManifold,
+        inconsistentWindingEdges:inconsistentWinding,degenerateTriangles:degenerate,duplicateTriangles:duplicate};
+    };
     const meshAudit=meshes.map(m=>{
       const colors=m.getVerticesData('color'), colorBuffer=m.getVertexBuffer('color');
       const colorStride=colorBuffer?.getSize?.()||0, vertexAlpha=colorStride===4&&!!m.hasVertexAlpha;
       let alphaMin=1,alphaMax=1,alphaSamples=0;
-      // Babylon RGB vertex colors have stride 3. Never interpret every fourth RGB
-      // component as alpha: doing so falsely flags dark wood color channels as alpha.
       if(colorStride===4&&colors?.length>=4) for(let i=3;i<colors.length;i+=4){alphaMin=Math.min(alphaMin,colors[i]);alphaMax=Math.max(alphaMax,colors[i]);alphaSamples++;}
       return {name:m.name,vertices:m.getTotalVertices(),triangles:Math.floor(m.getTotalIndices()/3),
         visibility:m.visibility,isVisible:m.isVisible,hasVertexAlpha:vertexAlpha,colorStride,
         vertexAlphaMin:alphaSamples?alphaMin:null,vertexAlphaMax:alphaSamples?alphaMax:null,
-        vertexAlphaSamples:alphaSamples};
+        vertexAlphaSamples:alphaSamples,topology:topologyOf(m)};
     });
     const materialAudit=materials.map(m=>({name:m.name,alpha:m.alpha,transparencyMode:m.transparencyMode,
       needAlphaBlending:!!m.needAlphaBlending?.(),needAlphaTesting:!!m.needAlphaTesting?.(),
@@ -90,9 +109,16 @@ try {
         const copy=document.createElement('canvas');copy.width=img.width;copy.height=img.height;
         const ctx=copy.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
         const data=ctx.getImageData(0,0,copy.width,copy.height).data;
-        let nonBackground=0,opaque=0;
-        for(let i=0;i<data.length;i+=4){if(data[i+3]===255)opaque++;if(data[i+3]===255&&!(data[i]<5&&data[i+1]<8&&data[i+2]<15))nonBackground++;}
-        resolve({width:copy.width,height:copy.height,opaquePixels:opaque,nonBackgroundPixels:nonBackground});
+        const hist=new Map();
+        for(let y=100;y<copy.height-100;y+=2)for(let x=100;x<copy.width-100;x+=2){const i=(y*copy.width+x)*4,k=data[i]+','+data[i+1]+','+data[i+2];hist.set(k,(hist.get(k)||0)+1);}
+        const background=[...(hist.entries())].sort((a,b)=>b[1]-a[1])[0]?.[0].split(',').map(Number)||[185,120,75];
+        let silhouettePixels=0,opaquePixels=0,centralPixels=0;
+        const x0=Math.floor(copy.width*.17),x1=Math.ceil(copy.width*.83),y0=Math.floor(copy.height*.17),y1=Math.ceil(copy.height*.83);
+        for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*copy.width+x)*4;if(data[i+3]===255)opaquePixels++;centralPixels++;
+          const d=Math.abs(data[i]-background[0])+Math.abs(data[i+1]-background[1])+Math.abs(data[i+2]-background[2]);
+          if(data[i+3]===255&&d>36)silhouettePixels++;}
+        resolve({width:copy.width,height:copy.height,backgroundRgb:background,opaquePixels,centralPixels,silhouettePixels,
+          silhouetteFraction:silhouettePixels/Math.max(1,centralPixels)});
       };img.onerror=reject;img.src='data:image/png;base64,'+base64;
     }),shot.toString('base64'));
     return {path:pathName,pixels,base64:shot.toString('base64')};
@@ -144,7 +170,8 @@ try {
       if(faultDelta.changedFraction<.002) report.failures.push('Positive control failed: injected transparent material did not produce detectable pixel changes.');
       await page.evaluate(()=>{for(const x of window.__AK74_ROTATION_GATE_INJECTED__){x.m.alpha=x.alpha;x.m.transparencyMode=x.transparencyMode;x.m.forceDepthWrite=x.forceDepthWrite;}delete window.__AK74_ROTATION_GATE_INJECTED__;});
     }
-    if(normal.pixels.nonBackgroundPixels<500) report.failures.push('View '+(i+1)+' has near-empty model silhouette.');
+    if(normal.pixels.silhouettePixels<500||normal.pixels.silhouetteFraction>.65)
+      report.failures.push('View '+(i+1)+' has invalid foreground silhouette coverage: '+JSON.stringify(normal.pixels));
     if(delta.changedFraction>.002) report.failures.push('Opaque normalization materially changed rendered pixels at view '+(i+1)+': '+delta.changedFraction);
   }
   const stateFailures=[];
@@ -161,7 +188,11 @@ try {
   report.pageErrors=errors;
   if(errors.length) report.failures.push('Browser errors: '+errors.join('; '));
   report.limitations.push('This gate detects alpha/material/vertex-alpha/depth-write state and pixel changes caused by opaque normalization across 24 camera poses.');
-  report.limitations.push('It does not prove absence of geometric gaps, z-fighting, intersecting shells, texture-driven visual illusions, or all GPU-specific transparency defects. Those require visual review and dedicated depth/topology diagnostics.');
+  report.topologySummary=setup.meshAudit.map(m=>({name:m.name,...m.topology})).filter(m=>m.available)
+    .sort((a,b)=>(b.nonManifoldEdges+a.inconsistentWindingEdges)-(a.nonManifoldEdges+b.inconsistentWindingEdges)||
+      b.boundaryEdges-a.boundaryEdges||b.degenerateTriangles-a.degenerateTriangles||b.duplicateTriangles-a.duplicateTriangles);
+  report.limitations.push('Topology edge counts are welded-position diagnostics; open boundaries can be intentional for authored surface parts and require per-part interpretation.');
+  report.limitations.push('This gate still cannot prove absence of z-fighting or all GPU-specific defects; it identifies mesh-level topology anomalies for targeted review.');
   report.status=report.failures.length?'failed':'passed';
   await writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');
   await page.screenshot({path:path.join(out,'viewer-final.png'),fullPage:true});
