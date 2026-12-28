@@ -216,7 +216,10 @@ roundedPlateZ("TEC9 | selector accent plate",.103,.072,.028,.018,.010,.0012,"dar
 discZ("TEC9 | selector accent fastener",.103,.072,.029,.0022,.0012,"accent",16);
 
 export const TEC9_CLASSIC_COMMANDS = Object.freeze(commands);
-export const commandsExport = TEC9_CLASSIC_COMMANDS;
+export { TEC9_CLASSIC_COMMANDS as commands };
+export function getWorldForgeTypedCommands(){
+  return TEC9_CLASSIC_COMMANDS.map(command=>({...command,material:{...command.material}}));
+}
 export const TEC9_CLASSIC_COMPONENTS = Object.freeze(commands.map(command=>command.name));
 export function getTec9ClassicManifest(){
   return {
