@@ -72,7 +72,7 @@ function inspectGlb(buffer){
   return {bytes:buffer.length,meshes:json.meshes?.length||0,nodes:json.nodes?.length||0,materials:json.materials?.length||0,textures:json.textures?.length||0,images:json.images?.length||0,accessors:json.accessors?.length||0};
 }
 async function openModelerPage(context,errors,consoleErrors){
-  const page=await context.newPage({viewport:{width:1600,height:1000}});
+  const page=await context.newPage();
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text());});
   await page.goto(base,{waitUntil:"domcontentloaded",timeout:90000});
@@ -115,7 +115,7 @@ async function prepareReferenceFiles(context){
   }
   return prepared;
 }
-async function prepareProject(page,run,modelId,name,referenceFiles){
+async function prepareProject(page,run,modelId,name,referenceFiles,alignment={lengthMm:318,axisMap:{length:"x",height:"y",width:"z"}}){
   const created=await run({op:"PROJECT.CREATE",modelId,name});
   if(created.modelId&&created.modelId!==modelId)throw new Error("Unexpected project identity: "+JSON.stringify(created));
   const initial=await run({op:"AUTOPILOT.INSPECT"});
@@ -136,7 +136,7 @@ async function prepareProject(page,run,modelId,name,referenceFiles){
   },null,{timeout:45000});
   const referenceConfirmation=await run({op:"MFG.REFERENCE.CONFIRM"});
   const referenceAnalysis=await run({op:"REFERENCE.ANALYZE",observations});
-  const referenceAlignment=await run({op:"REFERENCE.ALIGN",lengthMm:318,axisMap:{length:"x",height:"y",width:"z"}});
+  const referenceAlignment=await run({op:"REFERENCE.ALIGN",...alignment});
   // Reference analysis/alignment complete the reference stage and expose Blockout.
   // Do not run AUTOPILOT.RUN_CURRENT_STAGE here: that requires the owner's exact-geometry approval.
   const autopilotAtBlockout=await run({op:"AUTOPILOT.INSPECT"});
@@ -201,7 +201,9 @@ const pageErrors=[],consoleErrors=[];
 try{
   await mkdir(evidence,{recursive:true});
   await mkdir(projects,{recursive:true});
-  report.referenceFiles=await prepareReferenceFiles(await browser.newContext());
+  const referenceContext=await browser.newContext();
+  report.referenceFiles=await prepareReferenceFiles(referenceContext);
+  await referenceContext.close();
   const context=await browser.newContext({viewport:{width:1600,height:1000}});
   report.consoleErrors=consoleErrors;
 
@@ -268,7 +270,7 @@ try{
   // then sent as ordinary GEOMETRY.CREATE_MESH typed commands to the blue Modeler.
   const viewCommands=getTec9ClassicViewmodelCommands({scale:1.3,offset:{x:0,y:0,z:0},prefix:""});
   const viewSession=await openModelerPage(context,pageErrors,consoleErrors);
-  const viewSetup=await prepareProject(viewSession.page,viewSession.run,TEC9_CLASSIC_VIEWMODEL_MODEL_ID,TEC9_CLASSIC_VIEWMODEL_NAME,report.referenceFiles);
+  const viewSetup=await prepareProject(viewSession.page,viewSession.run,TEC9_CLASSIC_VIEWMODEL_MODEL_ID,TEC9_CLASSIC_VIEWMODEL_NAME,report.referenceFiles,{lengthMm:413.4,axisMap:{length:"z",height:"y",width:"x"}});
   const viewBuild=await createGeometry(viewSession.run,viewCommands);
   report.viewmodel.referenceSetup=viewSetup;
   report.viewmodel.geometryAuditPassed=viewBuild.geometryAudit.passed===true;
@@ -288,7 +290,7 @@ try{
   const runtimeAttachment={parent:"camera",position:[.16,-.27,.68],rotation:[0,0,0],scale:1,forward:"+Z",up:"+Y",
     geometryTransform:{rotationYDegrees:90,uniformScale:1.3},source:"CSS-Bot-Community engine/v2/weapon-viewmodel.mjs"};
   const viewSaved=await saveProject(viewSession.run,evidence,TEC9_CLASSIC_VIEWMODEL_MODEL_ID,TEC9_CLASSIC_VIEWMODEL_NAME,viewStats,viewSetup,{
-    sourceModelId:TEC9_CLASSIC_MODEL_ID,runtimeAttachment,uv0Status:"provisional UV0 provided in every typed mesh command; atlas unwrap pending"
+    sourceModelId:TEC9_CLASSIC_MODEL_ID,envelopeMm:{length:413,height:299,width:70},runtimeAttachment,uv0Status:"provisional UV0 provided in every typed mesh command; atlas unwrap pending"
   });
   report.viewmodel.glb=viewSaved.glbInfo;
   report.viewmodel.runtimeAttachment=runtimeAttachment;
