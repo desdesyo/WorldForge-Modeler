@@ -1893,8 +1893,8 @@ async function executeWorldForgeCommand(command,{nested=false}={}){
  if(op==='MFG.REFERENCE.IMPORT'){
   const autopilot=window.__WORLDFORGE_MFG_AUTOPILOT__;if(!autopilot||autopilot.complete)throw new Error('Reference import is available only while the MFG pipeline is active.');
   const sources={
-   'tec9-original-left':{url:'https://images.guns.com/prod/2021/02/15/58-TEC-9-12712-1.jpg?imwidth=700',name:'TEC9_original_left_profile_reference.jpg',sourceTitle:'Intratec TEC-9 · left profile · Guns.com'},
-   'tec9-original-right':{url:'https://image.invaluable.com/housePhotos/bradfordsauction/35/715335/H22021-L275871354_original.jpg',name:'TEC9_original_right_profile_reference.jpg',sourceTitle:'Intratec TEC-9 · right profile · Bradfords Auction'}
+   'tec9-original-left':{url:'https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1111.jpg',name:'TEC9_original_left_profile_reference.jpg',sourceTitle:'Intratec TEC-9 · left profile · Hyatt Shooting Complex'},
+   'tec9-original-right':{url:'https://www.hyattshootingcomplex.com/images/D/1358814-IMG_1112.jpg',name:'TEC9_original_right_profile_reference.jpg',sourceTitle:'Intratec TEC-9 · right profile · Hyatt Shooting Complex'}
   };
   const source=sources[command.viewId];if(!source)throw new Error('Источник референса не входит в проверенный набор TEC-9.');
   const existing=activeModelRoot.metadata?.worldForge?.mfgReferenceUrls||[];
