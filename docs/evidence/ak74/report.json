@@ -1,0 +1,9 @@
+{
+  "id": "ak74-classic-01",
+  "parts": 84,
+  "failures": [
+    "page.waitForFunction: Timeout 90000ms exceeded.\n    at /home/runner/work/WorldForge-Modeler/WorldForge-Modeler/scripts/ak74/build.mjs:74:15"
+  ],
+  "auditPassed": true,
+  "glbBytes": 1332508
+}
