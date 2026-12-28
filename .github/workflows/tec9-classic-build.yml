@@ -13,6 +13,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: tec9-classic-authoring-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   authored-build:
     runs-on: ubuntu-latest
