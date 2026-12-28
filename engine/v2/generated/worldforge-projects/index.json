@@ -57,5 +57,13 @@
       "updatedAt": "2026-12-07T14:57:12.693Z",
       "asset": "./wf-smoke-project/model.glb"
     }
+  ],
+  "hiddenProjects": [
+    "worldforge-stool-01",
+    "knife-01",
+    "tec9-r4-authored-independent-v2",
+    "tec9-r4-03",
+    "tec9-new-authored-master-r4",
+    "wf-smoke-project"
   ]
 }
