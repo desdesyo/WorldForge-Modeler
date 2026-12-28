@@ -1,0 +1,29 @@
+name: WorldForge depth probe
+on:
+  push:
+    branches: [claude/ak74-depth-fix]
+    paths: ["scripts/depth/**", "engine/v2/*.mjs", "engine/v2/*.html", ".github/workflows/worldforge-depth-probe.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - run: node scripts/depth/probe.mjs
+      - name: Commit evidence
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/evidence/depth
+          git commit -m "Depth probe evidence [skip stool publish]" || exit 0
+          git push origin "HEAD:${GITHUB_REF_NAME}"
