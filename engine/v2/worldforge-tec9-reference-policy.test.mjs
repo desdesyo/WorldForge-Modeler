@@ -60,9 +60,9 @@ test("an empty reference-aligned TEC-9 project can accept its first typed geomet
  assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.CREATE_MESH",evidence:{},geometrySignature:emptySignature}),/REFERENCE.ANALYZE/);
 });
 
-test("left profile is mirrored and excludes variant front end; right profile remains unflipped",()=>{
- assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-left"),{threshold:26,size:192,flipReferenceX:true,ignoreStartFraction:0.18});
- assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-right"),{threshold:26,size:192});
+test("single classic profile proxy uses original orientation on left and mirrors on right",()=>{
+ assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-left"),{threshold:26,size:192,ignoreStartFraction:0.18});
+ assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-right"),{threshold:26,size:192,flipReferenceX:true});
  assert.throws(()=>getTec9ReferenceComparisonOptions("unknown-view"),/Unknown TEC-9 profile reference/);
 });
 
