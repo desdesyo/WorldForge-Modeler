@@ -22,7 +22,7 @@ test("typed TEC-9 command adapter supplies full PBR material objects without cha
   assert.ok(typed.every(command => typeof command.material.color === "string"));
   assert.ok(typed.every(command => Number.isFinite(command.material.metallic)));
   assert.ok(typed.every(command => Number.isFinite(command.material.roughness)));
-  assert.ok(typed.every(command => Object.hasOwn(TEC9_MATERIALS, command.materialRole)));
+  assert.ok(typed.every(command => !Object.hasOwn(command, "materialRole")));
 });
 
 test("every TEC-9 authored component is a closed, finite, opaque-ready shell", () => {
