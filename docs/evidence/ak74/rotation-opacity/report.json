@@ -7894,5 +7894,1068 @@
       "isolatedVertexCount": 0,
       "warnings": []
     }
-  ]
+  ],
+  "crossMeshOverlapCandidates": [
+    {
+      "a": "buttstock",
+      "b": "stock_groove_right",
+      "overlapRatio": 1,
+      "intersectionExtent": [
+        0.11,
+        0.032,
+        0.0024
+      ]
+    },
+    {
+      "a": "buttstock",
+      "b": "stock_groove_left",
+      "overlapRatio": 1,
+      "intersectionExtent": [
+        0.11,
+        0.032,
+        0.0024
+      ]
+    },
+    {
+      "a": "buttstock",
+      "b": "rear_sling_loop",
+      "overlapRatio": 1,
+      "intersectionExtent": [
+        0.027145,
+        0.022798,
+        0.0032
+      ]
+    },
+    {
+      "a": "pistol_grip",
+      "b": "grip_screw",
+      "overlapRatio": 0.965517298964061,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.028
+      ]
+    },
+    {
+      "a": "trigger_guard",
+      "b": "trigger",
+      "overlapRatio": 0.9516921928018185,
+      "intersectionExtent": [
+        0.012608,
+        0.025,
+        0.0052
+      ]
+    },
+    {
+      "a": "receiver_cover",
+      "b": "cover_rib_2",
+      "overlapRatio": 0.9373488117236797,
+      "intersectionExtent": [
+        0.018,
+        0.015,
+        0.031
+      ]
+    },
+    {
+      "a": "receiver_cover",
+      "b": "cover_rib_0",
+      "overlapRatio": 0.9373488117236793,
+      "intersectionExtent": [
+        0.018,
+        0.015,
+        0.031
+      ]
+    },
+    {
+      "a": "receiver_cover",
+      "b": "cover_rib_1",
+      "overlapRatio": 0.9373488117236793,
+      "intersectionExtent": [
+        0.018,
+        0.015,
+        0.031
+      ]
+    },
+    {
+      "a": "magazine_rib_0",
+      "b": "magazine_rear_spine",
+      "overlapRatio": 0.9198597294196548,
+      "intersectionExtent": [
+        0.05598,
+        0.154806,
+        0.0268
+      ]
+    },
+    {
+      "a": "magazine_body",
+      "b": "magazine_front_lip",
+      "overlapRatio": 0.9164456394730579,
+      "intersectionExtent": [
+        0.058654,
+        0.170538,
+        0.025
+      ]
+    },
+    {
+      "a": "magazine_body",
+      "b": "magazine_rear_spine",
+      "overlapRatio": 0.9060009026960714,
+      "intersectionExtent": [
+        0.069459,
+        0.203911,
+        0.025
+      ]
+    },
+    {
+      "a": "magazine_body",
+      "b": "magazine_rib_0",
+      "overlapRatio": 0.8992806102454464,
+      "intersectionExtent": [
+        0.058668,
+        0.154806,
+        0.025
+      ]
+    },
+    {
+      "a": "magazine_body",
+      "b": "magazine_rib_1",
+      "overlapRatio": 0.8992806102454464,
+      "intersectionExtent": [
+        0.055938,
+        0.14696,
+        0.025
+      ]
+    },
+    {
+      "a": "magazine_body",
+      "b": "magazine_rib_2",
+      "overlapRatio": 0.8992806102454463,
+      "intersectionExtent": [
+        0.053207,
+        0.139114,
+        0.025
+      ]
+    },
+    {
+      "a": "muzzle_brake",
+      "b": "brake_top_port",
+      "overlapRatio": 0.8125000363797862,
+      "intersectionExtent": [
+        0.013,
+        0.0026,
+        0.006
+      ]
+    },
+    {
+      "a": "front_sight_post",
+      "b": "front_sight_post_stem",
+      "overlapRatio": 0.8047607057190436,
+      "intersectionExtent": [
+        0.0026,
+        0.0028,
+        0.0026
+      ]
+    },
+    {
+      "a": "magazine_rib_2",
+      "b": "magazine_front_lip",
+      "overlapRatio": 0.7630588471890303,
+      "intersectionExtent": [
+        0.042115,
+        0.139114,
+        0.0268
+      ]
+    },
+    {
+      "a": "magazine_rib_0",
+      "b": "magazine_rib_1",
+      "overlapRatio": 0.7196057804147508,
+      "intersectionExtent": [
+        0.040762,
+        0.145126,
+        0.0278
+      ]
+    },
+    {
+      "a": "upper_handguard",
+      "b": "gas_tube",
+      "overlapRatio": 0.718309822205017,
+      "intersectionExtent": [
+        0.102,
+        0.019,
+        0.019
+      ]
+    },
+    {
+      "a": "magazine_rib_1",
+      "b": "magazine_rib_2",
+      "overlapRatio": 0.7053511875300907,
+      "intersectionExtent": [
+        0.038031,
+        0.13728,
+        0.0278
+      ]
+    },
+    {
+      "a": "muzzle_brake",
+      "b": "brake_port_r",
+      "overlapRatio": 0.7000000931322421,
+      "intersectionExtent": [
+        0.018,
+        0.014,
+        0.0014
+      ]
+    },
+    {
+      "a": "muzzle_brake",
+      "b": "brake_port_l",
+      "overlapRatio": 0.7000000931322421,
+      "intersectionExtent": [
+        0.018,
+        0.014,
+        0.0014
+      ]
+    },
+    {
+      "a": "magazine_rib_1",
+      "b": "magazine_rear_spine",
+      "overlapRatio": 0.6561627494293467,
+      "intersectionExtent": [
+        0.038074,
+        0.14696,
+        0.0268
+      ]
+    },
+    {
+      "a": "upper_handguard",
+      "b": "handguard_vent_r_0",
+      "overlapRatio": 0.6500000232830715,
+      "intersectionExtent": [
+        0.017,
+        0.008,
+        0.0013
+      ]
+    },
+    {
+      "a": "upper_handguard",
+      "b": "handguard_vent_l_0",
+      "overlapRatio": 0.6500000232830715,
+      "intersectionExtent": [
+        0.017,
+        0.008,
+        0.0013
+      ]
+    },
+    {
+      "a": "upper_handguard",
+      "b": "handguard_vent_r_1",
+      "overlapRatio": 0.6500000232830714,
+      "intersectionExtent": [
+        0.017,
+        0.008,
+        0.0013
+      ]
+    },
+    {
+      "a": "upper_handguard",
+      "b": "handguard_vent_r_2",
+      "overlapRatio": 0.6500000232830714,
+      "intersectionExtent": [
+        0.017,
+        0.008,
+        0.0013
+      ]
+    },
+    {
+      "a": "upper_handguard",
+      "b": "handguard_vent_l_1",
+      "overlapRatio": 0.6500000232830714,
+      "intersectionExtent": [
+        0.017,
+        0.008,
+        0.0013
+      ]
+    },
+    {
+      "a": "upper_handguard",
+      "b": "handguard_vent_l_2",
+      "overlapRatio": 0.6500000232830714,
+      "intersectionExtent": [
+        0.017,
+        0.008,
+        0.0013
+      ]
+    },
+    {
+      "a": "magazine_body",
+      "b": "magazine_floorplate",
+      "overlapRatio": 0.618494604787931,
+      "intersectionExtent": [
+        0.057749,
+        0.040978,
+        0.025
+      ]
+    },
+    {
+      "a": "buttplate",
+      "b": "buttplate_screw_0",
+      "overlapRatio": 0.6000047683761296,
+      "intersectionExtent": [
+        0.0015,
+        0.008,
+        0.008
+      ]
+    },
+    {
+      "a": "buttplate",
+      "b": "buttplate_screw_1",
+      "overlapRatio": 0.6000047683761296,
+      "intersectionExtent": [
+        0.0015,
+        0.008,
+        0.008
+      ]
+    },
+    {
+      "a": "ejection_port",
+      "b": "bolt_carrier",
+      "overlapRatio": 0.5999998137355156,
+      "intersectionExtent": [
+        0.058,
+        0.009,
+        0.0012
+      ]
+    },
+    {
+      "a": "rear_sight_leaf",
+      "b": "rear_sight_slider",
+      "overlapRatio": 0.5495954883477422,
+      "intersectionExtent": [
+        0.012,
+        0.006795,
+        0.011
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_4_r",
+      "overlapRatio": 0.5454544684857373,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_4_l",
+      "overlapRatio": 0.5454544684857373,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_6_r",
+      "overlapRatio": 0.5454544684857373,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_6_l",
+      "overlapRatio": 0.5454544684857373,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_7_r",
+      "overlapRatio": 0.5454544684857373,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_7_l",
+      "overlapRatio": 0.5454544684857373,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_0_r",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_0_l",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_1_r",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_1_l",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_2_r",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_2_l",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_3_r",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_3_l",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_5_r",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rivet_5_l",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.006,
+        0.006,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "magwell_dimple_right",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.048,
+        0.01,
+        0.0012
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "magwell_dimple_left",
+      "overlapRatio": 0.5454544684857372,
+      "intersectionExtent": [
+        0.048,
+        0.01,
+        0.0012
+      ]
+    },
+    {
+      "a": "lower_handguard",
+      "b": "front_sling_stud",
+      "overlapRatio": 0.4999998835846702,
+      "intersectionExtent": [
+        0.012,
+        0.008,
+        0.004
+      ]
+    },
+    {
+      "a": "gas_tube",
+      "b": "upper_ferrule",
+      "overlapRatio": 0.4951988450699493,
+      "intersectionExtent": [
+        0.011,
+        0.019,
+        0.019
+      ]
+    },
+    {
+      "a": "receiver_cover",
+      "b": "ejection_port",
+      "overlapRatio": 0.4749999365007425,
+      "intersectionExtent": [
+        0.078,
+        0.019,
+        0.0011
+      ]
+    },
+    {
+      "a": "magazine_rib_1",
+      "b": "magazine_front_lip",
+      "overlapRatio": 0.450698227144401,
+      "intersectionExtent": [
+        0.026939,
+        0.142666,
+        0.0268
+      ]
+    },
+    {
+      "a": "magazine_rib_0",
+      "b": "magazine_rib_2",
+      "overlapRatio": 0.418222897727105,
+      "intersectionExtent": [
+        0.022855,
+        0.135446,
+        0.0278
+      ]
+    },
+    {
+      "a": "selector_lever",
+      "b": "selector_pivot",
+      "overlapRatio": 0.40999997671700955,
+      "intersectionExtent": [
+        0.0082,
+        0.012,
+        0.0024
+      ]
+    },
+    {
+      "a": "magazine_rib_2",
+      "b": "magazine_rear_spine",
+      "overlapRatio": 0.3653949389651697,
+      "intersectionExtent": [
+        0.020167,
+        0.139114,
+        0.0268
+      ]
+    },
+    {
+      "a": "lower_handguard",
+      "b": "barrel",
+      "overlapRatio": 0.34098546813216307,
+      "intersectionExtent": [
+        0.168,
+        0.0116,
+        0.0152
+      ]
+    },
+    {
+      "a": "trigger_guard",
+      "b": "magazine_catch",
+      "overlapRatio": 0.33254589802168016,
+      "intersectionExtent": [
+        0.003264,
+        0.026795,
+        0.011
+      ]
+    },
+    {
+      "a": "rear_sight_block",
+      "b": "lower_handguard",
+      "overlapRatio": 0.31955921949551436,
+      "intersectionExtent": [
+        0.058,
+        0.024,
+        0.032
+      ]
+    },
+    {
+      "a": "front_sling_stud",
+      "b": "front_sling_loop",
+      "overlapRatio": 0.3124999563442513,
+      "intersectionExtent": [
+        0.012,
+        0.008,
+        0.0025
+      ]
+    },
+    {
+      "a": "cleaning_rod_head",
+      "b": "muzzle_brake",
+      "overlapRatio": 0.3055555591486211,
+      "intersectionExtent": [
+        0.012,
+        0.0022,
+        0.0072
+      ]
+    },
+    {
+      "a": "charging_handle",
+      "b": "charging_handle_knob",
+      "overlapRatio": 0.2974948144796273,
+      "intersectionExtent": [
+        0.007058,
+        0.00843,
+        0.0035
+      ]
+    },
+    {
+      "a": "barrel",
+      "b": "front_sight_base",
+      "overlapRatio": 0.29171718059994234,
+      "intersectionExtent": [
+        0.038,
+        0.0152,
+        0.0152
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "ejection_port",
+      "overlapRatio": 0.27272721115223136,
+      "intersectionExtent": [
+        0.078,
+        0.006,
+        0.002
+      ]
+    },
+    {
+      "a": "upper_handguard",
+      "b": "upper_ferrule",
+      "overlapRatio": 0.27272665697638976,
+      "intersectionExtent": [
+        0.003,
+        0.027,
+        0.027
+      ]
+    },
+    {
+      "a": "cleaning_rod",
+      "b": "cleaning_rod_head",
+      "overlapRatio": 0.26080180845064066,
+      "intersectionExtent": [
+        0.006,
+        0.0052,
+        0.0052
+      ]
+    },
+    {
+      "a": "receiver_cover",
+      "b": "cover_latch",
+      "overlapRatio": 0.22222093446802874,
+      "intersectionExtent": [
+        0.002,
+        0.011733,
+        0.008
+      ]
+    },
+    {
+      "a": "rear_sight_leaf",
+      "b": "rear_sight_notch_r",
+      "overlapRatio": 0.19704360728776352,
+      "intersectionExtent": [
+        0.004128,
+        0.003795,
+        0.0036
+      ]
+    },
+    {
+      "a": "rear_sight_leaf",
+      "b": "rear_sight_notch_l",
+      "overlapRatio": 0.19704360728776352,
+      "intersectionExtent": [
+        0.004128,
+        0.003795,
+        0.0036
+      ]
+    },
+    {
+      "a": "barrel",
+      "b": "gas_block",
+      "overlapRatio": 0.1895324052099788,
+      "intersectionExtent": [
+        0.04,
+        0.0152,
+        0.0152
+      ]
+    },
+    {
+      "a": "cleaning_rod",
+      "b": "front_sight_base",
+      "overlapRatio": 0.1844659723641309,
+      "intersectionExtent": [
+        0.038,
+        0.0052,
+        0.0052
+      ]
+    },
+    {
+      "a": "magazine_rib_0",
+      "b": "magazine_front_lip",
+      "overlapRatio": 0.1758410878212583,
+      "intersectionExtent": [
+        0.011763,
+        0.140832,
+        0.0268
+      ]
+    },
+    {
+      "a": "front_sight_base",
+      "b": "bayonet_lug",
+      "overlapRatio": 0.17543860795718663,
+      "intersectionExtent": [
+        0.0284,
+        0.002,
+        0.008
+      ]
+    },
+    {
+      "a": "handguard_ferrule",
+      "b": "barrel",
+      "overlapRatio": 0.17136680367195875,
+      "intersectionExtent": [
+        0.014,
+        0.0146,
+        0.0152
+      ]
+    },
+    {
+      "a": "rear_sight_block",
+      "b": "barrel",
+      "overlapRatio": 0.1648936199725026,
+      "intersectionExtent": [
+        0.062,
+        0.0152,
+        0.0152
+      ]
+    },
+    {
+      "a": "selector_lever",
+      "b": "selector_tab",
+      "overlapRatio": 0.15976656880700812,
+      "intersectionExtent": [
+        0.006453,
+        0.006568,
+        0.0022
+      ]
+    },
+    {
+      "a": "front_sight_base",
+      "b": "front_sight_tower",
+      "overlapRatio": 0.1533589919920473,
+      "intersectionExtent": [
+        0.021863,
+        0.007216,
+        0.012
+      ]
+    },
+    {
+      "a": "magazine_front_lip",
+      "b": "magazine_rear_spine",
+      "overlapRatio": 0.1510005930364534,
+      "intersectionExtent": [
+        0.009075,
+        0.169414,
+        0.0268
+      ]
+    },
+    {
+      "a": "receiver_cover",
+      "b": "bolt_carrier",
+      "overlapRatio": 0.1499997206032734,
+      "intersectionExtent": [
+        0.058,
+        0.009,
+        0.0003
+      ]
+    },
+    {
+      "a": "bolt_carrier",
+      "b": "charging_handle",
+      "overlapRatio": 0.14103828492129042,
+      "intersectionExtent": [
+        0.013716,
+        0.008946,
+        0.0012
+      ]
+    },
+    {
+      "a": "lower_handguard",
+      "b": "handguard_ferrule",
+      "overlapRatio": 0.1312744104793387,
+      "intersectionExtent": [
+        0.002,
+        0.034,
+        0.035
+      ]
+    },
+    {
+      "a": "front_sight_tower",
+      "b": "front_sight_post_stem",
+      "overlapRatio": 0.1312142821220421,
+      "intersectionExtent": [
+        0.0026,
+        0.001837,
+        0.0026
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "selector_pivot",
+      "overlapRatio": 0.12499982537696457,
+      "intersectionExtent": [
+        0.012,
+        0.012,
+        0.0005
+      ]
+    },
+    {
+      "a": "buttstock",
+      "b": "pistol_grip",
+      "overlapRatio": 0.10967133616704274,
+      "intersectionExtent": [
+        0.008918,
+        0.092049,
+        0.028
+      ]
+    },
+    {
+      "a": "magazine_front_lip",
+      "b": "magazine_floorplate",
+      "overlapRatio": 0.10676760331582458,
+      "intersectionExtent": [
+        0.058798,
+        0.006481,
+        0.0268
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "receiver_cover",
+      "overlapRatio": 0.09999997826914146,
+      "intersectionExtent": [
+        0.25,
+        0.003,
+        0.031
+      ]
+    },
+    {
+      "a": "magazine_rear_spine",
+      "b": "magazine_floorplate",
+      "overlapRatio": 0.09676550505693615,
+      "intersectionExtent": [
+        0.00817,
+        0.042273,
+        0.0268
+      ]
+    },
+    {
+      "a": "buttstock",
+      "b": "buttplate",
+      "overlapRatio": 0.09477283088192665,
+      "intersectionExtent": [
+        0.001,
+        0.122729,
+        0.036
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "rear_sight_block",
+      "overlapRatio": 0.08723599251733817,
+      "intersectionExtent": [
+        0.01,
+        0.038,
+        0.032
+      ]
+    },
+    {
+      "a": "magazine_rib_1",
+      "b": "magazine_floorplate",
+      "overlapRatio": 0.08152741005831698,
+      "intersectionExtent": [
+        0.026034,
+        0.010775,
+        0.0278
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "pistol_grip",
+      "overlapRatio": 0.07653481139663627,
+      "intersectionExtent": [
+        0.068854,
+        0.00832,
+        0.028
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "cover_latch",
+      "overlapRatio": 0.07575958858488016,
+      "intersectionExtent": [
+        0.008,
+        0.001,
+        0.008
+      ]
+    },
+    {
+      "a": "magazine_rib_0",
+      "b": "magazine_floorplate",
+      "overlapRatio": 0.06454979029783836,
+      "intersectionExtent": [
+        0.010858,
+        0.020455,
+        0.0278
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "trigger",
+      "overlapRatio": 0.06010879055909986,
+      "intersectionExtent": [
+        0.012608,
+        0.001579,
+        0.0052
+      ]
+    },
+    {
+      "a": "handguard_ferrule",
+      "b": "cleaning_rod",
+      "overlapRatio": 0.05825240471122668,
+      "intersectionExtent": [
+        0.012,
+        0.0052,
+        0.0052
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "magazine_body",
+      "overlapRatio": 0.057719203024327814,
+      "intersectionExtent": [
+        0.107988,
+        0.010885,
+        0.025
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "magazine_front_lip",
+      "overlapRatio": 0.049719044792646855,
+      "intersectionExtent": [
+        0.047604,
+        0.010634,
+        0.0268
+      ]
+    },
+    {
+      "a": "receiver",
+      "b": "magazine_rear_spine",
+      "overlapRatio": 0.04634367008821182,
+      "intersectionExtent": [
+        0.071065,
+        0.00951,
+        0.0268
+      ]
+    },
+    {
+      "a": "gas_tube",
+      "b": "gas_block",
+      "overlapRatio": 0.044421642084018984,
+      "intersectionExtent": [
+        0.006,
+        0.019,
+        0.019
+      ]
+    },
+    {
+      "a": "barrel",
+      "b": "muzzle_brake",
+      "overlapRatio": 0.034241784422444556,
+      "intersectionExtent": [
+        0.008,
+        0.0152,
+        0.0152
+      ]
+    },
+    {
+      "a": "ejection_port",
+      "b": "charging_handle",
+      "overlapRatio": 0.033333276419176494,
+      "intersectionExtent": [
+        0.013716,
+        0.011376,
+        0.0004
+      ]
+    },
+    {
+      "a": "selector_tab",
+      "b": "magwell_dimple_right",
+      "overlapRatio": 0.032040865454428656,
+      "intersectionExtent": [
+        0.012484,
+        0.004993,
+        0.0003
+      ]
+    },
+    {
+      "a": "rear_sight_block",
+      "b": "gas_tube",
+      "overlapRatio": 0.02816901777949829,
+      "intersectionExtent": [
+        0.004,
+        0.019,
+        0.019
+      ]
+    }
+  ],
+  "crossMeshOverlapCandidateCount": 106
 }
