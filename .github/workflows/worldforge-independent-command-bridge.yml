@@ -2,6 +2,7 @@ name: WorldForge Independent Command Bridge
 on:
   push:
     branches:
+      - main
       - feature/independent-command-bridge
       - feature/navaja-reference-rebuild
     paths:
@@ -56,9 +57,9 @@ jobs:
         run: npx playwright install chromium --with-deps
       - name: Execute typed authoring commands through the blue Modeler
         env:
-          WORLDFORGE_PROJECT_ID: ${{ inputs.project_id }}
-          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name }}
-          WORLDFORGE_COMMAND_MODULE: ${{ inputs.command_module || '' }}
+          WORLDFORGE_PROJECT_ID: ${{ inputs.project_id || 'tec9-authored-01' }}
+          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'TEC-9 · Авторская игровая модель' }}
+          WORLDFORGE_COMMAND_MODULE: ${{ inputs.command_module || 'scripts/tec9/commands.mjs' }}
           WORLDFORGE_COMMAND_JSON: ${{ inputs.command_json || '' }}
         run: node scripts/worldforge-independent-command-bridge.mjs
       - name: Upload independent project and evidence
@@ -73,8 +74,8 @@ jobs:
         if: success()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          WORLDFORGE_PROJECT_ID: ${{ inputs.project_id }}
-          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name }}
+          WORLDFORGE_PROJECT_ID: ${{ inputs.project_id || 'tec9-authored-01' }}
+          WORLDFORGE_PROJECT_NAME: ${{ inputs.project_name || 'TEC-9 · Авторская игровая модель' }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
@@ -138,6 +139,6 @@ jobs:
           NODE
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add engine/v2/generated/worldforge-projects/index.json "engine/v2/generated/worldforge-projects/${{ inputs.project_id }}"
+          git add engine/v2/generated/worldforge-projects/index.json "engine/v2/generated/worldforge-projects/${{ inputs.project_id || 'tec9-authored-01' }}"
           git commit -m "Publish TEC-9 as an independent shared Modeler project"
           git push origin "HEAD:${GITHUB_REF_NAME}"
