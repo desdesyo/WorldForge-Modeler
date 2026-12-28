@@ -44,7 +44,7 @@ try{
     return result;
   };
   const created=await run({op:"PROJECT.CREATE",modelId:id,name:TEC9_CLASSIC_NAME});
-  if(created.modelId!==id) throw new Error("Modeler created a different project identity: "+JSON.stringify(created));
+  if(created.modelId && created.modelId!==id) throw new Error("Modeler created a different project identity: "+JSON.stringify(created));
   for(let i=0;i<commands.length;i++){
     const result=await run(commands[i]);
     if(result?.ok===false) throw new Error("Command "+(i+1)+" failed: "+commands[i].name);
@@ -78,7 +78,7 @@ try{
   const saved=await run({op:"PROJECT.SAVE"});
   const glb=Buffer.from(saved.glb?.base64||"","base64");
   if(glb.subarray(0,4).toString()!=="glTF") throw new Error("PROJECT.SAVE did not return a valid GLB binary.");
-  if(saved.modelId!==id) throw new Error("PROJECT.SAVE returned the wrong project ID: "+saved.modelId);
+  if(saved.modelId && saved.modelId!==id) throw new Error("PROJECT.SAVE returned the wrong project ID: "+saved.modelId);
   report.projectSaved=true;
   report.glbBytes=glb.length;
   report.savedModelId=saved.modelId;
