@@ -35,7 +35,7 @@ function emit(name, positions, indices, material) {
   if (volume < 0) for (let i = 0; i < indices.length; i += 3) [indices[i + 1], indices[i + 2]] = [indices[i + 2], indices[i + 1]];
   emitted.push(Object.freeze({
     op: "GEOMETRY.CREATE_MESH", name,
-    positions: Object.freeze(positions.map((value, index) => round(index % 3 === 0 ? (value - .0095) * .89 + .0095 : index % 3 === 1 ? (value - .0235) * .85 + .0235 : value))),
+    positions: Object.freeze(positions.map((value, index) => round(index % 3 === 0 ? (value - .0095) * .88 + .0095 : index % 3 === 1 ? (value - .0235) * .85 + .0235 : value))),
     indices: Object.freeze(indices.slice()),
     material: Object.freeze({ ...materials[material] })
   }));
@@ -159,9 +159,9 @@ loft("Lower frame · polymer shell", [
   [.052, .033, .026, .035, 0], [.091, .032, .020, .030, 0]
 ], "polymer", { exponent: 3.1, count: 36, steps: 3 });
 sweep("Grip · curved polymer core", [
-  [-.130,.021,0,.026,.032],[-.135,-.010,0,.028,.034],
-  [-.145,-.042,0,.026,.032],[-.152,-.056,0,.022,.028],
-  [-.160,-.065,0,.017,.024]
+  [-.150,.021,0,.026,.032],[-.155,-.010,0,.028,.034],
+  [-.165,-.042,0,.026,.032],[-.172,-.056,0,.022,.028],
+  [-.180,-.065,0,.017,.024]
 ], "warmPolymer", 36);
 for (const side of [-1, 1]) {
   extrudeProfile("Grip · textured side panel " + side, [
@@ -170,19 +170,19 @@ for (const side of [-1, 1]) {
   for (let i = 0; i < 6; i++) {
     const y = -.014 - i * .008;
     block("Grip · traction ridge " + side + " " + (i + 1),
-      -.147 - i * .004, -.128 - i * .004, y, .0015, .033, "edge", 3, 16);
+      -.167 - i * .004, -.148 - i * .004, y, .0015, .033, "edge", 3, 16);
   }
 }
 
 // Static guard loop and a non-moving exterior trigger accent.
 sweep("Lower frame · trigger guard loop", [
-  [-.105,.018,-.039,.0028,.0028],[-.104,-.028,-.039,.0028,.0028],
-  [-.086,-.055,-.039,.0028,.0028],[-.043,-.055,-.039,.0028,.0028],
-  [-.029,-.028,-.039,.0028,.0028],[-.032,.014,-.039,.0028,.0028]
+  [-.125,.018,-.039,.0028,.0028],[-.124,-.028,-.039,.0028,.0028],
+  [-.106,-.055,-.039,.0028,.0028],[-.063,-.055,-.039,.0028,.0028],
+  [-.049,-.028,-.039,.0028,.0028],[-.052,.014,-.039,.0028,.0028]
 ], "edge", 18);
 sweep("Lower frame · static trigger accent", [
-  [-.073,.017,-.040,.002,.002],[-.072,-.016,-.040,.002,.002],
-  [-.065,-.030,-.040,.002,.002]
+  [-.093,.017,-.040,.002,.002],[-.092,-.016,-.040,.002,.002],
+  [-.085,-.030,-.040,.002,.002]
 ], "darkSteel", 16);
 
 // Straight visual magazine shell, kept separate and editable.
