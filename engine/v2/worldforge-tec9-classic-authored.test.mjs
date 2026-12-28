@@ -35,6 +35,29 @@ test("every component is a typed, finite, closed PBR mesh", () => {
   }
 });
 
+test("extended grip side panels are aligned to the grip core rather than detached under the receiver", () => {
+  const core = commands.find(c => c.name === "Grip · extended swept polymer core");
+  const panels = commands.filter(c => c.name.startsWith("Grip · fitted textured side panel "));
+  assert.ok(core && panels.length === 2);
+  const bounds = mesh => {
+    const points = Array.from({ length: mesh.positions.length / 3 }, (_, i) =>
+      [mesh.positions[i * 3], mesh.positions[i * 3 + 1], mesh.positions[i * 3 + 2]]);
+    return [0,1,2].map(axis => [
+      Math.min(...points.map(p => p[axis])),
+      Math.max(...points.map(p => p[axis]))
+    ]);
+  };
+  const coreBounds = bounds(core);
+  for (const panel of panels) {
+    const panelBounds = bounds(panel);
+    assert.ok(panelBounds[0][0] >= coreBounds[0][0] - .015 && panelBounds[0][1] <= coreBounds[0][1] + .035,
+      panel.name + " must overlap the grip's X silhouette");
+    assert.ok(panelBounds[1][0] >= coreBounds[1][0] - .015 && panelBounds[1][1] <= coreBounds[1][1] + .015,
+      panel.name + " must overlap the grip's Y silhouette");
+  }
+  assert.ok(coreBounds[1][0] < -.085, "the grip must extend below the previous short nub");
+});
+
 test("classic TEC-9 has balanced overall bounds and a controlled game-asset triangle budget", () => {
   const vertices = commands.flatMap(c => Array.from({ length: c.positions.length / 3 }, (_, i) => [
     c.positions[i * 3], c.positions[i * 3 + 1], c.positions[i * 3 + 2]
