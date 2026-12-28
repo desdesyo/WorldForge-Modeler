@@ -8,13 +8,26 @@ WorldForge must become a dependable command-driven 3D authoring workbench that a
 
 **Next-task rule:** after reading this file, inspect the current code and choose the first item marked `NOT_IMPLEMENTED` or `PARTIAL` in priority order, unless the user's immediate request explicitly depends on another item. Never skip a blocker by pretending it exists.
 
+## Required implementation order — do not move acceptance gates before implementation
+
+For every assigned feature/model task, follow the sequence in root `AGENTS.md` and `docs/DEVELOPMENT_WORKFLOW_CLAUDE_PARITY.md`:
+
+1. Define the requested outcome, constraints and acceptance criteria; inspect the exact current baseline and preserve open work.
+2. Begin implementation immediately after the implementation-start gate. Do not require the full regression suite to pass before writing the feature.
+3. If a typed operation is missing, implement that capability inside the existing command architecture first; do not bypass runtime command-only enforcement and do not end the task at a missing-capability report.
+4. Build/run the first complete unit, then run relevant regression and isolated browser/geometry checks.
+5. Inspect actual output against the request, repair root causes and repeat affected checks.
+6. Accept/merge/publish only after the final acceptance gates and evidence pass.
+
+The implementation-start gate and final acceptance gate are distinct. A baseline failure may be recorded and triaged, but it does not automatically prevent unrelated or corrective implementation. A regression failure blocks acceptance only where it is relevant to the changed behavior or exposes a real regression; compare against the baseline and document the distinction.
+
 ## Non-negotiable safety and workflow
 
 - Universal project access: `PROJECT.OPEN_SHARED`, `PROJECT.SAVE`, `PROJECT.CHECKPOINT.RESTORE`, the bridge and automation support caller-selected shared project IDs; checkpoint identity must match the active project. Legacy `save_project`, `saveProject`, `openProject`, `deleteProject`, `importGLBBase64` and direct checkpoint restore are denied by the workspace facade. TEC-9 R4 is not a hardcoded exclusive target. Existing project versions are preserved by versioned saves; explicit per-project immutable flags are honored only when present. Tests use disposable fixtures.
 - Model edits go through WorldForge commands/bridge; no hand-editing generated GLB/model buffers or checkpoint files.
 - Runtime guard is fail-closed across every project: external agents can mutate only through `run_modeler_command` and the typed command bridge. Direct scene access, workspace mutators, raw mesh/primitive creation, transforms, modifiers, material changes and checkpoint rewrites are rejected with `WORLD_FORGE_COMMAND_ONLY`.
 - Production shared-project opening, export and checkpoint recovery use typed `PROJECT.OPEN_SHARED`, `PROJECT.IMPORT_GLB`, `PROJECT.SAVE` and `PROJECT.CHECKPOINT.RESTORE` commands. The Playwright page-init flag is conditional on the dedicated fixture workflow and permits raw scene access only to construct disposable fixture geometry; production runner sessions never enable it.
-- If a required operation has no typed command handler, stop and report the missing capability. Do not bypass the guard with Babylon.js, custom geometry modules, or authored generators.
+- If a required operation has no typed command handler, implement the missing typed capability (schema, validation, handler, tests and isolated fixture) as part of the assigned engineering task, then continue through the bridge. Never bypass the guard with direct Babylon.js or untyped workspace mutation.
 - Keep operations deterministic, typed, budgeted, cancellable, and reversible where practical.
 - Preserve component identity, object transforms, materials, UVs, intended holes, sharp edges and disconnected parts unless the command explicitly documents a change.
 - Never call surface refinement “voxel remesh”, “SDF remesh”, “quad remesh” or “decimation”.
