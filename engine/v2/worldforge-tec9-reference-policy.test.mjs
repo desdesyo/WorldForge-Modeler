@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   auditTec9ReferenceInventory,createTec9ReferenceAnalysis,createTec9ReferenceAlignment,
-  createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,fingerprintTec9GeometryIfPresent,assertTec9ReferenceFirstAllowed
+  createTec9ReferenceVerification,createTec9SilhouetteEvidence,fingerprintTec9Geometry,fingerprintTec9GeometryIfPresent,getTec9ReferenceComparisonOptions,assertTec9ReferenceFirstAllowed
 } from "./worldforge-tec9-reference-policy.mjs";
 const refs=[
  {id:"tec9-original-left",url:"https://example.test/left.jpg"},
@@ -58,6 +58,12 @@ test("an empty reference-aligned TEC-9 project can accept its first typed geomet
   modelId,op:"GEOMETRY.CREATE_MESH",evidence:{referenceAnalysis:analysis,referenceAlignment:alignment},geometrySignature:emptySignature
  }));
  assert.throws(()=>assertTec9ReferenceFirstAllowed({modelId,op:"GEOMETRY.CREATE_MESH",evidence:{},geometrySignature:emptySignature}),/REFERENCE.ANALYZE/);
+});
+
+test("left profile is mirrored and excludes variant front end; right profile remains unflipped",()=>{
+ assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-left"),{threshold:26,size:192,flipReferenceX:true,ignoreStartFraction:0.18});
+ assert.deepEqual(getTec9ReferenceComparisonOptions("tec9-original-right"),{threshold:26,size:192});
+ assert.throws(()=>getTec9ReferenceComparisonOptions("unknown-view"),/Unknown TEC-9 profile reference/);
 });
 
 test("non-TEC9 projects are not affected by TEC-9 policy",()=>{

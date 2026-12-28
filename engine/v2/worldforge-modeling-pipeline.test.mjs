@@ -147,7 +147,7 @@ test("persistent typed command center is mounted in the independent modeler",()=
 });
 
 test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
- assert.ok(modelerHtml.includes("worldforge-tec9-reference-policy.mjs?v=2-silhouette-gate"));
+ assert.ok(modelerHtml.includes("worldforge-tec9-reference-policy.mjs?v=3-left-reference-mirror"));
  assert.ok(modelerHtml.includes("if(TEC9_GEOMETRY_MUTATION_OPS.includes(op)||op==='MFG.BLOCKOUT.SAVE'||op==='MFG.HIGH_POLY.SAVE')assertTec9ReferenceGate(op)"));
  assert.ok(modelerHtml.includes("if(op==='REFERENCE.ANALYZE')"));
  assert.ok(modelerHtml.includes("if(op==='REFERENCE.ALIGN')"));
@@ -157,7 +157,7 @@ test("TEC-9 geometry cannot bypass the reference-first command gates",()=>{
  assert.ok(modelerHtml.includes("assertWorldForgeCommandGeometryStage();"));
  assert.ok(modelerHtml.includes("auditTec9ReferenceInventory(remoteReferences)"));
  assert.ok(modelerHtml.includes("if(op==='REFERENCE.SILHOUETTE.CHECK')"));
- assert.ok(modelerHtml.includes("ignoreStartFraction:.18}:{threshold:26,size:192,flipReferenceX:true"));
+ assert.ok(modelerHtml.includes("getTec9ReferenceComparisonOptions(viewId)"));
  assert.ok(modelerHtml.includes("перфорированный кожух"));
  assert.ok(modelerHtml.includes("createTec9SilhouetteEvidence"));
  assert.ok(modelerHtml.includes("captureTec9ProfileImageData"));
@@ -194,9 +194,9 @@ test("TEC-9 reference-copy runner deforms parts in mesh-local space and scales t
 
 test("TEC-9 copy pass uses a root transform for global scale and local geometry bounds for part edits",()=>{assert.ok(modelerHtml.includes("MODEL.ROOT.SCALE"));assert.ok(modelerHtml.includes("activeModelRoot.scaling.set(next.x,next.y,next.z)"));assert.ok(githubRunner.includes('space: "local"'));assert.ok(githubRunner.includes('op: "MODEL.ROOT.SCALE"'));assert.ok(githubRunner.includes("component.worldBounds"));assert.ok(githubRunner.includes("const finalLengthMm = (finalBounds.maxX-finalBounds.minX)*1000"));});
 
-test("TEC-9 reference profiles use matching camera orientation on each side",()=>{
- assert.ok(modelerHtml.includes("flipReferenceX:true"));
- assert.match(modelerHtml,/viewId==='tec9-original-left'\?\{threshold:26,size:192,ignoreStartFraction:\.18\}:\{threshold:26,size:192,flipReferenceX:true\}/);
+test("TEC-9 reference profiles use the centralized per-view comparison policy",()=>{
+ assert.ok(modelerHtml.includes("getTec9ReferenceComparisonOptions(viewId)"));
+ assert.ok(modelerHtml.includes("getTec9ReferenceComparisonOptions,assertTec9ReferenceFirstAllowed"));
 });
 
 test("TEC-9 reference-copy runner opens the explicit editor route, never the picker viewer",()=>{assert.ok(githubRunner.includes("?view=editor&wfui=1.0&editProject="));assert.ok(githubRunner.includes("document.documentElement.classList.contains(\"editor-mode\")"));});
