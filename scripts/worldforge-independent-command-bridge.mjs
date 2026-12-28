@@ -191,10 +191,11 @@ try {
   await writeFile(path.join(output,"render.png"),await readFile(path.join(output,"front.png")));
   await page.screenshot({path:path.join(output,"viewport.png"),fullPage:true});
 
-  const saved=await page.evaluate(name=>window.__WORLDFORGE_WORKSPACE__.execute({op:"save_project",args:{name}}),projectName);
-  if(!saved?.ok||!saved.id) throw new Error("Modeler-owned project save failed: "+JSON.stringify(saved));
-  const exported=await page.evaluate(async()=>({glb:await window.__WORLDFORGE_WORKSPACE__.execute({op:"export_glb",args:{}}),inspection:await window.__WORLDFORGE_WORKSPACE__.execute({op:"inspect",args:{}})}));
+  const saved=await runCommand({op:"PROJECT.SAVE"});
+  if(!saved?.ok||saved.modelId!==projectId||!saved.glb?.base64) throw new Error("Typed PROJECT.SAVE failed or returned a different project identity: "+JSON.stringify({ok:saved?.ok,modelId:saved?.modelId,expected:projectId,hasGlb:!!saved?.glb?.base64}));
+  const exported={glb:saved.glb,inspection:await page.evaluate(()=>window.__WORLDFORGE_WORKSPACE__.execute({op:"inspect",args:{}}))};
   if(!exported.glb?.base64||exported.glb.byteLength<1000) throw new Error("Independent project GLB export failed.");
+  const savedSummary={ok:true,modelId:saved.modelId,checkpointModelId:saved.checkpoint?.modelId||null,metadataProjectId:saved.metadata?.modelId||null};
   const glb=Buffer.from(exported.glb.base64,"base64");
   if(glb.subarray(0,4).toString()!=="glTF") throw new Error("Exported file is not a valid GLB.");
   await writeFile(path.join(output,"model.glb"),glb);
@@ -202,7 +203,7 @@ try {
   const report={
     schema:"solo.worldforge.independent-command-bridge/v1",
     status:pageErrors.length?"failed":silhouetteCheck.passed===true?"passed":"silhouette-failed",
-    projectName,projectId,localProject:saved,initial,command:commandDescriptor,audit,projectInit,
+    projectName,projectId,localProject:savedSummary,initial,command:commandDescriptor,audit,projectInit,
     methodStage,referenceImports,referenceImageEvidence,referenceConfirmation,referenceAnalysis,alignment,autopilotAtBlockout,
     commandCount:commandList.length,inspection,geometryAudit,silhouetteCheck,silhouetteUi,renderEvidence,
     model:exported.inspection,meshCount:inspection?.meshes?.length??null,glbBytes:glb.length,renderBytes:renderEvidence.front?.bytes??null,
