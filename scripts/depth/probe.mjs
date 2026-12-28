@@ -45,6 +45,7 @@ try {
       alphaBlendedMeshes: meshes.filter(m => m.material?.needAlphaBlendingForMesh?.(m)).map(m => m.name),
     };
     engine.stopRenderLoop();
+    info.windingRepair = (() => { let node = meshes.find(m => m.name !== 'grid'); while (node?.parent) node = node.parent; const r = node?.metadata?.worldForgeGeometryRepair; return { meshesRepaired: r?.meshesRepaired, flipped: r?.details?.filter(d => d.windingFlipped).length }; })();
     const width = 390, height = 844;
     const target = format => {
       const rt = new B.RenderTargetTexture('probe' + format, { width, height }, scene, false, true, 0, false, 1, false);
@@ -84,6 +85,25 @@ try {
       c.getContext('2d').putImageData(image, 0, 0);
       return { png: c.toDataURL(), baseRadius: base, poses: n, worst, mean: sum / n, minPainted: painted };
     };
+    // Faces seen from outside only: drawing both sides must change nothing.
+    info.culling = await (async () => {
+      const low2 = target('DEPTH_COMPONENT32F'), materials = [...new Set(meshes.map(m => m.material).filter(Boolean))], saved = materials.map(m => m.backFaceCulling);
+      let worst = 0, sum = 0, n = 0; const base = camera.radius;
+      for (const beta of [.6, 1.3, 2.2]) for (let a = 0; a < 8; a++) {
+        camera.alpha = a * Math.PI / 4 + .1; camera.beta = beta; camera.radius = camera.lowerRadiusLimit * 2;
+        const x = await shot(high); materials.forEach(m => { m.backFaceCulling = false; });
+        const y = await shot(low2); materials.forEach((m, i) => { m.backFaceCulling = saved[i]; });
+        let diff = 0, fg = 0;
+        for (let i = 0; i < y.length; i += 4) {
+          if (y[i] === 0 && y[i + 1] === 255 && y[i + 2] === 0) continue;
+          fg++;
+          if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 30) diff++;
+        }
+        const f = diff / Math.max(1, fg); worst = Math.max(worst, f); sum += f; n++;
+      }
+      camera.radius = base;
+      return { poses: n, worst, mean: sum / n };
+    })();
     info.fitted = await sweep();
     info.fittedRange = [camera.minZ, camera.maxZ];
     scene.onBeforeRenderObservable.clear();

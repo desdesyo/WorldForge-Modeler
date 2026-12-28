@@ -24,3 +24,16 @@ test('the viewer installs the range and asks for a 24-bit depth buffer, projects
   const visible = index.projects.filter(p => !index.hiddenProjects.includes(p.id)).map(p => p.id);
   assert.deepEqual(visible, ['ak74-classic-01']);
 });
+
+test('geometry repair keeps the correct winding of meshes under a mirrored glTF root', async () => {
+  const { repairWorldForgeGeometry } = await import('./worldforge-quality-gate.mjs');
+  const positions = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const outward = [0, 2, 1, 0, 1, 3, 0, 3, 2, 1, 2, 3]; // positive volume: correct in glTF space
+  const BABYLON = { SubMesh: { AddToMesh() {} }, VertexBuffer: { PositionKind: 'position', NormalKind: 'normal' } };
+  const make = determinant => { let indices = outward.slice(); return {
+    name: 'm', getVerticesData: () => positions, getIndices: () => indices, setIndices: v => { indices = v; },
+    computeWorldMatrix: () => ({ determinant: () => determinant }), setVerticesData() {}, isVerticesDataPresent: () => false,
+  }; };
+  assert.equal(repairWorldForgeGeometry(BABYLON, [make(-1)]).meshesRepaired, 0);
+  assert.equal(repairWorldForgeGeometry(BABYLON, [make(1)]).meshesRepaired, 1);
+});

@@ -1,7 +1,7 @@
 name: WorldForge depth probe
 on:
   push:
-    branches: [claude/ak74-depth-fix]
+    branches: [claude/ak74-winding-fix]
     paths: ["scripts/depth/**", "engine/v2/*.mjs", "engine/v2/*.html", ".github/workflows/worldforge-depth-probe.yml"]
   workflow_dispatch:
 permissions:
