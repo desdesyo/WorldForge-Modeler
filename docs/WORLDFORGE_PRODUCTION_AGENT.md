@@ -6,7 +6,7 @@ Planner: `engine/v2/worldforge-production-agent.mjs`
 
 ## What it does
 
-The Production Agent is a deterministic, bounded router inside the blue modeler. It reads the user's request and routes every model mutation through the typed WorldForge command bridge. A runtime guard rejects direct workspace mutations, raw scene access, and generator-based creation attempts with `WORLD_FORGE_COMMAND_ONLY`. If the required command does not exist, the request stops rather than falling back to custom geometry.
+The Production Agent is a deterministic, bounded router inside the blue modeler. It reads the user's request and routes every model mutation through the typed WorldForge command bridge. A runtime guard rejects direct workspace mutations, raw scene access, and generator-based creation attempts with `WORLD_FORGE_COMMAND_ONLY`. If a required command does not exist, the current runtime request fails closed; this is a capability gap, not the end of the engineering task. The coding agent must implement the missing typed command (schema, validation, handler, deterministic output, failure handling and tests) inside the existing architecture, then resume the authoring task. It must never bypass the guard with direct Babylon.js or untyped mutation.
 
 1. Inspect Babylon.js, GLB exporter and importer availability.
 2. Execute only validated `run_modeler_command` operations; a missing command is a hard blocker.
@@ -111,3 +111,10 @@ The MFG-gated specialists (P90, TEC-9, AK-74, MP5A3) now receive the following e
 8. Run evidence-based MFG preflight, GLB export/re-import, final MFG audit, and acceptance
 
 The first three are approval gates: the user confirms references and saves the two source versions in the Workbench. The Production Agent performs steps 4–7 itself. Missing inputs or unsupported operations stop the plan with an explicit error. Because the current baker still lacks true Normal/AO maps, preflight remains blocked after Base Color/ORM; this is intentional.
+
+
+## Engineering workflow for Production Agent capability gaps
+
+The runtime Production Agent remains fail-closed when a command is unavailable. The development workflow must not stop at reporting that failure. Once the requested outcome and safe branch are established, the coding agent implements the missing typed operation through the existing command database/bridge, adds validation and failure handling, tests it on a disposable fixture, then returns to the original authoring request. Do not require the full regression suite to pass before beginning this implementation. Run the relevant regression and browser/geometry checks after the first complete implementation, then perform independent visual review and fix root causes.
+
+This does not authorize direct scene mutation, custom generator bypasses, random primitive substitution, or weakening of technical/visual acceptance. Reference/MFG gates remain mandatory only for workflows that explicitly require them; ordinary unconstrained/stylized requests do not automatically require external photographs or a formal AUTHORING.PLAN.
