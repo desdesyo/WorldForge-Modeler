@@ -23,7 +23,7 @@ function memoryStore() {
 }
 
 test("offline task contract is strict and contains no arbitrary execution action", () => {
-  assert.deepEqual(OFFLINE_TASK_ACTIONS, ["build-sweep", "build-extrusion", "build-cat-figurine", "build-cottage", "audit-mesh", "audit-batch"]);
+  assert.deepEqual(OFFLINE_TASK_ACTIONS, ["build-sweep", "build-extrusion", "audit-mesh", "audit-batch"]);
   const task = createOfflineTask({ id: "audit-1", action: "audit-mesh", params: { positions: [0,0,0,1,0,0,0,1,0], indices: [0,1,2] }, createdAt: 10 });
   assert.equal(validateOfflineTask(task), task);
   assert.throws(() => createOfflineTask({ id: "bad", action: "shell", params: { command: "whoami" } }), /not allowlisted/);
@@ -53,30 +53,10 @@ test("offline extrusion rejects invalid outlines and creates indexed geometry", 
   })), /area is zero|simple non-self-intersecting/);
 });
 
-test("offline task runner builds and validates the cat figurine without an external 3D provider", () => {
-  const result = executeOfflineTask(createOfflineTask({ id: "cat-1", action: "build-cat-figurine", params: {} }));
-  assert.equal(result.kind, "generated-model");
-  assert.equal(result.providerIndependent, true);
-  assert.ok(result.partCount >= 25);
-  assert.ok(result.triangleCount > 5000 && result.triangleCount <= 40000);
-  assert.equal(result.invalidParts, undefined);
-  assert.ok(result.meshes.every(mesh => mesh.audit.valid && mesh.audit.closed), "all generated components must pass closed topology checks");
-});
-
-
-test("WorldForge native cottage generator creates detailed closed architectural components offline", () => {
-  const result = executeOfflineTask(createOfflineTask({ id: "cottage-1", action: "build-cottage", params: { quality: "high" } }));
-  assert.equal(result.kind, "generated-model");
-  assert.equal(result.provider, "worldforge-native-parametric-architecture");
-  assert.equal(result.providerIndependent, true);
-  assert.ok(result.partCount >= 80, "cottage must contain authored architectural detail, not a primitive blockout");
-  assert.ok(result.triangleCount > 1000 && result.triangleCount <= 50000);
-  assert.equal(result.invalidParts, 0);
-  assert.equal(result.allPartsClosed, true);
-  assert.ok(result.meshes.some(mesh => mesh.detail === "garage-door-panel"));
-  assert.ok(result.meshes.some(mesh => mesh.detail === "roof-plane"));
-  assert.ok(result.meshes.some(mesh => mesh.detail === "glazing"));
-  assert.ok(result.meshes.every(mesh => mesh.audit.valid && mesh.audit.closed), "all architectural components must pass closed topology checks");
+test("retired cat and cottage builders are no longer allowlisted", () => {
+  for (const action of ["build-cat-figurine", "build-cottage"]) {
+    assert.throws(() => createOfflineTask({ id: "retired-" + action, action, params: {} }), /not allowlisted/);
+  }
 });
 
 test("offline mesh audit reports malformed and open geometry without a provider", () => {
