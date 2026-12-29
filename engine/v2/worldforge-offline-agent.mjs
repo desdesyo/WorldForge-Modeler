@@ -2,11 +2,9 @@
 // It executes a strict geometry-only allowlist; no network, API keys, eval or shell.
 import { buildSweepGeometry, buildExtrudedPolygonGeometry } from "./worldforge-reference-modeler.mjs";
 import { inspectTriangleGeometry } from "./worldforge-quality-gate.mjs?v=17-mirrored-winding";
-import { buildCatFigurineGeometry } from "./worldforge-cat-figurine.mjs?v=3";
-import { buildCottageGeometry } from "./worldforge-cottage.mjs?v=20261205-six-house-collection";
 
 export const OFFLINE_TASK_SCHEMA_VERSION = 1;
-export const OFFLINE_TASK_ACTIONS = Object.freeze(["build-sweep", "build-extrusion", "build-cat-figurine", "build-cottage", "audit-mesh", "audit-batch"]);
+export const OFFLINE_TASK_ACTIONS = Object.freeze(["build-sweep", "build-extrusion", "audit-mesh", "audit-batch"]);
 
 const finite = Number.isFinite;
 const plainObject = value => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -46,36 +44,6 @@ export function executeOfflineTask(task) {
     case "build-extrusion": {
       const geometry = buildExtrudedPolygonGeometry(task.params);
       return { kind: "geometry", ...geometry };
-    }
-    case "build-cat-figurine": {
-      const parts = buildCatFigurineGeometry();
-      const meshes = parts.map(part => {
-        const audit = inspectTriangleGeometry(part.geometry.positions, part.geometry.indices, { expectedClosed: true });
-        return {
-          name: part.name, role: part.role, material: part.material,
-          vertexCount: part.geometry.vertexCount, triangleCount: part.geometry.triangleCount,
-          geometry: { positions: part.geometry.positions, indices: part.geometry.indices },
-          audit
-        };
-      });
-      const triangleCount = meshes.reduce((sum, mesh) => sum + mesh.triangleCount, 0);
-      const invalidParts = meshes.filter(mesh => !mesh.audit.valid || !mesh.audit.closed);
-      if (triangleCount > 40000) throw new RangeError("Offline cat figurine exceeds the 40K triangle budget: " + triangleCount);
-      if (invalidParts.length) throw new Error("Offline cat figurine failed topology validation: " + invalidParts.map(part => part.name).join(", "));
-      return { kind: "generated-model", name: "SOLO Offline Cat Figurine", provider: "local-geometry", providerIndependent: true, partCount: parts.length, triangleCount, meshes };
-    }
-    case "build-cottage": {
-      const model = buildCottageGeometry({ quality: task.params.quality === "standard" ? "standard" : "high" });
-      const meshes = model.meshes.map(part => {
-        const audit = inspectTriangleGeometry(part.geometry.positions, part.geometry.indices, { expectedClosed: true });
-        return { ...part, vertexCount: part.geometry.vertexCount, triangleCount: part.geometry.triangleCount, audit };
-      });
-      const triangleCount = meshes.reduce((sum, mesh) => sum + mesh.triangleCount, 0);
-      const invalidParts = meshes.filter(mesh => !mesh.audit.valid || !mesh.audit.closed);
-      if (meshes.length < 80) throw new Error("Cottage architecture is incomplete: fewer than 80 authored components.");
-      if (triangleCount > 50000) throw new RangeError("Cottage exceeds the 50K triangle mobile budget: " + triangleCount);
-      if (invalidParts.length) throw new Error("Cottage topology failed: " + invalidParts.map(part => part.name).join(", "));
-      return { ...model, meshes, triangleCount, partCount: meshes.length, invalidParts: 0, allPartsClosed: true };
     }
     case "audit-mesh": {
       const mesh = validateMeshPayload(task.params);
