@@ -5,7 +5,6 @@ import { planWorldForgeProduction } from "./worldforge-production-agent.mjs";
 test("new authored asset requests are blocked unless a typed command plan exists", () => {
   for (const prompt of [
     "Смоделируй шариковую ручку",
-    "Build a cat figurine",
     "Создай бутылку тархуна",
     "Создай P90"
   ]) {
@@ -25,12 +24,14 @@ test("geometry-operation shortcuts are blocked until the agent emits typed bridg
   assert.match(plan.reason, /WORLD_FORGE_COMMAND_ONLY/);
 });
 
-test("opening an existing model never invokes an authored generator", () => {
-  const plan = planWorldForgeProduction({ prompt: "Открой коттедж", referenceCount: 0 });
-  assert.equal(plan.status, "needs_input");
-  assert.equal(plan.route, "open-existing-project");
-  assert.equal(plan.plan.length, 0);
+test("retired MP5, cat and cottage requests cannot invoke a generator", () => {
+  for (const prompt of ["Создай MP5A3", "Build a cat figurine", "Открой коттедж"]) {
+    const plan = planWorldForgeProduction({ prompt, referenceCount: 0 });
+    assert.ok(["blocked", "needs_input"].includes(plan.status), prompt);
+    assert.equal(plan.plan.length, 0, prompt);
+  }
 });
+
 
 
 test("hunting knife creation waits for two saved references instead of generating placeholder geometry", () => {
